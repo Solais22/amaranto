@@ -32,7 +32,8 @@ Las fases van ordenadas por dependencia técnica. Cada versión cierra un bloque
 - [x] Menú propio del objeto: mover libremente, traer al frente, enviar atrás, alinear, ajuste, editar (0.22)
 - [x] Mover con el dedo, «dejar aquí» y alinear (0.22)
 - [x] Asas de ancho y alto por separado en figuras; editar la forma al tocarla (0.22)
-- [ ] Agrupar y desagrupar; panel de selección; giro libre; capas más finas que delante/detrás
+- [x] Giro libre y capas finas (0.28)
+- [ ] Agrupar y desagrupar; panel de selección
 - [x] Selector de color visual: rueda, deslizadores R G B, anterior y actual, transparente, quitar de «Mis colores» (0.23)
 - [x] Pestaña contextual «Figura» con todas las características de la figura o imagen (0.23)
 - [x] Pestaña contextual «Tabla» con color por celda, fila, columna o tabla (0.24)

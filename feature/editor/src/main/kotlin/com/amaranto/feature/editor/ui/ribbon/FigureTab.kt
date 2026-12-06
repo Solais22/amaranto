@@ -23,6 +23,7 @@ internal fun FigureTab(host: EditorHost) {
     val spec = host.observe<ShapeSpec?> { state.selectedPicture?.shape }
     if (spec != null) ShapeFormatSection(host, spec)
     SizeSection(host)
+    RotationSection(host)
     OrderSection(host)
     ImageToolsSection(host)
 }
@@ -82,6 +83,31 @@ private fun ShapeFormatSection(host: EditorHost, spec: ShapeSpec) {
     }
 }
 
+/** Giro libre de 15° en 15° y vuelta a la posición original. */
+@Composable
+private fun RotationSection(host: EditorHost) {
+    val degrees = host.observe<Int?> { state.selectedPicture?.rotationDegrees } ?: return
+    RibbonSection("Giro") {
+        RibbonRow {
+            Stepper(
+                name = "giro",
+                value = "$degrees°",
+                onLess = { host.run("image.rotate", CommandArgs.Number(-RotationStep)) },
+                onMore = { host.run("image.rotate", CommandArgs.Number(RotationStep)) },
+            )
+            RibbonPill(
+                "Sin giro",
+                onClick = { host.run("image.rotate", CommandArgs.Number(-degrees)) },
+                enabled = degrees != 0,
+                description = "Devolver el objeto a su posición original",
+            )
+        }
+    }
+}
+
+/** Grados que gira cada toque del giro libre. */
+private const val RotationStep = 15
+
 /** Ancho y alto por separado, de 10 % en 10 %, y tamaño proporcional o al ancho de la hoja. */
 @Composable
 private fun SizeSection(host: EditorHost) {
@@ -139,6 +165,20 @@ private fun OrderSection(host: EditorHost) {
                 icon = AmarantoIcons.SendBack,
                 onClick = { host.run("image.back") },
                 description = "Poner la figura detrás del texto",
+            )
+        }
+        RibbonRow {
+            RibbonPill(
+                "Subir una capa",
+                icon = AmarantoIcons.BringFront,
+                onClick = { host.run("image.layerUp") },
+                description = "Poner el objeto encima de otros objetos sueltos",
+            )
+            RibbonPill(
+                "Bajar una capa",
+                icon = AmarantoIcons.SendBack,
+                onClick = { host.run("image.layerDown") },
+                description = "Poner el objeto debajo de otros objetos sueltos",
             )
         }
     }

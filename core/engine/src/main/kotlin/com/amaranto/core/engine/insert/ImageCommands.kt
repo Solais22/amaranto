@@ -182,6 +182,12 @@ internal fun imageCommands(): List<Command> = listOf(
     imageCommand("image.back", "Enviar atrás") { image, _ ->
         image.copy(wrap = TextWrap.BEHIND)
     },
+    imageCommand("image.layerUp", "Subir una capa") { image, _ ->
+        image.copy(layer = minOf(Image.MaxLayer, image.layer + 1))
+    },
+    imageCommand("image.layerDown", "Bajar una capa") { image, _ ->
+        image.copy(layer = maxOf(-Image.MaxLayer, image.layer - 1))
+    },
     imageCommand("image.align", "Alinear imagen") { image, args ->
         image.copy(align = args.expect<CommandArgs.ImageAlign>().alignment)
     },

@@ -61,15 +61,19 @@ data class Image(
     /** Desplazamiento en twips de una imagen suelta (detrás o delante del texto). */
     val offsetX: Int = 0,
     val offsetY: Int = 0,
+    /** Capa entre los objetos sueltos de un mismo ajuste: los de número mayor se dibujan encima. */
+    val layer: Int = 0,
 ) : Block {
     init {
         require(brightness in -MaxAdjust..MaxAdjust && contrast in -MaxAdjust..MaxAdjust) { "Brillo y contraste van de -100 a 100" }
         require(width > 0 && height > 0) { "La imagen necesita un tamaño positivo" }
+        require(layer in -MaxLayer..MaxLayer) { "La capa va de -$MaxLayer a $MaxLayer" }
         require(rotationDegrees in 0..359) { "La rotación va de 0 a 359 grados" }
     }
 
     companion object {
         const val MaxAdjust = 100
+        const val MaxLayer = 99
     }
 }
 

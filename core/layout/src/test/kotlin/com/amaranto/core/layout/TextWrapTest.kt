@@ -61,6 +61,24 @@ class TextWrapTest {
     }
 
     @Test
+    fun `las imagenes sueltas se ordenan por capa`() {
+        val high = Image("alta", 500, 150, wrap = TextWrap.BEHIND, layer = 5)
+        val low = Image("baja", 500, 150, wrap = TextWrap.BEHIND, layer = 0)
+        val layout = layoutOf(documentOf(high, low, p(letters)))
+        val order = layout.pages[0].fragments.filterIsInstance<ImageFragment>().map { it.image.mediaId }
+        assertEquals(listOf("baja", "alta"), order)
+    }
+
+    @Test
+    fun `delante del texto tambien manda la capa`() {
+        val high = Image("alta", 500, 150, wrap = TextWrap.IN_FRONT, layer = 3)
+        val low = Image("baja", 500, 150, wrap = TextWrap.IN_FRONT, layer = -2)
+        val layout = layoutOf(documentOf(high, low, p(letters)))
+        val order = layout.pages[0].fragments.filterIsInstance<ImageFragment>().map { it.image.mediaId }
+        assertEquals(listOf("baja", "alta"), order)
+    }
+
+    @Test
     fun `una imagen delante del texto se dibuja la ultima`() {
         val layout = layoutOf(documentOf(picture(TextWrap.IN_FRONT), p(letters)))
         assertTrue(layout.pages[0].fragments.last() is ImageFragment)

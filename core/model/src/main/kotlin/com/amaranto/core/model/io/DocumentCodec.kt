@@ -68,7 +68,7 @@ object DocumentCodec {
 
     /** "AMRD". */
     private const val Magic = 0x414D5244
-    private const val Version = 9
+    private const val Version = 10
 
     /** Versión del archivo que se está leyendo; cada lectura corre en un solo hilo. */
     private val reading = ThreadLocal.withInitial { Version }
@@ -392,6 +392,7 @@ object DocumentCodec {
         enum(value.tone)
         writeInt(value.offsetX)
         writeInt(value.offsetY)
+        writeInt(value.layer)
     }
 
     private fun DataInputStream.image(): Image = Image(
@@ -409,6 +410,7 @@ object DocumentCodec {
         tone = if (reading.get() >= 7) enum<ImageTone>() else ImageTone.NORMAL,
         offsetX = if (reading.get() >= 7) readInt() else 0,
         offsetY = if (reading.get() >= 7) readInt() else 0,
+        layer = if (reading.get() >= 10) readInt() else 0,
     )
 
     // --- Formato y estilos ---

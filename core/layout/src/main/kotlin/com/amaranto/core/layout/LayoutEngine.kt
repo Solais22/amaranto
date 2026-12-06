@@ -53,7 +53,12 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
                 blockIndex++
             }
         }
-        pages.forEach { it.fragments.addAll(it.front) }
+        pages.forEach { page ->
+            // Entre objetos sueltos manda la capa; con la misma capa, el orden del documento.
+            page.front.sortBy { it.image.layer }
+            page.fragments.addAll(page.front)
+            orderBehind(page.fragments)
+        }
         pages.forEachIndexed { index, page -> placeHeaderAndFooter(document, page, index) }
         measured = used
         return DocumentLayout(document, pages.map { PageLayout(it.section.pageSetup, it.fragments) })
@@ -334,6 +339,13 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
                 page.y += height
             }
         }
+    }
+
+    /** Reparte las imágenes detrás del texto en los mismos huecos, ordenadas por capa (estable). */
+    private fun orderBehind(fragments: MutableList<Fragment>) {
+        val slots = fragments.indices.filter { (fragments[it] as? ImageFragment)?.image?.wrap == TextWrap.BEHIND }
+        val ordered = slots.map { fragments[it] as ImageFragment }.sortedBy { it.image.layer }
+        slots.forEachIndexed { n, slot -> fragments[slot] = ordered[n] }
     }
 
     /** Una tabla con texto alrededor flota a un lado si es estrecha y está alineada a un borde. */

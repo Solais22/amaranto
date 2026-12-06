@@ -68,6 +68,29 @@ class ImageAdjustTest {
     }
 
     @Test
+    fun `las capas suben y bajan de una en una con limite`() {
+        val editor = conImagen(TextWrap.IN_FRONT)
+        editor.execute("image.layerUp")
+        editor.execute("image.layerUp")
+        editor.execute("image.layerDown")
+        assertEquals(1, editor.state.selectedPicture?.layer)
+        repeat(300) { editor.execute("image.layerDown") }
+        assertEquals(-Image.MaxLayer, editor.state.selectedPicture?.layer)
+    }
+
+    @Test
+    fun `el giro libre suma grados y da la vuelta`() {
+        val editor = conImagen(TextWrap.IN_FRONT)
+        editor.execute("image.rotate", CommandArgs.Number(15))
+        editor.execute("image.rotate", CommandArgs.Number(15))
+        assertEquals(30, editor.state.selectedPicture?.rotationDegrees)
+        editor.execute("image.rotate", CommandArgs.Number(-45))
+        assertEquals(345, editor.state.selectedPicture?.rotationDegrees)
+        editor.execute("image.rotate", CommandArgs.Number(-345))
+        assertEquals(0, editor.state.selectedPicture?.rotationDegrees)
+    }
+
+    @Test
     fun `el desplazamiento tiene un limite`() {
         val editor = conImagen(TextWrap.IN_FRONT)
         editor.execute("image.move", CommandArgs.Nudge(1_000_000, -1_000_000))

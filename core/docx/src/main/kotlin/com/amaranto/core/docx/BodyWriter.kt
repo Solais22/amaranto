@@ -206,7 +206,7 @@ internal class BodyWriter(
         xml.element(
             "wp:anchor",
             "distT" to 0, "distB" to 0, "distL" to 114300, "distR" to 114300,
-            "simplePos" to 0, "relativeHeight" to id,
+            "simplePos" to 0, "relativeHeight" to id + (image.layer + Image.MaxLayer) * LayerStep,
             "behindDoc" to if (image.wrap == TextWrap.BEHIND) 1 else 0,
             "locked" to 0, "layoutInCell" to 1, "allowOverlap" to 1,
         ) {
@@ -379,3 +379,6 @@ internal fun textContent(xml: XmlWriter, text: String, deleted: Boolean = false)
     }
     plain(text.length)
 }
+
+/** Separación entre capas al exportar la altura relativa de un objeto suelto. */
+private const val LayerStep = 1000
