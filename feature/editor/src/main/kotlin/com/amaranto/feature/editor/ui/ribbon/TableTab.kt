@@ -16,8 +16,8 @@ import com.amaranto.feature.editor.ui.EditorHost
 @Composable
 internal fun TableTab(host: EditorHost) {
     ColorSection(host)
-    StyleSection(host)
     TableToolsSection(host)
+    StyleSection(host)
 }
 
 /** Cada botón selecciona lo que dice (celda, fila, columna o tabla) y abre la paleta de color. */
