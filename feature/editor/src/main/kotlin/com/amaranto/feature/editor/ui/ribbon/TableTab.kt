@@ -93,13 +93,14 @@ private fun OptionPill(
     description: String,
     change: (TableLook) -> TableLook,
 ) {
+    val stored = host.tableLook()
     RibbonPill(
         label,
         icon = AmarantoIcons.TableLook,
         // Sin estilo elegido, la opción aparece apagada y, al tocarla, aplica el estilo por defecto con ella.
         selected = hasLook && on,
         onClick = {
-            val base = host.tableLook() ?: DefaultLook.copy(header = false, bandedRows = false)
+            val base = stored ?: DefaultLook.copy(header = false, bandedRows = false)
             host.run("table.look", CommandArgs.LookChoice(change(base)))
         },
         description = description,
