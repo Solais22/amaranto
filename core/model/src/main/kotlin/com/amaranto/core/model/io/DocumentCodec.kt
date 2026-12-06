@@ -68,7 +68,7 @@ object DocumentCodec {
 
     /** "AMRD". */
     private const val Magic = 0x414D5244
-    private const val Version = 11
+    private const val Version = 12
 
     /** Versión del archivo que se está leyendo; cada lectura corre en un solo hilo. */
     private val reading = ThreadLocal.withInitial { Version }
@@ -190,6 +190,12 @@ object DocumentCodec {
         pageSetup(value.pageSetup)
         optional(value.header) { header -> list(header.paragraphs) { paragraph(it) } }
         optional(value.footer) { footer -> list(footer.paragraphs) { paragraph(it) } }
+        writeBoolean(value.differentFirstPage)
+        optional(value.firstHeader) { header -> list(header.paragraphs) { paragraph(it) } }
+        optional(value.firstFooter) { footer -> list(footer.paragraphs) { paragraph(it) } }
+        writeBoolean(value.differentOddEven)
+        optional(value.evenHeader) { header -> list(header.paragraphs) { paragraph(it) } }
+        optional(value.evenFooter) { footer -> list(footer.paragraphs) { paragraph(it) } }
     }
 
     private fun DataInputStream.section(): Section = Section(
@@ -197,6 +203,12 @@ object DocumentCodec {
         pageSetup = pageSetup(),
         header = optional { HeaderFooter(list { paragraph() }) },
         footer = optional { HeaderFooter(list { paragraph() }) },
+        differentFirstPage = reading.get() >= 12 && readBoolean(),
+        firstHeader = if (reading.get() >= 12) optional { HeaderFooter(list { paragraph() }) } else null,
+        firstFooter = if (reading.get() >= 12) optional { HeaderFooter(list { paragraph() }) } else null,
+        differentOddEven = reading.get() >= 12 && readBoolean(),
+        evenHeader = if (reading.get() >= 12) optional { HeaderFooter(list { paragraph() }) } else null,
+        evenFooter = if (reading.get() >= 12) optional { HeaderFooter(list { paragraph() }) } else null,
     )
 
     private fun DataOutputStream.pageSetup(value: PageSetup) {

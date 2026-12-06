@@ -9,7 +9,6 @@ internal enum class Loss(val text: String, val counted: Boolean = true) {
     EQUATIONS("Ecuaciones: quedan como texto simple"),
     NESTED_TABLES("Tablas dentro de tablas: quedan como texto"),
     FIELDS("Campos automáticos, como el índice: queda su texto actual"),
-    HEADER_VARIANTS("Encabezados distintos en la primera página o en páginas pares", counted = false),
     HEADER_CONTENT("Imágenes y tablas dentro de encabezados y pies", counted = false),
     COLUMNS("Texto en columnas: se muestra en una sola", counted = false),
     IMAGE_POSITION("Posición exacta de las imágenes flotantes", counted = false),

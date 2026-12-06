@@ -59,7 +59,10 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
             page.fragments.addAll(page.front)
             orderBehind(page.fragments)
         }
-        pages.forEachIndexed { index, page -> placeHeaderAndFooter(document, page, index) }
+        pages.forEachIndexed { index, page ->
+            val firstOfSection = index == 0 || pages[index - 1].sectionIndex != page.sectionIndex
+            placeHeaderAndFooter(document, page, index, firstOfSection)
+        }
         measured = used
         return DocumentLayout(document, pages.map { PageLayout(it.section.pageSetup, it.fragments) })
     }
@@ -511,13 +514,13 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
         }
     }
 
-    private fun placeHeaderAndFooter(document: Document, page: PageBuilder, index: Int) {
+    private fun placeHeaderAndFooter(document: Document, page: PageBuilder, index: Int, firstOfSection: Boolean) {
         val setup = page.section.pageSetup
         val number = index + 1
-        page.section.header?.let { header ->
+        page.section.headerFor(number, firstOfSection)?.let { header ->
             placeMargin(document, page, header, number, HeaderDistance, TextRole.HEADER)
         }
-        page.section.footer?.let { footer ->
+        page.section.footerFor(number, firstOfSection)?.let { footer ->
             val height = footer.paragraphs.sumOf {
                 measure(RequestBuilder.plan(document, it, page.pageWidth, pageNumber = number).request)
                     .height.toDouble()

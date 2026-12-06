@@ -44,6 +44,18 @@ val EditorState.headerText: String get() = textOf(section().header)
 /** El texto del pie donde está el cursor, sin el número de página. */
 val EditorState.footerText: String get() = textOf(section().footer)
 
+/** Si la sección donde está el cursor tiene encabezado y pie propios en la primera página. */
+val EditorState.differentFirstPage: Boolean get() = section().differentFirstPage
+
+/** Si la sección donde está el cursor distingue páginas pares e impares. */
+val EditorState.differentOddEven: Boolean get() = section().differentOddEven
+
+/** Textos de las variantes del encabezado y pie donde está el cursor. */
+val EditorState.firstHeaderText: String get() = textOf(section().firstHeader)
+val EditorState.firstFooterText: String get() = textOf(section().firstFooter)
+val EditorState.evenHeaderText: String get() = textOf(section().evenHeader)
+val EditorState.evenFooterText: String get() = textOf(section().evenFooter)
+
 private fun textOf(part: HeaderFooter?): String =
     part?.paragraphs.orEmpty().filterNot { it.isPageNumber() }.joinToString("\n") { it.text }
 
@@ -173,6 +185,36 @@ internal fun layoutCommands(): List<Command> = listOf(
     command("layout.footer", "Editar pie de página") { state, args ->
         val text = args.expect<CommandArgs.Text>().value
         state.updateSection { it.copy(footer = rewrite(it.footer, text)) }
+    },
+    command("layout.firstHeader", "Encabezado de la primera página") { state, args ->
+        val text = args.expect<CommandArgs.Text>().value
+        state.updateSection { it.copy(firstHeader = rewrite(it.firstHeader, text)) }
+    },
+    command("layout.firstFooter", "Pie de la primera página") { state, args ->
+        val text = args.expect<CommandArgs.Text>().value
+        state.updateSection { it.copy(firstFooter = rewrite(it.firstFooter, text)) }
+    },
+    command("layout.evenHeader", "Encabezado de las páginas pares") { state, args ->
+        val text = args.expect<CommandArgs.Text>().value
+        state.updateSection { it.copy(evenHeader = rewrite(it.evenHeader, text)) }
+    },
+    command("layout.evenFooter", "Pie de las páginas pares") { state, args ->
+        val text = args.expect<CommandArgs.Text>().value
+        state.updateSection { it.copy(evenFooter = rewrite(it.evenFooter, text)) }
+    },
+    command(
+        "layout.differentFirstPage",
+        "Primera página distinta",
+        toggle = { state -> if (state.section().differentFirstPage) ToggleState.ON else ToggleState.OFF },
+    ) { state, _ ->
+        state.updateSection { it.copy(differentFirstPage = !it.differentFirstPage) }
+    },
+    command(
+        "layout.differentOddEven",
+        "Páginas pares e impares distintas",
+        toggle = { state -> if (state.section().differentOddEven) ToggleState.ON else ToggleState.OFF },
+    ) { state, _ ->
+        state.updateSection { it.copy(differentOddEven = !it.differentOddEven) }
     },
     command(
         "layout.pageNumbers",

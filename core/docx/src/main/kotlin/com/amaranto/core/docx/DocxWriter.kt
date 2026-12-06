@@ -123,7 +123,7 @@ object DocxWriter {
          * Crea las partes de encabezado y pie. En Word una sección sin referencia hereda la de la
          * anterior, así que para quitarlo hay que escribir uno vacío.
          */
-        private fun headersAndFooters(): List<Pair<String?, String?>> {
+        private fun headersAndFooters(): List<SideReferences> {
             var headers = 0
             var footers = 0
             var hasHeader = false
@@ -154,7 +154,17 @@ object DocxWriter {
                 }
                 hasHeader = section.header != null
                 hasFooter = section.footer != null
-                header to footer
+                // Con una variante activa se escribe siempre su parte, vacía si no hay contenido.
+                val first = section.differentFirstPage
+                val even = section.differentOddEven
+                SideReferences(
+                    header = header,
+                    footer = footer,
+                    firstHeader = if (first) create(section.firstHeader, "header", ++headers) else null,
+                    firstFooter = if (first) create(section.firstFooter, "footer", ++footers) else null,
+                    evenHeader = if (even) create(section.evenHeader, "header", ++headers) else null,
+                    evenFooter = if (even) create(section.evenFooter, "footer", ++footers) else null,
+                )
             }
         }
 
@@ -183,7 +193,7 @@ object DocxWriter {
             }
         }
 
-        private fun mainPart(ids: CommentIds, references: List<Pair<String?, String?>>) {
+        private fun mainPart(ids: CommentIds, references: List<SideReferences>) {
             val body = BodyWriter(CommentRanges(document.blocks, ids), ::image, { ++drawings }, ::externalLink)
             val color = document.sections.firstNotNullOfOrNull { it.pageSetup.color }
             val bytes = XmlWriter.document("w:document", *Namespaces) {
@@ -211,11 +221,15 @@ object DocxWriter {
             parts.add("/word/document.xml" to ContentPrefix + "document.main+xml")
         }
 
-        private fun sectionProperties(xml: XmlWriter, section: Section, references: Pair<String?, String?>) {
+        private fun sectionProperties(xml: XmlWriter, section: Section, references: SideReferences) {
             val setup = section.pageSetup
             xml.element("w:sectPr") {
-                references.first?.let { element("w:headerReference", "w:type" to "default", "r:id" to it) }
-                references.second?.let { element("w:footerReference", "w:type" to "default", "r:id" to it) }
+                references.header?.let { element("w:headerReference", "w:type" to "default", "r:id" to it) }
+                references.footer?.let { element("w:footerReference", "w:type" to "default", "r:id" to it) }
+                references.firstHeader?.let { element("w:headerReference", "w:type" to "first", "r:id" to it) }
+                references.firstFooter?.let { element("w:footerReference", "w:type" to "first", "r:id" to it) }
+                references.evenHeader?.let { element("w:headerReference", "w:type" to "even", "r:id" to it) }
+                references.evenFooter?.let { element("w:footerReference", "w:type" to "even", "r:id" to it) }
                 element(
                     "w:pgSz",
                     "w:w" to setup.width,
@@ -236,6 +250,7 @@ object DocxWriter {
                 if (setup.columns > 1) {
                     element("w:cols", "w:num" to setup.columns, "w:space" to setup.columnGap)
                 }
+                if (section.differentFirstPage) element("w:titlePg")
             }
         }
 
@@ -281,6 +296,7 @@ object DocxWriter {
             val bytes = XmlWriter.document("w:settings", *Namespaces) {
                 if (document.sections.any { it.pageSetup.color != null }) element("w:displayBackgroundShape")
                 element("w:defaultTabStop", "w:val" to 720)
+                if (document.sections.any { it.differentOddEven }) element("w:evenAndOddHeaders")
                 element("w:compat") {
                     element(
                         "w:compatSetting",
@@ -436,3 +452,13 @@ object DocxWriter {
         }
     }
 }
+
+/** Identificadores de relación de los encabezados y pies de una sección. */
+private class SideReferences(
+    val header: String?,
+    val footer: String?,
+    val firstHeader: String?,
+    val firstFooter: String?,
+    val evenHeader: String?,
+    val evenFooter: String?,
+)

@@ -61,13 +61,9 @@ object DocxReader {
         var footer: HeaderFooter? = null
 
         /** El encabezado o pie propio de la sección; si no declara ninguno, el de la anterior. */
-        fun side(settings: XmlNode?, name: String, inherited: HeaderFooter?): HeaderFooter? {
+        fun side(settings: XmlNode?, name: String, inherited: HeaderFooter?, type: String = "default"): HeaderFooter? {
             val references = settings?.all(name).orEmpty()
-            val firstPage = Ooxml.toggle(settings?.child("w:titlePg")) == true
-            if (references.any { it["w:type"] == "first" && firstPage || it["w:type"] == "even" && evenHeaders }) {
-                losses.add(Loss.HEADER_VARIANTS)
-            }
-            val reference = references.firstOrNull { (it["w:type"] ?: "default") == "default" } ?: return inherited
+            val reference = references.firstOrNull { (it["w:type"] ?: "default") == type } ?: return inherited
             val relation = relationships.firstOrNull { it.id == reference["r:id"] && !it.external } ?: return null
             val root = pkg.xml(relation.target) ?: return null
             val blocks = BodyReader(context, pkg.relationships(relation.target)).readContainer(root, Place.SIDE)
@@ -81,12 +77,19 @@ object DocxReader {
             if (columns > 1) losses.add(Loss.COLUMNS)
             header = side(settings, "w:headerReference", header)
             footer = side(settings, "w:footerReference", footer)
+            val titlePage = Ooxml.toggle(settings?.child("w:titlePg")) == true
             sections.add(
                 Section(
                     blocks = blocks.ifEmpty { listOf(Paragraph()) },
                     pageSetup = pageSetup(settings, pageColor),
                     header = header,
                     footer = footer,
+                    differentFirstPage = titlePage,
+                    firstHeader = if (titlePage) side(settings, "w:headerReference", null, "first") else null,
+                    firstFooter = if (titlePage) side(settings, "w:footerReference", null, "first") else null,
+                    differentOddEven = evenHeaders,
+                    evenHeader = if (evenHeaders) side(settings, "w:headerReference", null, "even") else null,
+                    evenFooter = if (evenHeaders) side(settings, "w:footerReference", null, "even") else null,
                 ),
             )
         }

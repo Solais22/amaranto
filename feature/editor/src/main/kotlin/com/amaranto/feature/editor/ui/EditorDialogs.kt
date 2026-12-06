@@ -26,6 +26,12 @@ import com.amaranto.core.designsystem.icons.AmarantoIcons
 import com.amaranto.core.designsystem.theme.LocalGlassPalette
 import com.amaranto.core.designsystem.tokens.GlassTokens
 import com.amaranto.core.engine.command.CommandArgs
+import com.amaranto.core.engine.layout.differentFirstPage
+import com.amaranto.core.engine.layout.differentOddEven
+import com.amaranto.core.engine.layout.evenFooterText
+import com.amaranto.core.engine.layout.evenHeaderText
+import com.amaranto.core.engine.layout.firstFooterText
+import com.amaranto.core.engine.layout.firstHeaderText
 import com.amaranto.core.engine.layout.footerText
 import com.amaranto.core.engine.layout.headerText
 import com.amaranto.core.engine.layout.pageSetup
@@ -72,18 +78,65 @@ fun HeaderFooterSheet(host: EditorHost) {
         val state = host.session.state
         val header = remember { TextFieldState(state.headerText) }
         val footer = remember { TextFieldState(state.footerText) }
+        val firstHeader = remember { TextFieldState(state.firstHeaderText) }
+        val firstFooter = remember { TextFieldState(state.firstFooterText) }
+        val evenHeader = remember { TextFieldState(state.evenHeaderText) }
+        val evenFooter = remember { TextFieldState(state.evenFooterText) }
+        var differentFirst by remember { mutableStateOf(state.differentFirstPage) }
+        var differentEven by remember { mutableStateOf(state.differentOddEven) }
+
+        /** Escribe el texto de un campo solo si cambió respecto de lo que hay en el documento. */
+        fun apply(command: String, field: TextFieldState, current: String) {
+            val written = field.text.toString()
+            if (written != current) host.run(command, CommandArgs.Text(written))
+        }
+
         fun submit() {
             val current = host.session.state
-            val newHeader = header.text.toString()
-            val newFooter = footer.text.toString()
-            if (newHeader != current.headerText) host.run("layout.header", CommandArgs.Text(newHeader))
-            if (newFooter != current.footerText) host.run("layout.footer", CommandArgs.Text(newFooter))
+            apply("layout.header", header, current.headerText)
+            apply("layout.footer", footer, current.footerText)
+            if (differentFirst) {
+                apply("layout.firstHeader", firstHeader, current.firstHeaderText)
+                apply("layout.firstFooter", firstFooter, current.firstFooterText)
+            }
+            if (differentEven) {
+                apply("layout.evenHeader", evenHeader, current.evenHeaderText)
+                apply("layout.evenFooter", evenFooter, current.evenFooterText)
+            }
             dismiss()
         }
-        SheetNote("Encabezado: arriba de cada página")
+        SheetNote(if (differentEven) "Encabezado de las páginas impares" else "Encabezado: arriba de cada página")
         GlassTextField(header, "Texto del encabezado", imeAction = ImeAction.Next)
-        SheetNote("Pie: abajo de cada página")
-        GlassTextField(footer, "Texto del pie de página", onImeAction = ::submit)
+        SheetNote(if (differentEven) "Pie de las páginas impares" else "Pie: abajo de cada página")
+        GlassTextField(footer, "Texto del pie de página", imeAction = ImeAction.Next)
+        SheetAction(
+            AmarantoIcons.Document,
+            if (differentFirst) "Primera página distinta: activada" else "Primera página distinta: desactivada",
+            {
+                host.run("layout.differentFirstPage")
+                differentFirst = !differentFirst
+            },
+        )
+        if (differentFirst) {
+            SheetNote("Encabezado de la primera página (vacío: sin encabezado)")
+            GlassTextField(firstHeader, "Encabezado de la primera página", imeAction = ImeAction.Next)
+            SheetNote("Pie de la primera página (vacío: sin pie)")
+            GlassTextField(firstFooter, "Pie de la primera página", imeAction = ImeAction.Next)
+        }
+        SheetAction(
+            AmarantoIcons.Document,
+            if (differentEven) "Pares e impares distintas: activado" else "Pares e impares distintas: desactivado",
+            {
+                host.run("layout.differentOddEven")
+                differentEven = !differentEven
+            },
+        )
+        if (differentEven) {
+            SheetNote("Encabezado de las páginas pares (vacío: sin encabezado)")
+            GlassTextField(evenHeader, "Encabezado de las páginas pares", imeAction = ImeAction.Next)
+            SheetNote("Pie de las páginas pares (vacío: sin pie)")
+            GlassTextField(evenFooter, "Pie de las páginas pares", onImeAction = ::submit)
+        }
         SheetAction(AmarantoIcons.Check, "Aplicar", ::submit)
     }
 }

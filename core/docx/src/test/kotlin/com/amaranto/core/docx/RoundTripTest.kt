@@ -69,6 +69,12 @@ class RoundTripTest {
             assertEquals(a.pageSetup, b.pageSetup, "hoja de la sección $index")
             assertEquals(a.header, b.header, "encabezado de la sección $index")
             assertEquals(a.footer, b.footer, "pie de la sección $index")
+            assertEquals(a.differentFirstPage, b.differentFirstPage, "primera página de la sección $index")
+            assertEquals(a.firstHeader, b.firstHeader, "encabezado de la primera página de la sección $index")
+            assertEquals(a.firstFooter, b.firstFooter, "pie de la primera página de la sección $index")
+            assertEquals(a.differentOddEven, b.differentOddEven, "pares e impares de la sección $index")
+            assertEquals(a.evenHeader, b.evenHeader, "encabezado par de la sección $index")
+            assertEquals(a.evenFooter, b.evenFooter, "pie par de la sección $index")
             a.blocks.zip(b.blocks).forEachIndexed { block, (x, y) ->
                 assertEquals(x, y, "bloque $block de la sección $index")
             }
@@ -158,6 +164,24 @@ class RoundTripTest {
             styles = styles,
             numbering = numbering,
         )
+        assertSame(document, roundTrip(document).document)
+    }
+
+    @Test
+    fun encabezadosDeLaPrimeraPaginaYDePaginasPares() {
+        fun side(value: String) = HeaderFooter(listOf(Paragraph(listOf(Run(value)))))
+        val section = Section(
+            listOf(text("uno")),
+            PageSetup(),
+            header = side("Impar"),
+            footer = side("Pie impar"),
+            differentFirstPage = true,
+            firstHeader = side("Portada"),
+            differentOddEven = true,
+            evenHeader = side("Par"),
+            evenFooter = side("Pie par"),
+        )
+        val document = Document(sections = listOf(section))
         assertSame(document, roundTrip(document).document)
     }
 

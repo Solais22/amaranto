@@ -56,7 +56,7 @@ Las fases van ordenadas por dependencia técnica. Cada versión cierra un bloque
 - [ ] Mantener con siguiente y control de saltos en la interfaz
 
 ## Fase D · Página y documento (0.20)
-- [ ] Primera página distinta y encabezados par e impar
+- [x] Primera página distinta y encabezados par e impar (0.31)
 - [ ] Marca de agua, bordes de página, números de línea
 - [ ] Letra capital y guiones automáticos
 - [ ] Filas de tabla que se parten entre páginas

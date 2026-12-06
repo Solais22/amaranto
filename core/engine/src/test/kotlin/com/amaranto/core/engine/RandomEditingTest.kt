@@ -53,7 +53,7 @@ class RandomEditingTest {
         "edit.insertText" -> CommandArgs.Text(listOf("a", " ", "hola ", "😀", "\n", "- ", "1.", "é").random(random))
         "edit.findNext", "edit.replace", "edit.replaceAll" ->
             CommandArgs.Find(listOf("a", "ho", " ").random(random), listOf("", "aa", "b").random(random))
-        "format.fontFamily", "image.altText", "layout.header", "layout.footer" -> CommandArgs.Text("x")
+        "format.fontFamily", "image.altText", "layout.header", "layout.footer", "layout.firstHeader", "layout.firstFooter", "layout.evenHeader", "layout.evenFooter" -> CommandArgs.Text("x")
         "format.fontSize" -> CommandArgs.Number(random.nextInt(10, 60))
         "format.color", "format.highlight", "table.shading", "para.shading" -> CommandArgs.Color(random.nextInt(3))
         "para.lineSpacing" -> CommandArgs.Number(random.nextInt(120, 480))

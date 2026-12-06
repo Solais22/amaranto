@@ -64,7 +64,29 @@ data class Section(
     val pageSetup: PageSetup = PageSetup(),
     val header: HeaderFooter? = null,
     val footer: HeaderFooter? = null,
+    /** La primera página de la sección usa [firstHeader] y [firstFooter] (vacíos si son null). */
+    val differentFirstPage: Boolean = false,
+    val firstHeader: HeaderFooter? = null,
+    val firstFooter: HeaderFooter? = null,
+    /** Las páginas pares usan [evenHeader] y [evenFooter]; las impares, el encabezado y pie normales. */
+    val differentOddEven: Boolean = false,
+    val evenHeader: HeaderFooter? = null,
+    val evenFooter: HeaderFooter? = null,
 ) {
+    /** El encabezado de la página número [number] (desde 1), según las variantes activas. */
+    fun headerFor(number: Int, firstOfSection: Boolean): HeaderFooter? = when {
+        differentFirstPage && firstOfSection -> firstHeader
+        differentOddEven && number % 2 == 0 -> evenHeader
+        else -> header
+    }
+
+    /** El pie de la página número [number] (desde 1), según las variantes activas. */
+    fun footerFor(number: Int, firstOfSection: Boolean): HeaderFooter? = when {
+        differentFirstPage && firstOfSection -> firstFooter
+        differentOddEven && number % 2 == 0 -> evenFooter
+        else -> footer
+    }
+
     init {
         require(blocks.isNotEmpty()) { "Una sección necesita al menos un bloque" }
     }

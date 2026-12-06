@@ -213,6 +213,44 @@ class LayoutEngineTest {
     }
 
     @Test
+    fun `primera pagina distinta y paginas pares e impares`() {
+        fun side(text: String) = HeaderFooter(listOf(p(text)))
+        val section = Section(
+            listOf(p("uno"), PageBreak, p("dos"), PageBreak, p("tres"), PageBreak, p("cuatro")),
+            smallPage,
+            header = side("Impar"),
+            differentFirstPage = true,
+            firstHeader = side("Portada"),
+            differentOddEven = true,
+            evenHeader = side("Par"),
+        )
+        val layout = layoutOf(Document(listOf(section), plainStyles))
+        val headers = layout.pages.map { page ->
+            page.fragments.filterIsInstance<TextFragment>().filter { it.role == TextRole.HEADER }.map { it.text }
+        }
+        // La primera manda sobre las pares/impares; el pie sin variante queda vacío.
+        assertEquals(listOf(listOf("Portada"), listOf("Par"), listOf("Impar"), listOf("Par")), headers)
+    }
+
+    @Test
+    fun `las variantes empiezan de nuevo en cada seccion`() {
+        fun side(text: String) = HeaderFooter(listOf(p(text)))
+        val first = Section(listOf(p("a"), PageBreak, p("b")), smallPage, header = side("Normal"))
+        val second = Section(
+            listOf(p("c"), PageBreak, p("d")),
+            smallPage,
+            header = side("Normal"),
+            differentFirstPage = true,
+            firstHeader = side("Capítulo"),
+        )
+        val layout = layoutOf(Document(listOf(first, second), plainStyles))
+        val headers = layout.pages.map { page ->
+            page.fragments.filterIsInstance<TextFragment>().filter { it.role == TextRole.HEADER }.map { it.text }
+        }
+        assertEquals(listOf(listOf("Normal"), listOf("Normal"), listOf("Capítulo"), listOf("Normal")), headers)
+    }
+
+    @Test
     fun `los cambios controlados se ven marcados`() {
         val document = documentOf(p("a")).let {
             val revision = com.amaranto.core.model.review.Revision(1, "x", 0)
