@@ -11,6 +11,7 @@ import com.amaranto.core.model.block.TablePattern
 import com.amaranto.core.model.block.TableRow
 import com.amaranto.core.model.block.VerticalAlign
 import com.amaranto.core.model.block.VerticalMerge
+import com.amaranto.core.model.style.Alignment
 
 /** Qué lados de la selección reciben el borde. */
 enum class BorderPreset { ALL, NONE, OUTER, INNER, TOP, BOTTOM, START, END }
@@ -188,3 +189,40 @@ fun Table.withLook(look: TableLook): Table {
         },
     )
 }
+
+
+/** Alinea horizontalmente el texto de todos los párrafos de las celdas de [region]. */
+fun Table.withTextAlignment(region: CellRegion, alignment: Alignment): Table =
+    mapCells(region) { cell ->
+        cell.copy(
+            blocks = cell.blocks.map { block ->
+                if (block is Paragraph) block.copy(properties = block.properties.copy(alignment = alignment)) else block
+            },
+        )
+    }
+
+/** Vacía las celdas de [region]: cada una queda con un solo párrafo en blanco. */
+fun Table.cleared(region: CellRegion): Table =
+    mapCells(region) { cell -> cell.copy(blocks = listOf(Paragraph())) }
+
+/** Alto mínimo máximo que admite una fila (22 pulgadas, como Word). */
+const val MaxRowMinHeight = 31680
+
+/** Ancho mínimo de una columna, para que nunca desaparezca. */
+const val MinColumnWidth = 200
+
+/** Suma [delta] twips al alto mínimo de las filas [rows]; nunca baja de 0 (alto automático). */
+fun Table.withRowHeightChanged(rows: IntRange, delta: Int): Table =
+    copy(
+        rows = this.rows.mapIndexed { index, row ->
+            if (index in rows) row.copy(minHeight = (row.minHeight + delta).coerceIn(0, MaxRowMinHeight)) else row
+        },
+    )
+
+/** Suma [delta] twips al ancho de las columnas [columns]; ninguna baja de [MinColumnWidth]. */
+fun Table.withColumnWidthChanged(columns: IntRange, delta: Int): Table =
+    copy(
+        columnWidths = columnWidths.mapIndexed { index, width ->
+            if (index in columns) maxOf(MinColumnWidth, width + delta) else width
+        },
+    )

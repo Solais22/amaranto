@@ -355,7 +355,16 @@ internal fun TableToolsSection(host: EditorHost) {
             AlignPill(host, "Al centro", VerticalAlign.CENTER)
             AlignPill(host, "Abajo", VerticalAlign.BOTTOM)
         }
+        RibbonRow {
+            TextAlignPill(host, "Texto a la izquierda", Alignment.START, AmarantoIcons.AlignStart)
+            TextAlignPill(host, "Texto centrado", Alignment.CENTER, AmarantoIcons.AlignCenter)
+            TextAlignPill(host, "Texto a la derecha", Alignment.END, AmarantoIcons.AlignEnd)
+        }
+        RibbonRow {
+            ActionPill(host, "table.clearCells", "Borrar contenido", AmarantoIcons.Trash)
+        }
     }
+    CellSizeSection(host)
     TableLookSection(host)
     TableBordersSection(host)
     RibbonSection("Posición y orden") {
@@ -508,6 +517,56 @@ private fun MovePill(host: EditorHost, label: String, icon: ImageVector, dx: Int
 
 /** Porcentajes del tamaño actual que se ofrecen. */
 private val ImageScales = listOf(25, 50, 75, 125)
+
+@Composable
+private fun TextAlignPill(host: EditorHost, label: String, alignment: Alignment, icon: androidx.compose.ui.graphics.vector.ImageVector) {
+    RibbonPill(
+        label,
+        onClick = { host.run("table.cellAlign", CommandArgs.CellTextAlign(alignment)) },
+        enabled = host.state("table.cellAlign").enabled,
+        description = "Alinear horizontalmente el texto de las celdas: $label",
+        icon = icon,
+    )
+}
+
+/** Alto de la fila y ancho de la columna del cursor, en twips; el alto es 0 cuando es automático. */
+@Composable
+private fun EditorHost.cellSize(): Pair<Int, Int>? = observe {
+    val cell = state.selection.focus.cell ?: return@observe null
+    val table = state.document.block(state.selection.focus.blockIndex) as? Table ?: return@observe null
+    val row = table.rows.getOrNull(cell.row) ?: return@observe null
+    row.minHeight to table.columnWidths[row.gridStart(cell.cell).coerceIn(0, table.columnCount - 1)]
+}
+
+/** Paso de los botones de tamaño: dos milímetros. */
+private const val SizeStep = 113
+
+private fun centimeters(twips: Int): String = "%.1f cm".format(java.util.Locale.ROOT, twips / 567f)
+
+@Composable
+private fun CellSizeSection(host: EditorHost) {
+    val size = host.cellSize()
+    RibbonSection("Tamaño de celda") {
+        RibbonRow {
+            Stepper(
+                name = "alto de fila",
+                value = if (size == null || size.first == 0) "Auto" else centimeters(size.first),
+                onLess = { host.run("table.rowHeightBy", CommandArgs.Number(-SizeStep)) },
+                onMore = { host.run("table.rowHeightBy", CommandArgs.Number(SizeStep)) },
+                enabled = host.state("table.rowHeightBy").enabled,
+            )
+        }
+        RibbonRow {
+            Stepper(
+                name = "ancho de columna",
+                value = if (size == null) "-" else centimeters(size.second),
+                onLess = { host.run("table.columnWidthBy", CommandArgs.Number(-SizeStep)) },
+                onMore = { host.run("table.columnWidthBy", CommandArgs.Number(SizeStep)) },
+                enabled = host.state("table.columnWidthBy").enabled,
+            )
+        }
+    }
+}
 
 @Composable
 private fun AlignPill(host: EditorHost, label: String, align: VerticalAlign) {

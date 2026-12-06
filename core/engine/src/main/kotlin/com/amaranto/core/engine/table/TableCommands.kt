@@ -14,6 +14,10 @@ import com.amaranto.core.model.block.Table
 import com.amaranto.core.model.block.VerticalMerge
 import com.amaranto.core.model.edit.CellRegion
 import com.amaranto.core.model.edit.canSort
+import com.amaranto.core.model.edit.withTextAlignment
+import com.amaranto.core.model.edit.withRowHeightChanged
+import com.amaranto.core.model.edit.withColumnWidthChanged
+import com.amaranto.core.model.edit.cleared
 import com.amaranto.core.model.edit.cellsIn
 import com.amaranto.core.model.edit.sortedByColumn
 import com.amaranto.core.model.edit.splitBefore
@@ -346,6 +350,22 @@ internal fun tableCommands(): List<Command> = textBoxCommands() + listOf(
     },
     tableCommand("table.verticalAlign", "Alineación vertical de celda") { state, context, args ->
         state.reshaped(context, context.table.withVerticalAlign(context.region, args.expect<CommandArgs.CellAlign>().align))
+    },
+    tableCommand("table.cellAlign", "Alineación del texto de la celda") { state, context, args ->
+        state.reshaped(context, context.table.withTextAlignment(context.region, args.expect<CommandArgs.CellTextAlign>().alignment))
+    },
+    tableCommand("table.clearCells", "Borrar el contenido de las celdas") { state, context, _ ->
+        val table = context.table.cleared(context.region)
+        if (table == context.table) null else state.withTable(context, table, context.region.top, context.region.left)
+    },
+    tableCommand("table.rowHeightBy", "Alto de fila") { state, context, args ->
+        val rows = context.region.top..context.region.bottom
+        state.reshaped(context, context.table.withRowHeightChanged(rows, args.expect<CommandArgs.Number>().value))
+    },
+    tableCommand("table.columnWidthBy", "Ancho de columna") { state, context, args ->
+        val columns = context.region.left..context.region.right
+        val table = state.keptOnPage(context, context.table.withColumnWidthChanged(columns, args.expect<CommandArgs.Number>().value))
+        state.reshaped(context, table)
     },
     tableCommand("table.alignment", "Posición de la tabla") { state, context, args ->
         state.reshaped(context, context.table.copy(alignment = args.expect<CommandArgs.TableAlign>().alignment))

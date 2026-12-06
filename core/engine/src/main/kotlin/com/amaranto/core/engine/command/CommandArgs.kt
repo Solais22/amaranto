@@ -60,6 +60,9 @@ sealed interface CommandArgs {
     /** Estilo de la galería de tablas, con sus opciones. */
     data class LookChoice(val look: com.amaranto.core.model.block.TableLook) : CommandArgs
     data class CellAlign(val align: VerticalAlign) : CommandArgs
+
+    /** Alineación horizontal del texto de las celdas elegidas. */
+    data class CellTextAlign(val alignment: Alignment) : CommandArgs
     data class ImageAlign(val alignment: Alignment) : CommandArgs
 
     data class TableAlign(val alignment: TableAlignment) : CommandArgs

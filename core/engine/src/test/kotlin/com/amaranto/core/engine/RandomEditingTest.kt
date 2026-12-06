@@ -72,6 +72,8 @@ class RandomEditingTest {
             )
         }
         "table.verticalAlign" -> CommandArgs.CellAlign(VerticalAlign.entries.random(random))
+        "table.cellAlign" -> CommandArgs.CellTextAlign(com.amaranto.core.model.style.Alignment.entries.random(random))
+        "table.rowHeightBy", "table.columnWidthBy" -> CommandArgs.Number(random.nextInt(-300, 300))
         "table.alignment" -> CommandArgs.TableAlign(TableAlignment.entries.random(random))
         "table.look" -> CommandArgs.LookChoice(
             com.amaranto.core.model.block.TableLook(

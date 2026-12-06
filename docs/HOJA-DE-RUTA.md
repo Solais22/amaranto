@@ -37,7 +37,8 @@ Las fases van ordenadas por dependencia técnica. Cada versión cierra un bloque
 - [x] Pestaña contextual «Figura» con todas las características de la figura o imagen (0.23)
 - [x] Pestaña contextual «Tabla» con color por celda, fila, columna o tabla (0.24)
 - [x] Galería de estilos de tabla y opciones de estilo (0.25)
-- [ ] Alineación horizontal de celda, giro del texto, márgenes y tamaño exacto de celda
+- [x] Alineación horizontal de celda, tamaño de fila y columna y borrar celdas (0.26)
+- [ ] Giro del texto, márgenes internos y texto alternativo de tabla
 - [ ] Esquinas redondeadas de tabla
 - [ ] Mover tablas y cuadros de texto libremente y ajuste de texto libre con reacomodo en vivo (0.25)
 - [ ] Más formas y degradados

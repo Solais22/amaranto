@@ -334,6 +334,33 @@ class ObjectCommandsTest {
     }
 
     @Test
+    fun `alineacion horizontal, tamano exacto y borrar celdas`() {
+        val editor = tableEditor(3, 3)
+        editor.select(inCell(0, 0, 0), inCell(0, 1, 1))
+        editor.execute("table.cellAlign", CommandArgs.CellTextAlign(com.amaranto.core.model.style.Alignment.CENTER))
+        val table = editor.table()
+        assertEquals(com.amaranto.core.model.style.Alignment.CENTER, (table.cell(1, 1).blocks[0] as Paragraph).properties.alignment)
+        assertEquals(null, (table.cell(2, 2).blocks[0] as Paragraph).properties.alignment)
+
+        editor.select(inCell(0, 1, 1), inCell(0, 1, 1))
+        val baseHeight = editor.table().rows[1].minHeight
+        editor.execute("table.rowHeightBy", CommandArgs.Number(400))
+        assertEquals(baseHeight + 400, editor.table().rows[1].minHeight)
+        assertEquals(baseHeight, editor.table().rows[0].minHeight)
+        editor.execute("table.rowHeightBy", CommandArgs.Number(-100000))
+        assertEquals(0, editor.table().rows[1].minHeight)
+
+        val before = editor.table().columnWidths[1]
+        editor.execute("table.columnWidthBy", CommandArgs.Number(-100))
+        assertEquals(before - 100, editor.table().columnWidths[1])
+        assertEquals(before, editor.table().columnWidths[0])
+
+        editor.select(inCell(0, 0, 0), inCell(0, 0, 1))
+        editor.execute("table.clearCells")
+        assertEquals("", (editor.table().cell(0, 1).blocks[0] as Paragraph).text)
+    }
+
+    @Test
     fun `alineacion vertical y posicion de la tabla`() {
         val editor = tableEditor(2, 2)
         editor.select(inCell(0, 0, 0), inCell(0, 0, 1))
