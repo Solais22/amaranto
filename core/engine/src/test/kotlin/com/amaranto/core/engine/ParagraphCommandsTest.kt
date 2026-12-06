@@ -210,4 +210,25 @@ class ParagraphCommandsTest {
         editor.run("style.apply", "C")
         assertEquals("C", editor.paragraph(0).runs.first().styleId)
     }
+
+    @Test
+    fun `los interruptores de paginacion se activan y se quitan`() {
+        val editor = editor("uno")
+        editor.select(0, 0, 0)
+        fun properties() = (editor.state.document.block(0) as com.amaranto.core.model.block.Paragraph).properties
+        editor.execute("para.keepLines")
+        assertEquals(true, properties().keepLinesTogether)
+        assertEquals(com.amaranto.core.engine.command.ToggleState.ON, editor.commandState("para.keepLines").toggle)
+        editor.execute("para.keepLines")
+        assertEquals(false, properties().keepLinesTogether)
+
+        editor.execute("para.pageBreakBefore")
+        assertEquals(true, properties().pageBreakBefore)
+        // El control de viudas viene activo: el primer toque lo desactiva.
+        assertEquals(com.amaranto.core.engine.command.ToggleState.ON, editor.commandState("para.widowControl").toggle)
+        editor.execute("para.widowControl")
+        assertEquals(false, properties().widowControl)
+        editor.execute("para.widowControl")
+        assertEquals(true, properties().widowControl)
+    }
 }

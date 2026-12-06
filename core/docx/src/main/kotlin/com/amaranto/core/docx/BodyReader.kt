@@ -131,11 +131,6 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
         }
         val mark = properties?.child("w:rPr")
         val pieces = Pieces(place, styleId, direct, context.properties.charFormat(mark))
-        if (place == Place.BODY && Ooxml.toggle(properties?.child("w:pageBreakBefore")) == true &&
-            output.isNotEmpty() && output.last() != PageBreak
-        ) {
-            output.add(PageBreak)
-        }
         inline(node, pieces, Marks())
         // El número de página nunca pasa de un párrafo: si quedó abierto, se cierra aquí.
         if (fields.lastOrNull()?.isPage == true) endField(pieces, Run(""))

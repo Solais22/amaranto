@@ -11,6 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.amaranto.core.designsystem.icons.AmarantoIcons
 import com.amaranto.core.engine.command.CommandArgs
+import com.amaranto.core.engine.command.ToggleState
 import com.amaranto.core.model.block.Border
 import com.amaranto.core.model.block.BorderStyle
 import com.amaranto.core.engine.input.EditorSession
@@ -74,6 +75,7 @@ internal fun HomeTab(host: EditorHost) {
     StyleRow(host)
     LetterCaseSection(host)
     ParagraphFrameSection(host)
+    PaginationSection(host)
     LineSpacingSection(host)
     SpacingSection(host)
     SpecialIndentSection(host)
@@ -89,6 +91,33 @@ internal fun HomeTab(host: EditorHost) {
             icon = AmarantoIcons.Search,
         )
     }
+}
+
+/** Control de saltos de página del párrafo donde está el cursor. */
+@Composable
+private fun PaginationSection(host: EditorHost) {
+    RibbonSection("Saltos de página") {
+        RibbonRow {
+            PaginationPill(host, "para.keepWithNext", "Con el siguiente", "Mantener el párrafo en la misma página que el siguiente")
+            PaginationPill(host, "para.keepLines", "Líneas juntas", "No partir el párrafo entre dos páginas")
+        }
+        RibbonRow {
+            PaginationPill(host, "para.pageBreakBefore", "Salto antes", "Empezar el párrafo siempre en una página nueva")
+            PaginationPill(host, "para.widowControl", "Viudas y huérfanas", "Evitar una sola línea suelta al principio o al final de una página")
+        }
+    }
+}
+
+@Composable
+private fun PaginationPill(host: EditorHost, command: String, label: String, description: String) {
+    val state = host.state(command)
+    RibbonPill(
+        label,
+        onClick = { host.run(command) },
+        enabled = state.enabled,
+        selected = state.toggle == ToggleState.ON,
+        description = description,
+    )
 }
 
 /** Sombreado y marco del párrafo donde está el cursor. */

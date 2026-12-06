@@ -87,6 +87,10 @@ internal class PropertyReader(private val theme: ThemeFonts, private val losses:
             tabStops = tabStops(properties.child("w:tabs")),
             shading = shading,
             border = frame,
+            keepWithNext = Ooxml.toggle(properties.child("w:keepNext")),
+            keepLinesTogether = Ooxml.toggle(properties.child("w:keepLines")),
+            pageBreakBefore = Ooxml.toggle(properties.child("w:pageBreakBefore")),
+            widowControl = Ooxml.toggle(properties.child("w:widowControl")),
         )
     }
 

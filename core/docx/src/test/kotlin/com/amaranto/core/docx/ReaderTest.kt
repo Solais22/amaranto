@@ -96,9 +96,10 @@ class ReaderTest {
                <w:p><w:r><w:br/><w:noBreakHyphen/><w:sym w:font="Symbol" w:char="F0B7"/><w:tab/></w:r></w:p>""",
         )
         val blocks = result.document.blocks
-        assertEquals(listOf("a", "", "b", "", "c", "\n‑•\t"), blocks.map { (it as? Paragraph)?.text ?: "" })
+        assertEquals(listOf("a", "", "b", "c", "\n‑•\t"), blocks.map { (it as? Paragraph)?.text ?: "" })
         assertEquals(PageBreak, blocks[1])
-        assertEquals(PageBreak, blocks[3])
+        // «Salto de página antes» es ahora una propiedad del párrafo, no un bloque aparte.
+        assertEquals(true, (blocks[3] as Paragraph).properties.pageBreakBefore)
     }
 
     @Test

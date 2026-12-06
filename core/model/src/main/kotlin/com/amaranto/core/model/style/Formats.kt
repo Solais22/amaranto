@@ -82,6 +82,14 @@ data class ParagraphProperties(
     val shading: Int? = null,
     /** Marco alrededor del párrafo; null no tiene. */
     val border: com.amaranto.core.model.block.Border? = null,
+    /** El párrafo se queda en la misma página que el siguiente; null usa lo que pide su estilo. */
+    val keepWithNext: Boolean? = null,
+    /** El párrafo no se parte entre dos páginas. */
+    val keepLinesTogether: Boolean? = null,
+    /** El párrafo empieza siempre en una página nueva. */
+    val pageBreakBefore: Boolean? = null,
+    /** Evita una sola línea suelta al principio o al final de una página; null lo deja activo. */
+    val widowControl: Boolean? = null,
 ) {
     fun over(base: ParagraphProperties): ParagraphProperties = ParagraphProperties(
         alignment = alignment ?: base.alignment,
@@ -96,5 +104,12 @@ data class ParagraphProperties(
         tabStops = tabStops.ifEmpty { base.tabStops },
         shading = shading ?: base.shading,
         border = border ?: base.border,
+        keepWithNext = keepWithNext ?: base.keepWithNext,
+        keepLinesTogether = keepLinesTogether ?: base.keepLinesTogether,
+        pageBreakBefore = pageBreakBefore ?: base.pageBreakBefore,
+        widowControl = widowControl ?: base.widowControl,
     )
 }
+
+/** Estilos de título que por defecto se mantienen con el párrafo siguiente. */
+val KeepWithNextStyles: Set<String> = setOf("Title", "Subtitle", "Heading1", "Heading2", "Heading3")

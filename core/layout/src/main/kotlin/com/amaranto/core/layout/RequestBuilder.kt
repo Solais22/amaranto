@@ -19,6 +19,10 @@ internal data class ParagraphPlan(
     val label: LabelPlan? = null,
     val shading: Int? = null,
     val border: com.amaranto.core.model.block.Border? = null,
+    val keepWithNext: Boolean? = null,
+    val keepLinesTogether: Boolean = false,
+    val pageBreakBefore: Boolean = false,
+    val widowControl: Boolean = true,
 )
 
 internal data class LabelPlan(val request: ParagraphRequest, val left: Float)
@@ -144,6 +148,10 @@ internal object RequestBuilder {
             label = labelPlan,
             shading = properties.shading,
             border = properties.border,
+            keepWithNext = properties.keepWithNext,
+            keepLinesTogether = properties.keepLinesTogether == true,
+            pageBreakBefore = properties.pageBreakBefore == true,
+            widowControl = properties.widowControl != false,
         )
     }
 }

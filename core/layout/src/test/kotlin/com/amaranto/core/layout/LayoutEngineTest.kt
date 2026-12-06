@@ -18,6 +18,7 @@ import com.amaranto.core.model.page.HeaderFooter
 import com.amaranto.core.model.page.Section
 import com.amaranto.core.model.style.Alignment
 import com.amaranto.core.model.style.NumberingRef
+import com.amaranto.core.model.page.Margins
 import com.amaranto.core.model.style.ParagraphProperties
 import com.amaranto.core.model.style.StyleSheet
 import kotlin.test.Test
@@ -248,6 +249,50 @@ class LayoutEngineTest {
             page.fragments.filterIsInstance<TextFragment>().filter { it.role == TextRole.HEADER }.map { it.text }
         }
         assertEquals(listOf(listOf("Normal"), listOf("Normal"), listOf("Capítulo"), listOf("Normal")), headers)
+    }
+
+    /** Hoja de tres líneas de alto; una línea de 20 letras seguidas ocupa exactamente una línea. */
+    private val threeLines = smallPage.copy(margins = Margins(top = 200, bottom = 2000, start = 200, end = 200))
+
+    private fun lines(count: Int, properties: ParagraphProperties = ParagraphProperties()) =
+        p("a".repeat(20 * count), properties)
+
+    @Test
+    fun `salto de pagina antes manda el parrafo a una hoja nueva`() {
+        val layout = layoutOf(documentOf(lines(1), p("b", ParagraphProperties(pageBreakBefore = true)), setup = threeLines))
+        assertEquals(2, layout.pages.size)
+        assertEquals(listOf("b"), layout.bodyText(1))
+        // Al principio del documento no deja una hoja en blanco.
+        val first = layoutOf(documentOf(p("b", ParagraphProperties(pageBreakBefore = true)), setup = threeLines))
+        assertEquals(1, first.pages.size)
+    }
+
+    @Test
+    fun `el control de viudas se puede quitar`() {
+        val on = layoutOf(documentOf(lines(2), lines(2), setup = threeLines))
+        assertEquals(1, on.bodyText(0).size)
+        val off = layoutOf(documentOf(lines(2), lines(2, ParagraphProperties(widowControl = false)), setup = threeLines))
+        assertEquals(2, off.bodyText(0).size)
+    }
+
+    @Test
+    fun `lineas juntas pasa el parrafo entero a la hoja siguiente`() {
+        val loose = ParagraphProperties(widowControl = false)
+        val split = layoutOf(documentOf(lines(2), lines(2, loose), setup = threeLines))
+        assertEquals(2, split.bodyText(0).size)
+        val kept = layoutOf(documentOf(lines(2), lines(2, loose.copy(keepLinesTogether = true)), setup = threeLines))
+        assertEquals(1, kept.bodyText(0).size)
+        assertEquals(1, kept.bodyText(1).size)
+    }
+
+    @Test
+    fun `mantener con el siguiente evita un parrafo solo al pie`() {
+        val free = layoutOf(documentOf(lines(2), p("t"), lines(2), setup = threeLines))
+        // Sin la propiedad, la hoja 1 lleva el párrafo de dos líneas y «t».
+        assertEquals(2, free.bodyText(0).size)
+        val kept = layoutOf(documentOf(lines(2), p("t", ParagraphProperties(keepWithNext = true)), lines(2), setup = threeLines))
+        assertEquals(1, kept.bodyText(0).size)
+        assertEquals("t", kept.bodyText(1)[0])
     }
 
     @Test

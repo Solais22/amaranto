@@ -14,6 +14,7 @@ import com.amaranto.core.model.list.ListLabels
 import com.amaranto.core.model.page.HeaderFooter
 import com.amaranto.core.model.page.Section
 import com.amaranto.core.model.style.Alignment
+import com.amaranto.core.model.style.KeepWithNextStyles
 import com.amaranto.core.model.position.CellAddress
 import com.amaranto.core.model.position.DocPosition
 import java.util.IdentityHashMap
@@ -178,6 +179,8 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
     ) {
         var page = pages.last()
         val plan = RequestBuilder.plan(document, paragraph, page.contentWidth, label)
+        if (plan.pageBreakBefore && page.hasContent) page = newPage(pages)
+        val minSplit = if (plan.widowControl) MinSplitLines else 1
         if (page.hasContent) page.y += plan.spaceBefore
         val result = measureBesideImage(page, plan)
         val lines = result.lines
@@ -194,7 +197,7 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
             }
             var last = first
             while (last < lines.lastIndex && bottomOf(last + 1) <= page.limit + Tolerance) last++
-            if (first == 0 && last == lines.lastIndex && page.hasContent && paragraph.styleId in KeepWithNext) {
+            if (first == 0 && last == lines.lastIndex && page.hasContent && (plan.keepWithNext ?: (paragraph.styleId in KeepWithNextStyles))) {
                 // Un título no se queda solo al pie de la página: pasa con las líneas que le siguen.
                 val lineHeight = lines[last].bottom - lines[last].top
                 if (bottomOf(last) + plan.spaceAfter + MinSplitLines * lineHeight > page.limit + Tolerance) {
@@ -202,12 +205,19 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
                     continue
                 }
             }
+            if (first == 0 && last < lines.lastIndex && plan.keepLinesTogether && page.hasContent &&
+                bottomOf(lines.lastIndex) - page.y <= page.contentHeight
+            ) {
+                // Un párrafo que pide no partirse y cabe en una página pasa entero a la siguiente.
+                page = newPage(pages)
+                continue
+            }
             if (last < lines.lastIndex) {
                 // Control de viudas y huérfanas, como en Word: ni una sola línea al final de
                 // una página (huérfana) ni al principio de la siguiente (viuda).
                 val remaining = lines.lastIndex - last
-                val adjusted = if (remaining < MinSplitLines) last - (MinSplitLines - remaining) else last
-                val needed = if (first == 0) MinSplitLines else 1
+                val adjusted = if (remaining < minSplit) last - (minSplit - remaining) else last
+                val needed = if (first == 0) minSplit else 1
                 if (adjusted - first + 1 >= needed) {
                     last = adjusted
                 } else if (page.hasContent) {
@@ -572,8 +582,6 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
         /** Líneas mínimas de un párrafo en cada página al partirlo (viudas y huérfanas). */
         const val MinSplitLines = 2
 
-        /** Estilos de título: se mantienen junto al párrafo siguiente. */
-        val KeepWithNext = setOf("Title", "Subtitle", "Heading1", "Heading2", "Heading3")
         val BreakHeight = LayoutUnits.fromTwips(240)
         val CellPadding = LayoutUnits.fromTwips(108)
         val MinRowHeight = LayoutUnits.fromTwips(200)

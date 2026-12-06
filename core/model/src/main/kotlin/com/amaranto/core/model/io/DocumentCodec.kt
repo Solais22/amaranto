@@ -68,7 +68,7 @@ object DocumentCodec {
 
     /** "AMRD". */
     private const val Magic = 0x414D5244
-    private const val Version = 12
+    private const val Version = 13
 
     /** Versión del archivo que se está leyendo; cada lectura corre en un solo hilo. */
     private val reading = ThreadLocal.withInitial { Version }
@@ -473,6 +473,10 @@ object DocumentCodec {
         }
         int(value.shading)
         optional(value.border) { border(it) }
+        flag(value.keepWithNext)
+        flag(value.keepLinesTogether)
+        flag(value.pageBreakBefore)
+        flag(value.widowControl)
     }
 
     private fun DataInputStream.paragraphProperties(): ParagraphProperties = ParagraphProperties(
@@ -488,6 +492,10 @@ object DocumentCodec {
         tabStops = if (reading.get() >= 5) list { TabStop(readInt(), enum<TabAlign>(), enum<TabLeader>()) } else emptyList(),
         shading = if (reading.get() >= 11) intOrNull() else null,
         border = if (reading.get() >= 11) optional { border() } else null,
+        keepWithNext = if (reading.get() >= 13) flagOrNull() else null,
+        keepLinesTogether = if (reading.get() >= 13) flagOrNull() else null,
+        pageBreakBefore = if (reading.get() >= 13) flagOrNull() else null,
+        widowControl = if (reading.get() >= 13) flagOrNull() else null,
     )
 
     private fun DataOutputStream.styleSheet(value: StyleSheet) {

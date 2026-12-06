@@ -72,6 +72,10 @@ internal fun XmlWriter.charProperties(format: CharFormat, inStyle: Boolean = fal
 
 /** Los elementos de `w:pPr` que van entre el estilo y las propiedades de la marca. */
 internal fun XmlWriter.paragraphElements(properties: ParagraphProperties) {
+    toggle("w:keepNext", properties.keepWithNext)
+    toggle("w:keepLines", properties.keepLinesTogether)
+    toggle("w:pageBreakBefore", properties.pageBreakBefore)
+    toggle("w:widowControl", properties.widowControl)
     properties.numbering?.let {
         element("w:numPr") {
             element("w:ilvl", "w:val" to it.level)

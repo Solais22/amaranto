@@ -10,6 +10,7 @@ import com.amaranto.core.engine.command.toggleOf
 import com.amaranto.core.model.block.Paragraph
 import com.amaranto.core.model.edit.replaceParagraph
 import com.amaranto.core.model.style.Alignment
+import com.amaranto.core.model.style.KeepWithNextStyles
 import com.amaranto.core.model.style.ParagraphProperties
 import com.amaranto.core.model.style.TabStop
 
@@ -24,6 +25,21 @@ internal fun EditorState.updateParagraphs(transform: (Paragraph) -> Paragraph): 
         if (paragraph != span.paragraph) updated = updated.replaceParagraph(span.position, paragraph)
     }
     return CommandResult(copy(document = updated))
+}
+
+/** Interruptor de una propiedad de paginación: si no todos los párrafos la tienen, se activa en todos; si no, se quita. */
+private fun pagination(
+    id: String,
+    title: String,
+    read: (Paragraph, ParagraphProperties) -> Boolean,
+    write: ParagraphProperties.(Boolean) -> ParagraphProperties,
+): Command = command(
+    id,
+    title,
+    toggle = { state -> state.paragraphTargets().toggleOf { read(it.paragraph, state.effective(it.paragraph)) } },
+) { state, _ ->
+    val allOn = state.paragraphTargets().all { read(it.paragraph, state.effective(it.paragraph)) }
+    state.updateParagraphs { it.copy(properties = it.properties.write(!allOn)) }
 }
 
 private fun alignment(id: String, title: String, shortcut: String, value: Alignment): Command = command(
@@ -148,6 +164,15 @@ private val tabStopCommands: List<Command> = listOf(
 )
 
 internal fun paragraphCommands(): List<Command> = tabStopCommands + listOf(
+    pagination(
+        "para.keepWithNext",
+        "Mantener con el siguiente",
+        { paragraph, properties -> properties.keepWithNext ?: (paragraph.styleId in KeepWithNextStyles) },
+        { copy(keepWithNext = it) },
+    ),
+    pagination("para.keepLines", "Mantener líneas juntas", { _, p -> p.keepLinesTogether == true }, { copy(keepLinesTogether = it) }),
+    pagination("para.pageBreakBefore", "Salto de página antes", { _, p -> p.pageBreakBefore == true }, { copy(pageBreakBefore = it) }),
+    pagination("para.widowControl", "Control de viudas y huérfanas", { _, p -> p.widowControl != false }, { copy(widowControl = it) }),
     command("para.shading", "Sombreado del párrafo") { state, args ->
         val color = args.expect<CommandArgs.Color>().argb
         state.updateParagraphs { it.copy(properties = it.properties.copy(shading = color)) }
