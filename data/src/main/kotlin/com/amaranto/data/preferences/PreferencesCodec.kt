@@ -22,6 +22,7 @@ internal object PreferencesCodec {
     private val Bounce = booleanPreferencesKey("apariencia.rebote")
 
     private val Autocorrect = booleanPreferencesKey("edicion.autocorreccion")
+    private val SmartTyping = booleanPreferencesKey("edicion.escrituraInteligente")
     private val SpellCheck = booleanPreferencesKey("edicion.corrector")
     private val Language = stringPreferencesKey("edicion.idioma")
     private val ZoomIndicator = booleanPreferencesKey("edicion.indicador_zoom")
@@ -60,6 +61,7 @@ internal object PreferencesCodec {
         val defaults = EditingPreferences()
         return EditingPreferences(
             autocorrect = preferences[Autocorrect] ?: defaults.autocorrect,
+            smartTyping = preferences[SmartTyping] ?: defaults.smartTyping,
             offlineSpellCheck = preferences[SpellCheck] ?: defaults.offlineSpellCheck,
             language = preferences[Language].toEnum(defaults.language),
             zoomIndicator = preferences[ZoomIndicator] ?: defaults.zoomIndicator,
@@ -68,6 +70,7 @@ internal object PreferencesCodec {
 
     fun writeEditing(target: MutablePreferences, value: EditingPreferences) {
         target[Autocorrect] = value.autocorrect
+        target[SmartTyping] = value.smartTyping
         target[SpellCheck] = value.offlineSpellCheck
         target[Language] = value.language.name
         target[ZoomIndicator] = value.zoomIndicator

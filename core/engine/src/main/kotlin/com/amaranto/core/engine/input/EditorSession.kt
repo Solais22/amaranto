@@ -39,6 +39,9 @@ class EditorSession(val editor: Editor) {
     /** Columna que se intenta conservar al subir y bajar con las flechas. */
     internal var goalX: Float? = null
 
+    /** Si se activa, al escribir un carácter suelto se aplican las sustituciones de [SmartTyping]. */
+    var smartTyping: Boolean = false
+
     /** Palabra que el teclado aún está componiendo; se dibuja subrayada. */
     var composing: OffsetRange? = null
         private set
@@ -113,15 +116,23 @@ class EditorSession(val editor: Editor) {
 
     /** Texto definitivo. [newCursorPosition] sigue la convención de `InputConnection`. */
     fun commitText(text: String, newCursorPosition: Int = 1) = keyboard {
-        val target = composingRange ?: state.selection.range
+        var target = composingRange ?: state.selection.range
+        var written = text
+        if (smartTyping && composing == null && state.selection.isCollapsed) {
+            SmartTyping.replacement(textBefore(SmartTyping.Context), text)?.let { change ->
+                val caret = selectionStart
+                target = DocRange(index.positionOf(caret - change.erase), index.positionOf(caret))
+                written = change.insert
+            }
+        }
         composing = null
-        if (text == "\n") {
+        if (written == "\n") {
             selectInternal(Selection.of(target))
             editor.execute("edit.newParagraph")
         } else {
-            replace(target, text)
+            replace(target, written)
         }
-        placeCursor(text.length, newCursorPosition)
+        placeCursor(written.length, newCursorPosition)
     }
 
     /** Texto provisional que el teclado seguirá cambiando. */

@@ -127,6 +127,10 @@ class EditorViewModel @Inject constructor(
         .map { it.autocorrect }
         .stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
+    val smartTyping: StateFlow<Boolean> = preferences.editing
+        .map { it.smartTyping }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
     // No es viewModelScope: el último guardado tiene que terminar aunque se salga del editor.
     private val saveScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 

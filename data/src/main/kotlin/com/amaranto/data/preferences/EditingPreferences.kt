@@ -12,6 +12,8 @@ enum class SpellLanguage(val label: String) {
  */
 data class EditingPreferences(
     val autocorrect: Boolean = true,
+    /** Comillas curvas, raya, puntos suspensivos, © ® y flechas al escribir. */
+    val smartTyping: Boolean = true,
     val offlineSpellCheck: Boolean = true,
     val language: SpellLanguage = SpellLanguage.SpanishMexico,
     /** Mostrar el porcentaje al cambiar el zoom de la hoja. */

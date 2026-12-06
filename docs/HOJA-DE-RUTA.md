@@ -51,7 +51,8 @@ Las fases van ordenadas por dependencia técnica. Cada versión cierra un bloque
 - [ ] Espaciado de caracteres y versalitas
 - [ ] Listas multinivel, fijar valor y formatos propios
 - [ ] Galería de estilos, conjuntos de estilos y temas
-- [ ] Autocorrección y comillas inteligentes
+- [x] Comillas inteligentes, raya, puntos suspensivos y símbolos al escribir (0.30)
+- [ ] Autocorrección de palabras
 - [ ] Mantener con siguiente y control de saltos en la interfaz
 
 ## Fase D · Página y documento (0.20)

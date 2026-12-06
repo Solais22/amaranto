@@ -37,6 +37,12 @@ fun EditingScreen(
                 )
                 GlassDivider()
                 ToggleRow(
+                    title = "Escritura inteligente (comillas curvas, raya, …)",
+                    checked = current.smartTyping,
+                    onCheckedChange = { value -> viewModel.update { it.copy(smartTyping = value) } },
+                )
+                GlassDivider()
+                ToggleRow(
                     title = "Corrector ortográfico sin conexión",
                     checked = current.offlineSpellCheck,
                     onCheckedChange = { value ->
