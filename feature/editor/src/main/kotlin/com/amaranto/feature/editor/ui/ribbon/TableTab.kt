@@ -51,6 +51,7 @@ private fun ShadePill(host: EditorHost, label: String, select: String, descripti
 private val DefaultLook = TableLook(TablePattern.GRID, 0xFF595959.toInt())
 
 /** El estilo de la tabla donde está el cursor, si lo tiene. */
+@Composable
 internal fun EditorHost.tableLook(): TableLook? = observe {
     val focus = state.selection.focus
     if (focus.cell == null) null else (state.document.block(focus.blockIndex) as? Table)?.look
