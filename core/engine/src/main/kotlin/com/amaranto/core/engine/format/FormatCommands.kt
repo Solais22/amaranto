@@ -166,6 +166,7 @@ internal fun formatCommands(): List<Command> = listOf(
     toggle("format.strikethrough", "Tachado", "Ctrl+Shift+X", { it.strikethrough == true }) {
         copy(strikethrough = it)
     },
+    toggle("format.allCaps", "Mayúsculas", null, { it.allCaps == true }) { copy(allCaps = it) },
     toggle("format.superscript", "Superíndice", "Ctrl+Shift+=",
         { it.verticalPosition == VerticalPosition.SUPERSCRIPT }) {
         copy(verticalPosition = if (it) VerticalPosition.SUPERSCRIPT else VerticalPosition.BASELINE)

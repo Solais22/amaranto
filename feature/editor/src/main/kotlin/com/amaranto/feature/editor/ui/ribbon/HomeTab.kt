@@ -11,6 +11,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.amaranto.core.designsystem.icons.AmarantoIcons
 import com.amaranto.core.engine.command.CommandArgs
+import com.amaranto.core.model.block.Border
+import com.amaranto.core.model.block.BorderStyle
 import com.amaranto.core.engine.input.EditorSession
 import com.amaranto.core.engine.paragraph.SpecialIndent
 import com.amaranto.core.engine.paragraph.tabStops
@@ -71,6 +73,7 @@ internal fun HomeTab(host: EditorHost) {
     ParagraphRow(host)
     StyleRow(host)
     LetterCaseSection(host)
+    ParagraphFrameSection(host)
     LineSpacingSection(host)
     SpacingSection(host)
     SpecialIndentSection(host)
@@ -88,6 +91,39 @@ internal fun HomeTab(host: EditorHost) {
     }
 }
 
+/** Sombreado y marco del párrafo donde está el cursor. */
+@Composable
+private fun ParagraphFrameSection(host: EditorHost) {
+    RibbonSection("Marco y fondo del párrafo") {
+        RibbonRow {
+            RibbonPill(
+                "Sombreado",
+                icon = AmarantoIcons.Palette,
+                onClick = { host.ui.ribbon.show(RibbonPage.PARAGRAPH_SHADING) },
+                description = "Color de fondo del párrafo; puedes crear un color propio",
+            )
+        }
+        RibbonRow {
+            FrameChoice(host, "Sin marco", null)
+            FrameChoice(host, "Marco fino", Border(BorderStyle.SINGLE, 4, null))
+            FrameChoice(host, "Marco grueso", Border(BorderStyle.SINGLE, 12, null))
+        }
+        RibbonRow {
+            FrameChoice(host, "Marco doble", Border(BorderStyle.DOUBLE, 6, null))
+            FrameChoice(host, "Marco de rayas", Border(BorderStyle.DASHED, 4, null))
+        }
+    }
+}
+
+@Composable
+private fun FrameChoice(host: EditorHost, label: String, border: Border?) {
+    RibbonPill(
+        label,
+        onClick = { host.run("para.border", CommandArgs.ParagraphBorder(border)) },
+        description = "Marco alrededor del párrafo: ${label.lowercase()}",
+    )
+}
+
 /** Mayúsculas, minúsculas o inicial de cada palabra; se activan al seleccionar texto. */
 @Composable
 private fun LetterCaseSection(host: EditorHost) {
@@ -95,6 +131,7 @@ private fun LetterCaseSection(host: EditorHost) {
     val revision = host.revision
     RibbonSection("Cambiar mayúsculas") {
         RibbonRow {
+            CommandButton(session, revision, "format.allCaps", AmarantoIcons.Uppercase, "Todo en mayúsculas sin cambiar las letras escritas")
             CommandButton(
                 session, revision, "format.uppercase", AmarantoIcons.Uppercase, "Cambiar a mayúsculas",
                 toggles = false,

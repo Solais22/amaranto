@@ -116,6 +116,29 @@ class FormatCommandsTest {
     }
 
     @Test
+    fun `mayusculas como formato y marco y fondo del parrafo`() {
+        val editor = editor("hola mundo")
+        editor.select(0, 0, 4)
+        editor.execute("format.allCaps")
+        assertEquals(ToggleState.ON, editor.toggle("format.allCaps"))
+        assertEquals("hola mundo", (editor.state.document.block(0) as Paragraph).text)
+        assertEquals(true, (editor.state.document.block(0) as Paragraph).runs.first().format.allCaps)
+
+        editor.execute("para.shading", CommandArgs.Color(0xFFFFF2CC.toInt()))
+        val border = com.amaranto.core.model.block.Border(com.amaranto.core.model.block.BorderStyle.DOUBLE, 6, null)
+        editor.execute("para.border", CommandArgs.ParagraphBorder(border))
+        val properties = (editor.state.document.block(0) as Paragraph).properties
+        assertEquals(0xFFFFF2CC.toInt(), properties.shading)
+        assertEquals(border, properties.border)
+
+        editor.execute("para.border", CommandArgs.ParagraphBorder(null))
+        editor.execute("para.shading", CommandArgs.Color(null))
+        val cleared = (editor.state.document.block(0) as Paragraph).properties
+        assertNull(cleared.border)
+        assertNull(cleared.shading)
+    }
+
+    @Test
     fun `borrar formato`() {
         val editor = editorOf(Paragraph(listOf(Run("ab", CharFormat(bold = true), styleId = "x"))))
         editor.select(0, 0, 2)

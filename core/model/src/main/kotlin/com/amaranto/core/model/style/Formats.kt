@@ -16,6 +16,8 @@ data class CharFormat(
     val fontSizeHalfPoints: Int? = null,
     val color: Int? = null,
     val highlight: Int? = null,
+    /** Todo el texto se ve en mayúsculas sin cambiar las letras escritas. */
+    val allCaps: Boolean? = null,
 ) {
     /** Combina dos formatos: los valores de este tienen prioridad sobre los de [base]. */
     fun over(base: CharFormat): CharFormat = CharFormat(
@@ -28,6 +30,7 @@ data class CharFormat(
         fontSizeHalfPoints = fontSizeHalfPoints ?: base.fontSizeHalfPoints,
         color = color ?: base.color,
         highlight = highlight ?: base.highlight,
+        allCaps = allCaps ?: base.allCaps,
     )
 }
 
@@ -75,6 +78,10 @@ data class ParagraphProperties(
     val outlineLevel: Int? = null,
     /** Tabuladores personalizados, ordenados por posición; vacío hereda los del estilo. */
     val tabStops: List<TabStop> = emptyList(),
+    /** Color de fondo del párrafo (ARGB); null no tiene. */
+    val shading: Int? = null,
+    /** Marco alrededor del párrafo; null no tiene. */
+    val border: com.amaranto.core.model.block.Border? = null,
 ) {
     fun over(base: ParagraphProperties): ParagraphProperties = ParagraphProperties(
         alignment = alignment ?: base.alignment,
@@ -87,5 +94,7 @@ data class ParagraphProperties(
         numbering = numbering ?: base.numbering,
         outlineLevel = outlineLevel ?: base.outlineLevel,
         tabStops = tabStops.ifEmpty { base.tabStops },
+        shading = shading ?: base.shading,
+        border = border ?: base.border,
     )
 }

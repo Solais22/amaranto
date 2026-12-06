@@ -48,6 +48,9 @@ class TextFragment(
     val paragraphTop: Float,
     override val bounds: LayoutRect,
     val role: TextRole = TextRole.BODY,
+    /** Fondo del párrafo (ARGB) y marco; los lleva cada trozo del párrafo en su página. */
+    val shading: Int? = null,
+    val border: com.amaranto.core.model.block.Border? = null,
 ) : Fragment {
     val length: Int = text.codePointLength
 

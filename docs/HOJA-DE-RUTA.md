@@ -46,7 +46,8 @@ Las fases van ordenadas por dependencia técnica. Cada versión cierra un bloque
 - [ ] Más formas y degradados
 
 ## Fase C · Texto y párrafo completos (0.26)
-- [ ] Bordes y sombreado de párrafo
+- [x] Bordes y sombreado de párrafo, mayúsculas como formato (0.29)
+- [ ] Versalitas y espaciado de caracteres
 - [ ] Espaciado de caracteres y versalitas
 - [ ] Listas multinivel, fijar valor y formatos propios
 - [ ] Galería de estilos, conjuntos de estilos y temas

@@ -29,6 +29,7 @@ enum class RibbonPage(val title: String) {
     TEXT_COLOR("Color de letra"),
     HIGHLIGHT("Resaltado"),
     CELL_SHADING("Color de relleno"),
+    PARAGRAPH_SHADING("Sombreado del párrafo"),
     BORDER_COLOR("Color de borde"),
     SHAPE_STROKE("Contorno de la forma"),
     SHAPE_FILL("Relleno de la forma"),

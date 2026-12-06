@@ -17,6 +17,8 @@ internal data class ParagraphPlan(
     val spaceBefore: Float,
     val spaceAfter: Float,
     val label: LabelPlan? = null,
+    val shading: Int? = null,
+    val border: com.amaranto.core.model.block.Border? = null,
 )
 
 internal data class LabelPlan(val request: ParagraphRequest, val left: Float)
@@ -56,7 +58,9 @@ internal object RequestBuilder {
         if (run.annotations.link != null) style = style.copy(underline = true, color = LinkColor)
         if (run.annotations.deletion != null) style = style.copy(strikethrough = true, color = DeletionColor)
         val text = if (run.field == FieldType.PAGE_NUMBER && pageNumber != null) pageNumber.toString() else run.text
-        return StyledRun(text, style)
+        val caps = document.styles.resolveCharFormat(run.format, run.styleId, paragraph.styleId).allCaps == true
+        // Letra por letra para que cada posición del texto siga siendo la misma.
+        return StyledRun(if (caps) String(CharArray(text.length) { text[it].uppercaseChar() }) else text, style)
     }
 
     fun plan(
@@ -138,6 +142,8 @@ internal object RequestBuilder {
             spaceBefore = LayoutUnits.fromTwips(properties.spaceBefore ?: 0),
             spaceAfter = LayoutUnits.fromTwips(properties.spaceAfter ?: 0),
             label = labelPlan,
+            shading = properties.shading,
+            border = properties.border,
         )
     }
 }

@@ -148,6 +148,14 @@ private val tabStopCommands: List<Command> = listOf(
 )
 
 internal fun paragraphCommands(): List<Command> = tabStopCommands + listOf(
+    command("para.shading", "Sombreado del párrafo") { state, args ->
+        val color = args.expect<CommandArgs.Color>().argb
+        state.updateParagraphs { it.copy(properties = it.properties.copy(shading = color)) }
+    },
+    command("para.border", "Borde del párrafo") { state, args ->
+        val border = args.expect<CommandArgs.ParagraphBorder>().border
+        state.updateParagraphs { it.copy(properties = it.properties.copy(border = border)) }
+    },
     alignment("para.alignLeft", "Alinear a la izquierda", "Ctrl+L", Alignment.START),
     alignment("para.alignCenter", "Centrar", "Ctrl+E", Alignment.CENTER),
     alignment("para.alignRight", "Alinear a la derecha", "Ctrl+R", Alignment.END),

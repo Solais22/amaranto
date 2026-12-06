@@ -162,6 +162,19 @@ class RoundTripTest {
     }
 
     @Test
+    fun marcoFondoYMayusculasDeParrafo() {
+        val border = com.amaranto.core.model.block.Border(com.amaranto.core.model.block.BorderStyle.DOUBLE, 6, 0xFFC00000.toInt())
+        val paragraph = Paragraph(
+            listOf(Run("Aviso", com.amaranto.core.model.style.CharFormat(allCaps = true))),
+            properties = com.amaranto.core.model.style.ParagraphProperties(shading = 0xFFFFF2CC.toInt(), border = border),
+        )
+        val back = roundTrip(Document(sections = listOf(Section(blocks = listOf(paragraph))))).document.block(0) as Paragraph
+        assertEquals(border, back.properties.border)
+        assertEquals(0xFFFFF2CC.toInt(), back.properties.shading)
+        assertEquals(true, back.runs.first().format.allCaps)
+    }
+
+    @Test
     fun tablaConTextoAlrededor() {
         val table = Table(
             listOf(3000),

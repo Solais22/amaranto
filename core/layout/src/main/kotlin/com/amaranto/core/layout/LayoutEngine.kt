@@ -226,6 +226,8 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
                     x = x,
                     paragraphTop = page.y - top,
                     bounds = LayoutRect(x, page.y, x + plan.request.width, page.y + lines[last].bottom - top),
+                    shading = plan.shading,
+                    border = plan.border,
                 ),
             )
             page.hasContent = true
@@ -400,6 +402,8 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
                                 x = x,
                                 paragraphTop = y,
                                 bounds = LayoutRect(x, y, x + plan.request.width, y + result.height),
+                                shading = plan.shading,
+                                border = plan.border,
                             ),
                         )
                     }

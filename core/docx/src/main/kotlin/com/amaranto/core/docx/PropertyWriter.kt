@@ -32,6 +32,7 @@ internal fun XmlWriter.charElements(format: CharFormat, characterStyle: String? 
     format.fontFamily?.let { element("w:rFonts", "w:ascii" to it, "w:hAnsi" to it, "w:cs" to it) }
     toggle("w:b", format.bold)
     toggle("w:i", format.italic)
+    toggle("w:caps", format.allCaps)
     toggle("w:strike", format.strikethrough)
     format.color?.let { element("w:color", "w:val" to Ooxml.hex(it)) }
     format.fontSizeHalfPoints?.let {
@@ -77,6 +78,20 @@ internal fun XmlWriter.paragraphElements(properties: ParagraphProperties) {
             element("w:numId", "w:val" to it.numId)
         }
     }
+    properties.border?.takeIf { it.style != com.amaranto.core.model.block.BorderStyle.NONE }?.let { border ->
+        element("w:pBdr") {
+            for (side in listOf("w:top", "w:left", "w:bottom", "w:right")) {
+                element(
+                    side,
+                    "w:val" to Ooxml.BorderStyles.getValue(border.style),
+                    "w:sz" to border.widthEighthPoints,
+                    "w:space" to 4,
+                    "w:color" to (border.color?.let(Ooxml::hex) ?: "auto"),
+                )
+            }
+        }
+    }
+    properties.shading?.let { shading(it) }
     if (properties.tabStops.isNotEmpty()) {
         element("w:tabs") {
             for (stop in properties.tabStops) {

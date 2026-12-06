@@ -68,7 +68,7 @@ object DocumentCodec {
 
     /** "AMRD". */
     private const val Magic = 0x414D5244
-    private const val Version = 10
+    private const val Version = 11
 
     /** Versión del archivo que se está leyendo; cada lectura corre en un solo hilo. */
     private val reading = ThreadLocal.withInitial { Version }
@@ -425,6 +425,7 @@ object DocumentCodec {
         int(value.fontSizeHalfPoints)
         int(value.color)
         int(value.highlight)
+        flag(value.allCaps)
     }
 
     private fun DataInputStream.charFormat(): CharFormat = CharFormat(
@@ -437,6 +438,7 @@ object DocumentCodec {
         fontSizeHalfPoints = intOrNull(),
         color = intOrNull(),
         highlight = intOrNull(),
+        allCaps = if (reading.get() >= 11) flagOrNull() else null,
     )
 
     private fun DataOutputStream.paragraphProperties(value: ParagraphProperties) {
@@ -457,6 +459,8 @@ object DocumentCodec {
             enum(it.align)
             enum(it.leader)
         }
+        int(value.shading)
+        optional(value.border) { border(it) }
     }
 
     private fun DataInputStream.paragraphProperties(): ParagraphProperties = ParagraphProperties(
@@ -470,6 +474,8 @@ object DocumentCodec {
         numbering = optional { NumberingRef(readInt(), readInt()) },
         outlineLevel = intOrNull(),
         tabStops = if (reading.get() >= 5) list { TabStop(readInt(), enum<TabAlign>(), enum<TabLeader>()) } else emptyList(),
+        shading = if (reading.get() >= 11) intOrNull() else null,
+        border = if (reading.get() >= 11) optional { border() } else null,
     )
 
     private fun DataOutputStream.styleSheet(value: StyleSheet) {

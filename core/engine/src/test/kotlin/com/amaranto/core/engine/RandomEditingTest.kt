@@ -55,7 +55,7 @@ class RandomEditingTest {
             CommandArgs.Find(listOf("a", "ho", " ").random(random), listOf("", "aa", "b").random(random))
         "format.fontFamily", "image.altText", "layout.header", "layout.footer" -> CommandArgs.Text("x")
         "format.fontSize" -> CommandArgs.Number(random.nextInt(10, 60))
-        "format.color", "format.highlight", "table.shading" -> CommandArgs.Color(random.nextInt(3))
+        "format.color", "format.highlight", "table.shading", "para.shading" -> CommandArgs.Color(random.nextInt(3))
         "para.lineSpacing" -> CommandArgs.Number(random.nextInt(120, 480))
         "para.spaceBefore", "para.spaceAfter", "para.indentStart", "para.indentEnd", "para.firstLineIndent" ->
             CommandArgs.Number(random.nextInt(0, 500))
@@ -72,6 +72,7 @@ class RandomEditingTest {
             )
         }
         "table.verticalAlign" -> CommandArgs.CellAlign(VerticalAlign.entries.random(random))
+        "para.border" -> CommandArgs.ParagraphBorder(if (random.nextBoolean()) null else com.amaranto.core.model.block.Border())
         "table.cellAlign" -> CommandArgs.CellTextAlign(com.amaranto.core.model.style.Alignment.entries.random(random))
         "table.rowHeightBy", "table.columnWidthBy" -> CommandArgs.Number(random.nextInt(-300, 300))
         "table.alignment" -> CommandArgs.TableAlign(TableAlignment.entries.random(random))

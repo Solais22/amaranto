@@ -257,8 +257,24 @@ private fun DrawScope.drawPage(page: PageLayout, scale: Float, accent: Color, im
     }
 }
 
+/** Fondo y marco de un párrafo; el marco se abre arriba o abajo si el párrafo sigue en otra página. */
+private fun DrawScope.drawParagraphBox(fragment: TextFragment) {
+    val pad = LayoutUnits.PerPoint * 2f
+    val left = fragment.bounds.left - pad
+    val right = fragment.bounds.right + pad
+    val top = fragment.bounds.top - (if (fragment.isStart) pad else 0f)
+    val bottom = fragment.bounds.bottom + (if (fragment.isEnd) pad else 0f)
+    fragment.shading?.let { drawRect(Color(it), Offset(left, top), Size(right - left, bottom - top)) }
+    val border = fragment.border ?: return
+    if (fragment.isStart) drawBorder(border, Offset(left, top), Offset(right, top))
+    if (fragment.isEnd) drawBorder(border, Offset(left, bottom), Offset(right, bottom))
+    drawBorder(border, Offset(left, top), Offset(left, bottom))
+    drawBorder(border, Offset(right, top), Offset(right, bottom))
+}
+
 private fun DrawScope.drawText(fragment: TextFragment) {
     val measured = fragment.measured as? AndroidMeasuredParagraph ?: return
+    drawParagraphBox(fragment)
     drawIntoCanvas { canvas ->
         val native = canvas.nativeCanvas
         native.save()

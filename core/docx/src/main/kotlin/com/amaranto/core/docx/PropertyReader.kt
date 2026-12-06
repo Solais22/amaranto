@@ -1,5 +1,7 @@
 package com.amaranto.core.docx
 
+import com.amaranto.core.model.block.Border
+import com.amaranto.core.model.block.BorderStyle
 import com.amaranto.core.model.style.CharFormat
 import com.amaranto.core.model.style.NumberingRef
 import com.amaranto.core.model.style.ParagraphProperties
@@ -44,6 +46,7 @@ internal class PropertyReader(private val theme: ThemeFonts, private val losses:
             fontSizeHalfPoints = properties.value("w:sz")?.toIntOrNull()?.takeIf { it in 1..3276 },
             color = Ooxml.color(properties.value("w:color")),
             highlight = highlight,
+            allCaps = Ooxml.toggle(properties.child("w:caps")),
         )
     }
 
@@ -60,11 +63,8 @@ internal class PropertyReader(private val theme: ThemeFonts, private val losses:
 
     fun paragraphProperties(properties: XmlNode?): ParagraphProperties {
         if (properties == null) return ParagraphProperties()
-        if (properties.child("w:pBdr") != null ||
-            Ooxml.color(properties.child("w:shd")?.get("w:fill")) != null
-        ) {
-            losses.add(Loss.FORMATTING)
-        }
+        val frame = paragraphBorder(properties.child("w:pBdr"))
+        val shading = Ooxml.color(properties.child("w:shd")?.get("w:fill"))
         val indent = properties.child("w:ind")
         val hanging = Ooxml.twips(indent?.get("w:hanging"))
         val spacing = properties.child("w:spacing")
@@ -85,7 +85,28 @@ internal class PropertyReader(private val theme: ThemeFonts, private val losses:
             numbering = numbering(properties.child("w:numPr")),
             outlineLevel = properties.value("w:outlineLvl")?.toIntOrNull()?.takeIf { it in 0..8 },
             tabStops = tabStops(properties.child("w:tabs")),
+            shading = shading,
+            border = frame,
         )
+    }
+
+    /** El marco de un párrafo: Amaranto usa un solo borde para los cuatro lados, así que otros distintos se avisan como pérdida. */
+    private fun paragraphBorder(node: XmlNode?): Border? {
+        if (node == null) return null
+        val sides = listOf("w:top", "w:left", "w:bottom", "w:right").mapNotNull { node.child(it) }
+        val first = sides.firstOrNull() ?: return null
+        val style = Ooxml.borderStyle(first["w:val"])
+        if (style == BorderStyle.NONE) return null
+        val border = Border(
+            style = style,
+            widthEighthPoints = first["w:sz"]?.toIntOrNull()?.coerceIn(1, 96) ?: 4,
+            color = Ooxml.color(first["w:color"]),
+        )
+        val same = sides.size == 4 && sides.all {
+            Ooxml.borderStyle(it["w:val"]) == style && it["w:sz"] == first["w:sz"] && it["w:color"] == first["w:color"]
+        }
+        if (!same) losses.add(Loss.FORMATTING)
+        return border
     }
 
     /** Tabuladores izquierdo, centrado y derecho; los decimales y de barra se leen como izquierdos. */
@@ -121,6 +142,6 @@ internal class PropertyReader(private val theme: ThemeFonts, private val losses:
         /** 22 pulgadas, la medida más grande que admite Word. */
         const val MaxTwips = 31_680
 
-        val Unsupported = listOf("w:caps", "w:smallCaps", "w:vanish")
+        val Unsupported = listOf("w:smallCaps", "w:vanish")
     }
 }

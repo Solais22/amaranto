@@ -54,6 +54,8 @@ sealed interface CommandArgs {
     /** Una forma ya redibujada: la imagen nueva y cómo se dibujó. */
     data class ShapeChange(val mediaId: String, val spec: com.amaranto.core.model.block.ShapeSpec) : CommandArgs
     data class Borders(val borders: CellBorders) : CommandArgs
+    /** Marco de párrafo; null lo quita. */
+    data class ParagraphBorder(val border: Border?) : CommandArgs
     data class BorderChoice(val preset: BorderPreset, val border: Border = Border()) : CommandArgs
     data class StyleChoice(val style: TableStyle) : CommandArgs
 

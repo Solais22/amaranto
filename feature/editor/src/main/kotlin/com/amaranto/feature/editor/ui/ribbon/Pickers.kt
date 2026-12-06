@@ -117,6 +117,14 @@ internal fun CellShadingPage(host: EditorHost, onDone: () -> Unit) {
 }
 
 @Composable
+internal fun ParagraphShadingPage(host: EditorHost, onDone: () -> Unit) {
+    ColorGrid(Palettes.highlight + Palettes.page, current = null, noneValue = "none", automatic = "Sin color", host.ui.customColors, "Color del párrafo") {
+        host.run("para.shading", CommandArgs.Color(it))
+        onDone()
+    }
+}
+
+@Composable
 internal fun BorderColorPage(host: EditorHost, onDone: () -> Unit) {
     ColorGrid(Palettes.highlight + Palettes.page, current = null, noneValue = "none", automatic = "Automático", host.ui.customColors, "Color de borde") {
         host.ui.ribbon.borderColor = it

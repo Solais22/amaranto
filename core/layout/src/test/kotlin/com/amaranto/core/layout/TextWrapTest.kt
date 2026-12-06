@@ -158,6 +158,30 @@ class ShapeStretchTest {
         assertEquals(2000, result.width)
     }
 
+    @Test
+    fun `el fondo y el marco del parrafo llegan al fragmento`() {
+        val border = com.amaranto.core.model.block.Border()
+        val properties = com.amaranto.core.model.style.ParagraphProperties(shading = 0xFFAABBCC.toInt(), border = border)
+        val layout = layoutOf(documentOf(p("hola", properties), p("sin marco")))
+        val texts = layout.pages[0].fragments.filterIsInstance<TextFragment>().filter { it.role == TextRole.BODY }
+        assertEquals(0xFFAABBCC.toInt(), texts[0].shading)
+        assertEquals(border, texts[0].border)
+        assertEquals(null, texts[1].shading)
+        assertEquals(null, texts[1].border)
+    }
+
+    @Test
+    fun `todo en mayusculas dibuja letras grandes sin cambiar las posiciones`() {
+        val paragraph = com.amaranto.core.model.block.Paragraph(
+            listOf(com.amaranto.core.model.block.Run("straße ok", com.amaranto.core.model.style.CharFormat(allCaps = true))),
+        )
+        val layout = layoutOf(documentOf(paragraph))
+        val fragment = layout.pages[0].fragments.filterIsInstance<TextFragment>().first { it.role == TextRole.BODY }
+        // El texto del documento no cambia y la medida cubre las mismas posiciones.
+        assertEquals("straße ok", fragment.text)
+        assertEquals(fragment.text.length, fragment.measured.lines.last().end)
+    }
+
     private fun floatingTable(alignment: TableAlignment, wrap: Boolean = true) =
         Table(listOf(500), listOf(TableRow(listOf(TableCell()))), alignment = alignment, wrapAround = wrap)
 
