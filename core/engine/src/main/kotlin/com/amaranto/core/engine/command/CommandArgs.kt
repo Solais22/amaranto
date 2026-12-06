@@ -56,6 +56,9 @@ sealed interface CommandArgs {
     data class Borders(val borders: CellBorders) : CommandArgs
     data class BorderChoice(val preset: BorderPreset, val border: Border = Border()) : CommandArgs
     data class StyleChoice(val style: TableStyle) : CommandArgs
+
+    /** Estilo de la galería de tablas, con sus opciones. */
+    data class LookChoice(val look: com.amaranto.core.model.block.TableLook) : CommandArgs
     data class CellAlign(val align: VerticalAlign) : CommandArgs
     data class ImageAlign(val alignment: Alignment) : CommandArgs
 

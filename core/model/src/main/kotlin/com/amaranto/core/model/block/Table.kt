@@ -70,11 +70,31 @@ data class TableRow(val cells: List<TableCell>, val isHeader: Boolean = false, v
     }
 }
 
+/** Cómo se dibujan las líneas de un estilo de tabla. */
+enum class TablePattern { GRID, LIST, PLAIN }
+
+/**
+ * Estilo de una tabla (como los de Word): [pattern] decide las líneas, [accent] el color de
+ * líneas y rellenos, y las opciones cuáles filas y columnas se destacan. Se guarda con la
+ * tabla para poder cambiar una opción sin perder el estilo.
+ */
+data class TableLook(
+    val pattern: TablePattern,
+    val accent: Int,
+    val header: Boolean = true,
+    val total: Boolean = false,
+    val firstColumn: Boolean = false,
+    val lastColumn: Boolean = false,
+    val bandedRows: Boolean = true,
+    val bandedColumns: Boolean = false,
+)
+
 /** Tabla con cuadrícula de columnas. El constructor garantiza que las combinaciones son coherentes. */
 data class Table(
     val columnWidths: List<Int>,
     val rows: List<TableRow>,
     val alignment: TableAlignment = TableAlignment.START,
+    val look: TableLook? = null,
 ) : Block {
     val columnCount: Int get() = columnWidths.size
 

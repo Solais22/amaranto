@@ -6,6 +6,8 @@ import com.amaranto.core.model.block.CellBorders
 import com.amaranto.core.model.block.Paragraph
 import com.amaranto.core.model.block.Table
 import com.amaranto.core.model.block.TableCell
+import com.amaranto.core.model.block.TableLook
+import com.amaranto.core.model.block.TablePattern
 import com.amaranto.core.model.block.TableRow
 import com.amaranto.core.model.block.VerticalAlign
 import com.amaranto.core.model.block.VerticalMerge
@@ -61,7 +63,9 @@ fun Table.withBorders(region: CellRegion, preset: BorderPreset, border: Border):
 }
 
 /** Reescribe bordes, sombreado y fila de encabezado según [style]. El contenido no cambia. */
-fun Table.styled(style: TableStyle): Table {
+fun Table.styled(style: TableStyle): Table = styledPlain(style).copy(look = null)
+
+private fun Table.styledPlain(style: TableStyle): Table {
     val grid = CellBorders.all(Thin)
     val lines = CellBorders(top = Thin, bottom = Thin, start = NoBorder, end = NoBorder)
     return copy(rows = rows.mapIndexed { r, row ->
@@ -129,4 +133,58 @@ fun Table.splitBefore(row: Int): Pair<Table, Table>? {
     if (row !in 1..rows.lastIndex) return null
     if (rows[row].cells.any { it.verticalMerge == VerticalMerge.CONTINUE }) return null
     return rebuilt(columnWidths, rows.subList(0, row)) to rebuilt(columnWidths, rows.subList(row, rows.size))
+}
+
+/** Mezcla [color] con blanco: [amount] es cuánto color queda (de 0 a 1). */
+private fun tint(color: Int, amount: Float): Int {
+    fun channel(shift: Int): Int {
+        val value = (color shr shift) and 0xFF
+        return (255 + (value - 255) * amount).toInt().coerceIn(0, 255)
+    }
+    return (0xFF shl 24) or (channel(16) shl 16) or (channel(8) shl 8) or channel(0)
+}
+
+private const val HeaderTint = 0.45f
+private const val TotalTint = 0.30f
+private const val EdgeColumnTint = 0.30f
+private const val BandTint = 0.14f
+
+/**
+ * Aplica [look] a toda la tabla: reescribe líneas y rellenos de cada celda según el patrón y
+ * las opciones. Lo pintado a mano antes se pierde, como al cambiar de estilo en Word.
+ */
+fun Table.withLook(look: TableLook): Table {
+    val lineColor = look.accent
+    val line = Border(BorderStyle.SINGLE, 4, lineColor)
+    val borders = when (look.pattern) {
+        TablePattern.GRID -> CellBorders.all(line)
+        TablePattern.LIST -> CellBorders(top = line, bottom = line, start = NoBorder, end = NoBorder)
+        TablePattern.PLAIN -> CellBorders.all(NoBorder)
+    }
+    val last = rows.lastIndex
+    val firstData = if (look.header) 1 else 0
+    return copy(
+        look = look,
+        rows = rows.mapIndexed { r, row ->
+            val header = look.header && r == 0
+            val total = look.total && r == last && last > 0 && !header
+            row.copy(
+                isHeader = if (r == 0) header else row.isHeader,
+                cells = row.cells.mapIndexed { c, cell ->
+                    val start = row.gridStart(c)
+                    val edgeFirst = look.firstColumn && start == 0
+                    val edgeLast = look.lastColumn && start + cell.gridSpan == columnCount
+                    val shade = when {
+                        header -> tint(look.accent, HeaderTint)
+                        total -> tint(look.accent, TotalTint)
+                        edgeFirst || edgeLast -> tint(look.accent, EdgeColumnTint)
+                        look.bandedRows && (r - firstData) % 2 == 0 -> tint(look.accent, BandTint)
+                        look.bandedColumns && start % 2 == 0 -> tint(look.accent, BandTint)
+                        else -> null
+                    }
+                    cell.copy(shading = shade, borders = borders)
+                },
+            )
+        },
+    )
 }

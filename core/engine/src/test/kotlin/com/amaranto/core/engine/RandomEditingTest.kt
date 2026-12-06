@@ -73,6 +73,18 @@ class RandomEditingTest {
         }
         "table.verticalAlign" -> CommandArgs.CellAlign(VerticalAlign.entries.random(random))
         "table.alignment" -> CommandArgs.TableAlign(TableAlignment.entries.random(random))
+        "table.look" -> CommandArgs.LookChoice(
+            com.amaranto.core.model.block.TableLook(
+                com.amaranto.core.model.block.TablePattern.entries.random(random),
+                0xFF4472C4.toInt(),
+                header = random.nextBoolean(),
+                total = random.nextBoolean(),
+                firstColumn = random.nextBoolean(),
+                lastColumn = random.nextBoolean(),
+                bandedRows = random.nextBoolean(),
+                bandedColumns = random.nextBoolean(),
+            ),
+        )
         "table.style" -> CommandArgs.StyleChoice(TableStyle.entries.random(random))
         "table.borderPreset" -> CommandArgs.BorderChoice(BorderPreset.entries.random(random))
         "insert.image" -> CommandArgs.Picture(Image("m", 500, 500))

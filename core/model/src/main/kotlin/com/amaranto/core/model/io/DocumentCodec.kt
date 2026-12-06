@@ -16,6 +16,8 @@ import com.amaranto.core.model.block.Run
 import com.amaranto.core.model.block.Table
 import com.amaranto.core.model.block.TableAlignment
 import com.amaranto.core.model.block.TableCell
+import com.amaranto.core.model.block.TableLook
+import com.amaranto.core.model.block.TablePattern
 import com.amaranto.core.model.block.TableRow
 import com.amaranto.core.model.block.TextWrap
 import com.amaranto.core.model.block.VerticalAlign
@@ -66,7 +68,7 @@ object DocumentCodec {
 
     /** "AMRD". */
     private const val Magic = 0x414D5244
-    private const val Version = 7
+    private const val Version = 8
 
     /** Versión del archivo que se está leyendo; cada lectura corre en un solo hilo. */
     private val reading = ThreadLocal.withInitial { Version }
@@ -294,12 +296,38 @@ object DocumentCodec {
             writeInt(row.minHeight)
         }
         enum(value.alignment)
+        optional(value.look) { look ->
+            enum(look.pattern)
+            writeInt(look.accent)
+            writeBoolean(look.header)
+            writeBoolean(look.total)
+            writeBoolean(look.firstColumn)
+            writeBoolean(look.lastColumn)
+            writeBoolean(look.bandedRows)
+            writeBoolean(look.bandedColumns)
+        }
     }
 
     private fun DataInputStream.table(): Table = Table(
         columnWidths = list { readInt() },
         rows = list { TableRow(cells = list { cell() }, isHeader = readBoolean(), minHeight = readInt()) },
         alignment = if (reading.get() >= 2) enum<TableAlignment>() else TableAlignment.START,
+        look = if (reading.get() >= 8) {
+            optional {
+                TableLook(
+                    pattern = enum<TablePattern>(),
+                    accent = readInt(),
+                    header = readBoolean(),
+                    total = readBoolean(),
+                    firstColumn = readBoolean(),
+                    lastColumn = readBoolean(),
+                    bandedRows = readBoolean(),
+                    bandedColumns = readBoolean(),
+                )
+            }
+        } else {
+            null
+        },
     )
 
     private fun DataOutputStream.cell(value: TableCell) {

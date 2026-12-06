@@ -19,6 +19,7 @@ import com.amaranto.core.model.edit.sortedByColumn
 import com.amaranto.core.model.edit.splitBefore
 import com.amaranto.core.model.edit.styled
 import com.amaranto.core.model.edit.withBorders
+import com.amaranto.core.model.edit.withLook
 import com.amaranto.core.model.edit.withVerticalAlign
 import com.amaranto.core.model.edit.deleteColumn
 import com.amaranto.core.model.edit.deleteRow
@@ -339,6 +340,9 @@ internal fun tableCommands(): List<Command> = textBoxCommands() + listOf(
     },
     tableCommand("table.style", "Estilo de tabla") { state, context, args ->
         state.reshaped(context, context.table.styled(args.expect<CommandArgs.StyleChoice>().style))
+    },
+    tableCommand("table.look", "Estilo de tabla") { state, context, args ->
+        state.reshaped(context, context.table.withLook(args.expect<CommandArgs.LookChoice>().look))
     },
     tableCommand("table.verticalAlign", "Alineación vertical de celda") { state, context, args ->
         state.reshaped(context, context.table.withVerticalAlign(context.region, args.expect<CommandArgs.CellAlign>().align))

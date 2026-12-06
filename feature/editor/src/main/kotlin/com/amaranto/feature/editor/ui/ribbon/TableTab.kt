@@ -2,6 +2,10 @@ package com.amaranto.feature.editor.ui.ribbon
 
 import androidx.compose.runtime.Composable
 import com.amaranto.core.designsystem.icons.AmarantoIcons
+import com.amaranto.core.engine.command.CommandArgs
+import com.amaranto.core.model.block.Table
+import com.amaranto.core.model.block.TableLook
+import com.amaranto.core.model.block.TablePattern
 import com.amaranto.feature.editor.ui.EditorHost
 
 /**
@@ -12,6 +16,7 @@ import com.amaranto.feature.editor.ui.EditorHost
 @Composable
 internal fun TableTab(host: EditorHost) {
     ColorSection(host)
+    StyleSection(host)
     TableToolsSection(host)
 }
 
@@ -39,5 +44,63 @@ private fun ShadePill(host: EditorHost, label: String, select: String, descripti
             host.ui.ribbon.show(RibbonPage.CELL_SHADING)
         },
         description = "$description; en la paleta puedes crear un color propio",
+    )
+}
+
+/** El estilo por defecto de la galería cuando la tabla aún no tiene ninguno: cuadrícula gris. */
+private val DefaultLook = TableLook(TablePattern.GRID, 0xFF595959.toInt())
+
+/** El estilo de la tabla donde está el cursor, si lo tiene. */
+internal fun EditorHost.tableLook(): TableLook? = observe {
+    val focus = state.selection.focus
+    if (focus.cell == null) null else (state.document.block(focus.blockIndex) as? Table)?.look
+}
+
+/** Galería de estilos y las opciones que destacan filas y columnas. */
+@Composable
+private fun StyleSection(host: EditorHost) {
+    val look = host.tableLook()
+    val current = look ?: DefaultLook
+    RibbonSection("Estilo de la tabla") {
+        RibbonRow {
+            RibbonPill(
+                "Estilos de tabla",
+                icon = AmarantoIcons.TableLook,
+                onClick = { host.ui.ribbon.show(RibbonPage.TABLE_STYLES) },
+                description = "Elegir un estilo con colores para toda la tabla",
+            )
+        }
+        RibbonRow {
+            OptionPill(host, "Encabezado", current.header, look != null, "Destacar la fila de encabezado") { it.copy(header = !it.header) }
+            OptionPill(host, "Totales", current.total, look != null, "Destacar la última fila como fila de totales") { it.copy(total = !it.total) }
+            OptionPill(host, "Primera columna", current.firstColumn, look != null, "Destacar la primera columna") { it.copy(firstColumn = !it.firstColumn) }
+        }
+        RibbonRow {
+            OptionPill(host, "Última columna", current.lastColumn, look != null, "Destacar la última columna") { it.copy(lastColumn = !it.lastColumn) }
+            OptionPill(host, "Filas alternas", current.bandedRows, look != null, "Sombrear una de cada dos filas") { it.copy(bandedRows = !it.bandedRows) }
+            OptionPill(host, "Columnas alternas", current.bandedColumns, look != null, "Sombrear una de cada dos columnas") { it.copy(bandedColumns = !it.bandedColumns) }
+        }
+    }
+}
+
+@Composable
+private fun OptionPill(
+    host: EditorHost,
+    label: String,
+    on: Boolean,
+    hasLook: Boolean,
+    description: String,
+    change: (TableLook) -> TableLook,
+) {
+    RibbonPill(
+        label,
+        icon = AmarantoIcons.TableLook,
+        // Sin estilo elegido, la opción aparece apagada y, al tocarla, aplica el estilo por defecto con ella.
+        selected = hasLook && on,
+        onClick = {
+            val base = host.tableLook() ?: DefaultLook.copy(header = false, bandedRows = false)
+            host.run("table.look", CommandArgs.LookChoice(change(base)))
+        },
+        description = description,
     )
 }

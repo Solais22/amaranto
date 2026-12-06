@@ -233,6 +233,7 @@ private fun PageContent(host: EditorHost, page: RibbonPage) {
         RibbonPage.BORDER_COLOR -> BorderColorPage(host, done)
         RibbonPage.SHAPE_STROKE -> ShapeStrokePage(host, done)
         RibbonPage.SHAPE_FILL -> ShapeFillPage(host, done)
+        RibbonPage.TABLE_STYLES -> TableStylesPage(host)
         RibbonPage.SYMBOLS -> SymbolGrid(host)
         RibbonPage.DATE -> DatePage(host, done)
     }

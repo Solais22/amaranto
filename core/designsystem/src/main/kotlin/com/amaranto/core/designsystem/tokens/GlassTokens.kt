@@ -191,6 +191,9 @@ object GlassTokens {
         val ColorPreview = 72.dp
         /** Diámetro de la rueda de color del editor. */
         val ColorWheel = 220.dp
+        /** Muestra de un estilo de tabla en la galería. */
+        val LookThumbWidth = 64.dp
+        val LookThumbHeight = 48.dp
         /** Diámetro del marcador sobre la rueda. */
         val WheelMarker = 20.dp
         /** Lado de cada cuadrito del fondo de ajedrez que deja ver la transparencia. */
