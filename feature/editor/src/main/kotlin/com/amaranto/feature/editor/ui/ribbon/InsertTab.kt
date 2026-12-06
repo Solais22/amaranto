@@ -30,6 +30,7 @@ import com.amaranto.core.model.block.Border
 import com.amaranto.core.model.block.BorderStyle
 import com.amaranto.core.model.block.ImageTone
 import com.amaranto.core.model.block.TextWrap
+import com.amaranto.core.model.block.Table
 import com.amaranto.core.model.block.TableAlignment
 import com.amaranto.core.model.style.Alignment
 import com.amaranto.core.model.block.VerticalAlign
