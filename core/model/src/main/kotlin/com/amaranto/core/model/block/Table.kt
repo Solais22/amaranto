@@ -95,6 +95,8 @@ data class Table(
     val rows: List<TableRow>,
     val alignment: TableAlignment = TableAlignment.START,
     val look: TableLook? = null,
+    /** El texto rodea la tabla: queda a un lado y el texto sigue a su lado (solo con alineación izquierda o derecha). */
+    val wrapAround: Boolean = false,
 ) : Block {
     val columnCount: Int get() = columnWidths.size
 

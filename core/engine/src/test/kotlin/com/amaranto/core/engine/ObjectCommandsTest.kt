@@ -361,6 +361,21 @@ class ObjectCommandsTest {
     }
 
     @Test
+    fun `texto alrededor de la tabla se activa y se desactiva`() {
+        val editor = tableEditor(2, 2)
+        editor.select(inCell(0, 0, 0), inCell(0, 0, 0))
+        editor.execute("table.alignment", CommandArgs.TableAlign(TableAlignment.CENTER))
+        editor.execute("table.wrapAround")
+        assertTrue(editor.table().wrapAround)
+        // Una tabla centrada no flota: pasa a la izquierda al activar el texto alrededor.
+        assertEquals(TableAlignment.START, editor.table().alignment)
+        editor.execute("table.alignment", CommandArgs.TableAlign(TableAlignment.END))
+        assertEquals(TableAlignment.END, editor.table().alignment)
+        editor.execute("table.wrapAround")
+        assertEquals(false, editor.table().wrapAround)
+    }
+
+    @Test
     fun `alineacion vertical y posicion de la tabla`() {
         val editor = tableEditor(2, 2)
         editor.select(inCell(0, 0, 0), inCell(0, 0, 1))

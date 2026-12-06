@@ -558,12 +558,15 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
                 ),
             )
         }
-        val alignment = when (properties?.value("w:jc")) {
+        val floating = properties?.child("w:tblpPr")
+        val side = floating?.get("w:tblpXSpec")
+        val alignment = when (properties?.value("w:jc") ?: side) {
             "center" -> TableAlignment.CENTER
             "right", "end" -> TableAlignment.END
             else -> TableAlignment.START
         }
-        return Table(widths, result, alignment)
+        val wraps = floating != null && alignment != TableAlignment.CENTER
+        return Table(widths, result, alignment, wrapAround = wraps)
     }
 
     private fun rawCells(row: XmlNode): List<RawCell> {

@@ -40,7 +40,8 @@ Las fases van ordenadas por dependencia técnica. Cada versión cierra un bloque
 - [x] Alineación horizontal de celda, tamaño de fila y columna y borrar celdas (0.26)
 - [ ] Giro del texto, márgenes internos y texto alternativo de tabla
 - [ ] Esquinas redondeadas de tabla
-- [ ] Mover tablas y cuadros de texto libremente y ajuste de texto libre con reacomodo en vivo (0.25)
+- [x] Tablas con texto alrededor, a la izquierda o a la derecha (0.27)
+- [ ] Arrastrar tablas y cuadros de texto a cualquier punto con reacomodo en vivo
 - [ ] Más formas y degradados
 
 ## Fase C · Texto y párrafo completos (0.26)

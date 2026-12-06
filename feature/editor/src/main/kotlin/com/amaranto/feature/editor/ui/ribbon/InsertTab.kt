@@ -375,6 +375,15 @@ internal fun TableToolsSection(host: EditorHost) {
             TablePositionPill(host, "Derecha", TableAlignment.END)
         }
         RibbonRow {
+            RibbonPill(
+                "Texto alrededor",
+                onClick = { host.run("table.wrapAround") },
+                selected = host.wrapsAround(),
+                enabled = host.state("table.wrapAround").enabled,
+                description = "El texto rodea la tabla: ella a un lado y el texto a su lado",
+            )
+        }
+        RibbonRow {
             SelectPill(host, "table.moveUp", "Subir", "Subir la tabla un bloque")
             SelectPill(host, "table.moveDown", "Bajar", "Bajar la tabla un bloque")
             SelectPill(host, "table.split", "Dividir tabla", "Dividir la tabla en la fila del cursor")
@@ -518,6 +527,13 @@ private fun MovePill(host: EditorHost, label: String, icon: ImageVector, dx: Int
 
 /** Porcentajes del tamaño actual que se ofrecen. */
 private val ImageScales = listOf(25, 50, 75, 125)
+
+/** Si la tabla donde está el cursor tiene el texto alrededor. */
+@Composable
+private fun EditorHost.wrapsAround(): Boolean = observe {
+    val focus = state.selection.focus
+    focus.cell != null && (state.document.block(focus.blockIndex) as? Table)?.wrapAround == true
+}
 
 @Composable
 private fun TextAlignPill(host: EditorHost, label: String, alignment: Alignment, icon: androidx.compose.ui.graphics.vector.ImageVector) {

@@ -278,6 +278,18 @@ internal class BodyWriter(
     private fun table(xml: XmlWriter, table: Table) {
         xml.element("w:tbl") {
             element("w:tblPr") {
+                if (table.wrapAround && table.alignment != TableAlignment.CENTER) {
+                    // Tabla flotante: Word coloca el texto a su lado.
+                    element(
+                        "w:tblpPr",
+                        "w:leftFromText" to 180,
+                        "w:rightFromText" to 180,
+                        "w:vertAnchor" to "text",
+                        "w:horzAnchor" to "margin",
+                        "w:tblpXSpec" to if (table.alignment == TableAlignment.END) "right" else "left",
+                        "w:tblpY" to 1,
+                    )
+                }
                 element("w:tblW", "w:w" to 0, "w:type" to "auto")
                 when (table.alignment) {
                     TableAlignment.START -> Unit

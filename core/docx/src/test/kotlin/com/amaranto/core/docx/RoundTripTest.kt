@@ -162,6 +162,19 @@ class RoundTripTest {
     }
 
     @Test
+    fun tablaConTextoAlrededor() {
+        val table = Table(
+            listOf(3000),
+            listOf(TableRow(listOf(TableCell(listOf(text("A")))))),
+            alignment = TableAlignment.END,
+            wrapAround = true,
+        )
+        val back = roundTrip(Document(sections = listOf(Section(blocks = listOf(table, Paragraph()))))).document.block(0) as Table
+        assertEquals(true, back.wrapAround)
+        assertEquals(TableAlignment.END, back.alignment)
+    }
+
+    @Test
     fun tablas() {
         val thick = Border(BorderStyle.DOUBLE, 12, 0xFFFF0000.toInt())
         val table = Table(

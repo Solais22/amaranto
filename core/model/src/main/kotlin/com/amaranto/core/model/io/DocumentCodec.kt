@@ -68,7 +68,7 @@ object DocumentCodec {
 
     /** "AMRD". */
     private const val Magic = 0x414D5244
-    private const val Version = 8
+    private const val Version = 9
 
     /** Versión del archivo que se está leyendo; cada lectura corre en un solo hilo. */
     private val reading = ThreadLocal.withInitial { Version }
@@ -306,6 +306,7 @@ object DocumentCodec {
             writeBoolean(look.bandedRows)
             writeBoolean(look.bandedColumns)
         }
+        writeBoolean(value.wrapAround)
     }
 
     private fun DataInputStream.table(): Table = Table(
@@ -328,6 +329,7 @@ object DocumentCodec {
         } else {
             null
         },
+        wrapAround = reading.get() >= 9 && readBoolean(),
     )
 
     private fun DataOutputStream.cell(value: TableCell) {

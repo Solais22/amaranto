@@ -6,6 +6,7 @@ import com.amaranto.core.model.block.Image
 import com.amaranto.core.model.block.PageBreak
 import com.amaranto.core.model.block.Paragraph
 import com.amaranto.core.model.block.Table
+import com.amaranto.core.model.block.TableAlignment
 import com.amaranto.core.model.block.TextWrap
 import com.amaranto.core.model.block.VerticalAlign
 import com.amaranto.core.model.block.VerticalMerge
@@ -335,6 +336,11 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
         }
     }
 
+    /** Una tabla con texto alrededor flota a un lado si es estrecha y está alineada a un borde. */
+    private fun floatsAside(table: Table, page: PageBuilder): Boolean =
+        table.wrapAround && table.alignment != TableAlignment.CENTER &&
+            LayoutUnits.fromTwips(table.columnWidths.sum()) <= page.contentWidth * MaxFloatShare
+
     /** Una imagen con texto alrededor flota a un lado si no ocupa casi toda la columna. */
     private fun floats(image: Image, page: PageBuilder, width: Float): Boolean =
         (image.wrap == TextWrap.SQUARE || image.wrap == TextWrap.TIGHT) &&
@@ -459,6 +465,18 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
             target.y += plan.height
         }
 
+        if (floatsAside(table, page)) {
+            // Tabla con texto alrededor: se coloca entera a un lado y el texto sigue a su lado.
+            val plans = table.rows.indices.map { plan(it) }
+            val height = plans.sumOf { it.height.toDouble() }.toFloat()
+            if (page.y + height > page.limit + Tolerance && page.hasContent) page = newPage(pages)
+            val top = page.y
+            plans.forEachIndexed { r, p -> emit(r, p, page) }
+            page.y = top
+            val width = LayoutUnits.fromTwips(table.columnWidths.sum())
+            page.side = SideZone(table.alignment == TableAlignment.START, width + WrapGap, top + height + WrapGap)
+            return
+        }
         // Las filas de encabezado iniciales se repiten al empezar cada página nueva.
         val headerRows = table.rows.takeWhile { it.isHeader }.size.takeIf { it < table.rows.size } ?: 0
         table.rows.indices.forEach { r ->

@@ -1,6 +1,10 @@
 package com.amaranto.core.layout
 
 import com.amaranto.core.model.block.Image
+import com.amaranto.core.model.block.Table
+import com.amaranto.core.model.block.TableAlignment
+import com.amaranto.core.model.block.TableCell
+import com.amaranto.core.model.block.TableRow
 import com.amaranto.core.model.block.TextWrap
 import com.amaranto.core.model.style.Alignment
 import org.junit.Assert.assertEquals
@@ -134,5 +138,36 @@ class ShapeStretchTest {
     fun `una figura no se estira mas del ancho de la columna`() {
         val result = ImageGeometry.reshape(figure, bounds, ImageGrip.RIGHT, 5000f, 0f, 200f)
         assertEquals(2000, result.width)
+    }
+
+    private fun floatingTable(alignment: TableAlignment, wrap: Boolean = true) =
+        Table(listOf(500), listOf(TableRow(listOf(TableCell()))), alignment = alignment, wrapAround = wrap)
+
+    private fun DocumentLayout.lastText() =
+        pages.flatMap { it.fragments }.filterIsInstance<TextFragment>().last { it.role == TextRole.BODY }
+
+    @Test
+    fun `una tabla con texto alrededor deja el texto a su lado`() {
+        val layout = layoutOf(documentOf(floatingTable(TableAlignment.START), p("a".repeat(30))))
+        // Igual que una imagen de 100 unidades: caben 14 caracteres junto a la tabla.
+        assertEquals(14, layout.lastText().measured.lines[0].end)
+    }
+
+    @Test
+    fun `una tabla a la derecha deja el hueco al final de la linea`() {
+        val layout = layoutOf(documentOf(floatingTable(TableAlignment.END), p("a".repeat(30))))
+        assertEquals(14, layout.lastText().measured.lines[0].end)
+    }
+
+    @Test
+    fun `sin texto alrededor la tabla ocupa su sitio y el texto usa todo el ancho`() {
+        val layout = layoutOf(documentOf(floatingTable(TableAlignment.START, wrap = false), p("a".repeat(30))))
+        assertEquals(20, layout.lastText().measured.lines[0].end)
+    }
+
+    @Test
+    fun `una tabla centrada no flota aunque pida texto alrededor`() {
+        val layout = layoutOf(documentOf(floatingTable(TableAlignment.CENTER), p("a".repeat(30))))
+        assertEquals(20, layout.lastText().measured.lines[0].end)
     }
 }

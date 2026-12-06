@@ -11,6 +11,7 @@ import com.amaranto.core.model.Document
 import com.amaranto.core.model.block.Image
 import com.amaranto.core.model.block.Paragraph
 import com.amaranto.core.model.block.Table
+import com.amaranto.core.model.block.TableAlignment
 import com.amaranto.core.model.block.VerticalMerge
 import com.amaranto.core.model.edit.CellRegion
 import com.amaranto.core.model.edit.canSort
@@ -366,6 +367,12 @@ internal fun tableCommands(): List<Command> = textBoxCommands() + listOf(
         val columns = context.region.left..context.region.right
         val table = state.keptOnPage(context, context.table.withColumnWidthChanged(columns, args.expect<CommandArgs.Number>().value))
         state.reshaped(context, table)
+    },
+    tableCommand("table.wrapAround", "Texto alrededor de la tabla") { state, context, _ ->
+        // Al activarlo una tabla centrada pasa a la izquierda: solo flota junto a un borde.
+        val table = context.table
+        val aligned = if (table.alignment == TableAlignment.CENTER) TableAlignment.START else table.alignment
+        state.reshaped(context, table.copy(wrapAround = !table.wrapAround, alignment = if (table.wrapAround) table.alignment else aligned))
     },
     tableCommand("table.alignment", "Posición de la tabla") { state, context, args ->
         state.reshaped(context, context.table.copy(alignment = args.expect<CommandArgs.TableAlign>().alignment))
