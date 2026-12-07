@@ -7,7 +7,7 @@ import java.util.zip.ZipOutputStream
 /** Construye archivos `.docx` pequeños para las pruebas. */
 object Samples {
 
-    private const val Namespaces =
+    const val Namespaces =
         """xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" """ +
             """xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" """ +
             """xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" """ +

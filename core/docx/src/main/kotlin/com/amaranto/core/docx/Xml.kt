@@ -1,7 +1,9 @@
 package com.amaranto.core.docx
 
 import java.io.ByteArrayInputStream
+import java.io.FilterInputStream
 import java.io.IOException
+import java.io.InputStream
 import javax.xml.parsers.SAXParserFactory
 import org.xml.sax.Attributes
 import org.xml.sax.InputSource
@@ -71,13 +73,34 @@ internal object Xml {
         put("http://purl.org/dc/elements/1.1/", "dc")
     }
 
-    fun parse(bytes: ByteArray): XmlNode {
-        if (declaresDoctype(bytes)) throw DocxException("El archivo contiene XML no permitido")
-        val handler = TreeHandler()
+    fun parse(bytes: ByteArray): XmlNode = parse(ByteArrayInputStream(bytes))
+
+    fun parse(input: InputStream): XmlNode {
+        val handler = TreeHandler(null)
+        run(input, handler)
+        return handler.root ?: throw DocxException("El archivo está dañado: hay una parte vacía")
+    }
+
+    /**
+     * Lee el cuerpo de un documento sin guardarlo entero: cada hijo directo de `w:body` (párrafo,
+     * tabla…) se entrega a [onChild] en cuanto se cierra y se descarta después, así que en memoria
+     * solo hay un bloque cada vez. Devuelve la raíz, que conserva lo que va fuera del cuerpo, como
+     * `w:background`; [onChild] recibe esa raíz para consultarlo. Los límites de nodos y de
+     * profundidad valen para cada bloque, no para el documento entero.
+     */
+    fun streamBody(input: InputStream, onChild: (root: XmlNode, child: XmlNode) -> Unit): XmlNode {
+        val handler = TreeHandler(onChild)
+        run(input, handler)
+        val root = handler.root ?: throw DocxException("El archivo está dañado: hay una parte vacía")
+        if (!handler.sawBody) throw DocxException("No es un documento de Word (.docx)")
+        return root
+    }
+
+    private fun run(input: InputStream, handler: TreeHandler) {
         try {
             val factory = SAXParserFactory.newInstance()
             factory.isNamespaceAware = true
-            factory.newSAXParser().parse(ByteArrayInputStream(bytes), handler)
+            factory.newSAXParser().parse(DoctypeGuard(input), handler)
         } catch (error: SAXException) {
             throw damaged(error)
         } catch (error: DocxException) {
@@ -86,34 +109,56 @@ internal object Xml {
             // Por ejemplo, una parte que declara una codificación que no existe.
             throw damaged(error)
         }
-        return handler.root ?: throw DocxException("El archivo está dañado: hay una parte vacía")
     }
 
     private fun damaged(cause: Exception) =
         DocxException("El archivo está dañado: una de sus partes no se puede leer", cause)
 
-    /** Busca "<!DOCTYPE" también en UTF-16, donde las letras van separadas por ceros. */
-    private fun declaresDoctype(bytes: ByteArray): Boolean {
-        val needle = "<!DOCTYPE"
-        var matched = 0
-        for (byte in bytes) {
-            if (byte.toInt() == 0) continue
+    /**
+     * Vigila el flujo de bytes mientras se lee y rechaza el documento si aparece "<!DOCTYPE", también
+     * en UTF-16, donde las letras van separadas por ceros. Así se comprueba entero sin cargarlo.
+     */
+    private class DoctypeGuard(input: InputStream) : FilterInputStream(input) {
+        private var matched = 0
+
+        private fun feed(byte: Int) {
+            if (byte == 0) return
+            val needle = Needle
             matched = when {
-                byte.toInt() == needle[matched].code -> matched + 1
-                byte.toInt() == needle[0].code -> 1
+                byte == needle[matched].code -> matched + 1
+                byte == needle[0].code -> 1
                 else -> 0
             }
-            if (matched == needle.length) return true
+            if (matched == needle.length) throw DocxException("El archivo contiene XML no permitido")
         }
-        return false
+
+        override fun read(): Int = super.read().also { if (it >= 0) feed(it) }
+
+        override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
+            val read = super.read(buffer, offset, length)
+            for (index in offset until offset + maxOf(read, 0)) feed(buffer[index].toInt() and 0xFF)
+            return read
+        }
+
+        private companion object {
+            const val Needle = "<!DOCTYPE"
+        }
     }
 
-    private class TreeHandler : DefaultHandler() {
+    private class TreeHandler(private val onChild: ((XmlNode, XmlNode) -> Unit)?) : DefaultHandler() {
         var root: XmlNode? = null
+        var sawBody = false
         private val open = ArrayList<XmlNode>()
         private var count = 0
 
+        /** ¿Es [open] el camino `w:document` > `w:body`, o sea, el siguiente nodo es un bloque? */
+        private fun atBodyChild(): Boolean =
+            onChild != null && open.size == 2 && open[0].name == "w:document" && open[1].name == "w:body"
+
         override fun startElement(uri: String, localName: String, qName: String, attributes: Attributes) {
+            val streamed = atBodyChild()
+            // Cada bloque del cuerpo empieza su propia cuenta: el documento puede ser enorme.
+            if (streamed) count = 0
             if (open.size >= MaxDepth || ++count > MaxNodes) {
                 throw DocxException("El documento es demasiado grande o complejo")
             }
@@ -124,12 +169,14 @@ internal object Xml {
             }
             val node = XmlNode(qualified(uri, localName), values)
             val parent = open.lastOrNull()
-            if (parent == null) root = node else parent.children.add(node)
+            if (parent == null) root = node else if (!streamed) parent.children.add(node)
+            if (parent != null && onChild != null && open.size == 1 && node.name == "w:body") sawBody = true
             open.add(node)
         }
 
         override fun endElement(uri: String, localName: String, qName: String) {
-            open.removeAt(open.lastIndex)
+            val node = open.removeAt(open.lastIndex)
+            if (atBodyChild()) onChild!!(open[0], node)
         }
 
         override fun characters(chars: CharArray, start: Int, length: Int) {

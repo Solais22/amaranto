@@ -42,9 +42,9 @@ class HostileFilesTest {
 
     @Test
     fun unaParteQueCreceDemasiadoSeRechaza() {
-        val huge = " ".repeat(41 * 1024 * 1024)
-        val file = Samples.zip("word/document.xml" to huge)
-        assertTrue(file.size < 200_000)
+        // 401 MB de espacios: el zip pesa muy poco, pero al abrirlo pasa del límite de una parte.
+        val file = LargeSamples.zipOfRepeated("word/document.xml", " ", 401L * 1024 * 1024)
+        assertTrue(file.size < 2_000_000)
         assertTrue("demasiado grande" in rejected(file))
     }
 

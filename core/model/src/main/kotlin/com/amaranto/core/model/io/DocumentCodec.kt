@@ -53,7 +53,11 @@ import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.DataInputStream
 import java.io.DataOutputStream
+import java.io.BufferedInputStream
+import java.io.BufferedOutputStream
 import java.io.IOException
+import java.util.zip.GZIPInputStream
+import java.util.zip.GZIPOutputStream
 
 /** El archivo guardado no se puede leer: está dañado o lo escribió una versión más nueva. */
 class UnreadableDocumentException(message: String, cause: Throwable? = null) : IOException(message, cause)
@@ -68,7 +72,10 @@ object DocumentCodec {
 
     /** "AMRD". */
     private const val Magic = 0x414D5244
-    private const val Version = 13
+    private const val Version = 14
+
+    /** Desde esta versión el contenido va comprimido: un documento enorme ocupaba cientos de MB. */
+    private const val FirstCompressed = 14
 
     /** Versión del archivo que se está leyendo; cada lectura corre en un solo hilo. */
     private val reading = ThreadLocal.withInitial { Version }
@@ -77,22 +84,36 @@ object DocumentCodec {
     private const val MaxCount = 8_000_000
 
     fun encode(document: Document): ByteArray {
-        val bytes = ByteArrayOutputStream()
-        DataOutputStream(bytes).use { out ->
-            out.writeInt(Magic)
-            out.writeInt(Version)
+        // El contenido se comprime al escribirse: nunca existe entero sin comprimir en memoria.
+        val packed = ByteArrayOutputStream()
+        DataOutputStream(BufferedOutputStream(GZIPOutputStream(packed), 64 * 1024)).use { out ->
             out.document(document)
+        }
+        val bytes = ByteArrayOutputStream(packed.size() + 12)
+        DataOutputStream(bytes).use { head ->
+            head.writeInt(Magic)
+            head.writeInt(Version)
+            head.writeInt(packed.size())
+            packed.writeTo(head)
         }
         return bytes.toByteArray()
     }
 
     /** @throws UnreadableDocumentException si [bytes] no es un documento entero y conocido. */
     fun decode(bytes: ByteArray): Document = try {
-        val stream = DataInputStream(ByteArrayInputStream(bytes))
-        if (stream.readInt() != Magic) throw UnreadableDocumentException("No es un documento de Amaranto")
-        val version = stream.readInt()
+        val head = DataInputStream(ByteArrayInputStream(bytes))
+        if (head.readInt() != Magic) throw UnreadableDocumentException("No es un documento de Amaranto")
+        val version = head.readInt()
         if (version !in 1..Version) {
             throw UnreadableDocumentException("El documento es de una versión más nueva de la app")
+        }
+        val stream = if (version >= FirstCompressed) {
+            // La longitud del bloque comprimido permite notar lo que sobra o falta al final.
+            val size = head.readInt()
+            if (size != head.available()) throw UnreadableDocumentException("El documento está incompleto o le sobran datos")
+            DataInputStream(BufferedInputStream(GZIPInputStream(head), 64 * 1024))
+        } else {
+            head
         }
         reading.set(version)
         val document = try {
@@ -129,7 +150,8 @@ object DocumentCodec {
     /** Tamaño de un texto o una lista; nunca mayor que lo que queda por leer. */
     private fun DataInputStream.count(): Int {
         val value = readInt()
-        if (value < 0 || value > MaxCount || value > available()) {
+        // Sin comprimir se sabe cuánto queda por leer; comprimido, solo se acota por el máximo.
+        if (value < 0 || value > MaxCount || (reading.get() < FirstCompressed && value > available())) {
             throw UnreadableDocumentException("Tamaño no válido: $value")
         }
         return value

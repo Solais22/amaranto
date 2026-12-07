@@ -36,8 +36,6 @@ object DocxReader {
     private fun parse(pkg: DocxPackage): DocxImport {
         val mainPath = pkg.relationships("").firstOrNull { it.type == "officeDocument" && !it.external }?.target
             ?: "word/document.xml"
-        val main = pkg.xml(mainPath)
-        val body = main?.child("w:body") ?: throw DocxException("No es un documento de Word (.docx)")
         val relationships = pkg.relationships(mainPath)
 
         fun part(type: String): XmlNode? =
@@ -54,8 +52,9 @@ object DocxReader {
         val media = MediaCollector(pkg)
         val context = ReadContext(styles, PropertyReader(theme, losses), losses, media, comments.keys)
         val evenHeaders = Ooxml.toggle(part("settings")?.child("w:evenAndOddHeaders")) == true
-        val pageColor = Ooxml.color(main.child("w:background")?.get("w:color"))
 
+        // `w:background` va antes del cuerpo en el archivo: se conoce cuando llega el primer bloque.
+        var pageColor: Int? = null
         val sections = ArrayList<Section>()
         var header: HeaderFooter? = null
         var footer: HeaderFooter? = null
@@ -95,24 +94,56 @@ object DocxReader {
         }
 
         val reader = BodyReader(context, relationships)
-        val nodes = Nodes.blocks(body)
         var blocks = ArrayList<Block>()
         var last: XmlNode? = null
-        for (index in nodes.indices) {
-            val node = nodes[index]
+        /** Lee un nodo del cuerpo; [previous] y [next] son los nombres de sus vecinos. */
+        fun handle(node: XmlNode, previous: String?, next: String?) {
             if (node.name == "w:sectPr") {
                 last = node
-                continue
+                return
             }
             val ending = if (node.name == "w:p") node.child("w:pPr")?.child("w:sectPr") else null
             val onlyCarrier = ending != null && Nodes.isSectionCarrier(node) &&
                 blocks.isNotEmpty() && blocks.last() !is Paragraph
-            if (!onlyCarrier) reader.readNode(nodes, index, Place.BODY, blocks)
+            if (!onlyCarrier) {
+                // Solo hace falta saber cómo se llaman los vecinos, no leerlos.
+                val around = ArrayList<XmlNode>(3)
+                if (previous != null) around.add(XmlNode(previous, emptyMap()))
+                val index = around.size
+                around.add(node)
+                if (next != null) around.add(XmlNode(next, emptyMap()))
+                reader.readNode(around, index, Place.BODY, blocks)
+            }
             if (ending != null) {
                 close(ending, blocks)
                 blocks = ArrayList()
             }
         }
+
+        // El cuerpo se lee por partes: en memoria solo hay el bloque que se está leyendo y el siguiente
+        // (hace falta mirar uno adelante para reconocer el párrafo vacío que Word pone tras una tabla).
+        var held: XmlNode? = null
+        var heldPrevious: String? = null
+        var started = false
+        val stream = pkg.stream(mainPath) ?: throw DocxException("No es un documento de Word (.docx)")
+        stream.use {
+            Xml.streamBody(it) { root, child ->
+                if (!started) {
+                    started = true
+                    pageColor = Ooxml.color(root.child("w:background")?.get("w:color"))
+                }
+                val wrapper = XmlNode("w:body", emptyMap())
+                wrapper.children.add(child)
+                for (node in Nodes.blocks(wrapper)) {
+                    held?.let { current ->
+                        handle(current, heldPrevious, node.name)
+                        heldPrevious = current.name
+                    }
+                    held = node
+                }
+            }
+        }
+        held?.let { handle(it, heldPrevious, null) }
         if (blocks.isNotEmpty() || last != null || sections.isEmpty()) close(last, blocks)
 
         val used = comments.filterKeys { it in context.usedComments }
