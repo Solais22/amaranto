@@ -81,8 +81,7 @@ Las fases van ordenadas por dependencia técnica. Cada versión cierra un bloque
 - [ ] Importar y exportar .odt, .rtf y .html
 - [ ] Leer .doc antiguo
 - [ ] Exportar páginas como imagen
-- [x] PDF a Word con la app Nwish (0.33; Amaranto la llama, no la lleva dentro)
-- [ ] PDF escaneados: OCR con el módulo Nwish OCR
+- [ ] PDF a Word con la app Nwish: la conexión se probó en 0.33 y se quitó en 0.34; se retoma cuando Nwish esté más madura (el OCR, también después)
 - [x] Word muy grandes, primera parte: lectura por partes y guardado comprimido (0.34)
 - [ ] Word muy grandes, segunda parte: maquetar solo las páginas que se ven y modelo más compacto (0.35)
 

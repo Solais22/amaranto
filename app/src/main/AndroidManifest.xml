@@ -6,14 +6,6 @@
     <!-- Para abrir el instalador con el APK descargado (Android pide aceptarlo una vez). -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
-    <!-- Permiso de firma de Nwish: solo funciona si Nwish está firmada con la misma clave que Amaranto. -->
-    <uses-permission android:name="com.solais22.nwish.permission.CONVERTIR" />
-
-    <!-- Android 11 o más: para saber si Nwish está instalada. -->
-    <queries>
-        <package android:name="com.solais22.nwish" />
-    </queries>
-
     <application
         android:name=".AmarantoApplication"
         android:allowBackup="true"
@@ -40,14 +32,6 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data
                     android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                    android:scheme="content" />
-            </intent-filter>
-            <!-- "Abrir con Amaranto" para PDF: se ofrece convertirlo con Nwish. -->
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data
-                    android:mimeType="application/pdf"
                     android:scheme="content" />
             </intent-filter>
         </activity>

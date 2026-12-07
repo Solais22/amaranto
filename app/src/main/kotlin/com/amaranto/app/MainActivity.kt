@@ -67,6 +67,6 @@ class MainActivity : ComponentActivity() {
         if (intent?.action != Intent.ACTION_VIEW) return
         // Al volver desde las apps recientes, Android repite el aviso: no se importa otra vez.
         if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
-        intent.data?.let { word.open(it, intent.type) }
+        intent.data?.let(word::open)
     }
 }

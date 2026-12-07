@@ -15,6 +15,7 @@ import sys
 import tempfile
 import time
 import xml.etree.ElementTree as ET
+import zlib
 import zipfile
 
 PACKAGE = "com.amaranto.app"
@@ -140,7 +141,7 @@ def main(apk, signed_apk=None):
 
     files = saved_files()
     assert len(files) == 1, f"Se esperaba un archivo guardado: {files}"
-    content = adb("exec-out", "run-as", PACKAGE, "cat", f"files/documentos/{files[0]}")
+    content = saved_text(files[0])
     assert MARK in content, "El texto escrito no está en el archivo"
     print("El texto está guardado en", files[0])
 
@@ -160,7 +161,7 @@ def main(apk, signed_apk=None):
     adb("shell", "input", "keyevent", "HOME")
     time.sleep(2)
     adb("shell", "am", "force-stop", PACKAGE)
-    content = adb("exec-out", "run-as", PACKAGE, "cat", f"files/documentos/{files[0]}")
+    content = saved_text(files[0])
     assert "Adios" in content, "No se guardó al salir de la app"
     print("Guardado al salir: correcto")
 
@@ -308,7 +309,7 @@ def word_tour():
     find("Guardado")
     files = saved_files()
     assert len(files) == 2, f"Se esperaban dos documentos: {files}"
-    contents = [adb("exec-out", "run-as", PACKAGE, "cat", f"files/documentos/{f}") for f in files]
+    contents = [saved_text(f) for f in files]
     assert any(WORD_MARK in c for c in contents), "El documento importado no tiene el texto"
 
     # Desde las opciones del editor.
@@ -377,8 +378,18 @@ def signed_check(apk):
 
 
 def saved_bytes(name):
+    """El documento guardado, ya descomprimido (desde la versión 14 va comprimido con gzip)."""
     command = ["adb", "exec-out", "run-as", PACKAGE, "cat", f"files/documentos/{name}"]
-    return subprocess.run(command, capture_output=True, timeout=180, check=True).stdout
+    data = subprocess.run(command, capture_output=True, timeout=180, check=True).stdout
+    version = struct.unpack(">i", data[4:8])[0]
+    if version < 14:
+        return data
+    # Cabecera: marca, versión y longitud del bloque comprimido; después, el bloque gzip.
+    return zlib.decompress(data[12:], 16 + zlib.MAX_WBITS)
+
+
+def saved_text(name):
+    return saved_bytes(name).decode("latin-1")
 
 
 def table_widths(data, columns):
