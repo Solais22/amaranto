@@ -81,7 +81,8 @@ Las fases van ordenadas por dependencia técnica. Cada versión cierra un bloque
 - [ ] Importar y exportar .odt, .rtf y .html
 - [ ] Leer .doc antiguo
 - [ ] Exportar páginas como imagen
-- [ ] PDF a Word (opcional)
+- [x] PDF a Word con la app Nwish (0.33; Amaranto la llama, no la lleva dentro)
+- [ ] PDF escaneados: OCR con el módulo Nwish OCR
 
 ## Fase H · Interfaz y vista (0.24 y después)
 - [ ] Modo lectura y modo enfoque

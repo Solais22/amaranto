@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.amaranto.data.documents.DocumentRepository
 import com.amaranto.core.model.log.AppLog
+import com.amaranto.data.nwish.NwishLink
 import com.amaranto.data.word.WordTransfer
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.io.IOException
@@ -26,6 +27,8 @@ data class WordUiState(
     val notice: WordNotice? = null,
     /** Documento recién importado que hay que abrir en el editor. */
     val documentToOpen: String? = null,
+    /** PDF elegido que espera a que se decida convertirlo con Nwish. */
+    val pdf: Uri? = null,
 )
 
 /** El documento que espera a que se elija dónde guardarlo. */
@@ -45,8 +48,13 @@ class WordViewModel @Inject constructor(
     private val state = MutableStateFlow(WordUiState())
     val uiState: StateFlow<WordUiState> = state.asStateFlow()
 
-    fun open(uri: Uri) {
+    /** [mimeType] es el tipo que dice el sistema; un PDF no se importa: se ofrece convertirlo con Nwish. */
+    fun open(uri: Uri, mimeType: String? = null) {
         if (state.value.busy != null) return
+        if (NwishLink.isPdf(mimeType)) {
+            state.value = WordUiState(pdf = uri)
+            return
+        }
         state.value = WordUiState(busy = "Abriendo el archivo…")
         viewModelScope.launch {
             state.value = try {
@@ -104,6 +112,15 @@ class WordViewModel @Inject constructor(
     }
 
     fun onDocumentOpened() = state.update { it.copy(documentToOpen = null) }
+
+    fun onPdfClosed() = state.update { it.copy(pdf = null) }
+
+    /** Nwish no devolvió el Word: se cuenta por qué, salvo que la persona haya cancelado. */
+    fun onNwishFailed(code: String?, message: String?) {
+        val lines = NwishLink.failureLines(code, message) ?: return
+        AppLog.w("Nwish", "Sin Word de Nwish: ${code ?: "sin código"}")
+        state.value = WordUiState(notice = WordNotice("No se pudo convertir el PDF", lines))
+    }
 
     fun onNoticeClosed() = state.update { it.copy(notice = null) }
 
