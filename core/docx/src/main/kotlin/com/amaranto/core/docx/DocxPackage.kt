@@ -50,7 +50,8 @@ internal class DocxPackage private constructor(private val entries: Map<String, 
     companion object {
         const val MaxFileBytes = 60 * 1024 * 1024
         private const val MaxEntries = 4_000
-        private const val MaxEntryBytes = 40 * 1024 * 1024
+        private const val MegaByte = 1024 * 1024
+        private const val MaxEntryBytes = 40 * MegaByte
         private const val MaxTotalBytes = 160 * 1024 * 1024
 
         fun open(file: ByteArray): DocxPackage {
@@ -77,8 +78,17 @@ internal class DocxPackage private constructor(private val entries: Map<String, 
                             if (read < 0) break
                             total += read
                             // Un zip pequeño puede crecer sin medida al abrirlo.
-                            if (content.size() + read > MaxEntryBytes || total > MaxTotalBytes) {
-                                throw DocxException("El documento es demasiado grande")
+                            if (content.size() + read > MaxEntryBytes) {
+                                // Se dice cuál parte es la culpable: casi siempre es una imagen enorme.
+                                throw DocxException(
+                                    "El documento es demasiado grande: «${entry.name.substringAfterLast('/').take(40)}» " +
+                                        "ocupa más de ${MaxEntryBytes / MegaByte} MB al abrirse",
+                                )
+                            }
+                            if (total > MaxTotalBytes) {
+                                throw DocxException(
+                                    "El documento es demasiado grande: ocupa más de ${MaxTotalBytes / MegaByte} MB al abrirse",
+                                )
                             }
                             content.write(buffer, 0, read)
                         }
