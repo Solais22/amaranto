@@ -108,9 +108,78 @@ class CellFragment(
     val end: Border,
 ) : Fragment
 
-class PageLayout(val setup: PageSetup, val fragments: List<Fragment>) {
+/** El bloque del cuerpo al que pertenece [fragment], o null si es de un encabezado o pie. */
+internal fun bodyBlockOf(fragment: Fragment): Int? = when (fragment) {
+    is TextFragment -> fragment.position.blockIndex.takeIf { fragment.role == TextRole.BODY }
+    is ImageFragment -> fragment.position.blockIndex
+    is BreakFragment -> fragment.position.blockIndex
+    is CellFragment -> fragment.position.blockIndex
+}
+
+/**
+ * Una página. Sus [fragments] pueden crearse la primera vez que se piden: así una tabla de cientos
+ * de miles de celdas solo gasta memoria y tiempo en las páginas que de verdad se ven. Las páginas
+ * ya creadas se pueden soltar si falta memoria y se vuelven a crear al pedirlas.
+ * [firstBlock] y [lastBlock] son el primer y último bloque del cuerpo que tocan la página.
+ */
+class PageLayout internal constructor(
+    val setup: PageSetup,
+    ready: List<Fragment>?,
+    private val build: (() -> List<Fragment>)?,
+    firstBlock: Int,
+    lastBlock: Int,
+) {
+    constructor(setup: PageSetup, fragments: List<Fragment>) : this(setup, fragments, null, -1, -1) {
+        computeRange = true
+    }
+
     val width: Float = LayoutUnits.fromTwips(setup.width)
     val height: Float = LayoutUnits.fromTwips(setup.height)
+
+    private var computeRange = false
+    private var first = firstBlock
+    private var last = lastBlock
+
+    @Volatile
+    private var strong: List<Fragment>? = ready
+
+    @Volatile
+    private var soft: java.lang.ref.SoftReference<List<Fragment>>? = null
+
+    val fragments: List<Fragment>
+        get() {
+            strong?.let { return it }
+            soft?.get()?.let { return it }
+            return synchronized(this) {
+                strong ?: soft?.get() ?: build!!().also { soft = java.lang.ref.SoftReference(it) }
+            }
+        }
+
+    /** Primer bloque del cuerpo que toca la página; [Int.MAX_VALUE] si no toca ninguno. */
+    val firstBlock: Int get() = range().first
+
+    /** Último bloque del cuerpo que toca la página; -1 si no toca ninguno. */
+    val lastBlock: Int get() = range().second
+
+    private fun range(): Pair<Int, Int> {
+        if (computeRange) {
+            synchronized(this) {
+                if (computeRange) {
+                    var low = Int.MAX_VALUE
+                    var high = -1
+                    for (fragment in fragments) {
+                        val block = bodyBlockOf(fragment) ?: continue
+                        if (block < low) low = block
+                        if (block > high) high = block
+                    }
+                    first = low
+                    last = high
+                    computeRange = false
+                }
+            }
+        }
+        return first to last
+    }
 }
 
 /** Dónde se dibuja el cursor. */
@@ -133,15 +202,43 @@ class DocumentLayout(
 
     private class Placed(val page: Int, val fragment: Fragment)
 
-    private val byBlock: Map<DocPosition, List<Placed>> by lazy {
-        val result = HashMap<DocPosition, MutableList<Placed>>()
-        pages.forEachIndexed { page, layout ->
-            for (fragment in layout.fragments) {
-                val key = editableKey(fragment) ?: continue
-                result.getOrPut(key) { ArrayList(1) }.add(Placed(page, fragment))
+    /** Mayor último bloque visto hasta cada página: crece siempre, así se puede buscar por mitades. */
+    private val reach: IntArray by lazy {
+        var top = -1
+        IntArray(pages.size) { index ->
+            top = maxOf(top, pages[index].lastBlock)
+            top
+        }
+    }
+
+    /** Las páginas que tocan el bloque [block], sin crear los fragmentos de las demás. */
+    private fun pagesTouching(block: Int): List<Int> {
+        var low = 0
+        var high = pages.size
+        while (low < high) {
+            val middle = (low + high) ushr 1
+            if (reach[middle] >= block) high = middle else low = middle + 1
+        }
+        val result = ArrayList<Int>(2)
+        var index = low
+        while (index < pages.size) {
+            val page = pages[index]
+            if (page.lastBlock >= 0 && page.firstBlock > block) break
+            if (block in page.firstBlock..page.lastBlock) result.add(index)
+            index++
+        }
+        return result
+    }
+
+    private fun placedIn(key: DocPosition): List<Placed> {
+        var result: MutableList<Placed>? = null
+        for (page in pagesTouching(key.blockIndex)) {
+            for (fragment in pages[page].fragments) {
+                if (editableKey(fragment) != key) continue
+                (result ?: ArrayList<Placed>(1).also { result = it }).add(Placed(page, fragment))
             }
         }
-        result
+        return result ?: emptyList()
     }
 
     private fun editableKey(fragment: Fragment): DocPosition? = when (fragment) {
@@ -157,7 +254,7 @@ class DocumentLayout(
             (placed.fragment as? ImageFragment)?.let { placed.page to it }
         }
 
-    private fun placedFor(position: DocPosition): List<Placed>? = byBlock[position.copy(offset = 0)]
+    private fun placedFor(position: DocPosition): List<Placed>? = placedIn(position.copy(offset = 0)).ifEmpty { null }
 
     fun caret(position: DocPosition): CaretBox? {
         val placed = placedFor(position) ?: return tableCaret(position)
@@ -187,8 +284,8 @@ class DocumentLayout(
     private fun tableCaret(position: DocPosition): CaretBox? {
         if (position.cell != null) return null
         var result: CaretBox? = null
-        pages.forEachIndexed { page, layout ->
-            for (fragment in layout.fragments) {
+        for (page in pagesTouching(position.blockIndex)) {
+            for (fragment in pages[page].fragments) {
                 if (fragment !is CellFragment || fragment.position.blockIndex != position.blockIndex) continue
                 val bounds = fragment.bounds
                 if (position.offset == 0) return CaretBox(page, bounds.left, bounds.top, bounds.bottom)

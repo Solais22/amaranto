@@ -4,19 +4,32 @@ import com.amaranto.core.model.Document
 import com.amaranto.core.model.edit.paragraphSpans
 import com.amaranto.core.model.position.DocPosition
 import com.amaranto.core.model.position.DocRange
+import com.amaranto.core.model.style.NumberingRef
+import com.amaranto.core.model.style.ParagraphProperties
 
 /** Calcula la viñeta o el número visible de cada párrafo de lista. */
 object ListLabels {
+    /** Un valor que puede ser nulo, para guardarlo en un mapa. */
+    private class Optional(val value: NumberingRef?)
+
     fun compute(document: Document): Map<DocPosition, String> {
+        // Sin listas definidas no hay etiquetas que calcular: se evita recorrer todo el documento.
+        if (document.numbering.instances.isEmpty()) return emptyMap()
         val last = document.blockCount - 1
         val everything = DocRange(DocPosition(0, 0), DocPosition(last, document.block(last).positionLength))
         val counters = HashMap<Int, Array<Int?>>()
         val overridden = HashSet<Pair<Int, Int>>()
         val result = LinkedHashMap<DocPosition, String>()
+        // Resolver las propiedades de un párrafo cuesta; los párrafos de un documento enorme repiten
+        // las mismas (comparten el objeto), así que se resuelve una vez por combinación.
+        val numberings = HashMap<String, java.util.IdentityHashMap<ParagraphProperties, Optional>>()
         for (span in document.paragraphSpans(everything)) {
             val paragraph = span.paragraph
-            val ref = document.styles
-                .resolveParagraphProperties(paragraph.properties, paragraph.styleId).numbering ?: continue
+            val known = numberings.getOrPut(paragraph.styleId) { java.util.IdentityHashMap() }
+            val resolved = known.getOrPut(paragraph.properties) {
+                Optional(document.styles.resolveParagraphProperties(paragraph.properties, paragraph.styleId).numbering)
+            }
+            val ref = resolved.value ?: continue
             val instance = document.numbering.instances[ref.numId] ?: continue
             val levels = document.numbering.abstracts[instance.abstractId]?.levels ?: continue
             val values = counters.getOrPut(instance.abstractId) { arrayOfNulls(9) }

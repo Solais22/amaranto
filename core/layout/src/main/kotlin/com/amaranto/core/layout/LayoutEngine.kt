@@ -7,6 +7,7 @@ import com.amaranto.core.model.block.PageBreak
 import com.amaranto.core.model.block.Paragraph
 import com.amaranto.core.model.block.Table
 import com.amaranto.core.model.block.TableAlignment
+import com.amaranto.core.model.block.TableRow
 import com.amaranto.core.model.block.TextWrap
 import com.amaranto.core.model.block.VerticalAlign
 import com.amaranto.core.model.block.VerticalMerge
@@ -26,8 +27,18 @@ import java.util.IdentityHashMap
  */
 class LayoutEngine(private val measurer: ParagraphMeasurer) {
 
+    /** Falso fuerza el reparto completo de las tablas (sirve para comparar en las pruebas). */
+    internal var lazyTables = true
+
     private var measured = HashMap<ParagraphRequest, MeasuredParagraph>()
     private var used = HashMap<ParagraphRequest, MeasuredParagraph>()
+
+    /** Alturas de filas de tabla ya calculadas (por identidad de la fila) y las usadas en esta pasada. */
+    private var rowHeights = IdentityHashMap<TableRow, RowHeight>()
+    private var usedRowHeights = IdentityHashMap<TableRow, RowHeight>()
+
+    /** Lo medido al dibujar páginas de tabla; otro hilo lo usa, así que es concurrente. */
+    private var later = java.util.concurrent.ConcurrentHashMap<ParagraphRequest, java.lang.ref.SoftReference<MeasuredParagraph>>()
 
     /** Párrafos medidos de verdad desde que se creó el motor. */
     var measureCount: Int = 0
@@ -47,7 +58,10 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
     fun layout(document: Document, maxPages: Int = Int.MAX_VALUE): DocumentLayout {
         pageLimit = maxPages.coerceAtLeast(1)
         used = HashMap(measured.size)
+        usedRowHeights = IdentityHashMap()
+        later = java.util.concurrent.ConcurrentHashMap()
         val labels = ListLabels.compute(document)
+        val labelled = labels.keys.mapTo(HashSet()) { it.blockIndex }
         val pages = ArrayList<PageBuilder>()
         var blockIndex = 0
         var complete = true
@@ -62,7 +76,7 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
                         is Image -> placeImage(pages, block, position)
                         is Table -> {
                             clearSide(pages.last())
-                            placeTable(pages, document, block, blockIndex, labels)
+                            placeTable(pages, document, block, blockIndex, labels, labelled)
                         }
                     }
                     blockIndex++
@@ -84,8 +98,51 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
             val firstOfSection = index == 0 || pages[index - 1].sectionIndex != page.sectionIndex
             placeHeaderAndFooter(document, page, index, firstOfSection)
         }
-        measured = used
-        return DocumentLayout(document, pages.map { PageLayout(it.section.pageSetup, it.fragments) }, complete)
+        if (complete) {
+            measured = used
+            rowHeights = usedRowHeights
+        } else {
+            // Una pasada cortada no vio todo el documento: se conserva también lo anterior.
+            // Se copia en vez de añadir, porque las páginas ya entregadas leen el mapa viejo.
+            measured = HashMap(measured).also { it.putAll(used) }
+            rowHeights = IdentityHashMap(rowHeights).also { it.putAll(usedRowHeights) }
+        }
+        return DocumentLayout(document, pages.map { finish(it) }, complete)
+    }
+
+    /** La página terminada: sus fragmentos, o la receta para crearlos si hay tablas por dibujar. */
+    private fun finish(page: PageBuilder): PageLayout {
+        val setup = page.section.pageSetup
+        val fragments = page.fragments
+        val chunks = page.chunks
+        var first = Int.MAX_VALUE
+        var last = -1
+        for (fragment in fragments) {
+            val block = bodyBlockOf(fragment) ?: continue
+            if (block < first) first = block
+            if (block > last) last = block
+        }
+        for (chunk in chunks) {
+            if (chunk.block < first) first = chunk.block
+            if (chunk.block > last) last = chunk.block
+        }
+        if (chunks.isEmpty()) return PageLayout(setup, fragments, null, first, last)
+        val parts = ArrayList(chunks)
+        return PageLayout(setup, null, { assemble(fragments, parts) }, first, last)
+    }
+
+    /** Los fragmentos en su orden, con cada tramo de tabla en el sitio donde se colocó. */
+    private fun assemble(fragments: List<Fragment>, chunks: List<Chunk>): List<Fragment> {
+        val result = ArrayList<Fragment>(fragments.size + chunks.size * 64)
+        var next = 0
+        for (chunk in chunks) {
+            val at = chunk.atIndex.coerceIn(next, fragments.size)
+            result.addAll(fragments.subList(next, at))
+            result.addAll(chunk.build())
+            next = at
+        }
+        result.addAll(fragments.subList(next, fragments.size))
+        return result
     }
 
     private fun measure(request: ParagraphRequest): MeasuredParagraph =
@@ -107,6 +164,9 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
         val contentHeight = LayoutUnits.fromTwips(setup.contentHeight)
         val limit = contentTop + contentHeight
         val fragments = ArrayList<Fragment>()
+
+        /** Tramos de tabla que se dibujan bajo demanda; cada uno va en el hueco [Chunk.atIndex] de [fragments]. */
+        val chunks = ArrayList<Chunk>()
         var y = contentTop
 
         /** Columna en la que se escribe y cuántas hay. */
@@ -413,6 +473,7 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
         left: Float,
         width: Float,
         labels: Map<DocPosition, String>,
+        measureWith: (ParagraphRequest) -> MeasuredParagraph,
     ): CellContent {
         val source = table.cell(row, cell)
         if (source.verticalMerge == VerticalMerge.CONTINUE) return CellContent(0f) { _, _ -> }
@@ -425,7 +486,7 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
             when (block) {
                 is Paragraph -> {
                     val plan = RequestBuilder.plan(document, block, inner, labels[position], inCell = true)
-                    val result = measure(plan.request)
+                    val result = measureWith(plan.request)
                     height += plan.spaceBefore
                     val offset = height
                     items.add { top, into ->
@@ -466,6 +527,21 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
         return CellContent(height) { top, into -> items.forEach { it(top, into) } }
     }
 
+    /** Altura de una fila ya calculada, válida mientras no cambien la fila, las columnas ni los estilos. */
+    private class RowHeight(val edges: List<Float>, val styles: Any, val height: Float)
+
+    /** Un tramo de filas de una tabla que cae en una misma página y se dibuja bajo demanda. */
+    private class Chunk(val atIndex: Int, val block: Int, val build: () -> List<Fragment>)
+
+    /** Lo que ocupa una fila: dónde cae cada celda, su contenido y la altura de la fila. */
+    private class RowPlan(val columns: List<Pair<Float, Float>>, val contents: List<CellContent>, val height: Float)
+
+    /** Cómo planificar una fila ([row], borde izquierdo, quién mide) y cómo escribir sus fragmentos. */
+    private class TableTools(
+        val plan: (row: Int, left: Float, measureWith: (ParagraphRequest) -> MeasuredParagraph) -> RowPlan,
+        val emit: (row: Int, plan: RowPlan, left: Float, top: Float, into: MutableList<Fragment>) -> Unit,
+    )
+
     /** Las filas no se parten entre páginas; una más alta que la página sobresale por abajo. */
     private fun placeTable(
         pages: MutableList<PageBuilder>,
@@ -473,13 +549,12 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
         table: Table,
         blockIndex: Int,
         labels: Map<DocPosition, String>,
+        labelled: Set<Int>,
     ) {
         var page = pages.last()
         val edges = tableEdges(table, tableOffset(table, page.contentWidth), page.contentWidth)
 
-        class RowPlan(val columns: List<Pair<Float, Float>>, val contents: List<CellContent>, val height: Float)
-
-        fun plan(r: Int): RowPlan {
+        fun plan(r: Int, left: Float, measureWith: (ParagraphRequest) -> MeasuredParagraph): RowPlan {
             val row = table.rows[r]
             val columns = row.cells.indices.map { c ->
                 val start = row.gridStart(c)
@@ -487,21 +562,22 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
             }
             val contents = row.cells.indices.map { c ->
                 val (from, to) = columns[c]
-                layoutCell(document, table, blockIndex, r, c, page.contentLeft + from, to - from, labels)
+                layoutCell(document, table, blockIndex, r, c, left + from, to - from, labels, measureWith)
             }
             val height = maxOf(contents.maxOf { it.height }, MinRowHeight, LayoutUnits.fromTwips(row.minHeight))
             return RowPlan(columns, contents, height)
         }
 
-        fun emit(r: Int, plan: RowPlan, target: PageBuilder) {
+        /** Escribe en [into] los fragmentos de la fila [r], cuya parte de arriba queda en [top]. */
+        fun emit(r: Int, plan: RowPlan, left: Float, top: Float, into: MutableList<Fragment>) {
             val row = table.rows[r]
             row.cells.forEachIndexed { c, cell ->
                 val (from, to) = plan.columns[c]
                 val below = table.rows.getOrNull(r + 1)?.cellMatching(row.gridStart(c), cell.gridSpan)
-                target.fragments.add(
+                into.add(
                     CellFragment(
                         position = DocPosition(blockIndex, 0, CellAddress(r, c, 0)),
-                        bounds = LayoutRect(target.contentLeft + from, target.y, target.contentLeft + to, target.y + plan.height),
+                        bounds = LayoutRect(left + from, top, left + to, top + plan.height),
                         shading = cell.shading,
                         top = cell.borders.top.takeIf { cell.verticalMerge != VerticalMerge.CONTINUE },
                         bottom = cell.borders.bottom.takeIf { below?.verticalMerge != VerticalMerge.CONTINUE },
@@ -515,15 +591,19 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
                     VerticalAlign.CENTER -> free / 2
                     VerticalAlign.BOTTOM -> free
                 }
-                plan.contents[c].place(target.y + shift, target.fragments)
+                plan.contents[c].place(top + shift, into)
             }
+        }
+
+        fun emit(r: Int, plan: RowPlan, target: PageBuilder) {
+            emit(r, plan, target.contentLeft, target.y, target.fragments)
             target.hasContent = true
             target.y += plan.height
         }
 
         if (floatsAside(table, page)) {
             // Tabla con texto alrededor: se coloca entera a un lado y el texto sigue a su lado.
-            val plans = table.rows.indices.map { plan(it) }
+            val plans = table.rows.indices.map { plan(it, page.contentLeft, ::measure) }
             val height = plans.sumOf { it.height.toDouble() }.toFloat()
             if (page.y + height > page.limit + Tolerance && page.hasContent) page = newPage(pages)
             val top = page.y
@@ -535,12 +615,18 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
         }
         // Las filas de encabezado iniciales se repiten al empezar cada página nueva.
         val headerRows = table.rows.takeWhile { it.isHeader }.size.takeIf { it < table.rows.size } ?: 0
+
+        // Con una sola columna y sin listas numeradas, las páginas se reparten con alturas recordadas.
+        if (lazyTables && page.columns == 1 && blockIndex !in labelled) {
+            placeTableLazily(pages, table, blockIndex, edges, headerRows, document.styles, TableTools(::plan, ::emit))
+            return
+        }
         table.rows.indices.forEach { r ->
-            val current = plan(r)
+            val current = plan(r, page.contentLeft, ::measure)
             if (page.y + current.height > page.limit + Tolerance && page.hasContent) {
                 page = newPage(pages)
                 if (headerRows in 1..r) {
-                    val repeated = (0 until headerRows).map { plan(it) }
+                    val repeated = (0 until headerRows).map { plan(it, page.contentLeft, ::measure) }
                     // Si el encabezado casi llena la página, repetirlo dejaría sin sitio a los datos.
                     if (repeated.sumOf { it.height.toDouble() } < (page.limit - page.y) / 2) {
                         repeated.forEachIndexed { h, p -> emit(h, p, page) }
@@ -548,6 +634,92 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
                 }
             }
             emit(r, current, page)
+        }
+    }
+
+    /**
+     * Reparte las filas de una tabla usando solo sus alturas (que se recuerdan de una pasada a otra)
+     * y deja para después los fragmentos de cada página: se crean cuando algo los pide, es decir,
+     * solo para las páginas que se ven. Da las mismas páginas que el reparto completo.
+     */
+    private fun placeTableLazily(
+        pages: MutableList<PageBuilder>,
+        table: Table,
+        blockIndex: Int,
+        edges: List<Float>,
+        headerRows: Int,
+        styles: Any,
+        tools: TableTools,
+    ) {
+        var page = pages.last()
+        val snapshot = used
+        val remembered = later
+
+        /**
+         * Quién mide al dibujar una página: lo medido en esta pasada o, si no estaba (la fila se saltó
+         * por tener su altura recordada), el medidor; lo que mide lo recuerda mientras haya memoria.
+         */
+        val laterMeasure: (ParagraphRequest) -> MeasuredParagraph = { request ->
+            snapshot[request] ?: remembered[request]?.get() ?: measurer.measure(request).also {
+                remembered[request] = java.lang.ref.SoftReference(it)
+            }
+        }
+
+        fun heightOf(r: Int): Float {
+            val row = table.rows[r]
+            val known = rowHeights[row]
+            val entry = if (known != null && known.styles === styles && known.edges == edges) {
+                known
+            } else {
+                RowHeight(edges, styles, tools.plan(r, page.contentLeft, ::measure).height)
+            }
+            usedRowHeights[row] = entry
+            return entry.height
+        }
+
+        class Run(val page: PageBuilder, val first: Int, val top: Float, val atIndex: Int, val headers: Int) {
+            var end = first
+        }
+        val runs = ArrayList<Run>()
+        var run: Run? = null
+        for (r in table.rows.indices) {
+            val height = heightOf(r)
+            var headers = 0
+            if (page.y + height > page.limit + Tolerance && page.hasContent) {
+                page = newPage(pages)
+                run = null
+                if (headerRows in 1..r) {
+                    val repeated = (0 until headerRows).sumOf { heightOf(it).toDouble() }
+                    // Si el encabezado casi llena la página, repetirlo dejaría sin sitio a los datos.
+                    if (repeated < (page.limit - page.y) / 2) headers = headerRows
+                }
+            }
+            var current = run
+            if (current == null || current.page !== page) {
+                current = Run(page, r, page.y, page.fragments.size, headers)
+                runs.add(current)
+                run = current
+                for (h in 0 until headers) page.y += heightOf(h)
+                if (headers > 0) page.hasContent = true
+            }
+            page.y += height
+            page.hasContent = true
+            current.end = r + 1
+        }
+        for (done in runs) {
+            val left = done.page.contentLeft
+            done.page.chunks.add(
+                Chunk(done.atIndex, blockIndex) {
+                    val out = ArrayList<Fragment>()
+                    var y = done.top
+                    for (r in (0 until done.headers) + (done.first until done.end)) {
+                        val laid = tools.plan(r, left, laterMeasure)
+                        tools.emit(r, laid, left, y, out)
+                        y += laid.height
+                    }
+                    out
+                },
+            )
         }
     }
 
