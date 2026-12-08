@@ -1,6 +1,7 @@
 package com.amaranto.core.docx
 
 import com.amaranto.core.model.Document
+import com.amaranto.core.model.ModelPool
 import com.amaranto.core.model.block.Block
 import com.amaranto.core.model.block.Paragraph
 import com.amaranto.core.model.page.HeaderFooter
@@ -94,6 +95,7 @@ object DocxReader {
         }
 
         val reader = BodyReader(context, relationships)
+        val pool = ModelPool()
         var blocks = ArrayList<Block>()
         var last: XmlNode? = null
         /** Lee un nodo del cuerpo; [previous] y [next] son los nombres de sus vecinos. */
@@ -112,7 +114,10 @@ object DocxReader {
                 val index = around.size
                 around.add(node)
                 if (next != null) around.add(XmlNode(next, emptyMap()))
+                val before = blocks.size
                 reader.readNode(around, index, Place.BODY, blocks)
+                // Lo recién leído comparte sus formatos con lo anterior: así un documento enorme cabe.
+                for (position in before until blocks.size) blocks[position] = pool.block(blocks[position])
             }
             if (ending != null) {
                 close(ending, blocks)

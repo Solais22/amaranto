@@ -198,7 +198,8 @@ class DocumentCodecTest {
         )
         expected.forEach { (type, count) ->
             val fields = type.declaredFields.filter {
-                !Modifier.isStatic(it.modifiers) && !it.name.endsWith("\$delegate")
+                // Los campos `cached…` son memorias de cálculo, no datos del documento.
+                !Modifier.isStatic(it.modifiers) && !it.name.endsWith("\$delegate") && !it.name.startsWith("cached")
             }
             assertEquals(count, fields.size, "${type.simpleName}: ${fields.map { it.name }}")
         }

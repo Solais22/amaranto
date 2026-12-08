@@ -1,6 +1,7 @@
 package com.amaranto.core.model.io
 
 import com.amaranto.core.model.Document
+import com.amaranto.core.model.ModelPool
 import com.amaranto.core.model.block.Block
 import com.amaranto.core.model.block.Border
 import com.amaranto.core.model.block.BorderStyle
@@ -80,6 +81,11 @@ object DocumentCodec {
     /** Versión del archivo que se está leyendo; cada lectura corre en un solo hilo. */
     private val reading = ThreadLocal.withInitial { Version }
 
+    /** Comparte los valores iguales de los bloques que se van leyendo (ver [ModelPool]). */
+    private val pool = ThreadLocal<ModelPool>()
+
+    private fun pooled(): ModelPool = pool.get() ?: ModelPool()
+
     /** Ningún texto ni lista de un documento real se acerca a este tamaño. */
     private const val MaxCount = 8_000_000
 
@@ -116,10 +122,12 @@ object DocumentCodec {
             head
         }
         reading.set(version)
+        pool.set(ModelPool())
         val document = try {
             stream.document()
         } finally {
             reading.remove()
+            pool.remove()
         }
         if (stream.read() != -1) throw UnreadableDocumentException("Sobran datos al final del documento")
         document
@@ -281,8 +289,8 @@ object DocumentCodec {
     }
 
     private fun DataInputStream.block(): Block = when (val tag = readByte().toInt()) {
-        ParagraphTag -> paragraph()
-        TableTag -> table()
+        ParagraphTag -> pooled().block(paragraph())
+        TableTag -> pooled().block(table())
         ImageTag -> image()
         PageBreakTag -> PageBreak
         else -> throw UnreadableDocumentException("Bloque desconocido: $tag")

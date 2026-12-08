@@ -55,8 +55,18 @@ data class Paragraph(
     val markInsertion: Revision? = null,
     val markDeletion: Revision? = null,
 ) : Block {
-    val text: String by lazy { runs.joinToString("") { it.text } }
-    val length: Int by lazy { runs.sumOf { it.length } }
+    // Se calculan la primera vez que se piden. Sin `lazy`, que reserva dos objetos por párrafo; el
+    // texto es inmutable y el entero se escribe de una vez, así que un cálculo repetido es inocuo.
+    private var cachedText: String? = null
+    private var cachedLength = -1
+
+    val text: String
+        get() = cachedText ?: runs.joinToString("") { it.text }.also { cachedText = it }
+    val length: Int
+        get() {
+            if (cachedLength < 0) cachedLength = runs.sumOf { it.length }
+            return cachedLength
+        }
 
     /** Runs recortados al tramo [start, end). */
     fun runsBetween(start: Int, end: Int): List<Run> {
