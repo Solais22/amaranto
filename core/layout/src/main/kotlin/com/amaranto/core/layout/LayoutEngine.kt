@@ -33,26 +33,46 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
     var measureCount: Int = 0
         private set
 
-    fun layout(document: Document): DocumentLayout {
+    /** Páginas que se pueden crear en la pasada actual; más allá se corta la maquetación. */
+    private var pageLimit = Int.MAX_VALUE
+
+    /** Señal interna: se alcanzó [pageLimit]. Sin traza, porque solo sirve para salir del reparto. */
+    private class LimitReached : RuntimeException(null, null, false, false)
+
+    /**
+     * Reparte el documento. Con [maxPages] solo se maqueta el principio: las primeras [maxPages]
+     * páginas, completas, y [DocumentLayout.complete] es falso si quedó documento por repartir.
+     * Sirve para enseñar enseguida un documento enorme mientras se calcula el resto.
+     */
+    fun layout(document: Document, maxPages: Int = Int.MAX_VALUE): DocumentLayout {
+        pageLimit = maxPages.coerceAtLeast(1)
         used = HashMap(measured.size)
         val labels = ListLabels.compute(document)
         val pages = ArrayList<PageBuilder>()
         var blockIndex = 0
-        document.sections.forEachIndexed { sectionIndex, section ->
-            startSection(pages, sectionIndex, section)
-            for (block in section.blocks) {
-                val position = DocPosition(blockIndex, 0)
-                when (block) {
-                    is Paragraph -> placeParagraph(pages, document, block, position, labels[position])
-                    is PageBreak -> placeBreak(pages, position)
-                    is Image -> placeImage(pages, block, position)
-                    is Table -> {
-                        clearSide(pages.last())
-                        placeTable(pages, document, block, blockIndex, labels)
+        var complete = true
+        try {
+            document.sections.forEachIndexed { sectionIndex, section ->
+                startSection(pages, sectionIndex, section)
+                for (block in section.blocks) {
+                    val position = DocPosition(blockIndex, 0)
+                    when (block) {
+                        is Paragraph -> placeParagraph(pages, document, block, position, labels[position])
+                        is PageBreak -> placeBreak(pages, position)
+                        is Image -> placeImage(pages, block, position)
+                        is Table -> {
+                            clearSide(pages.last())
+                            placeTable(pages, document, block, blockIndex, labels)
+                        }
                     }
+                    blockIndex++
                 }
-                blockIndex++
             }
+        } catch (_: LimitReached) {
+            // La página que iba a abrirse no existe: las anteriores están completas.
+            complete = false
+        } finally {
+            pageLimit = Int.MAX_VALUE
         }
         pages.forEach { page ->
             // Entre objetos sueltos manda la capa; con la misma capa, el orden del documento.
@@ -65,7 +85,7 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
             placeHeaderAndFooter(document, page, index, firstOfSection)
         }
         measured = used
-        return DocumentLayout(document, pages.map { PageLayout(it.section.pageSetup, it.fragments) })
+        return DocumentLayout(document, pages.map { PageLayout(it.section.pageSetup, it.fragments) }, complete)
     }
 
     private fun measure(request: ParagraphRequest): MeasuredParagraph =
@@ -130,19 +150,26 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
         val current = pages.lastOrNull()
         val page = PageBuilder(index, section)
         // Una página que aún está en blanco adopta la sección nueva.
-        if (current != null && !current.pageHasContent) pages[pages.lastIndex] = page else pages.add(page)
+        if (current != null && !current.pageHasContent) pages[pages.lastIndex] = page else addPage(pages, page)
+    }
+
+    /** Añade una página, o corta el reparto si ya se llegó al límite pedido. */
+    private fun addPage(pages: MutableList<PageBuilder>, page: PageBuilder): PageBuilder {
+        if (pages.size >= pageLimit) throw LimitReached()
+        pages.add(page)
+        return page
     }
 
     /** Pasa a la columna siguiente o, si no hay más, a una página nueva. */
     private fun newPage(pages: MutableList<PageBuilder>): PageBuilder {
         val current = pages.last()
         if (current.nextColumn()) return current
-        return current.next().also { pages.add(it) }
+        return addPage(pages, current.next())
     }
 
     /** Un salto de página siempre pasa a la página siguiente, aunque haya columnas libres. */
     private fun newRealPage(pages: MutableList<PageBuilder>): PageBuilder =
-        pages.last().next().also { pages.add(it) }
+        addPage(pages, pages.last().next())
 
     /** Si una imagen ocupa un lado de la página, la mide con las primeras líneas apartadas de ella. */
     private fun measureBesideImage(page: PageBuilder, plan: ParagraphPlan): MeasuredParagraph {

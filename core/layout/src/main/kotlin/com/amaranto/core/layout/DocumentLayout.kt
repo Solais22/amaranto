@@ -124,7 +124,12 @@ data class VerticalMove(val position: DocPosition, val goalX: Float)
  * al revés. Las posiciones fuera de rango se ajustan: puede haber una edición más reciente
  * que esta maquetación.
  */
-class DocumentLayout(val document: Document, val pages: List<PageLayout>) {
+class DocumentLayout(
+    val document: Document,
+    val pages: List<PageLayout>,
+    /** Falso si solo se maquetó el principio del documento: faltan páginas por calcular. */
+    val complete: Boolean = true,
+) {
 
     private class Placed(val page: Int, val fragment: Fragment)
 

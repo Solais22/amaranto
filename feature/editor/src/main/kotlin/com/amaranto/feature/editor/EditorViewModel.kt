@@ -61,6 +61,9 @@ const val DocumentIdArgument = "documentId"
 
 private const val StopTimeoutMillis = 5_000L
 
+/** Páginas que se maquetan primero al abrir, para enseñar el documento sin esperar al resto. */
+private const val FirstPages = 8
+
 /** Cada cuánto se guarda como mucho mientras se escribe. */
 private const val SaveDelayMillis = 1_500L
 
@@ -411,7 +414,14 @@ class EditorViewModel @Inject constructor(
         viewModelScope.launch {
             // StateFlow descarta los pasos intermedios si se escribe más rápido de lo que se pagina.
             pending.filterNotNull().collect { document ->
-                val result = withContext(layoutDispatcher) { engine.layout(document) }
+                var ready: DocumentLayout? = null
+                if (mutableLayout.value == null) {
+                    // Primera vez: se enseñan ya las primeras páginas, aunque falte el resto.
+                    val first = withContext(layoutDispatcher) { engine.layout(document, FirstPages) }
+                    mutableLayout.value = first
+                    if (first.complete) ready = first
+                }
+                val result = ready ?: withContext(layoutDispatcher) { engine.layout(document) }
                 mutableLayout.value = result
                 // La paginación llega después: si cambió el número de páginas, se anota.
                 if (result.pages.size != savedPages && document === session.state.document) {
@@ -442,7 +452,11 @@ class EditorViewModel @Inject constructor(
         }
     }
 
-    private fun pageCount(): Int = mutableLayout.value?.pages?.size ?: savedPages.coerceAtLeast(1)
+    /** Mientras solo hay el principio maquetado, el número de páginas es el guardado, no ese. */
+    private fun pageCount(): Int {
+        val current = mutableLayout.value
+        return if (current != null && current.complete) current.pages.size else savedPages.coerceAtLeast(1)
+    }
 
     override fun onCleared() {
         saver.flush()

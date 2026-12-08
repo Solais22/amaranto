@@ -30,6 +30,46 @@ import kotlin.test.assertTrue
 class LayoutEngineTest {
 
     @Test
+    fun `con tope de paginas solo se maqueta el principio y se avisa`() {
+        val document = documentOf(*Array(40) { p("a$it") })
+        val full = layoutOf(document)
+        val partial = LayoutEngine(MonoMeasurer).layout(document, maxPages = 3)
+        assertTrue(full.complete)
+        assertTrue(!partial.complete)
+        assertEquals(3, partial.pages.size)
+        assertTrue(full.pages.size > 3)
+        // Las páginas que hay son idénticas a las del reparto completo.
+        for (page in 0 until 3) assertEquals(full.bodyText(page), partial.bodyText(page))
+    }
+
+    @Test
+    fun `un documento que cabe en el tope se maqueta entero`() {
+        val document = documentOf(p("uno"), p("dos"))
+        val layout = LayoutEngine(MonoMeasurer).layout(document, maxPages = 5)
+        assertTrue(layout.complete)
+        assertEquals(1, layout.pages.size)
+    }
+
+    @Test
+    fun `un tope no deja huella y la pasada siguiente reparte todo`() {
+        val document = documentOf(*Array(40) { p("a$it") })
+        val engine = LayoutEngine(MonoMeasurer)
+        engine.layout(document, maxPages = 2)
+        val full = engine.layout(document)
+        assertTrue(full.complete)
+        assertEquals(layoutOf(document).pages.size, full.pages.size)
+    }
+
+    @Test
+    fun `una tabla enorme se corta a mitad de filas cuando llega al tope`() {
+        val rows = List(200) { row -> TableRow(listOf(TableCell(listOf(p("fila $row"))))) }
+        val document = documentOf(Table(listOf(2000), rows))
+        val partial = LayoutEngine(MonoMeasurer).layout(document, maxPages = 2)
+        assertTrue(!partial.complete)
+        assertEquals(2, partial.pages.size)
+    }
+
+    @Test
     fun `un documento vacio tiene una pagina con una linea`() {
         val layout = layoutOf(documentOf(p("")))
         assertEquals(1, layout.pages.size)

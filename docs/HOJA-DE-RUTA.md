@@ -84,7 +84,8 @@ Las fases van ordenadas por dependencia técnica. Cada versión cierra un bloque
 - [ ] PDF a Word con la app Nwish: la conexión se probó en 0.33 y se quitó en 0.34; se retoma cuando Nwish esté más madura (el OCR, también después)
 - [x] Word muy grandes, primera parte: lectura por partes y guardado comprimido (0.34)
 - [x] Figuras con tamaño libre y contorno nítido, y lista de documentos sin esperas (0.34.1)
-- [ ] Word muy grandes, segunda parte: maquetar solo las páginas que se ven y modelo más compacto (0.35)
+- [x] Word muy grandes, segunda parte: las primeras páginas se enseñan al instante y la maquetación pesa mucho menos (0.35)
+- [ ] Word muy grandes, tercera parte: modelo del documento más compacto y maquetar solo lo que se ve (0.36)
 
 ## Fase H · Interfaz y vista (0.24 y después)
 - [ ] Modo lectura y modo enfoque

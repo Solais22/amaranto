@@ -30,6 +30,7 @@ import com.amaranto.core.model.style.Alignment
 import com.amaranto.core.model.style.TabAlign
 import com.amaranto.core.model.style.TabLeader
 import com.amaranto.core.model.style.VerticalPosition
+import java.lang.ref.SoftReference
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -50,8 +51,9 @@ private val ArialFamilies = setOf("arial", "arimo", "helvetica", "liberation san
  * Mide párrafos con [StaticLayout] en unidades de maquetación (cuartos de punto). El zoom se
  * aplica al dibujar, así que nunca cambia los cortes de línea.
  *
- * [measure] se llama desde un único hilo de fondo; lo que devuelve se consulta y se dibuja
- * solo en el hilo principal.
+ * [measure] se llama desde un único hilo de fondo. Lo que devuelve guarda solo las líneas (poca
+ * memoria aun con cientos de miles de párrafos); para dibujarlo o mover el cursor, el hilo
+ * principal reconstruye el [StaticLayout] y el sistema puede soltarlo cuando falte memoria.
  */
 class AndroidParagraphMeasurer(
     private val inkColor: Int,
@@ -62,6 +64,13 @@ class AndroidParagraphMeasurer(
 
     override fun measure(request: ParagraphRequest): MeasuredParagraph {
         val source = request.text
+        val justified = request.alignment == Alignment.JUSTIFY
+        // El párrafo guarda solo sus líneas; el StaticLayout se reconstruye si hace falta dibujarlo.
+        return AndroidMeasuredParagraph(source, buildLayout(request, source), justified) { buildLayout(request, source) }
+    }
+
+    /** Mide [request] con [StaticLayout]; es la parte cara y la que se reconstruye al dibujar. */
+    private fun buildLayout(request: ParagraphRequest, source: String): StaticLayout {
         val paint = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG or Paint.LINEAR_TEXT_FLAG)
         paint.hinting = Paint.HINTING_OFF
         paint.color = inkColor
@@ -82,7 +91,7 @@ class AndroidParagraphMeasurer(
                 layout = layoutOf(text, paint, request)
             }
         }
-        return AndroidMeasuredParagraph(source, layout, request.alignment == Alignment.JUSTIFY)
+        return layout
     }
 
     private fun styledText(request: ParagraphRequest, source: String, defaultTabs: Boolean): SpannableString {
@@ -221,13 +230,14 @@ class AndroidParagraphMeasurer(
             in ArialFamilies -> Face.ARIMO
             else -> Face.CARLITO
         }
-        return typefaces.getOrPut(face to variant) {
+        // Un párrafo medido puede reconstruirse en el hilo principal mientras el de fondo mide otros.
+        return synchronized(typefaces) { typefaces.getOrPut(face to variant) {
             when (face) {
                 Face.SERIF -> Typeface.create(Typeface.SERIF, variant)
                 Face.MONOSPACE -> Typeface.create(Typeface.MONOSPACE, variant)
                 Face.CARLITO, Face.ARIMO -> resources.getFont(fontResource(face, variant))
             }
-        }
+        } }
     }
 
     private fun fontResource(face: Face, variant: Int): Int {
@@ -328,57 +338,83 @@ private class SpacingSpan(private val multiple: Float) : LineHeightSpan {
     }
 }
 
-/** Párrafo medido, que además sabe dibujarse. */
+/**
+ * Párrafo medido, que además sabe dibujarse. Las [lines] y la [height] se calculan una vez y son
+ * lo único que se conserva siempre; el [StaticLayout] (lo que más pesa) vive en una referencia
+ * blanda y [rebuild] lo vuelve a crear cuando se necesita dibujar o medir un cursor.
+ */
 class AndroidMeasuredParagraph(
     private val source: String,
-    private val layout: StaticLayout,
+    firstLayout: StaticLayout,
     private val justified: Boolean,
+    private val rebuild: () -> StaticLayout,
 ) : MeasuredParagraph {
 
-    /** Offset en puntos de código de cada offset UTF-16, y su inversa. */
-    private val toCodePoint = IntArray(source.length + 1)
-    private val toUtf16: IntArray
+    /** Todo lo que depende del [StaticLayout] y se puede volver a calcular. */
+    private class Detail(val source: String, val layout: StaticLayout) {
+        /** Offset en puntos de código de cada offset UTF-16, y su inversa. */
+        val toCodePoint = IntArray(source.length + 1)
+        val toUtf16: IntArray
+
+        init {
+            val units = ArrayList<Int>(source.length + 1)
+            var unit = 0
+            var point = 0
+            while (unit < source.length) {
+                val size = Character.charCount(source.codePointAt(unit))
+                for (inner in 0 until size) toCodePoint[unit + inner] = point
+                units.add(unit)
+                unit += size
+                point++
+            }
+            toCodePoint[source.length] = point
+            units.add(source.length)
+            toUtf16 = units.toIntArray()
+        }
+    }
+
+    @Volatile
+    private var cached: SoftReference<Detail>
+
+    override val lines: List<LineMetrics>
+    override val height: Float
 
     init {
-        val units = ArrayList<Int>(source.length + 1)
-        var unit = 0
-        var point = 0
-        while (unit < source.length) {
-            val size = Character.charCount(source.codePointAt(unit))
-            for (inner in 0 until size) toCodePoint[unit + inner] = point
-            units.add(unit)
-            unit += size
-            point++
+        val detail = Detail(source, firstLayout)
+        val layout = detail.layout
+        lines = List(layout.lineCount) { line ->
+            LineMetrics(
+                start = detail.toCodePoint[layout.getLineStart(line).coerceAtMost(source.length)],
+                end = detail.toCodePoint[layout.getLineEnd(line).coerceAtMost(source.length)],
+                top = layout.getLineTop(line).toFloat(),
+                bottom = layout.getLineBottom(line).toFloat(),
+                baseline = layout.getLineBaseline(line).toFloat(),
+            )
         }
-        toCodePoint[source.length] = point
-        units.add(source.length)
-        toUtf16 = units.toIntArray()
+        height = layout.height.toFloat()
+        cached = SoftReference(detail)
     }
 
-    override val lines: List<LineMetrics> = List(layout.lineCount) { line ->
-        LineMetrics(
-            start = toCodePoint[layout.getLineStart(line).coerceAtMost(source.length)],
-            end = toCodePoint[layout.getLineEnd(line).coerceAtMost(source.length)],
-            top = layout.getLineTop(line).toFloat(),
-            bottom = layout.getLineBottom(line).toFloat(),
-            baseline = layout.getLineBaseline(line).toFloat(),
-        )
+    /** El detalle vivo, o uno nuevo si el sistema soltó el anterior. */
+    private fun detail(): Detail {
+        cached.get()?.let { return it }
+        return Detail(source, rebuild()).also { cached = SoftReference(it) }
     }
-
-    override val height: Float = layout.height.toFloat()
 
     override fun caretX(line: Int, offset: Int): Float {
+        val detail = detail()
+        val layout = detail.layout
         if (source.isEmpty()) return layout.getPrimaryHorizontal(0)
-        val unit = toUtf16[offset.coerceIn(0, toUtf16.lastIndex)]
+        val unit = detail.toUtf16[offset.coerceIn(0, detail.toUtf16.lastIndex)]
         val lineStart = layout.getLineStart(line)
         val lineEnd = layout.getLineEnd(line)
         val last = line == layout.lineCount - 1
         if (!last && unit >= lineEnd) {
             // El final de una línea intermedia: tras su último carácter visible.
             val visible = visibleEnd(lineStart, lineEnd)
-            return if (visible < lineEnd) horizontal(line, visible) else layout.getLineRight(line)
+            return if (visible < lineEnd) horizontal(layout, line, visible) else layout.getLineRight(line)
         }
-        return horizontal(line, unit.coerceIn(lineStart, lineEnd))
+        return horizontal(layout, line, unit.coerceIn(lineStart, lineEnd))
     }
 
     private fun visibleEnd(start: Int, end: Int): Int {
@@ -391,7 +427,7 @@ class AndroidMeasuredParagraph(
      * Posición horizontal dentro de la línea. Algunas versiones de Android no cuentan el
      * reparto del justificado: se detecta mirando dónde acaba la línea y se compensa.
      */
-    private fun horizontal(line: Int, unit: Int): Float {
+    private fun horizontal(layout: StaticLayout, line: Int, unit: Int): Float {
         val x = layout.getPrimaryHorizontal(unit)
         if (!justified || line == layout.lineCount - 1) return x
         val start = layout.getLineStart(line)
@@ -413,6 +449,7 @@ class AndroidMeasuredParagraph(
 
     /** Dibuja las líneas de [first] a [last]; las coordenadas son las del párrafo. */
     fun draw(canvas: Canvas, first: Int, last: Int) {
+        val layout = detail().layout
         if (first == 0 && last == layout.lineCount - 1) {
             layout.draw(canvas)
             return
