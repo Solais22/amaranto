@@ -52,6 +52,15 @@ class ReleaseParserTest {
     }
 
     @Test
+    fun laListaDeNovedadesConservaElTextoCompleto() {
+        val long = "Primera frase larga. " + "y".repeat(300)
+        val notes = ReleaseParser.parseList(
+            """[{"tag_name":"v1.0.0","body":"## Novedades\n- $long\n"}]""",
+        )
+        assertEquals(long, notes.single().changes.single())
+    }
+
+    @Test
     fun leeLaListaDeVersiones() {
         val list = """[{"tag_name":"v0.10.0","draft":false,"published_at":"2026-12-02T17:01:00Z",
             "body":"<!-- titulo: Amaranto 0.10.0 · Avisos de actualización -->\n## 🔔 Nuevo\n- Avisa de versiones {nuevas}\n- Otra \"cosa\"\n",

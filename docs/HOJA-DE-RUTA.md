@@ -87,6 +87,7 @@ Las fases van ordenadas por dependencia técnica. Cada versión cierra un bloque
 - [x] Word muy grandes, segunda parte: las primeras páginas se enseñan al instante y la maquetación pesa mucho menos (0.35)
 - [x] Word muy grandes, tercera parte: modelo del documento mucho más compacto (0.36)
 - [x] Word muy grandes, cuarta parte: las tablas enormes se maquetan solo en lo que se ve (0.37)
+- [x] Novedades legibles: cada punto se lee completo (0.37.1)
 - [ ] Word muy grandes, quinta parte: maquetar solo la zona editada al escribir e imágenes sin cargarlas enteras (0.38)
 
 ## Fase H · Interfaz y vista (0.24 y después)

@@ -26,7 +26,7 @@ data class ReleaseNote(
 object ReleaseParser {
 
     private const val OfferChanges = 8
-    private const val NoteChanges = 12
+    private const val NoteChanges = 40
     private const val MaxChangeLength = 140
 
     /** La oferta que describe [json], o null si no es una versión instalable. */
@@ -53,7 +53,7 @@ object ReleaseParser {
             ?.removePrefix("Amaranto $version")?.trimStart(' ', '·', '-', '—')?.trim()
             .orEmpty()
         val date = stringAt(item, "published_at").orEmpty().take(10)
-        ReleaseNote(version, title, date, changesIn(body, NoteChanges))
+        ReleaseNote(version, title, date, changesIn(body, NoteChanges, complete = true))
     }
 
     /** Los objetos `{…}` de primer nivel de un arreglo JSON, respetando textos y anidación. */
@@ -102,7 +102,7 @@ object ReleaseParser {
     }
 
     /** Las viñetas de las secciones de novedades; las de «Todavía no» se dejan fuera. */
-    private fun changesIn(body: String, limit: Int): List<String> {
+    private fun changesIn(body: String, limit: Int, complete: Boolean = false): List<String> {
         val changes = mutableListOf<String>()
         var pending = true
         for (raw in body.lines()) {
@@ -112,16 +112,20 @@ object ReleaseParser {
                 continue
             }
             if (!pending || !(line.startsWith("- ") || line.startsWith("• ") || line.startsWith("* "))) continue
-            val text = clean(line.drop(2))
+            val text = clean(line.drop(2), complete)
             if (text.isNotEmpty()) changes += text
             if (changes.size == limit) break
         }
         return changes
     }
 
-    /** Quita las marcas de Markdown y deja la primera frase, de largo razonable. */
-    private fun clean(text: String): String {
+    /**
+     * Quita las marcas de Markdown. Con [complete] deja la viñeta entera (para leerla en Novedades);
+     * si no, solo la primera frase y de largo razonable (para el aviso de actualización).
+     */
+    private fun clean(text: String, complete: Boolean): String {
         val plain = text.replace("**", "").replace("`", "").replace("__", "").trim()
+        if (complete) return plain
         val sentence = plain.substringBefore(". ").trimEnd('.')
         return if (sentence.length <= MaxChangeLength) sentence else sentence.take(MaxChangeLength - 1).trimEnd() + "…"
     }
