@@ -19,8 +19,8 @@ enum class ShapeKind(val label: String, val isLine: Boolean) {
 }
 
 /**
- * Dibuja una forma sencilla en una imagen PNG. Así se guarda con el documento como cualquier
- * otra imagen, se mueve y se cambia de tamaño con las mismas asas, y viaja en Word y en PDF.
+ * Dibuja una forma sencilla. En pantalla y en PDF se dibuja como vector al tamaño que tenga;
+ * además se guarda como imagen PNG con el documento para que viaje en Word.
  */
 object ShapePicture {
     private const val Width = 960
@@ -35,10 +35,26 @@ object ShapePicture {
         val kind = ShapeKind.valueOf(spec.kind)
         val size = sizeOf(kind)
         val bitmap = Bitmap.createBitmap(size.width, size.height, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        val width = spec.strokeWidth.toFloat()
-        val inset = maxOf(width / 2f, 2f) + 2f
-        val area = RectF(inset, inset, size.width - inset, size.height - inset)
+        draw(Canvas(bitmap), spec, RectF(0f, 0f, size.width.toFloat(), size.height.toFloat()), 1f)
+        val out = ByteArrayOutputStream()
+        bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+        bitmap.recycle()
+        return out.toByteArray()
+    }
+
+    /**
+     * Dibuja la forma como vector dentro de [bounds]. [unit] es lo que vale un píxel de diseño
+     * (el grosor, las esquinas redondas y la punta de la flecha) en las unidades del lienzo: así,
+     * al estirar la figura el contorno conserva su grosor y no se deforma ni se pixela.
+     */
+    fun draw(canvas: Canvas, spec: ShapeSpec, bounds: RectF, unit: Float) {
+        val kind = ShapeKind.valueOf(spec.kind)
+        val width = spec.strokeWidth * unit
+        val inset = (maxOf(spec.strokeWidth / 2f, 2f) + 2f) * unit
+        val area = RectF(bounds.left + inset, bounds.top + inset, bounds.right - inset, bounds.bottom - inset)
+        if (area.width() <= 0f || area.height() <= 0f) return
+        val round = 90f * unit
+        val head = 70f * unit
         val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = spec.stroke
             style = Paint.Style.STROKE
@@ -58,7 +74,11 @@ object ShapePicture {
         }
         when (kind) {
             ShapeKind.RECTANGLE -> shape({ canvas.drawRect(area, it) }, { canvas.drawRect(area, it) })
-            ShapeKind.ROUNDED -> shape({ canvas.drawRoundRect(area, 90f, 90f, it) }, { canvas.drawRoundRect(area, 90f, 90f, it) })
+            ShapeKind.ROUNDED -> {
+                // Las esquinas nunca pasan de la mitad del lado más corto.
+                val radius = minOf(round, area.width() / 2f, area.height() / 2f)
+                shape({ canvas.drawRoundRect(area, radius, radius, it) }, { canvas.drawRoundRect(area, radius, radius, it) })
+            }
             ShapeKind.OVAL -> shape({ canvas.drawOval(area, it) }, { canvas.drawOval(area, it) })
             ShapeKind.TRIANGLE -> {
                 val path = Path().apply {
@@ -72,7 +92,6 @@ object ShapePicture {
             ShapeKind.LINE -> if (hasStroke) canvas.drawLine(area.left, area.centerY(), area.right, area.centerY(), line)
             ShapeKind.ARROW -> {
                 val y = area.centerY()
-                val head = 70f
                 if (hasStroke) {
                     canvas.drawLine(area.left, y, area.right, y, line)
                     canvas.drawLine(area.right - head, y - head, area.right, y, line)
@@ -80,9 +99,5 @@ object ShapePicture {
                 }
             }
         }
-        val out = ByteArrayOutputStream()
-        bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
-        bitmap.recycle()
-        return out.toByteArray()
     }
 }

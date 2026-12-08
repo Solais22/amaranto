@@ -3,7 +3,7 @@ package com.amaranto.core.layout
 import com.amaranto.core.model.block.Crop
 import com.amaranto.core.model.block.Image
 
-/** Los ocho puntos que se arrastran en una imagen: las esquinas cambian el tamaño sin deformar, los lados estiran el ancho o el alto y, en modo recorte, recortan. */
+/** Los ocho puntos que se arrastran en una imagen: las esquinas cambian el tamaño (sin deformar una foto, libremente una figura), los lados estiran el ancho o el alto y, en modo recorte, recortan. */
 enum class ImageGrip(val isCorner: Boolean) {
     TOP_LEFT(true), TOP(false), TOP_RIGHT(true), RIGHT(false),
     BOTTOM_RIGHT(true), BOTTOM(false), BOTTOM_LEFT(true), LEFT(false),
@@ -47,7 +47,7 @@ object ImageGeometry {
 
     /**
      * La imagen después de mover [grip] una distancia ([dx], [dy]) en unidades de maquetación.
-     * Las esquinas escalan sin deformar y los lados estiran solo el ancho o solo el alto. Con
+     * Las esquinas de una foto escalan sin deformar (las de una figura son libres) y los lados estiran solo el ancho o solo el alto. Con
      * [cropMode] los lados recortan (solo fotos) y encogen el hueco para que lo que queda a la
      * vista no se estire. [maxWidth] es el ancho disponible.
      */
@@ -67,10 +67,21 @@ object ImageGeometry {
         if (!grip.isCorner) return crop(image, grip, if (grip == ImageGrip.LEFT) dx else -dx, if (grip == ImageGrip.TOP) dy else -dy, width, height)
         val growX = if (grip == ImageGrip.TOP_RIGHT || grip == ImageGrip.BOTTOM_RIGHT) dx else -dx
         val growY = if (grip == ImageGrip.BOTTOM_LEFT || grip == ImageGrip.BOTTOM_RIGHT) dy else -dy
-        val sx = (width + growX) / width
-        val sy = (height + growY) / height
-        var scale = if (kotlin.math.abs(sx - 1f) >= kotlin.math.abs(sy - 1f)) sx else sy
-        scale = scale.coerceAtLeast(MinSide / minOf(width, height)).coerceAtMost(maxOf(1f, maxWidth / width))
+        val maxScale = maxOf(1f, maxWidth / width)
+        if (image.shape != null) {
+            // Una figura se redimensiona libre desde la esquina: cada eje sigue al dedo por separado.
+            val sx = ((width + growX) / width).coerceIn(MinSide / width, maxScale)
+            val sy = ((height + growY) / height).coerceAtLeast(MinSide / height)
+            return ImageReshape(
+                width = maxOf(1, (image.width * sx).toInt()),
+                height = maxOf(1, (image.height * sy).toInt()),
+                crop = image.crop,
+            )
+        }
+        // Una foto conserva su forma. La escala sigue la proyección del dedo sobre la diagonal, así
+        // cambia de forma continua y no a saltos según qué eje se haya movido más.
+        var scale = 1f + (growX * width + growY * height) / (width * width + height * height)
+        scale = scale.coerceAtLeast(MinSide / minOf(width, height)).coerceAtMost(maxScale)
         return ImageReshape(
             width = maxOf(1, (image.width * scale).toInt()),
             height = maxOf(1, (image.height * scale).toInt()),

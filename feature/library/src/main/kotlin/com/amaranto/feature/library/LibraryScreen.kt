@@ -3,7 +3,6 @@ package com.amaranto.feature.library
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.material3.MaterialTheme
@@ -29,7 +28,6 @@ import com.amaranto.core.designsystem.components.GlassSearchField
 import com.amaranto.core.designsystem.icons.AmarantoIcons
 import com.amaranto.core.designsystem.motion.fadeSpec
 import com.amaranto.core.designsystem.motion.motionSpring
-import com.amaranto.core.designsystem.motion.staggeredAppear
 import com.amaranto.core.designsystem.theme.LocalGlassSettings
 import com.amaranto.core.designsystem.tokens.GlassTokens
 import com.amaranto.core.ui.CreateDocumentSheet
@@ -151,7 +149,7 @@ fun LibraryScreen(
                 )
             }
         }
-        itemsIndexed(state.documents, key = { _, document -> document.id }) { index, document ->
+        items(state.documents, key = { it.id }, contentType = { "documento" }) { document ->
             val trashedAt = document.trashedAt
             DocumentListRow(
                 document = document,
@@ -177,8 +175,7 @@ fun LibraryScreen(
                             visibilityThreshold = IntOffset.VisibilityThreshold,
                         ),
                         fadeOutSpec = settings.fadeSpec(),
-                    )
-                    .staggeredAppear(index),
+                    ),
             )
         }
     }

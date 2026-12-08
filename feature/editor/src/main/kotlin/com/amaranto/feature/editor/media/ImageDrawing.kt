@@ -19,7 +19,17 @@ private val ImagePaint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG
  * cuarto de vuelta cambia el ancho por el alto, igual que al maquetar.
  */
 fun Canvas.drawImageFragment(fragment: ImageFragment, bitmap: Bitmap) {
-    val bounds = fragment.bounds
+    drawImageFragment(fragment, fragment.bounds, bitmap)
+}
+
+/** Twips de un píxel de pantalla; una figura nace con la mitad de esa medida por píxel de diseño. */
+private const val TwipsPerDesignPixel = 15
+
+/** Un píxel de diseño de una figura, en unidades de maquetación: lo que mide al insertarla. */
+private val ShapeUnit = com.amaranto.core.layout.LayoutUnits.fromTwips(TwipsPerDesignPixel) / 2f
+
+/** Igual que [drawImageFragment], pero en [bounds]: así una figura se ve cambiar de tamaño en vivo. */
+fun Canvas.drawImageFragment(fragment: ImageFragment, bounds: com.amaranto.core.layout.LayoutRect, bitmap: Bitmap) {
     val image = fragment.image
     // Una figura nunca se recorta: así su marco se ve entero aunque se haya achicado antes.
     val crop = if (image.shape != null) com.amaranto.core.model.block.Crop() else image.crop
@@ -37,6 +47,13 @@ fun Canvas.drawImageFragment(fragment: ImageFragment, bitmap: Bitmap) {
     save()
     translate(centerX, centerY)
     rotate(image.rotationDegrees.toFloat())
+    val spec = image.shape
+    if (spec != null) {
+        // Vector al tamaño actual: el contorno no se estira ni se pixela al cambiar de medida.
+        ShapePicture.draw(this, spec, RectF(-width / 2, -height / 2, width / 2, height / 2), ShapeUnit)
+        restore()
+        return
+    }
     drawBitmap(bitmap, source, RectF(-width / 2, -height / 2, width / 2, height / 2), paintFor(image))
     restore()
 }

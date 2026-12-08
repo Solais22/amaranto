@@ -59,7 +59,7 @@ fun DrawScope.drawDocument(context: CanvasContext, layout: DocumentLayout, accen
             translate(origin.x, origin.y)
             scale(scale, scale, pivot = Offset.Zero)
         }) {
-            drawPage(layout.pages[index], scale, accent, context.images)
+            drawPage(layout.pages[index], index, scale, accent, context.images, context.ui.imageDrag)
             // Encima del texto y translúcida: así se ve también sobre un texto resaltado.
             for (rect in selected) {
                 drawRect(accent.copy(alpha = GlassTokens.Editor.SelectionAlpha), rect.topLeft, rect.size)
@@ -214,7 +214,14 @@ private fun DrawScope.drawTableDot(center: Offset, radius: Float, accent: Color,
 }
 
 /** Una hoja en sus propias unidades; [scale] convierte medidas de pantalla a esas unidades. */
-private fun DrawScope.drawPage(page: PageLayout, scale: Float, accent: Color, images: ImageStore) {
+private fun DrawScope.drawPage(
+    page: PageLayout,
+    pageIndex: Int,
+    scale: Float,
+    accent: Color,
+    images: ImageStore,
+    resizing: ImageDrag?,
+) {
     val corner = GlassTokens.Editor.PageCorner.toPx() / scale
     // La hoja siempre es opaca para que el texto se lea bien.
     drawRoundRect(
@@ -229,7 +236,9 @@ private fun DrawScope.drawPage(page: PageLayout, scale: Float, accent: Color, im
             is ImageFragment -> {
                 val bitmap = images.bitmap(fragment.image.mediaId)
                 if (bitmap != null) {
-                    drawIntoCanvas { it.nativeCanvas.drawImageFragment(fragment, bitmap) }
+                    // Mientras se arrastra un punto, la imagen o figura se ve ya con su nuevo tamaño.
+                    val live = resizing?.takeIf { it.page == pageIndex && it.fragment.position == fragment.position }?.preview
+                    drawIntoCanvas { it.nativeCanvas.drawImageFragment(fragment, live ?: fragment.bounds, bitmap) }
                 } else {
                     // Una imagen que no se pudo leer se muestra como un hueco.
                     val bounds = fragment.bounds
