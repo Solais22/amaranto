@@ -26,6 +26,8 @@ object ShapePicture {
     private const val Width = 960
     private const val BoxHeight = 640
     private const val LineHeight = 160
+    private const val MaxSide = 1600
+    private const val DesignTwips = 15f
 
     /** Medidas de la imagen en píxeles. */
     fun sizeOf(kind: ShapeKind): PixelSize = PixelSize(Width, if (kind.isLine) LineHeight else BoxHeight)
@@ -36,6 +38,25 @@ object ShapePicture {
         val size = sizeOf(kind)
         val bitmap = Bitmap.createBitmap(size.width, size.height, Bitmap.Config.ARGB_8888)
         draw(Canvas(bitmap), spec, RectF(0f, 0f, size.width.toFloat(), size.height.toFloat()), 1f)
+        val out = ByteArrayOutputStream()
+        bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+        bitmap.recycle()
+        return out.toByteArray()
+    }
+
+    /**
+     * El PNG de la forma dibujada para una caja de [widthTwips] × [heightTwips]: conserva las
+     * proporciones y el grosor del contorno, así que en Word no sale estirada. El lado mayor mide
+     * como mucho [MaxSide] píxeles.
+     */
+    fun renderFor(spec: ShapeSpec, widthTwips: Int, heightTwips: Int): ByteArray? {
+        if (widthTwips <= 0 || heightTwips <= 0) return null
+        val scale = MaxSide.toFloat() / maxOf(widthTwips, heightTwips)
+        val width = (widthTwips * scale).toInt().coerceAtLeast(1)
+        val height = (heightTwips * scale).toInt().coerceAtLeast(1)
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        // Un píxel de diseño equivale a 15 twips (ver ImageDrawing).
+        draw(Canvas(bitmap), spec, RectF(0f, 0f, width.toFloat(), height.toFloat()), DesignTwips * scale)
         val out = ByteArrayOutputStream()
         bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
         bitmap.recycle()

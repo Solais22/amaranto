@@ -83,11 +83,19 @@ class WordTransfer @Inject constructor(
      *
      * @throws WordTransferException si no se puede escribir.
      */
-    suspend fun save(uri: Uri, documentId: String, content: Document, title: String) =
+    suspend fun save(
+        uri: Uri,
+        documentId: String,
+        content: Document,
+        title: String,
+        /** Cambia el documento y sus imágenes justo antes de escribir (p. ej. figuras al tamaño actual). */
+        prepare: (Document, Map<String, ByteArray>) -> Pair<Document, Map<String, ByteArray>> = { d, m -> d to m },
+    ) =
         withContext(Dispatchers.IO) {
             try {
                 // Se prepara entero antes de tocar el destino.
-                val bytes = DocxWriter.write(content, documents.media(documentId), title)
+                val (finalContent, finalMedia) = prepare(content, documents.media(documentId))
+                val bytes = DocxWriter.write(finalContent, finalMedia, title)
                 val stream = resolver.openOutputStream(uri, "wt")
                     ?: throw WordTransferException(Unwritable)
                 stream.use { it.write(bytes) }

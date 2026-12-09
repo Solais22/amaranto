@@ -9,8 +9,8 @@ android {
 
     defaultConfig {
         applicationId = "com.amaranto.app"
-        versionCode = 43
-        versionName = "0.39.0"
+        versionCode = 44
+        versionName = "0.40.0"
     }
 
     buildFeatures {
@@ -51,6 +51,7 @@ dependencies {
     implementation(project(":feature:library"))
     implementation(project(":feature:templates"))
     implementation(project(":feature:settings"))
+    implementation(project(":core:docx"))
     implementation(project(":feature:editor"))
 
     implementation(libs.androidx.activity.compose)

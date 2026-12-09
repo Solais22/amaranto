@@ -5,7 +5,9 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.amaranto.data.documents.DocumentRepository
+import com.amaranto.core.docx.ShapeMedia
 import com.amaranto.core.model.log.AppLog
+import com.amaranto.feature.editor.media.ShapePicture
 import com.amaranto.data.word.WordTransfer
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.io.IOException
@@ -84,7 +86,11 @@ class WordViewModel @Inject constructor(
                 if (content == null || title == null) {
                     WordUiState(notice = WordNotice(SaveFailed, listOf("Ese documento ya no existe.")))
                 } else {
-                    transfer.save(uri, id, content, title)
+                    transfer.save(uri, id, content, title) { document, media ->
+                        // Las figuras viajan dibujadas a su tamaño actual, no con la imagen fija original.
+                        val ready = ShapeMedia.resolve(document, media, ShapePicture::renderFor)
+                        ready.document to ready.media
+                    }
                     WordUiState(
                         notice = WordNotice("Guardado como Word", listOf("«$title» ya está en la carpeta que elegiste.")),
                     )
