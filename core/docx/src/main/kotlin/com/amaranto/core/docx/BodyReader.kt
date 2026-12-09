@@ -72,6 +72,9 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
         val isPage: Boolean get() = keyword == "PAGE"
     }
 
+    /** Un cuadro de texto de Word: su contenido y el aspecto que declara (null = sin dato). */
+    private class TextBoxSource(val content: XmlNode, val width: Int?, val fill: Int?, val line: Border?)
+
     private data class Marks(val insertion: Revision? = null, val deletion: Revision? = null, val link: String? = null)
 
     /** Lo que sale de un párrafo de Word: una imagen o un salto de página lo parten en varios. */
@@ -83,7 +86,7 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
     ) {
         val blocks = ArrayList<Block>()
         val runs = ArrayList<Run>()
-        val textBoxes = ArrayList<XmlNode>()
+        val textBoxes = ArrayList<TextBoxSource>()
 
         fun add(block: Block) {
             if (runs.isNotEmpty()) flush(null, null)
@@ -149,8 +152,10 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
                 (mark?.child("w:del") ?: mark?.child("w:moveFrom"))?.let(::revision),
             )
         }
-        output.addAll(pieces.blocks)
-        for (box in pieces.textBoxes) output.addAll(readContainer(box, place))
+        val carrier = pieces.blocks.singleOrNull() as? Paragraph
+        val onlyBox = place == Place.BODY && pieces.textBoxes.isNotEmpty() && carrier != null && carrier.runs.isEmpty()
+        if (!onlyBox) output.addAll(pieces.blocks)
+        for (box in pieces.textBoxes) textBox(box, place, output)
     }
 
     private fun inline(node: XmlNode, pieces: Pieces, marks: Marks) {
@@ -371,6 +376,42 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
         dateMillis = Ooxml.millis(node["w:date"]),
     )
 
+    // --- Cuadros de texto ---
+
+    private fun boxFill(shape: XmlNode?): Int? =
+        Ooxml.color(shape?.child("a:solidFill")?.child("a:srgbClr")?.get("val"))
+
+    private fun boxLine(shape: XmlNode?): Border? {
+        val line = shape?.child("a:ln") ?: return null
+        if (line.child("a:noFill") != null) return Border(BorderStyle.NONE)
+        val color = Ooxml.color(line.child("a:solidFill")?.child("a:srgbClr")?.get("val"))
+        val width = line["w"]?.toLongOrNull()?.let { ((it + 794) / 1588).toInt().coerceIn(2, 96) } ?: 6
+        return Border(BorderStyle.SINGLE, width, color)
+    }
+
+    /**
+     * Un cuadro de texto en el cuerpo pasa a ser una tabla de una celda, que es como Amaranto los
+     * dibuja y edita. En celdas y encabezados no cabe una tabla dentro: queda su texto.
+     */
+    private fun textBox(source: TextBoxSource, place: Place, output: MutableList<Block>) {
+        if (place != Place.BODY) {
+            context.losses.add(Loss.TEXT_BOXES)
+            output.addAll(readContainer(source.content, place))
+            return
+        }
+        val inside = readContainer(source.content, Place.CELL).ifEmpty { listOf(Paragraph()) }
+        val line = source.line ?: Border(BorderStyle.SINGLE, 6)
+        val cell = TableCell(blocks = inside, borders = CellBorders.all(line), shading = source.fill)
+        val width = (source.width ?: DefaultBoxWidth).coerceIn(MinBoxWidth, MaxBoxWidth)
+        output.add(
+            Table(
+                columnWidths = listOf(width),
+                rows = listOf(TableRow(listOf(cell), minHeight = 0)),
+                alignment = TableAlignment.CENTER,
+            ),
+        )
+    }
+
     // --- Imágenes ---
 
     private fun drawing(node: XmlNode, pieces: Pieces) {
@@ -381,8 +422,9 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
         }
         val box = frame.find("w:txbxContent")
         if (box != null) {
-            context.losses.add(Loss.TEXT_BOXES)
-            pieces.textBoxes.add(box)
+            val shape = frame.find("wps:spPr")
+            val extent = frame.child("wp:extent")
+            pieces.textBoxes.add(TextBoxSource(box, emu(extent?.get("cx")), boxFill(shape), boxLine(shape)))
         }
         val blip = frame.find("a:blip")
         if (blip == null) {
@@ -423,10 +465,7 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
     /** Imágenes de documentos antiguos (VML) y la vista previa de objetos incrustados. */
     private fun legacyPicture(node: XmlNode, pieces: Pieces) {
         val box = node.find("w:txbxContent")
-        if (box != null) {
-            context.losses.add(Loss.TEXT_BOXES)
-            pieces.textBoxes.add(box)
-        }
+        if (box != null) pieces.textBoxes.add(TextBoxSource(box, null, null, null))
         val data = node.find("v:imagedata")
         if (data == null) {
             if (box == null) context.losses.add(Loss.SHAPES)
@@ -652,6 +691,9 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
         const val MaxColumns = 500
         const val MaxOpenFields = 40
         const val MaxOpenBookmarks = 40
+        const val DefaultBoxWidth = 5000
+        const val MinBoxWidth = 720
+        const val MaxBoxWidth = 12000
         const val MaxImageTwips = 100_000
     }
 }

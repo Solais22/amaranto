@@ -4,7 +4,7 @@ package com.amaranto.core.docx
 internal enum class Loss(val text: String, val counted: Boolean = true) {
     FOOTNOTES("Notas al final y notas al pie fuera del texto principal: no se importan"),
     SHAPES("Formas, gráficos y objetos incrustados: no se importan"),
-    TEXT_BOXES("Cuadros de texto: su texto queda como párrafos normales"),
+    TEXT_BOXES("Cuadros de texto dentro de tablas, encabezados o pies: su texto queda como párrafos normales"),
     LINKS("Algunos enlaces: se conserva el texto, no el destino (solo se guardan los de páginas web y correos)"),
     EQUATIONS("Ecuaciones: quedan como texto simple"),
     NESTED_TABLES("Tablas dentro de tablas: quedan como texto"),

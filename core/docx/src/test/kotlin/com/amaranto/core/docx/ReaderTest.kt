@@ -104,15 +104,44 @@ class ReaderTest {
     }
 
     @Test
-    fun unCuadroDeTextoQuedaComoParrafoUnaSolaVez() {
+    fun unCuadroDeTextoSeImportaComoTablaDeUnaCeldaUnaSolaVez() {
         val box = """<w:txbxContent><w:p><w:r><w:t>dentro</w:t></w:r></w:p></w:txbxContent>"""
         val result = body(
             """<w:p><w:r><mc:AlternateContent>
-                 <mc:Choice Requires="wps"><w:drawing><wp:anchor><a:graphic><a:graphicData><wps:wsp><wps:txbx>$box</wps:txbx></wps:wsp></a:graphicData></a:graphic></wp:anchor></w:drawing></mc:Choice>
+                 <mc:Choice Requires="wps"><w:drawing><wp:anchor><wp:extent cx="1905000" cy="635000"/><a:graphic><a:graphicData><wps:wsp>
+                   <wps:spPr><a:solidFill><a:srgbClr val="FFF6CC"/></a:solidFill><a:ln w="12700"><a:solidFill><a:srgbClr val="FF0000"/></a:solidFill></a:ln></wps:spPr>
+                   <wps:txbx>$box</wps:txbx></wps:wsp></a:graphicData></a:graphic></wp:anchor></w:drawing></mc:Choice>
                  <mc:Fallback><w:pict><v:shape><v:textbox>$box</v:textbox></v:shape></w:pict></mc:Fallback>
                </mc:AlternateContent></w:r><w:r><w:t>fuera</w:t></w:r></w:p>""",
         )
-        assertEquals(listOf("fuera", "dentro"), paragraphs(result).map { it.text })
+        assertEquals(2, result.document.blocks.size)
+        assertEquals("fuera", (result.document.blocks[0] as Paragraph).text)
+        val table = result.document.blocks[1] as Table
+        assertEquals(listOf(3000), table.columnWidths)
+        val cell = table.rows.single().cells.single()
+        assertEquals("dentro", (cell.blocks.single() as Paragraph).text)
+        assertEquals(0xFFFFF6CC.toInt(), cell.shading)
+        assertEquals(0xFFFF0000.toInt(), cell.borders.top.color)
+        assertEquals(8, cell.borders.top.widthEighthPoints)
+        assertTrue(result.losses.isEmpty())
+    }
+
+    @Test
+    fun unCuadroQueSoloEstaEnSuParrafoNoDejaParrafoVacio() {
+        val box = """<w:txbxContent><w:p><w:r><w:t>solo</w:t></w:r></w:p></w:txbxContent>"""
+        val result = body("""<w:p><w:r><w:drawing><wp:inline><wps:wsp><wps:txbx>$box</wps:txbx></wps:wsp></wp:inline></w:drawing></w:r></w:p>""")
+        assertEquals(1, result.document.blocks.size)
+        assertTrue(result.document.blocks.single() is Table)
+    }
+
+    @Test
+    fun unCuadroDentroDeUnaCeldaQuedaComoTexto() {
+        val box = """<w:txbxContent><w:p><w:r><w:t>dentro</w:t></w:r></w:p></w:txbxContent>"""
+        val result = body(
+            """<w:tbl><w:tblGrid><w:gridCol w:w="3000"/></w:tblGrid><w:tr><w:tc><w:p><w:r><w:drawing><wp:inline><wps:wsp><wps:txbx>$box</wps:txbx></wps:wsp></wp:inline></w:drawing></w:r></w:p></w:tc></w:tr></w:tbl><w:p/>""",
+        )
+        val cell = (result.document.blocks.first() as Table).rows.single().cells.single()
+        assertTrue(cell.blocks.any { (it as Paragraph).text == "dentro" })
         assertEquals(1, result.losses.size)
     }
 
