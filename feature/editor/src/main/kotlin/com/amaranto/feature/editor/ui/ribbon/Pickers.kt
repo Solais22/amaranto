@@ -23,14 +23,14 @@ import java.time.LocalDateTime
 /** Qué hacer tras elegir: la cinta vuelve a la pestaña; la bandeja de la píldora se cierra. */
 @Composable
 internal fun FontPage(host: EditorHost, onDone: () -> Unit) {
-    val current = host.state("format.fontFamily").value
+    val current = host.state("formato.tipoLetra").value
     Fonts.offered.forEach { font ->
         SheetAction(
             icon = AmarantoIcons.Text,
             label = font,
             selected = font == current,
             onClick = {
-                host.run("format.fontFamily", CommandArgs.Text(font))
+                host.run("formato.tipoLetra", CommandArgs.Text(font))
                 onDone()
             },
         )
@@ -92,18 +92,18 @@ internal fun ColorGrid(
 
 @Composable
 internal fun TextColorPage(host: EditorHost, onDone: () -> Unit, singleRow: Boolean = false) {
-    val current = host.state("format.color").value
+    val current = host.state("formato.colorLetra").value
     ColorGrid(Palettes.text, current, noneValue = "auto", automatic = "Color automático", host.ui.customColors, "Color de letra", singleRow = singleRow) {
-        host.run("format.color", CommandArgs.Color(it))
+        host.run("formato.colorLetra", CommandArgs.Color(it))
         onDone()
     }
 }
 
 @Composable
 internal fun HighlightPage(host: EditorHost, onDone: () -> Unit, singleRow: Boolean = false) {
-    val current = host.state("format.highlight").value
+    val current = host.state("formato.resaltado").value
     ColorGrid(Palettes.highlight, current, noneValue = "none", automatic = "Sin resaltado", host.ui.customColors, "Color de resaltado", singleRow = singleRow) {
-        host.run("format.highlight", CommandArgs.Color(it))
+        host.run("formato.resaltado", CommandArgs.Color(it))
         onDone()
     }
 }
@@ -111,7 +111,7 @@ internal fun HighlightPage(host: EditorHost, onDone: () -> Unit, singleRow: Bool
 @Composable
 internal fun CellShadingPage(host: EditorHost, onDone: () -> Unit) {
     ColorGrid(Palettes.highlight + Palettes.page, current = null, noneValue = "none", automatic = "Sin color", host.ui.customColors, "Color de celda") {
-        host.run("table.shading", CommandArgs.Color(it))
+        host.run("tabla.sombreadoCelda", CommandArgs.Color(it))
         onDone()
     }
 }
@@ -119,7 +119,7 @@ internal fun CellShadingPage(host: EditorHost, onDone: () -> Unit) {
 @Composable
 internal fun ParagraphShadingPage(host: EditorHost, onDone: () -> Unit) {
     ColorGrid(Palettes.highlight + Palettes.page, current = null, noneValue = "none", automatic = "Sin color", host.ui.customColors, "Color del párrafo") {
-        host.run("para.shading", CommandArgs.Color(it))
+        host.run("parrafo.sombreado", CommandArgs.Color(it))
         onDone()
     }
 }
@@ -134,7 +134,7 @@ internal fun BorderColorPage(host: EditorHost, onDone: () -> Unit) {
 
 /** Escribe [text] donde está el cursor, como si se tecleara. */
 private fun EditorHost.type(text: String) {
-    run("edit.insertText", CommandArgs.Text(text))
+    run("edicion.escribirTexto", CommandArgs.Text(text))
 }
 
 @Composable

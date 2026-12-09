@@ -34,9 +34,9 @@ private fun addLink(state: EditorState, args: CommandArgs): CommandResult? {
 }
 
 internal fun linkCommands(): List<Command> = listOf(
-    command("insert.link", "Insertar enlace", execute = ::addLink),
+    command("insertar.enlace", "Insertar enlace", execute = ::addLink),
     command(
-        "insert.removeLink",
+        "insertar.quitarEnlace",
         "Quitar enlace",
         enabled = { state ->
             !state.selection.isCollapsed &&

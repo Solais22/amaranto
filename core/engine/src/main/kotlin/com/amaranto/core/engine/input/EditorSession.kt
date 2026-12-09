@@ -128,7 +128,7 @@ class EditorSession(val editor: Editor) {
         composing = null
         if (written == "\n") {
             selectInternal(Selection.of(target))
-            editor.execute("edit.newParagraph")
+            editor.execute("edicion.nuevoParrafo")
         } else {
             replace(target, written)
         }
@@ -163,7 +163,7 @@ class EditorSession(val editor: Editor) {
             val from = start - minOf(before, start)
             if (state.selection.isCollapsed && isBackspace(from, before)) {
                 val length = index.length
-                editor.execute("edit.deleteBackward")
+                editor.execute("edicion.borrarAtras")
                 composing = composing?.let { adjust(it, selectionStart, selectionStart + length - index.length) }
             } else {
                 remove(from, start)
@@ -185,7 +185,7 @@ class EditorSession(val editor: Editor) {
 
     fun performNewLine() = keyboard {
         composing = null
-        editor.execute("edit.newParagraph")
+        editor.execute("edicion.nuevoParrafo")
     }
 
     /** El borrado equivale a pulsar Retroceso, que sabe salir de listas y entrar en tablas. */
@@ -210,7 +210,7 @@ class EditorSession(val editor: Editor) {
         if (start.inSameContainer(end)) {
             replace(DocRange(start, end), "")
         } else {
-            editor.execute("edit.deleteBackward")
+            editor.execute("edicion.borrarAtras")
             return
         }
         val removed = length - index.length
@@ -235,7 +235,7 @@ class EditorSession(val editor: Editor) {
     }
 
     private fun replace(range: DocRange, text: String) {
-        editor.execute("edit.replaceText", CommandArgs.Replace(range, text))
+        editor.execute("edicion.sustituirTexto", CommandArgs.Replace(range, text))
     }
 
     private fun placeCursor(length: Int, newCursorPosition: Int) {
@@ -254,7 +254,7 @@ class EditorSession(val editor: Editor) {
     }
 
     internal fun selectInternal(selection: Selection) {
-        editor.execute("select.set", CommandArgs.Select(selection))
+        editor.execute("seleccion.fijar", CommandArgs.Select(selection))
     }
 
     // --- Acciones de la interfaz ---
@@ -280,14 +280,14 @@ class EditorSession(val editor: Editor) {
         if (state.document.paragraphAt(target) == null) {
             selectInternal(Selection(target.copy(offset = 0), target.copy(offset = 1)))
         } else {
-            editor.execute(if (count == 2) "select.word" else "select.paragraph")
+            editor.execute(if (count == 2) "seleccion.palabra" else "seleccion.parrafo")
         }
     }
 
     fun copy(clipboard: PlainClipboard): Boolean = external {
         if (state.selection.isCollapsed) return@external false
         val text = index.text(selectionStart, selectionEnd).replace(TextIndex.Placeholder, "")
-        editor.execute("edit.copy")
+        editor.execute("edicion.copiar")
         copiedText = text
         clipboard.write(text)
         true
@@ -295,16 +295,16 @@ class EditorSession(val editor: Editor) {
 
     fun cut(clipboard: PlainClipboard): Boolean {
         if (!copy(clipboard)) return false
-        return execute("edit.cut")
+        return execute("edicion.cortar")
     }
 
     /** Pega con formato lo copiado aquí; lo que venga de otra app, como texto sin formato. */
     fun paste(clipboard: PlainClipboard): Boolean {
         val text = clipboard.read()
         return if (text == null || text == copiedText) {
-            execute("edit.paste")
+            execute("edicion.pegar")
         } else {
-            execute("edit.paste", CommandArgs.Text(text))
+            execute("edicion.pegar", CommandArgs.Text(text))
         }
     }
 

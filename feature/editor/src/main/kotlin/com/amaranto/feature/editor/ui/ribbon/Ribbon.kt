@@ -72,7 +72,7 @@ fun Ribbon(
         }
     }
     // Y la pestaña «Tabla», mientras el cursor está dentro de una tabla.
-    val inTable = host.state("table.delete").enabled
+    val inTable = host.state("tabla.eliminar").enabled
     val tabScroll = rememberScrollState()
     // Las pestañas contextuales van primero y, al aparecer, la fila vuelve al principio.
     LaunchedEffect(figure, inTable) {

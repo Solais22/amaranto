@@ -21,11 +21,11 @@ import com.amaranto.core.model.text.Graphemes
  */
 internal object TrackedEditing {
 
-    val Ids = setOf("edit.insertText", "edit.replaceText", "edit.deleteBackward", "edit.deleteForward")
+    val Ids = setOf("edicion.escribirTexto", "edicion.sustituirTexto", "edicion.borrarAtras", "edicion.borrarAdelante")
 
     /** El resultado, o null si esta edición no se puede controlar y debe hacerse normal. */
     fun run(id: String, args: CommandArgs, state: EditorState): CommandResult? = when (id) {
-        "edit.insertText" -> {
+        "edicion.escribirTexto" -> {
             val text = args.expect<CommandArgs.Text>().value
             if (text.isEmpty()) {
                 null
@@ -34,15 +34,15 @@ internal object TrackedEditing {
                 ready?.insert(text)?.let { CommandResult(it, Grouping.Typing(text)) }
             }
         }
-        "edit.replaceText" -> {
+        "edicion.sustituirTexto" -> {
             val request = args.expect<CommandArgs.Replace>()
             val selected = state.copy(selection = Selection(request.range.start, request.range.end))
             val ready = if (selected.selection.isCollapsed) selected else selected.eraseSelection()
             val done = if (request.text.isEmpty()) ready else ready?.insert(request.text)
             done?.let { CommandResult(it, Grouping.Typing(request.text)) }
         }
-        "edit.deleteBackward" -> backward(state)
-        "edit.deleteForward" -> forward(state)
+        "edicion.borrarAtras" -> backward(state)
+        "edicion.borrarAdelante" -> forward(state)
         else -> null
     }
 

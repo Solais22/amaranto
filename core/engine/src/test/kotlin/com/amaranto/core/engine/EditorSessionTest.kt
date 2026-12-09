@@ -85,7 +85,7 @@ class EditorSessionTest {
         session.commitText("mundo")
         assertEquals(listOf("hola mundo"), session.texts)
         assertEquals(2, session.editor.undoDepth)
-        session.execute("edit.undo")
+        session.execute("edicion.deshacer")
         assertEquals(listOf("hola "), session.texts)
     }
 
@@ -115,7 +115,7 @@ class EditorSessionTest {
     fun `la negrita elegida se aplica al texto compuesto`() {
         val session = session("a ")
         session.cursorAt(0, 2)
-        session.execute("format.bold")
+        session.execute("formato.negrita")
         session.setComposingText("b")
         session.setComposingText("bc")
         session.commitText("bc")

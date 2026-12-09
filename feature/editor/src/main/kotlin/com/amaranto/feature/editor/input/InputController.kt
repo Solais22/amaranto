@@ -186,12 +186,12 @@ class InputController(
 
     override fun onContextAction(id: Int): Boolean {
         when (id) {
-            android.R.id.selectAll -> session.execute("select.all")
+            android.R.id.selectAll -> session.execute("seleccion.todo")
             android.R.id.cut -> session.cut(clipboard)
             android.R.id.copy -> session.copy(clipboard)
             android.R.id.paste, android.R.id.pasteAsPlainText -> session.paste(clipboard)
-            android.R.id.undo -> session.execute("edit.undo")
-            android.R.id.redo -> session.execute("edit.redo")
+            android.R.id.undo -> session.execute("edicion.deshacer")
+            android.R.id.redo -> session.execute("edicion.rehacer")
             else -> return false
         }
         return true

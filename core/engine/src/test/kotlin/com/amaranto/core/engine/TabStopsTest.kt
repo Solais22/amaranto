@@ -12,7 +12,7 @@ import kotlin.test.assertTrue
 class TabStopsTest {
 
     private fun Editor.add(position: Int, align: TabAlign = TabAlign.LEFT, leader: TabLeader = TabLeader.NONE) =
-        execute("para.tabStop", CommandArgs.TabChoice(TabStop(position, align, leader)))
+        execute("parrafo.tabulacion", CommandArgs.TabChoice(TabStop(position, align, leader)))
 
     @Test
     fun `los tabuladores se ordenan y uno nuevo en la misma posicion reemplaza al anterior`() {
@@ -33,9 +33,9 @@ class TabStopsTest {
         editor.select(0, 0)
         editor.add(1440)
         editor.add(2880)
-        editor.execute("para.tabStopRemove", CommandArgs.Number(1440))
+        editor.execute("parrafo.quitarTabulacion", CommandArgs.Number(1440))
         assertEquals(listOf(TabStop(2880)), editor.state.tabStops)
-        editor.execute("para.tabStopsClear")
+        editor.execute("parrafo.borrarTabulaciones")
         assertTrue(editor.state.tabStops.isEmpty())
     }
 

@@ -15,7 +15,7 @@ class TrackedChangesTest {
     private fun tracked(text: String = "Hola mundo"): Editor {
         val editor = editor(text)
         editor.setReviewer("Ana")
-        editor.execute("review.trackChanges")
+        editor.execute("revision.controlCambios")
         return editor
     }
 
@@ -36,7 +36,7 @@ class TrackedChangesTest {
     fun `borrar tacha el texto en lugar de quitarlo`() {
         val editor = tracked()
         editor.select(0, 5, 10)
-        editor.execute("edit.deleteBackward")
+        editor.execute("edicion.borrarAtras")
         assertEquals("Hola mundo", editor.paragraph().text, "el texto sigue ahí, tachado")
         val deleted = editor.state.document.revisions().single()
         assertEquals(RevisionType.DELETION, deleted.type)
@@ -49,9 +49,9 @@ class TrackedChangesTest {
         val editor = tracked()
         editor.select(0, 4)
         editor.typeText("ab")
-        editor.execute("edit.deleteBackward")
+        editor.execute("edicion.borrarAtras")
         assertEquals("Holaa mundo", editor.paragraph().text)
-        editor.execute("edit.deleteBackward")
+        editor.execute("edicion.borrarAtras")
         assertEquals("Hola mundo", editor.paragraph().text)
         assertTrue(editor.state.document.revisions().isEmpty())
     }
@@ -60,8 +60,8 @@ class TrackedChangesTest {
     fun `retroceder atraviesa lo ya tachado y tacha lo anterior`() {
         val editor = tracked()
         editor.select(0, 10)
-        editor.execute("edit.deleteBackward")
-        editor.execute("edit.deleteBackward")
+        editor.execute("edicion.borrarAtras")
+        editor.execute("edicion.borrarAtras")
         val struck = editor.state.document.revisions().joinToString("") { it.text }
         assertEquals("do", struck)
         assertEquals(at(0, 8), editor.state.selection.start)
@@ -73,8 +73,8 @@ class TrackedChangesTest {
         editor.select(0, 4)
         editor.typeText("!")
         editor.select(0, 6, 11)
-        editor.execute("edit.deleteForward")
-        editor.execute("review.rejectAll")
+        editor.execute("edicion.borrarAdelante")
+        editor.execute("revision.rechazarTodo")
         assertEquals("Hola mundo", editor.paragraph().text)
         assertTrue(editor.state.document.revisions().isEmpty())
     }
@@ -91,10 +91,10 @@ class TrackedChangesTest {
     @Test
     fun `el control de cambios se activa y se apaga`() {
         val editor = editor("a")
-        editor.execute("review.trackChanges")
+        editor.execute("revision.controlCambios")
         assertTrue(editor.state.trackChanges)
-        assertEquals(com.amaranto.core.engine.command.ToggleState.ON, editor.commandState("review.trackChanges").toggle)
-        editor.execute("review.trackChanges")
+        assertEquals(com.amaranto.core.engine.command.ToggleState.ON, editor.commandState("revision.controlCambios").toggle)
+        editor.execute("revision.controlCambios")
         assertFalse(editor.state.trackChanges)
     }
 
@@ -102,23 +102,23 @@ class TrackedChangesTest {
     fun `los comentarios se agregan responden resuelven y eliminan`() {
         val editor = editor("Hola mundo")
         editor.setReviewer("Ana")
-        assertFalse(editor.execute("review.addComment", CommandArgs.Text("hola")), "sin selección no hay comentario")
+        assertFalse(editor.execute("revision.nuevoComentario", CommandArgs.Text("hola")), "sin selección no hay comentario")
         editor.select(0, 5, 10)
-        assertTrue(editor.execute("review.addComment", CommandArgs.Text("  Revisar  ")))
+        assertTrue(editor.execute("revision.nuevoComentario", CommandArgs.Text("  Revisar  ")))
         val comment = editor.state.document.comments.values.single()
         assertEquals("Revisar", comment.text)
         assertEquals("Ana", comment.author)
         val marked = (editor.state.document.blocks[0] as Paragraph).runs.filter { comment.id in it.annotations.commentIds }
         assertEquals("mundo", marked.joinToString("") { it.text })
 
-        editor.execute("review.replyComment", CommandArgs.CommentTarget(comment.id, "Listo"))
+        editor.execute("revision.responderComentario", CommandArgs.CommentTarget(comment.id, "Listo"))
         assertEquals(listOf("Listo"), editor.state.document.comments.getValue(comment.id).replies.map { it.text })
-        editor.execute("review.resolveComment", CommandArgs.CommentTarget(comment.id))
+        editor.execute("revision.resolverComentario", CommandArgs.CommentTarget(comment.id))
         assertTrue(editor.state.document.comments.getValue(comment.id).resolved)
-        editor.execute("review.resolveComment", CommandArgs.CommentTarget(comment.id))
+        editor.execute("revision.resolverComentario", CommandArgs.CommentTarget(comment.id))
         assertFalse(editor.state.document.comments.getValue(comment.id).resolved)
 
-        editor.execute("review.deleteComment", CommandArgs.CommentTarget(comment.id))
+        editor.execute("revision.borrarComentario", CommandArgs.CommentTarget(comment.id))
         assertTrue(editor.state.document.comments.isEmpty())
         assertTrue((editor.state.document.blocks[0] as Paragraph).runs.all { it.annotations.commentIds.isEmpty() })
         assertEquals(1, (editor.state.document.blocks[0] as Paragraph).runs.size, "los trozos se vuelven a unir")
@@ -128,8 +128,8 @@ class TrackedChangesTest {
     fun `deshacer revierte un comentario`() {
         val editor = editor("Hola")
         editor.select(0, 0, 4)
-        editor.execute("review.addComment", CommandArgs.Text("x"))
-        editor.execute("edit.undo")
+        editor.execute("revision.nuevoComentario", CommandArgs.Text("x"))
+        editor.execute("edicion.deshacer")
         assertTrue(editor.state.document.comments.isEmpty())
         assertEquals(Document().comments, editor.state.document.comments)
     }

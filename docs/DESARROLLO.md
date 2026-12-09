@@ -194,11 +194,11 @@ resorte.
 
 ```kotlin
 val editor = Editor()
-editor.execute("edit.insertText", CommandArgs.Text("Hola"))
-editor.execute("select.all")
-editor.execute("format.bold")
-editor.commandState("format.bold").toggle   // ToggleState.ON
-editor.execute("edit.undo")
+editor.execute("edicion.escribirTexto", CommandArgs.Text("Hola"))
+editor.execute("seleccion.todo")
+editor.execute("formato.negrita")
+editor.commandState("formato.negrita").toggle   // ToggleState.ON
+editor.execute("edicion.deshacer")
 editor.registry.search("negrita")            // buscador de comandos
 ```
 

@@ -27,11 +27,11 @@ private fun paste(state: EditorState, args: CommandArgs): CommandResult? {
 }
 
 internal fun clipboardCommands(): List<Command> = listOf(
-    command("edit.copy", "Copiar", "Ctrl+C", enabled = { !it.selection.isCollapsed }) { state, _ ->
+    command("edicion.copiar", "Copiar", "Ctrl+C", enabled = { !it.selection.isCollapsed }) { state, _ ->
         CommandResult(state.copied())
     },
-    command("edit.cut", "Cortar", "Ctrl+X", enabled = { !it.selection.isCollapsed }) { state, _ ->
+    command("edicion.cortar", "Cortar", "Ctrl+X", enabled = { !it.selection.isCollapsed }) { state, _ ->
         CommandResult(state.copied().deleteSelection())
     },
-    command("edit.paste", "Pegar", "Ctrl+V", execute = ::paste),
+    command("edicion.pegar", "Pegar", "Ctrl+V", execute = ::paste),
 )

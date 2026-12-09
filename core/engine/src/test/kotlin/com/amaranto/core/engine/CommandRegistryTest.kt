@@ -29,21 +29,21 @@ class CommandRegistryTest {
 
     @Test
     fun `busqueda por id y por nombre sin acentos`() {
-        assertEquals("format.bold", registry["format.bold"]?.id)
+        assertEquals("formato.negrita", registry["formato.negrita"]?.id)
         assertNull(registry["no.existe"])
-        assertEquals("format.bold", registry.search("negrita").first().id)
-        assertEquals("table.insertColumnRight", registry.search("COLUMNA insertar").first().id)
-        assertEquals("para.restartNumbering", registry.search("numeracion reiniciar").single().id)
-        assertEquals("format.subscript", registry.search("subindice").single().id)
-        assertEquals(registry.search("format.italic").single().title, "Cursiva")
+        assertEquals("formato.negrita", registry.search("negrita").first().id)
+        assertEquals("tabla.columnaDerecha", registry.search("COLUMNA insertar").first().id)
+        assertEquals("parrafo.reiniciarNumeracion", registry.search("numeracion reiniciar").single().id)
+        assertEquals("formato.subindice", registry.search("subindice").single().id)
+        assertEquals(registry.search("formato.cursiva").single().title, "Cursiva")
         assertEquals(registry.all.size, registry.search("   ").size)
         assertTrue(registry.search("zzz").isEmpty())
     }
 
     @Test
     fun `atajos de teclado`() {
-        assertEquals("format.bold", registry.byShortcut("ctrl+b")?.id)
-        assertEquals("edit.undo", registry.byShortcut("Ctrl+Z")?.id)
+        assertEquals("formato.negrita", registry.byShortcut("ctrl+b")?.id)
+        assertEquals("edicion.deshacer", registry.byShortcut("Ctrl+Z")?.id)
         assertNull(registry.byShortcut("Ctrl+Ñ"))
     }
 
@@ -60,7 +60,7 @@ class CommandRegistryTest {
         val editor = editor("abc", "")
         editor.select(0, 0, 2)
         editor.registry.all.forEach { assertNotNull(editor.commandState(it.id)) }
-        editor.execute("select.all")
+        editor.execute("seleccion.todo")
         editor.registry.all.forEach { assertNotNull(editor.commandState(it.id)) }
     }
 

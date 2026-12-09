@@ -160,46 +160,46 @@ private fun caseCommand(id: String, title: String, mode: LetterCase): Command =
     command(id, title, enabled = { !it.selection.isCollapsed }) { state, _ -> changeCase(state, mode) }
 
 internal fun formatCommands(): List<Command> = listOf(
-    toggle("format.bold", "Negrita", "Ctrl+B", { it.bold == true }) { copy(bold = it) },
-    toggle("format.italic", "Cursiva", "Ctrl+I", { it.italic == true }) { copy(italic = it) },
-    toggle("format.underline", "Subrayado", "Ctrl+U", { it.underline == true }) { copy(underline = it) },
-    toggle("format.strikethrough", "Tachado", "Ctrl+Shift+X", { it.strikethrough == true }) {
+    toggle("formato.negrita", "Negrita", "Ctrl+B", { it.bold == true }) { copy(bold = it) },
+    toggle("formato.cursiva", "Cursiva", "Ctrl+I", { it.italic == true }) { copy(italic = it) },
+    toggle("formato.subrayado", "Subrayado", "Ctrl+U", { it.underline == true }) { copy(underline = it) },
+    toggle("formato.tachado", "Tachado", "Ctrl+Shift+X", { it.strikethrough == true }) {
         copy(strikethrough = it)
     },
-    toggle("format.allCaps", "Mayúsculas", null, { it.allCaps == true }) { copy(allCaps = it) },
-    toggle("format.superscript", "Superíndice", "Ctrl+Shift+=",
+    toggle("formato.todoMayusculas", "Mayúsculas", null, { it.allCaps == true }) { copy(allCaps = it) },
+    toggle("formato.superindice", "Superíndice", "Ctrl+Shift+=",
         { it.verticalPosition == VerticalPosition.SUPERSCRIPT }) {
         copy(verticalPosition = if (it) VerticalPosition.SUPERSCRIPT else VerticalPosition.BASELINE)
     },
-    toggle("format.subscript", "Subíndice", "Ctrl+=", { it.verticalPosition == VerticalPosition.SUBSCRIPT }) {
+    toggle("formato.subindice", "Subíndice", "Ctrl+=", { it.verticalPosition == VerticalPosition.SUBSCRIPT }) {
         copy(verticalPosition = if (it) VerticalPosition.SUBSCRIPT else VerticalPosition.BASELINE)
     },
-    valueCommand("format.fontFamily", "Fuente", { it.fontFamily.orEmpty() }) { format, args ->
+    valueCommand("formato.tipoLetra", "Fuente", { it.fontFamily.orEmpty() }) { format, args ->
         format.copy(fontFamily = args.expect<CommandArgs.Text>().value)
     },
-    valueCommand("format.fontSize", "Tamaño de fuente (en medios puntos)",
+    valueCommand("formato.tamanoLetra", "Tamaño de fuente (en medios puntos)",
         { it.fontSizeHalfPoints.toString() }) { format, args ->
         val size = args.expect<CommandArgs.Number>().value
         require(size in 2..3276) { "Tamaño de fuente no válido: $size" }
         format.copy(fontSizeHalfPoints = size)
     },
-    valueCommand("format.color", "Color de fuente", { it.color?.toString() ?: "auto" }) { format, args ->
+    valueCommand("formato.colorLetra", "Color de fuente", { it.color?.toString() ?: "auto" }) { format, args ->
         format.copy(color = args.expect<CommandArgs.Color>().argb)
     },
-    valueCommand("format.highlight", "Color de resaltado", { it.highlight?.toString() ?: "none" }) { format, args ->
+    valueCommand("formato.resaltado", "Color de resaltado", { it.highlight?.toString() ?: "none" }) { format, args ->
         format.copy(highlight = args.expect<CommandArgs.Color>().argb)
     },
-    command("format.clear", "Borrar formato", "Ctrl+Space") { state, _ ->
+    command("formato.borrarFormato", "Borrar formato", "Ctrl+Space") { state, _ ->
         state.updateRuns(
             mark = { CharFormat() },
             run = { it.copy(format = CharFormat(), styleId = null) },
             caret = { TypingFormat() },
         )
     },
-    command("format.copy", "Copiar formato", "Ctrl+Shift+C") { state, _ -> copyFormat(state) },
-    command("format.paste", "Pegar formato", "Ctrl+Shift+V",
+    command("formato.copiarFormato", "Copiar formato", "Ctrl+Shift+C") { state, _ -> copyFormat(state) },
+    command("formato.pegarFormato", "Pegar formato", "Ctrl+Shift+V",
         enabled = { it.formatClipboard != null }) { state, _ -> pasteFormat(state) },
-    caseCommand("format.uppercase", "Cambiar a mayúsculas", LetterCase.UPPER),
-    caseCommand("format.lowercase", "Cambiar a minúsculas", LetterCase.LOWER),
-    caseCommand("format.capitalize", "Poner en mayúscula cada palabra", LetterCase.CAPITALIZE),
+    caseCommand("formato.mayusculas", "Cambiar a mayúsculas", LetterCase.UPPER),
+    caseCommand("formato.minusculas", "Cambiar a minúsculas", LetterCase.LOWER),
+    caseCommand("formato.capitalizar", "Poner en mayúscula cada palabra", LetterCase.CAPITALIZE),
 )

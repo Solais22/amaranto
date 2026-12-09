@@ -204,9 +204,9 @@ private fun deleteForward(state: EditorState): CommandResult? {
 }
 
 internal fun textCommands(): List<Command> = listOf(
-    command("edit.insertText", "Escribir texto", execute = ::insertText),
-    command("edit.replaceText", "Sustituir texto", execute = ::replaceText),
-    command("edit.newParagraph", "Nuevo párrafo", "Enter") { state, _ -> newParagraph(state) },
-    command("edit.deleteBackward", "Borrar hacia atrás", "Backspace") { state, _ -> deleteBackward(state) },
-    command("edit.deleteForward", "Borrar hacia delante", "Delete") { state, _ -> deleteForward(state) },
+    command("edicion.escribirTexto", "Escribir texto", execute = ::insertText),
+    command("edicion.sustituirTexto", "Sustituir texto", execute = ::replaceText),
+    command("edicion.nuevoParrafo", "Nuevo párrafo", "Enter") { state, _ -> newParagraph(state) },
+    command("edicion.borrarAtras", "Borrar hacia atrás", "Backspace") { state, _ -> deleteBackward(state) },
+    command("edicion.borrarAdelante", "Borrar hacia delante", "Delete") { state, _ -> deleteForward(state) },
 )

@@ -32,7 +32,7 @@ fun at(block: Int, offset: Int) = DocPosition(block, offset)
 fun inCell(table: Int, row: Int, cell: Int, offset: Int = 0) = DocPosition(table, offset, CellAddress(row, cell, 0))
 
 fun Editor.select(anchor: DocPosition, focus: DocPosition = anchor) {
-    execute("select.set", CommandArgs.Select(Selection(anchor, focus)))
+    execute("seleccion.fijar", CommandArgs.Select(Selection(anchor, focus)))
 }
 
 fun Editor.select(block: Int, from: Int, to: Int = from) = select(at(block, from), at(block, to))
@@ -40,7 +40,7 @@ fun Editor.select(block: Int, from: Int, to: Int = from) = select(at(block, from
 /** Escribe carácter a carácter, como un teclado. */
 fun Editor.typeText(text: String) {
     text.codePoints().forEach {
-        execute("edit.insertText", CommandArgs.Text(String(Character.toChars(it))))
+        execute("edicion.escribirTexto", CommandArgs.Text(String(Character.toChars(it))))
     }
 }
 

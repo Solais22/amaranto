@@ -18,9 +18,9 @@ class HistoryTest {
         val editor = editor("")
         editor.typeText("hola")
         assertEquals(1, editor.undoDepth)
-        assertTrue(editor.execute("edit.undo"))
+        assertTrue(editor.execute("edicion.deshacer"))
         assertEquals(listOf(""), editor.texts)
-        assertTrue(editor.execute("edit.redo"))
+        assertTrue(editor.execute("edicion.rehacer"))
         assertEquals(listOf("hola"), editor.texts)
         assertEquals(at(0, 4), editor.cursor)
     }
@@ -30,7 +30,7 @@ class HistoryTest {
         val editor = editor("")
         editor.typeText("hola mundo")
         assertEquals(2, editor.undoDepth)
-        editor.execute("edit.undo")
+        editor.execute("edicion.deshacer")
         assertEquals(listOf("hola "), editor.texts)
     }
 
@@ -45,7 +45,7 @@ class HistoryTest {
         clock.advance(1001)
         editor.typeText("a")
         assertEquals(2, editor.undoDepth)
-        editor.execute("edit.undo")
+        editor.execute("edicion.deshacer")
         assertEquals(listOf("hol"), editor.texts)
     }
 
@@ -63,10 +63,10 @@ class HistoryTest {
     fun `borrar se agrupa por separado de escribir`() {
         val editor = editor("")
         editor.typeText("abcd")
-        editor.execute("edit.deleteBackward")
-        editor.execute("edit.deleteBackward")
+        editor.execute("edicion.borrarAtras")
+        editor.execute("edicion.borrarAtras")
         assertEquals(2, editor.undoDepth)
-        editor.execute("edit.undo")
+        editor.execute("edicion.deshacer")
         assertEquals(listOf("abcd"), editor.texts)
         assertEquals(at(0, 4), editor.cursor)
     }
@@ -75,18 +75,18 @@ class HistoryTest {
     fun `una edicion nueva vacia la pila de rehacer`() {
         val editor = editor("")
         editor.typeText("a")
-        editor.execute("edit.undo")
+        editor.execute("edicion.deshacer")
         assertTrue(editor.canRedo)
         editor.typeText("b")
         assertFalse(editor.canRedo)
-        assertFalse(editor.execute("edit.redo"))
+        assertFalse(editor.execute("edicion.rehacer"))
     }
 
     @Test
     fun `escribir tras deshacer no se une al grupo anterior`() {
         val editor = editor("")
         editor.typeText("a b")
-        editor.execute("edit.undo")
+        editor.execute("edicion.deshacer")
         editor.typeText("c")
         assertEquals(2, editor.undoDepth)
     }
@@ -94,22 +94,22 @@ class HistoryTest {
     @Test
     fun `como maximo doscientos pasos`() {
         val editor = editor("")
-        repeat(250) { editor.execute("edit.newParagraph") }
+        repeat(250) { editor.execute("edicion.nuevoParrafo") }
         assertEquals(200, editor.undoDepth)
-        while (editor.canUndo) editor.execute("edit.undo")
+        while (editor.canUndo) editor.execute("edicion.deshacer")
         assertEquals(51, editor.texts.size)
     }
 
     @Test
     fun `sin cambios no hay paso`() {
         val editor = editor("abc")
-        assertFalse(editor.execute("edit.undo"))
-        assertFalse(editor.execute("edit.deleteBackward"))
-        assertFalse(editor.execute("select.set", CommandArgs.Select(Selection(at(0, 0)))))
+        assertFalse(editor.execute("edicion.deshacer"))
+        assertFalse(editor.execute("edicion.borrarAtras"))
+        assertFalse(editor.execute("seleccion.fijar", CommandArgs.Select(Selection(at(0, 0)))))
         editor.select(0, 0, 3)
-        editor.execute("edit.copy")
-        editor.run("para.spaceBefore", 100)
-        editor.run("para.spaceBefore", 100)
+        editor.execute("edicion.copiar")
+        editor.run("parrafo.espacioAntes", 100)
+        editor.run("parrafo.espacioAntes", 100)
         assertEquals(1, editor.undoDepth)
     }
 
@@ -117,10 +117,10 @@ class HistoryTest {
     fun `abrir otro documento borra el historial y conserva el portapapeles`() {
         val editor = editor("abc")
         editor.select(0, 0, 3)
-        editor.execute("edit.cut")
+        editor.execute("edicion.cortar")
         editor.open(Document())
         assertFalse(editor.canUndo)
-        editor.execute("edit.paste")
+        editor.execute("edicion.pegar")
         assertEquals(listOf("abc"), editor.texts)
     }
 

@@ -194,7 +194,7 @@ class KeysTest {
         session.key(EditorKey.TAB, shift = true)
         assertEquals(listOf("a\t"), session.texts)
         session.key(EditorKey.ENTER)
-        session.execute("para.bullets")
+        session.execute("parrafo.vinetas")
         session.key(EditorKey.TAB)
         assertEquals(1, session.editor.paragraph(1).properties.numbering?.level)
         session.key(EditorKey.TAB, shift = true)

@@ -10,26 +10,26 @@ import com.amaranto.feature.editor.ui.EditorHost
 
 @Composable
 internal fun DesignTab(host: EditorHost) {
-    val set = host.state("design.styleSet").value
+    val set = host.state("diseno.conjuntoEstilos").value
     RibbonSection("Juego de estilos") {
         RibbonRow {
             StyleSet.entries.forEach { option ->
                 RibbonPill(
                     label = option.label,
-                    onClick = { host.run("design.styleSet", CommandArgs.Text(option.name)) },
+                    onClick = { host.run("diseno.conjuntoEstilos", CommandArgs.Text(option.name)) },
                     selected = option.name == set,
                     icon = AmarantoIcons.StyleSet,
                 )
             }
         }
     }
-    val spacing = host.state("design.paragraphSpacing").value
+    val spacing = host.state("diseno.espaciadoParrafo").value
     RibbonSection("Espaciado entre párrafos") {
         RibbonRow {
             SpacingPreset.entries.forEach { option ->
                 RibbonPill(
                     label = option.label,
-                    onClick = { host.run("design.paragraphSpacing", CommandArgs.Text(option.name)) },
+                    onClick = { host.run("diseno.espaciadoParrafo", CommandArgs.Text(option.name)) },
                     selected = option.name == spacing,
                     icon = AmarantoIcons.ParagraphSpacing,
                 )
@@ -40,11 +40,11 @@ internal fun DesignTab(host: EditorHost) {
     RibbonSection("Color de página") {
         RibbonRow {
             Swatch(null, "Sin color", selected = page == null) {
-                host.run("layout.pageColor", CommandArgs.Color(null))
+                host.run("pagina.colorPagina", CommandArgs.Color(null))
             }
             Palettes.page.forEach { color ->
                 Swatch(color.argb, color.name, selected = page == color.argb) {
-                    host.run("layout.pageColor", CommandArgs.Color(color.argb))
+                    host.run("pagina.colorPagina", CommandArgs.Color(color.argb))
                 }
             }
         }

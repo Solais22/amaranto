@@ -231,7 +231,7 @@ class EditorViewModel @Inject constructor(
                     images.put(picked.id, picked.bytes)
                     // Se supone una pantalla de 96 puntos por pulgada: 15 twips por píxel.
                     val image = Image(picked.id, picked.size.width * TwipsPerPixel, picked.size.height * TwipsPerPixel)
-                    session.execute("insert.image", CommandArgs.Picture(image))
+                    session.execute("insertar.imagen", CommandArgs.Picture(image))
                     null
                 }
             } catch (error: IOException) {
@@ -272,7 +272,7 @@ class EditorViewModel @Inject constructor(
                 id, pixels.width * TwipsPerPixel / 2, pixels.height * TwipsPerPixel / 2,
                 altText = kind.label, shape = spec,
             )
-            session.execute("insert.image", CommandArgs.Picture(image))
+            session.execute("insertar.imagen", CommandArgs.Picture(image))
         }
     }
 
@@ -281,7 +281,7 @@ class EditorViewModel @Inject constructor(
         viewModelScope.launch {
             if (session.state.selectedPicture?.shape == null) return@launch
             val id = storeShape(spec)
-            session.execute("image.shape", CommandArgs.ShapeChange(id, spec))
+            session.execute("imagen.figura", CommandArgs.ShapeChange(id, spec))
         }
     }
 

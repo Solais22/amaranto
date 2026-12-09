@@ -13,7 +13,7 @@ class SectionBreakTest {
     fun `el salto parte el parrafo y abre una seccion con el cursor al inicio`() {
         val editor = editor("Hola mundo", "Fin")
         editor.select(0, 4)
-        assertTrue(editor.execute("layout.sectionBreak"))
+        assertTrue(editor.execute("pagina.saltoSeccion"))
         assertEquals(2, editor.document.sections.size)
         assertEquals(listOf("Hola", " mundo", "Fin"), editor.texts)
         assertEquals(1, editor.document.sections[0].blocks.size)
@@ -25,8 +25,8 @@ class SectionBreakTest {
     fun `cada seccion puede tener su orientacion`() {
         val editor = editor("Uno", "Dos")
         editor.select(1, 0)
-        editor.execute("layout.sectionBreak")
-        editor.execute("layout.landscape")
+        editor.execute("pagina.saltoSeccion")
+        editor.execute("pagina.horizontal")
         assertEquals(Orientation.LANDSCAPE, editor.state.pageSetup.orientation)
         editor.select(0, 0)
         assertEquals(Orientation.PORTRAIT, editor.state.pageSetup.orientation)
@@ -36,19 +36,19 @@ class SectionBreakTest {
     fun `quitar el salto une la seccion con la anterior`() {
         val editor = editor("Uno", "Dos")
         editor.select(1, 0)
-        editor.execute("layout.sectionBreak")
-        assertTrue(editor.commandState("layout.removeSectionBreak").enabled)
-        editor.execute("layout.removeSectionBreak")
+        editor.execute("pagina.saltoSeccion")
+        assertTrue(editor.commandState("pagina.quitarSaltoSeccion").enabled)
+        editor.execute("pagina.quitarSaltoSeccion")
         assertEquals(1, editor.document.sections.size)
-        assertFalse(editor.commandState("layout.removeSectionBreak").enabled)
+        assertFalse(editor.commandState("pagina.quitarSaltoSeccion").enabled)
     }
 
     @Test
     fun `deshacer devuelve una sola seccion`() {
         val editor = editor("Uno")
         editor.select(0, 1)
-        editor.execute("layout.sectionBreak")
-        editor.execute("edit.undo")
+        editor.execute("pagina.saltoSeccion")
+        editor.execute("edicion.deshacer")
         assertEquals(1, editor.document.sections.size)
         assertEquals(listOf("Uno"), editor.texts)
     }
@@ -57,14 +57,14 @@ class SectionBreakTest {
     fun `las columnas se ponen por seccion y se rechazan valores fuera de rango`() {
         val editor = editor("Uno", "Dos")
         editor.select(1, 0)
-        editor.execute("layout.sectionBreak")
-        editor.run("layout.columns", 2)
+        editor.execute("pagina.saltoSeccion")
+        editor.run("pagina.columnas", 2)
         assertEquals(2, editor.state.pageSetup.columns)
         editor.select(0, 0)
         assertEquals(1, editor.state.pageSetup.columns)
         editor.select(2, 0)
         assertEquals(2, editor.state.pageSetup.columns)
-        assertFalse(editor.run("layout.columns", 4))
+        assertFalse(editor.run("pagina.columnas", 4))
         assertEquals(2, editor.state.pageSetup.columns)
     }
 }

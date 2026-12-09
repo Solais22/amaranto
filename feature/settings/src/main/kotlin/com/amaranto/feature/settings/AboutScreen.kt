@@ -30,7 +30,7 @@ private data class Credit(val name: String, val role: String)
 
 private val Credits = listOf(
     Credit("Amaranto", "Diseño y desarrollo de la app"),
-    Credit("WordCraft (storytold)", "Inspiración de funciones: solo las ideas; el código es original"),
+    Credit("WordCraft (storytold)", "Referencia de qué funciones existen en un procesador de textos; el código y los nombres son propios"),
 )
 
 /** Bibliotecas incluidas en la app. Todas se publican con la licencia Apache 2.0. */

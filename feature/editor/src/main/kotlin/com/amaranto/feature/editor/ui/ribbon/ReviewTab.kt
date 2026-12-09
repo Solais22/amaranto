@@ -79,12 +79,12 @@ private fun Count(label: String, value: Int) {
 
 @Composable
 private fun TrackingSection(host: EditorHost) {
-    val track = host.state("review.trackChanges")
+    val track = host.state("revision.controlCambios")
     RibbonSection("Control de cambios") {
         RibbonRow {
             RibbonPill(
                 label = if (track.toggle == ToggleState.ON) "Registrando cambios" else "Registrar cambios",
-                onClick = { host.run("review.trackChanges") },
+                onClick = { host.run("revision.controlCambios") },
                 selected = track.toggle == ToggleState.ON,
                 description = "Lo que escribas o borres queda marcado para revisarlo",
                 icon = AmarantoIcons.TrackChanges,
@@ -104,8 +104,8 @@ private fun ChangesSection(host: EditorHost, document: com.amaranto.core.model.D
     if (changes.isEmpty()) return
     RibbonSection("Cambios (${changes.size})") {
         RibbonRow {
-            RibbonPill("Aceptar todos", onClick = { host.run("review.acceptAll") }, icon = AmarantoIcons.Accept)
-            RibbonPill("Rechazar todos", onClick = { host.run("review.rejectAll") }, icon = AmarantoIcons.Reject)
+            RibbonPill("Aceptar todos", onClick = { host.run("revision.aceptarTodo") }, icon = AmarantoIcons.Accept)
+            RibbonPill("Rechazar todos", onClick = { host.run("revision.rechazarTodo") }, icon = AmarantoIcons.Reject)
         }
         changes.forEach { group -> ChangeItem(host, group) }
     }
@@ -123,14 +123,14 @@ private fun ChangeItem(host: EditorHost, group: List<RevisionEntry>) {
     val ids = setOf(first.revision.id)
     NoteLine("$kind por ${first.revision.author.ifBlank { "alguien" }}: «$text»")
     RibbonRow {
-        RibbonPill("Aceptar", onClick = { host.run("review.accept", CommandArgs.Revisions(ids)) }, icon = AmarantoIcons.Accept)
-        RibbonPill("Rechazar", onClick = { host.run("review.reject", CommandArgs.Revisions(ids)) }, icon = AmarantoIcons.Reject)
+        RibbonPill("Aceptar", onClick = { host.run("revision.aceptar", CommandArgs.Revisions(ids)) }, icon = AmarantoIcons.Accept)
+        RibbonPill("Rechazar", onClick = { host.run("revision.rechazar", CommandArgs.Revisions(ids)) }, icon = AmarantoIcons.Reject)
     }
 }
 
 @Composable
 private fun CommentsSection(host: EditorHost, document: com.amaranto.core.model.Document) {
-    val add = host.state("review.addComment")
+    val add = host.state("revision.nuevoComentario")
     RibbonSection("Comentarios") {
         RibbonRow {
             RibbonPill(
@@ -159,10 +159,10 @@ private fun CommentsSection(host: EditorHost, document: com.amaranto.core.model.
                 )
                 RibbonPill(
                     if (comment.resolved) "Reabrir" else "Resolver",
-                    onClick = { host.run("review.resolveComment", CommandArgs.CommentTarget(comment.id)) },
+                    onClick = { host.run("revision.resolverComentario", CommandArgs.CommentTarget(comment.id)) },
                     icon = AmarantoIcons.Reopen,
                 )
-                RibbonPill("Eliminar", onClick = { host.run("review.deleteComment", CommandArgs.CommentTarget(comment.id)) }, icon = AmarantoIcons.Trash)
+                RibbonPill("Eliminar", onClick = { host.run("revision.borrarComentario", CommandArgs.CommentTarget(comment.id)) }, icon = AmarantoIcons.Trash)
             }
         }
     }
@@ -199,8 +199,8 @@ private fun SpellingSection(host: EditorHost) {
 
     fun replace(issue: SpellIssue, text: String) {
         val range = Selection(DocPosition(issue.block, issue.start), DocPosition(issue.block, issue.end))
-        host.run("select.set", CommandArgs.Select(range))
-        host.run("edit.insertText", CommandArgs.Text(text))
+        host.run("seleccion.fijar", CommandArgs.Select(range))
+        host.run("edicion.escribirTexto", CommandArgs.Text(text))
         review()
     }
 

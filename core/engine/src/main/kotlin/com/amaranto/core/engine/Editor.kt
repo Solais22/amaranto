@@ -91,10 +91,10 @@ class Editor(
             )
         }
         return listOf(
-            command("edit.undo", "Deshacer", "Ctrl+Z", enabled = { history.canUndo }) { state, _ ->
+            command("edicion.deshacer", "Deshacer", "Ctrl+Z", enabled = { history.canUndo }) { state, _ ->
                 restore(state, history.undo())
             },
-            command("edit.redo", "Rehacer", "Ctrl+Y", enabled = { history.canRedo }) { state, _ ->
+            command("edicion.rehacer", "Rehacer", "Ctrl+Y", enabled = { history.canRedo }) { state, _ ->
                 restore(state, history.redo())
             },
         )

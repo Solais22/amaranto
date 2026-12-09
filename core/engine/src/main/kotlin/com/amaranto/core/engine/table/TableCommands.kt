@@ -212,12 +212,12 @@ private fun textBoxCommand(
 }
 
 private fun textBoxCommands(): List<Command> = listOf(
-    textBoxCommand("box.preset", "Estilo del cuadro de texto") { state, context, table, args ->
+    textBoxCommand("cuadro.modelo", "Estilo del cuadro de texto") { state, context, table, args ->
         val cell = table.rows[0].cells[0]
         val styled = textBoxCell(args.expect<CommandArgs.Text>().value, cell.blocks) ?: return@textBoxCommand null
         state.reshaped(context, table.copy(rows = listOf(table.rows[0].copy(cells = listOf(styled)))))
     },
-    textBoxCommand("box.borderStyle", "Tipo de borde del cuadro") { state, context, table, args ->
+    textBoxCommand("cuadro.tipoBorde", "Tipo de borde del cuadro") { state, context, table, args ->
         val style = runCatching {
             com.amaranto.core.model.block.BorderStyle.valueOf(args.expect<CommandArgs.Text>().value)
         }.getOrNull() ?: return@textBoxCommand null
@@ -229,7 +229,7 @@ private fun textBoxCommands(): List<Command> = listOf(
         val borders = com.amaranto.core.model.block.CellBorders(restyled(b.top), restyled(b.bottom), restyled(b.start), restyled(b.end))
         state.reshaped(context, table.copy(rows = listOf(table.rows[0].copy(cells = listOf(cell.copy(borders = borders))))))
     },
-    textBoxCommand("box.width", "Ancho del cuadro") { state, context, table, args ->
+    textBoxCommand("cuadro.grosorBorde", "Ancho del cuadro") { state, context, table, args ->
         val limit = state.pageWidthFor(context)
         val width = args.expect<CommandArgs.Number>().value.coerceIn(minOf(1440, limit), limit)
         state.reshaped(context, table.copy(columnWidths = listOf(width)))
@@ -238,50 +238,50 @@ private fun textBoxCommands(): List<Command> = listOf(
 
 internal fun tableCommands(): List<Command> = textBoxCommands() + listOf(
     command(
-        "insert.textBox",
+        "insertar.cuadroTexto",
         "Cuadro de texto",
         enabled = { it.selection.start.cell == null && it.selection.end.cell == null },
         execute = ::insertTextBox,
     ),
     command(
-        "insert.table",
+        "insertar.tabla",
         "Insertar tabla",
         enabled = { it.selection.start.cell == null && it.selection.end.cell == null },
         execute = ::insertTable,
     ),
-    tableCommand("table.insertRowAbove", "Insertar fila encima") { state, context, _ ->
+    tableCommand("tabla.filaArriba", "Insertar fila encima") { state, context, _ ->
         val row = context.region.top
         state.withTable(context, context.table.insertRowAbove(row), row, context.region.left)
     },
-    tableCommand("table.insertRowBelow", "Insertar fila debajo") { state, context, _ ->
+    tableCommand("tabla.filaAbajo", "Insertar fila debajo") { state, context, _ ->
         val row = context.region.bottom
         state.withTable(context, context.table.insertRowBelow(row), row + 1, context.region.left)
     },
-    tableCommand("table.insertColumnLeft", "Insertar columna a la izquierda") { state, context, _ ->
+    tableCommand("tabla.columnaIzquierda", "Insertar columna a la izquierda") { state, context, _ ->
         val column = context.region.left
         val table = state.keptOnPage(context, context.table.insertColumnLeft(column))
         state.withTable(context, table, context.region.top, column)
     },
-    tableCommand("table.insertColumnRight", "Insertar columna a la derecha") { state, context, _ ->
+    tableCommand("tabla.columnaDerecha", "Insertar columna a la derecha") { state, context, _ ->
         val column = context.region.right
         val table = state.keptOnPage(context, context.table.insertColumnRight(column))
         state.withTable(context, table, context.region.top, column + 1)
     },
-    tableCommand("table.deleteRow", "Eliminar filas") { state, context, _ ->
+    tableCommand("tabla.borrarFila", "Eliminar filas") { state, context, _ ->
         var table: Table? = context.table
         for (row in context.region.bottom downTo context.region.top) table = table?.deleteRow(row)
         table?.let { state.withTable(context, it, context.region.top, context.region.left) }
             ?: state.removeTable(context)
     },
-    tableCommand("table.deleteColumn", "Eliminar columnas") { state, context, _ ->
+    tableCommand("tabla.borrarColumna", "Eliminar columnas") { state, context, _ ->
         var table: Table? = context.table
         for (column in context.region.right downTo context.region.left) table = table?.deleteColumn(column)
         table?.let { state.withTable(context, it, context.region.top, context.region.left) }
             ?: state.removeTable(context)
     },
-    tableCommand("table.delete", "Eliminar tabla") { state, context, _ -> state.removeTable(context) },
+    tableCommand("tabla.eliminar", "Eliminar tabla") { state, context, _ -> state.removeTable(context) },
     tableCommand(
-        "table.mergeCells",
+        "tabla.combinarCeldas",
         "Combinar celdas",
         enabled = { context ->
             context.table.cellsIn(context.region)
@@ -291,14 +291,14 @@ internal fun tableCommands(): List<Command> = textBoxCommands() + listOf(
         val region = context.region
         state.withTable(context, context.table.merge(region), region.top, region.left)
     },
-    tableCommand("table.splitCell", "Dividir celda") { state, context, _ ->
+    tableCommand("tabla.dividirCelda", "Dividir celda") { state, context, _ ->
         val cell = context.anchor
         val column = context.table.rows[cell.row].gridStart(cell.cell)
         state.withTable(context, context.table.splitCell(cell.row, cell.cell), cell.row, column)
     },
-    tableCommand("table.resize", "Cambiar tamaño de la tabla", execute = ::resizeTable),
+    tableCommand("tabla.redimensionar", "Cambiar tamaño de la tabla", execute = ::resizeTable),
     tableCommand(
-        "table.distributeColumns",
+        "tabla.igualarColumnas",
         "Igualar columnas",
         enabled = { context ->
             val widths = context.table.columnWidths.slice(context.columnsToDistribute())
@@ -309,7 +309,7 @@ internal fun tableCommands(): List<Command> = textBoxCommands() + listOf(
         state.reshaped(context, context.table.distributeColumns(context.columnsToDistribute()))
     },
     command(
-        "table.fitPage",
+        "tabla.ajustarPagina",
         "Ajustar tabla al ancho de la página",
         enabled = { state ->
             state.tableContext()?.let { it.table.columnWidths.sum() != state.pageWidthFor(it) } == true
@@ -317,85 +317,85 @@ internal fun tableCommands(): List<Command> = textBoxCommands() + listOf(
     ) { state, _ ->
         state.tableContext()?.let { state.reshaped(it, it.table.scaledTo(state.pageWidthFor(it))) }
     },
-    selectCommand("table.selectCell", "Seleccionar celda") { context ->
+    selectCommand("tabla.seleccionarCelda", "Seleccionar celda") { context ->
         context.table.regionOf(context.anchor, context.anchor)
     },
-    selectCommand("table.selectRow", "Seleccionar fila") { context ->
+    selectCommand("tabla.seleccionarFila", "Seleccionar fila") { context ->
         context.region.copy(left = 0, right = context.table.columnCount - 1)
     },
-    selectCommand("table.selectColumn", "Seleccionar columna") { context ->
+    selectCommand("tabla.seleccionarColumna", "Seleccionar columna") { context ->
         context.region.copy(top = 0, bottom = context.table.rows.lastIndex)
     },
-    selectCommand("table.selectTable", "Seleccionar tabla") { context ->
+    selectCommand("tabla.seleccionarTabla", "Seleccionar tabla") { context ->
         CellRegion(0, context.table.rows.lastIndex, 0, context.table.columnCount - 1)
     },
-    tableCommand("table.shading", "Sombreado de celda") { state, context, args ->
+    tableCommand("tabla.sombreadoCelda", "Sombreado de celda") { state, context, args ->
         val color = args.expect<CommandArgs.Color>().argb
         val table = context.table.mapCells(context.region) { it.copy(shading = color) }
         CommandResult(state.copy(document = state.document.replaceBlock(context.blockIndex, table)))
     },
-    tableCommand("table.borders", "Bordes de celda") { state, context, args ->
+    tableCommand("tabla.bordes", "Bordes de celda") { state, context, args ->
         val borders = args.expect<CommandArgs.Borders>().borders
         val table = context.table.mapCells(context.region) { it.copy(borders = borders) }
         CommandResult(state.copy(document = state.document.replaceBlock(context.blockIndex, table)))
     },
-    tableCommand("table.borderPreset", "Bordes") { state, context, args ->
+    tableCommand("tabla.modeloBordes", "Bordes") { state, context, args ->
         val choice = args.expect<CommandArgs.BorderChoice>()
         state.reshaped(context, context.table.withBorders(context.region, choice.preset, choice.border))
     },
-    tableCommand("table.style", "Estilo de tabla") { state, context, args ->
+    tableCommand("tabla.estiloTabla", "Estilo de tabla") { state, context, args ->
         state.reshaped(context, context.table.styled(args.expect<CommandArgs.StyleChoice>().style))
     },
-    tableCommand("table.look", "Estilo de tabla") { state, context, args ->
+    tableCommand("tabla.opcionesEstilo", "Estilo de tabla") { state, context, args ->
         state.reshaped(context, context.table.withLook(args.expect<CommandArgs.LookChoice>().look))
     },
-    tableCommand("table.verticalAlign", "Alineación vertical de celda") { state, context, args ->
+    tableCommand("tabla.alineacionVertical", "Alineación vertical de celda") { state, context, args ->
         state.reshaped(context, context.table.withVerticalAlign(context.region, args.expect<CommandArgs.CellAlign>().align))
     },
-    tableCommand("table.cellAlign", "Alineación del texto de la celda") { state, context, args ->
+    tableCommand("tabla.alinearCelda", "Alineación del texto de la celda") { state, context, args ->
         state.reshaped(context, context.table.withTextAlignment(context.region, args.expect<CommandArgs.CellTextAlign>().alignment))
     },
-    tableCommand("table.clearCells", "Borrar el contenido de las celdas") { state, context, _ ->
+    tableCommand("tabla.vaciarCeldas", "Borrar el contenido de las celdas") { state, context, _ ->
         val table = context.table.cleared(context.region)
         if (table == context.table) null else state.withTable(context, table, context.region.top, context.region.left)
     },
-    tableCommand("table.rowHeightBy", "Alto de fila") { state, context, args ->
+    tableCommand("tabla.altoFila", "Alto de fila") { state, context, args ->
         val rows = context.region.top..context.region.bottom
         state.reshaped(context, context.table.withRowHeightChanged(rows, args.expect<CommandArgs.Number>().value))
     },
-    tableCommand("table.columnWidthBy", "Ancho de columna") { state, context, args ->
+    tableCommand("tabla.anchoColumna", "Ancho de columna") { state, context, args ->
         val columns = context.region.left..context.region.right
         val table = state.keptOnPage(context, context.table.withColumnWidthChanged(columns, args.expect<CommandArgs.Number>().value))
         state.reshaped(context, table)
     },
-    tableCommand("table.wrapAround", "Texto alrededor de la tabla") { state, context, _ ->
+    tableCommand("tabla.textoAlrededor", "Texto alrededor de la tabla") { state, context, _ ->
         // Al activarlo una tabla centrada pasa a la izquierda: solo flota junto a un borde.
         val table = context.table
         val aligned = if (table.alignment == TableAlignment.CENTER) TableAlignment.START else table.alignment
         state.reshaped(context, table.copy(wrapAround = !table.wrapAround, alignment = if (table.wrapAround) table.alignment else aligned))
     },
-    tableCommand("table.alignment", "Posición de la tabla") { state, context, args ->
+    tableCommand("tabla.alineacion", "Posición de la tabla") { state, context, args ->
         state.reshaped(context, context.table.copy(alignment = args.expect<CommandArgs.TableAlign>().alignment))
     },
-    tableCommand("table.sortAscending", "Ordenar A-Z", enabled = { it.table.canSort() }) { state, context, _ ->
+    tableCommand("tabla.ordenarAscendente", "Ordenar A-Z", enabled = { it.table.canSort() }) { state, context, _ ->
         state.reshaped(context, context.table.sortedByColumn(context.region.left, true) ?: return@tableCommand null)
     },
-    tableCommand("table.sortDescending", "Ordenar Z-A", enabled = { it.table.canSort() }) { state, context, _ ->
+    tableCommand("tabla.ordenarDescendente", "Ordenar Z-A", enabled = { it.table.canSort() }) { state, context, _ ->
         state.reshaped(context, context.table.sortedByColumn(context.region.left, false) ?: return@tableCommand null)
     },
-    tableCommand("table.moveUp", "Subir tabla", enabled = { it.blockIndex > 0 }) { state, context, _ ->
+    tableCommand("tabla.subir", "Subir tabla", enabled = { it.blockIndex > 0 }) { state, context, _ ->
         state.movedTable(context, -1)
     },
-    tableCommand("table.moveDown", "Bajar tabla") { state, context, _ ->
+    tableCommand("tabla.bajar", "Bajar tabla") { state, context, _ ->
         state.movedTable(context, 1)
     },
-    tableCommand("table.split", "Dividir tabla", enabled = { it.anchor.row > 0 }) { state, context, _ ->
+    tableCommand("tabla.dividirTabla", "Dividir tabla", enabled = { it.anchor.row > 0 }) { state, context, _ ->
         val (top, bottom) = context.table.splitBefore(context.anchor.row) ?: return@tableCommand null
         val document = state.document.replaceBlocks(context.blockIndex, context.blockIndex + 1, listOf(top, Paragraph(), bottom))
         state.inCell(document, context.blockIndex + 2, 0, context.region.left)
     },
     command(
-        "table.headerRow",
+        "tabla.filaEncabezado",
         "Repetir como fila de encabezado",
         enabled = { it.tableContext() != null },
         toggle = { state ->

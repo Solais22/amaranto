@@ -42,7 +42,7 @@ class RandomEditingTest {
     }
 
     private fun randomArgs(id: String, editor: Editor, random: Random): CommandArgs = when (id) {
-        "edit.replaceText" -> {
+        "edicion.sustituirTexto" -> {
             val first = randomPosition(editor, random)
             val second = if (random.nextBoolean()) first else randomPosition(editor, random)
             CommandArgs.Replace(
@@ -50,18 +50,18 @@ class RandomEditingTest {
                 listOf("", "a", " ", "hola", "😀", "\n", "x\ny").random(random),
             )
         }
-        "edit.insertText" -> CommandArgs.Text(listOf("a", " ", "hola ", "😀", "\n", "- ", "1.", "é").random(random))
-        "edit.findNext", "edit.replace", "edit.replaceAll" ->
+        "edicion.escribirTexto" -> CommandArgs.Text(listOf("a", " ", "hola ", "😀", "\n", "- ", "1.", "é").random(random))
+        "edicion.buscarSiguiente", "edicion.reemplazar", "edicion.reemplazarTodo" ->
             CommandArgs.Find(listOf("a", "ho", " ").random(random), listOf("", "aa", "b").random(random))
-        "format.fontFamily", "image.altText", "layout.header", "layout.footer", "layout.firstHeader", "layout.firstFooter", "layout.evenHeader", "layout.evenFooter" -> CommandArgs.Text("x")
-        "format.fontSize" -> CommandArgs.Number(random.nextInt(10, 60))
-        "format.color", "format.highlight", "table.shading", "para.shading" -> CommandArgs.Color(random.nextInt(3))
-        "para.lineSpacing" -> CommandArgs.Number(random.nextInt(120, 480))
-        "para.spaceBefore", "para.spaceAfter", "para.indentStart", "para.indentEnd", "para.firstLineIndent" ->
+        "formato.tipoLetra", "imagen.textoAlternativo", "pagina.encabezado", "pagina.pie", "pagina.encabezadoPrimera", "pagina.piePrimera", "pagina.encabezadoPar", "pagina.piePar" -> CommandArgs.Text("x")
+        "formato.tamanoLetra" -> CommandArgs.Number(random.nextInt(10, 60))
+        "formato.colorLetra", "formato.resaltado", "tabla.sombreadoCelda", "parrafo.sombreado" -> CommandArgs.Color(random.nextInt(3))
+        "parrafo.interlineado" -> CommandArgs.Number(random.nextInt(120, 480))
+        "parrafo.espacioAntes", "parrafo.espacioDespues", "parrafo.sangriaIzquierda", "parrafo.sangriaDerecha", "parrafo.sangriaPrimeraLinea" ->
             CommandArgs.Number(random.nextInt(0, 500))
-        "style.apply" -> CommandArgs.Text(listOf("Normal", "Title", "Heading1").random(random))
-        "insert.table" -> CommandArgs.TableSize(random.nextInt(1, 4), random.nextInt(1, 4))
-        "table.resize" -> {
+        "estilo.aplicar" -> CommandArgs.Text(listOf("Normal", "Title", "Heading1").random(random))
+        "insertar.tabla" -> CommandArgs.TableSize(random.nextInt(1, 4), random.nextInt(1, 4))
+        "tabla.redimensionar" -> {
             // Casi siempre el número de columnas de la tabla donde está el cursor.
             val table = editor.state.selection.anchor.cell
                 ?.let { editor.document.block(editor.state.selection.anchor.blockIndex) as? Table }
@@ -71,12 +71,12 @@ class RandomEditingTest {
                 mapOf(random.nextInt(0, 3) to random.nextInt(0, 900)),
             )
         }
-        "table.verticalAlign" -> CommandArgs.CellAlign(VerticalAlign.entries.random(random))
-        "para.border" -> CommandArgs.ParagraphBorder(if (random.nextBoolean()) null else com.amaranto.core.model.block.Border())
-        "table.cellAlign" -> CommandArgs.CellTextAlign(com.amaranto.core.model.style.Alignment.entries.random(random))
-        "table.rowHeightBy", "table.columnWidthBy" -> CommandArgs.Number(random.nextInt(-300, 300))
-        "table.alignment" -> CommandArgs.TableAlign(TableAlignment.entries.random(random))
-        "table.look" -> CommandArgs.LookChoice(
+        "tabla.alineacionVertical" -> CommandArgs.CellAlign(VerticalAlign.entries.random(random))
+        "parrafo.borde" -> CommandArgs.ParagraphBorder(if (random.nextBoolean()) null else com.amaranto.core.model.block.Border())
+        "tabla.alinearCelda" -> CommandArgs.CellTextAlign(com.amaranto.core.model.style.Alignment.entries.random(random))
+        "tabla.altoFila", "tabla.anchoColumna" -> CommandArgs.Number(random.nextInt(-300, 300))
+        "tabla.alineacion" -> CommandArgs.TableAlign(TableAlignment.entries.random(random))
+        "tabla.opcionesEstilo" -> CommandArgs.LookChoice(
             com.amaranto.core.model.block.TableLook(
                 com.amaranto.core.model.block.TablePattern.entries.random(random),
                 0xFF4472C4.toInt(),
@@ -88,43 +88,43 @@ class RandomEditingTest {
                 bandedColumns = random.nextBoolean(),
             ),
         )
-        "table.style" -> CommandArgs.StyleChoice(TableStyle.entries.random(random))
-        "table.borderPreset" -> CommandArgs.BorderChoice(BorderPreset.entries.random(random))
-        "insert.image" -> CommandArgs.Picture(Image("m", 500, 500))
-        "image.resize" -> CommandArgs.Size(200, 200)
-        "image.reshape" -> CommandArgs.ImageShape(300, 150, Crop(left = 0.1f))
-        "image.scale" -> CommandArgs.Number(random.nextInt(1, 500))
-        "image.align" -> CommandArgs.ImageAlign(com.amaranto.core.model.style.Alignment.entries[random.nextInt(3)])
-        "review.addComment" -> CommandArgs.Text("comentario")
-        "para.tabStop" -> CommandArgs.TabChoice(com.amaranto.core.model.style.TabStop(random.nextInt(1, 9000) * 2))
-        "references.endnote" -> CommandArgs.Text(listOf("", "nota", " x ").random(random))
-        "image.adjust" -> CommandArgs.ImageAdjust(random.nextInt(-150, 150), random.nextInt(-150, 150))
-        "image.tone" -> CommandArgs.ImageToneChoice(com.amaranto.core.model.block.ImageTone.entries.random(random))
-        "image.move" -> CommandArgs.Nudge(random.nextInt(-3000, 3000), random.nextInt(-3000, 3000))
-        "image.shape" -> CommandArgs.ShapeChange("forma-azar", com.amaranto.core.model.block.ShapeSpec("OVAL", -1, null, random.nextInt(0, 61)))
-        "box.preset" -> CommandArgs.Text(listOf("frame", "plain", "note", "quote", "highlight", "zzz").random(random))
-        "box.borderStyle" -> CommandArgs.Text(listOf("NONE", "SINGLE", "DOUBLE", "DASHED", "zzz").random(random))
-        "box.width" -> CommandArgs.Number(random.nextInt(0, 20000))
-        "layout.columns" -> CommandArgs.Number(random.nextInt(1, 5))
-        "para.tabStopRemove" -> CommandArgs.Number(1440)
-        "insert.link" -> CommandArgs.Text(listOf("ejemplo.com", "ana@ejemplo.com", "no válido").random(random))
-        "references.caption" -> CommandArgs.Text(listOf("Figura", "Tabla", "Ilustración").random(random))
-        "layout.pageSize" -> CommandArgs.Size(random.nextInt(0, 20000), random.nextInt(0, 20000))
-        "layout.margins" -> CommandArgs.PageMargins(
+        "tabla.estiloTabla" -> CommandArgs.StyleChoice(TableStyle.entries.random(random))
+        "tabla.modeloBordes" -> CommandArgs.BorderChoice(BorderPreset.entries.random(random))
+        "insertar.imagen" -> CommandArgs.Picture(Image("m", 500, 500))
+        "imagen.redimensionar" -> CommandArgs.Size(200, 200)
+        "imagen.deformar" -> CommandArgs.ImageShape(300, 150, Crop(left = 0.1f))
+        "imagen.escalar" -> CommandArgs.Number(random.nextInt(1, 500))
+        "imagen.alinear" -> CommandArgs.ImageAlign(com.amaranto.core.model.style.Alignment.entries[random.nextInt(3)])
+        "revision.nuevoComentario" -> CommandArgs.Text("comentario")
+        "parrafo.tabulacion" -> CommandArgs.TabChoice(com.amaranto.core.model.style.TabStop(random.nextInt(1, 9000) * 2))
+        "referencias.notaAlFinal" -> CommandArgs.Text(listOf("", "nota", " x ").random(random))
+        "imagen.brilloContraste" -> CommandArgs.ImageAdjust(random.nextInt(-150, 150), random.nextInt(-150, 150))
+        "imagen.tonoColor" -> CommandArgs.ImageToneChoice(com.amaranto.core.model.block.ImageTone.entries.random(random))
+        "imagen.mover" -> CommandArgs.Nudge(random.nextInt(-3000, 3000), random.nextInt(-3000, 3000))
+        "imagen.figura" -> CommandArgs.ShapeChange("forma-azar", com.amaranto.core.model.block.ShapeSpec("OVAL", -1, null, random.nextInt(0, 61)))
+        "cuadro.modelo" -> CommandArgs.Text(listOf("frame", "plain", "note", "quote", "highlight", "zzz").random(random))
+        "cuadro.tipoBorde" -> CommandArgs.Text(listOf("NONE", "SINGLE", "DOUBLE", "DASHED", "zzz").random(random))
+        "cuadro.grosorBorde" -> CommandArgs.Number(random.nextInt(0, 20000))
+        "pagina.columnas" -> CommandArgs.Number(random.nextInt(1, 5))
+        "parrafo.quitarTabulacion" -> CommandArgs.Number(1440)
+        "insertar.enlace" -> CommandArgs.Text(listOf("ejemplo.com", "ana@ejemplo.com", "no válido").random(random))
+        "referencias.leyenda" -> CommandArgs.Text(listOf("Figura", "Tabla", "Ilustración").random(random))
+        "pagina.tamanoPagina" -> CommandArgs.Size(random.nextInt(0, 20000), random.nextInt(0, 20000))
+        "pagina.margenes" -> CommandArgs.PageMargins(
             Margins(random.nextInt(0, 6000), random.nextInt(0, 6000), random.nextInt(0, 6000), random.nextInt(0, 6000)),
         )
-        "layout.pageColor" -> CommandArgs.Color(listOf(null, -1, -2).random(random))
-        "para.specialIndent" -> CommandArgs.Text(SpecialIndent.entries.random(random).name)
-        "design.paragraphSpacing" -> CommandArgs.Text(SpacingPreset.entries.random(random).name)
-        "design.styleSet" -> CommandArgs.Text(StyleSet.entries.random(random).name)
+        "pagina.colorPagina" -> CommandArgs.Color(listOf(null, -1, -2).random(random))
+        "parrafo.sangriaEspecial" -> CommandArgs.Text(SpecialIndent.entries.random(random).name)
+        "diseno.espaciadoParrafo" -> CommandArgs.Text(SpacingPreset.entries.random(random).name)
+        "diseno.conjuntoEstilos" -> CommandArgs.Text(StyleSet.entries.random(random).name)
         else -> CommandArgs.None
     }
 
     /** Comandos que necesitan argumentos preparados y se prueban aparte. */
     private val excluded = setOf(
-        "select.set", "edit.undo", "edit.redo", "style.create", "style.update", "image.crop", "image.wrap",
-        "table.borders", "layout.pageSetup", "review.accept", "review.reject", "review.replyComment",
-        "review.resolveComment", "review.deleteComment",
+        "seleccion.fijar", "edicion.deshacer", "edicion.rehacer", "estilo.crear", "estilo.actualizar", "imagen.recortar", "imagen.ajusteTexto",
+        "tabla.bordes", "pagina.configurarPagina", "revision.aceptar", "revision.rechazar", "revision.responderComentario",
+        "revision.resolverComentario", "revision.borrarComentario",
     )
 
     @Test
@@ -135,14 +135,14 @@ class RandomEditingTest {
             val editor = editor("Hola a todos", "", "Segundo párrafo 😀", clock = clock)
             val initial = editor.document
             val ids = editor.registry.all.map { it.id }.filterNot { it in excluded }
-            val typical = listOf("edit.insertText", "edit.deleteBackward", "edit.deleteForward", "edit.newParagraph")
+            val typical = listOf("edicion.escribirTexto", "edicion.borrarAtras", "edicion.borrarAdelante", "edicion.nuevoParrafo")
             val trace = ArrayList<String>()
             repeat(120) {
                 clock.advance(random.nextLong(0, 1500))
                 if (random.nextInt(3) == 0) {
                     val anchor = randomPosition(editor, random)
                     val focus = if (random.nextBoolean()) anchor else randomPosition(editor, random)
-                    editor.execute("select.set", CommandArgs.Select(Selection(anchor, focus)))
+                    editor.execute("seleccion.fijar", CommandArgs.Select(Selection(anchor, focus)))
                     trace.add("select $anchor $focus")
                 }
                 val id = if (random.nextBoolean()) typical.random(random) else ids.random(random)
@@ -163,11 +163,11 @@ class RandomEditingTest {
             val final = editor.document
             var steps = 0
             while (editor.canUndo) {
-                editor.execute("edit.undo")
+                editor.execute("edicion.deshacer")
                 steps++
             }
             if (steps < 200) assertEquals(initial, editor.document, "deshacer, semilla $seed")
-            while (editor.canRedo) editor.execute("edit.redo")
+            while (editor.canRedo) editor.execute("edicion.rehacer")
             assertEquals(final, editor.document, "rehacer, semilla $seed")
         }
     }

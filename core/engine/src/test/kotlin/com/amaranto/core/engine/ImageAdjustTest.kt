@@ -15,17 +15,17 @@ class ImageAdjustTest {
     private fun conImagen(wrap: TextWrap = TextWrap.INLINE): Editor {
         val editor = editor("Hola")
         editor.select(0, 4)
-        editor.execute("insert.image", CommandArgs.Picture(Image("m", 2000, 1000, wrap = wrap)))
+        editor.execute("insertar.imagen", CommandArgs.Picture(Image("m", 2000, 1000, wrap = wrap)))
         return editor
     }
 
     @Test
     fun `el brillo y el contraste se guardan y se limitan a 100`() {
         val editor = conImagen()
-        assertTrue(editor.execute("image.adjust", CommandArgs.ImageAdjust(40, -25)))
+        assertTrue(editor.execute("imagen.brilloContraste", CommandArgs.ImageAdjust(40, -25)))
         assertEquals(40, editor.state.selectedPicture?.brightness)
         assertEquals(-25, editor.state.selectedPicture?.contrast)
-        editor.execute("image.adjust", CommandArgs.ImageAdjust(500, -500))
+        editor.execute("imagen.brilloContraste", CommandArgs.ImageAdjust(500, -500))
         assertEquals(100, editor.state.selectedPicture?.brightness)
         assertEquals(-100, editor.state.selectedPicture?.contrast)
     }
@@ -33,17 +33,17 @@ class ImageAdjustTest {
     @Test
     fun `el estilo de color cambia y se puede deshacer`() {
         val editor = conImagen()
-        editor.execute("image.tone", CommandArgs.ImageToneChoice(ImageTone.SEPIA))
+        editor.execute("imagen.tonoColor", CommandArgs.ImageToneChoice(ImageTone.SEPIA))
         assertEquals(ImageTone.SEPIA, editor.state.selectedPicture?.tone)
-        editor.execute("edit.undo")
+        editor.execute("edicion.deshacer")
         assertEquals(ImageTone.NORMAL, editor.state.selectedPicture?.tone)
     }
 
     @Test
     fun `mover una imagen en linea la deja flotando delante del texto`() {
         val editor = conImagen(TextWrap.INLINE)
-        assertTrue(editor.commandState("image.move").enabled)
-        editor.execute("image.move", CommandArgs.Nudge(300, -100))
+        assertTrue(editor.commandState("imagen.mover").enabled)
+        editor.execute("imagen.mover", CommandArgs.Nudge(300, -100))
         assertEquals(TextWrap.IN_FRONT, editor.state.selectedPicture?.wrap)
         assertEquals(300, editor.state.selectedPicture?.offsetX)
     }
@@ -51,8 +51,8 @@ class ImageAdjustTest {
     @Test
     fun `mover una imagen suelta suma desplazamientos y conserva su capa`() {
         val editor = conImagen(TextWrap.BEHIND)
-        editor.execute("image.move", CommandArgs.Nudge(300, -100))
-        editor.execute("image.move", CommandArgs.Nudge(300, -100))
+        editor.execute("imagen.mover", CommandArgs.Nudge(300, -100))
+        editor.execute("imagen.mover", CommandArgs.Nudge(300, -100))
         assertEquals(TextWrap.BEHIND, editor.state.selectedPicture?.wrap)
         assertEquals(600, editor.state.selectedPicture?.offsetX)
         assertEquals(-200, editor.state.selectedPicture?.offsetY)
@@ -61,39 +61,39 @@ class ImageAdjustTest {
     @Test
     fun `traer al frente y enviar atras cambian de capa`() {
         val editor = conImagen(TextWrap.BEHIND)
-        editor.execute("image.front")
+        editor.execute("imagen.alFrente")
         assertEquals(TextWrap.IN_FRONT, editor.state.selectedPicture?.wrap)
-        editor.execute("image.back")
+        editor.execute("imagen.alFondo")
         assertEquals(TextWrap.BEHIND, editor.state.selectedPicture?.wrap)
     }
 
     @Test
     fun `las capas suben y bajan de una en una con limite`() {
         val editor = conImagen(TextWrap.IN_FRONT)
-        editor.execute("image.layerUp")
-        editor.execute("image.layerUp")
-        editor.execute("image.layerDown")
+        editor.execute("imagen.capaArriba")
+        editor.execute("imagen.capaArriba")
+        editor.execute("imagen.capaAbajo")
         assertEquals(1, editor.state.selectedPicture?.layer)
-        repeat(300) { editor.execute("image.layerDown") }
+        repeat(300) { editor.execute("imagen.capaAbajo") }
         assertEquals(-Image.MaxLayer, editor.state.selectedPicture?.layer)
     }
 
     @Test
     fun `el giro libre suma grados y da la vuelta`() {
         val editor = conImagen(TextWrap.IN_FRONT)
-        editor.execute("image.rotate", CommandArgs.Number(15))
-        editor.execute("image.rotate", CommandArgs.Number(15))
+        editor.execute("imagen.girar", CommandArgs.Number(15))
+        editor.execute("imagen.girar", CommandArgs.Number(15))
         assertEquals(30, editor.state.selectedPicture?.rotationDegrees)
-        editor.execute("image.rotate", CommandArgs.Number(-45))
+        editor.execute("imagen.girar", CommandArgs.Number(-45))
         assertEquals(345, editor.state.selectedPicture?.rotationDegrees)
-        editor.execute("image.rotate", CommandArgs.Number(-345))
+        editor.execute("imagen.girar", CommandArgs.Number(-345))
         assertEquals(0, editor.state.selectedPicture?.rotationDegrees)
     }
 
     @Test
     fun `el desplazamiento tiene un limite`() {
         val editor = conImagen(TextWrap.IN_FRONT)
-        editor.execute("image.move", CommandArgs.Nudge(1_000_000, -1_000_000))
+        editor.execute("imagen.mover", CommandArgs.Nudge(1_000_000, -1_000_000))
         assertEquals(20000, editor.state.selectedPicture?.offsetX)
         assertEquals(-20000, editor.state.selectedPicture?.offsetY)
     }
@@ -104,14 +104,14 @@ class ShapeNoCropTest {
         val editor = editor("Hola")
         editor.select(0, 4)
         val spec = com.amaranto.core.model.block.ShapeSpec("RECT", -65536, null, 14)
-        editor.execute("insert.image", CommandArgs.Picture(Image("forma-1", 2000, 1000, shape = spec)))
+        editor.execute("insertar.imagen", CommandArgs.Picture(Image("forma-1", 2000, 1000, shape = spec)))
         return editor
     }
 
     @Test
     fun `una figura no admite recorte`() {
         val editor = conFigura()
-        editor.execute("image.crop", CommandArgs.Cropping(com.amaranto.core.model.block.Crop(0.1f, 0f, 0.2f, 0f)))
+        editor.execute("imagen.recortar", CommandArgs.Cropping(com.amaranto.core.model.block.Crop(0.1f, 0f, 0.2f, 0f)))
         assertEquals(com.amaranto.core.model.block.Crop(), editor.state.selectedPicture?.crop)
     }
 
@@ -119,7 +119,7 @@ class ShapeNoCropTest {
     fun `cambiar el tamano de una figura borra cualquier recorte previo`() {
         val editor = conFigura()
         editor.execute(
-            "image.reshape",
+            "imagen.deformar",
             CommandArgs.ImageShape(1500, 800, com.amaranto.core.model.block.Crop(0f, 0f, 0.3f, 0.3f)),
         )
         assertEquals(1500, editor.state.selectedPicture?.width)

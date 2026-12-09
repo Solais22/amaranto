@@ -51,15 +51,15 @@ internal fun LayoutTab(host: EditorHost) {
         RibbonRow {
             RibbonPill(
                 "Vertical",
-                onClick = { if (!host.run("layout.portrait")) host.notifyIfOff("layout.portrait") },
+                onClick = { if (!host.run("pagina.vertical")) host.notifyIfOff("pagina.vertical") },
                 icon = AmarantoIcons.Portrait,
-                selected = host.state("layout.portrait").toggle == ToggleState.ON,
+                selected = host.state("pagina.vertical").toggle == ToggleState.ON,
             )
             RibbonPill(
                 "Horizontal",
-                onClick = { if (!host.run("layout.landscape")) host.notifyIfOff("layout.landscape") },
+                onClick = { if (!host.run("pagina.horizontal")) host.notifyIfOff("pagina.horizontal") },
                 icon = AmarantoIcons.Landscape,
-                selected = host.state("layout.landscape").toggle == ToggleState.ON,
+                selected = host.state("pagina.horizontal").toggle == ToggleState.ON,
             )
         }
     }
@@ -69,9 +69,9 @@ internal fun LayoutTab(host: EditorHost) {
         RibbonRow {
             RibbonPill(
                 "Salto de página",
-                onClick = { host.run("insert.pageBreak") },
+                onClick = { host.run("insertar.saltoPagina") },
                 icon = AmarantoIcons.PageBreak,
-                enabled = host.state("insert.pageBreak").enabled,
+                enabled = host.state("insertar.saltoPagina").enabled,
             )
         }
     }
@@ -94,7 +94,7 @@ private fun MarginsSection(host: EditorHost) {
                 RibbonPill(
                     label = option.label,
                     onClick = {
-                        val changed = host.run("layout.margins", CommandArgs.PageMargins(option.margins))
+                        val changed = host.run("pagina.margenes", CommandArgs.PageMargins(option.margins))
                         if (!changed && host.session.state.pageSetup.margins != option.margins) {
                             host.ui.notify(NoRoomNotice)
                         }
@@ -125,7 +125,7 @@ private fun PaperSection(host: EditorHost) {
                     label = option.label,
                     onClick = {
                         val args = CommandArgs.Size(option.size.width, option.size.height)
-                        val changed = host.run("layout.pageSize", args)
+                        val changed = host.run("pagina.tamanoPagina", args)
                         if (!changed && host.session.state.pageSetup.size != option.size) {
                             host.ui.notify(NoRoomNotice)
                         }
@@ -148,8 +148,8 @@ private fun PaperSection(host: EditorHost) {
 
 @Composable
 private fun IndentSection(host: EditorHost) {
-    val start = host.state("para.indentStart").value?.toIntOrNull()
-    val end = host.state("para.indentEnd").value?.toIntOrNull()
+    val start = host.state("parrafo.sangriaIzquierda").value?.toIntOrNull()
+    val end = host.state("parrafo.sangriaDerecha").value?.toIntOrNull()
     fun change(command: String, current: Int?, direction: Int) {
         val next = ((current ?: 0) + direction * IndentStep).coerceIn(0, MaxIndent)
         host.run(command, CommandArgs.Number(next))
@@ -160,15 +160,15 @@ private fun IndentSection(host: EditorHost) {
             Stepper(
                 name = "sangría izquierda",
                 value = text(start),
-                onLess = { change("para.indentStart", start, -1) },
-                onMore = { change("para.indentStart", start, 1) },
+                onLess = { change("parrafo.sangriaIzquierda", start, -1) },
+                onMore = { change("parrafo.sangriaIzquierda", start, 1) },
             )
             RibbonDivider()
             Stepper(
                 name = "sangría derecha",
                 value = text(end),
-                onLess = { change("para.indentEnd", end, -1) },
-                onMore = { change("para.indentEnd", end, 1) },
+                onLess = { change("parrafo.sangriaDerecha", end, -1) },
+                onMore = { change("parrafo.sangriaDerecha", end, 1) },
             )
         }
     }
@@ -182,7 +182,7 @@ private fun ColumnsSection(host: EditorHost) {
             for (count in 1..3) {
                 RibbonPill(
                     if (count == 1) "Una columna" else "$count columnas",
-                    onClick = { if (!host.run("layout.columns", CommandArgs.Number(count))) host.ui.notify("Las columnas no caben en esta hoja") },
+                    onClick = { if (!host.run("pagina.columnas", CommandArgs.Number(count))) host.ui.notify("Las columnas no caben en esta hoja") },
                     selected = columns == count,
                     description = "El texto de esta sección se reparte en $count columna(s)",
                     icon = when (count) { 1 -> AmarantoIcons.Columns1; 2 -> AmarantoIcons.Columns2; else -> AmarantoIcons.Columns3 },

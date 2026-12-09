@@ -67,7 +67,7 @@ private fun replaceAll(state: EditorState, args: CommandArgs): CommandResult? {
 }
 
 internal fun searchCommands(): List<Command> = listOf(
-    command("edit.findNext", "Buscar siguiente", "Ctrl+F", execute = ::findNext),
-    command("edit.replace", "Reemplazar", "Ctrl+H", execute = ::replaceOne),
-    command("edit.replaceAll", "Reemplazar todo", execute = ::replaceAll),
+    command("edicion.buscarSiguiente", "Buscar siguiente", "Ctrl+F", execute = ::findNext),
+    command("edicion.reemplazar", "Reemplazar", "Ctrl+H", execute = ::replaceOne),
+    command("edicion.reemplazarTodo", "Reemplazar todo", execute = ::replaceAll),
 )

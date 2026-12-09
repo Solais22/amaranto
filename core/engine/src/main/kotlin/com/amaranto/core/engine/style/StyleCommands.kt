@@ -39,16 +39,16 @@ private fun save(state: EditorState, style: Style): CommandResult {
 
 internal fun styleCommands(): List<Command> = listOf(
     command(
-        "style.apply",
+        "estilo.aplicar",
         "Aplicar estilo",
         values = { state -> state.paragraphTargets().map { it.paragraph.styleId }.toSet() },
         execute = ::apply,
     ),
-    command("style.create", "Crear estilo") { state, args ->
+    command("estilo.crear", "Crear estilo") { state, args ->
         val style = args.expect<CommandArgs.StyleDefinition>().style
         if (state.document.styles[style.id] != null) null else save(state, style)
     },
-    command("style.update", "Modificar estilo") { state, args ->
+    command("estilo.actualizar", "Modificar estilo") { state, args ->
         val style = args.expect<CommandArgs.StyleDefinition>().style
         if (state.document.styles[style.id] == null) null else save(state, style)
     },

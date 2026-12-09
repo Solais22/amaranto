@@ -22,17 +22,17 @@ private fun selectSpan(id: String, title: String, span: (String, Int) -> TextSpa
     }
 
 internal fun selectionCommands(): List<Command> = listOf(
-    command("select.set", "Mover el cursor o seleccionar") { state, args ->
+    command("seleccion.fijar", "Mover el cursor o seleccionar") { state, args ->
         state.select(args.expect<CommandArgs.Select>().selection)
     },
-    command("select.all", "Seleccionar todo", "Ctrl+A") { state, _ ->
+    command("seleccion.todo", "Seleccionar todo", "Ctrl+A") { state, _ ->
         val last = state.document.blockCount - 1
         val end = DocPosition(last, state.document.block(last).positionLength)
         state.select(Selection(DocPosition(0, 0), end))
     },
-    selectSpan("select.word", "Seleccionar palabra", Boundaries::word),
-    selectSpan("select.sentence", "Seleccionar oración", Boundaries::sentence),
-    selectSpan("select.paragraph", "Seleccionar párrafo") { text, _ ->
+    selectSpan("seleccion.palabra", "Seleccionar palabra", Boundaries::word),
+    selectSpan("seleccion.frase", "Seleccionar oración", Boundaries::sentence),
+    selectSpan("seleccion.parrafo", "Seleccionar párrafo") { text, _ ->
         TextSpan(0, text.codePointCount(0, text.length))
     },
 )

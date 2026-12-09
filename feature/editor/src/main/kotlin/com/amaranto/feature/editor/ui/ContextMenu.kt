@@ -183,11 +183,11 @@ private fun MenuRow(
             MenuItem("Copiar", close { session.copy(clipboard) })
             MenuItem("Pegar", close { session.paste(clipboard) })
             MenuItem("Formato…", onFormat)
-            MenuItem("Todo", keep("select.all"), description = "Seleccionar todo")
+            MenuItem("Todo", keep("seleccion.todo"), description = "Seleccionar todo")
         } else {
             MenuItem("Pegar", close { session.paste(clipboard) })
-            MenuItem("Seleccionar", keep("select.word"), description = "Seleccionar palabra")
-            MenuItem("Todo", keep("select.all"), description = "Seleccionar todo")
+            MenuItem("Seleccionar", keep("seleccion.palabra"), description = "Seleccionar palabra")
+            MenuItem("Todo", keep("seleccion.todo"), description = "Seleccionar todo")
         }
     }
 }
@@ -225,9 +225,9 @@ private fun ObjectMenuRow(context: CanvasContext, image: Image, onObjectFormat: 
     ) {
         when (ui.objectMode) {
             ObjectMenuMode.MAIN -> {
-                MenuItem("Mover", close { session.execute("image.move", CommandArgs.Nudge(0, 0)) }, AmarantoIcons.MoveFree, "Mover libremente: arrastra el objeto con el dedo")
-                MenuItem("Al frente", { session.execute("image.front") }, AmarantoIcons.BringFront, "Traer al frente, delante del texto")
-                MenuItem("Atrás", { session.execute("image.back") }, AmarantoIcons.SendBack, "Enviar atrás, detrás del texto")
+                MenuItem("Mover", close { session.execute("imagen.mover", CommandArgs.Nudge(0, 0)) }, AmarantoIcons.MoveFree, "Mover libremente: arrastra el objeto con el dedo")
+                MenuItem("Al frente", { session.execute("imagen.alFrente") }, AmarantoIcons.BringFront, "Traer al frente, delante del texto")
+                MenuItem("Atrás", { session.execute("imagen.alFondo") }, AmarantoIcons.SendBack, "Enviar atrás, detrás del texto")
                 MenuItem("Alinear", go(ObjectMenuMode.ALIGN), AmarantoIcons.ObjectAlign)
                 MenuItem("Ajuste", go(ObjectMenuMode.WRAP), AmarantoIcons.WrapSquare, "Ajuste del texto alrededor")
                 if (image.shape != null) {
@@ -235,15 +235,15 @@ private fun ObjectMenuRow(context: CanvasContext, image: Image, onObjectFormat: 
                 } else {
                     MenuItem("Formato", close { onObjectFormat(null) }, AmarantoIcons.Edit, "Brillo, contraste, giro y más")
                 }
-                MenuItem("Borrar", close { session.execute("edit.deleteBackward") }, AmarantoIcons.Trash)
+                MenuItem("Borrar", close { session.execute("edicion.borrarAtras") }, AmarantoIcons.Trash)
             }
             ObjectMenuMode.WRAP -> {
                 MenuItem("Atrás", go(ObjectMenuMode.MAIN), AmarantoIcons.Back, "Volver al menú del objeto")
-                MenuItem("En línea", { session.execute("image.wrap", CommandArgs.Wrapping(TextWrap.INLINE)) }, AmarantoIcons.WrapInline)
-                MenuItem("Alrededor", { session.execute("image.wrap", CommandArgs.Wrapping(TextWrap.SQUARE)) }, AmarantoIcons.WrapSquare)
-                MenuItem("Arriba y abajo", { session.execute("image.wrap", CommandArgs.Wrapping(TextWrap.TOP_AND_BOTTOM)) }, AmarantoIcons.WrapTopBottom)
-                MenuItem("Detrás", { session.execute("image.wrap", CommandArgs.Wrapping(TextWrap.BEHIND)) }, AmarantoIcons.WrapBehind)
-                MenuItem("Delante", { session.execute("image.wrap", CommandArgs.Wrapping(TextWrap.IN_FRONT)) }, AmarantoIcons.WrapFront)
+                MenuItem("En línea", { session.execute("imagen.ajusteTexto", CommandArgs.Wrapping(TextWrap.INLINE)) }, AmarantoIcons.WrapInline)
+                MenuItem("Alrededor", { session.execute("imagen.ajusteTexto", CommandArgs.Wrapping(TextWrap.SQUARE)) }, AmarantoIcons.WrapSquare)
+                MenuItem("Arriba y abajo", { session.execute("imagen.ajusteTexto", CommandArgs.Wrapping(TextWrap.TOP_AND_BOTTOM)) }, AmarantoIcons.WrapTopBottom)
+                MenuItem("Detrás", { session.execute("imagen.ajusteTexto", CommandArgs.Wrapping(TextWrap.BEHIND)) }, AmarantoIcons.WrapBehind)
+                MenuItem("Delante", { session.execute("imagen.ajusteTexto", CommandArgs.Wrapping(TextWrap.IN_FRONT)) }, AmarantoIcons.WrapFront)
             }
             ObjectMenuMode.ALIGN -> {
                 MenuItem("Atrás", go(ObjectMenuMode.MAIN), AmarantoIcons.Back, "Volver al menú del objeto")

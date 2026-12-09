@@ -25,10 +25,10 @@ internal fun TableTab(host: EditorHost) {
 private fun ColorSection(host: EditorHost) {
     RibbonSection("Color · elige qué pintar") {
         RibbonRow {
-            ShadePill(host, "Celda", "table.selectCell", "Pintar la celda del cursor")
-            ShadePill(host, "Fila", "table.selectRow", "Pintar toda la fila del cursor")
-            ShadePill(host, "Columna", "table.selectColumn", "Pintar toda la columna del cursor")
-            ShadePill(host, "Tabla", "table.selectTable", "Pintar toda la tabla")
+            ShadePill(host, "Celda", "tabla.seleccionarCelda", "Pintar la celda del cursor")
+            ShadePill(host, "Fila", "tabla.seleccionarFila", "Pintar toda la fila del cursor")
+            ShadePill(host, "Columna", "tabla.seleccionarColumna", "Pintar toda la columna del cursor")
+            ShadePill(host, "Tabla", "tabla.seleccionarTabla", "Pintar toda la tabla")
         }
     }
 }
@@ -101,7 +101,7 @@ private fun OptionPill(
         selected = hasLook && on,
         onClick = {
             val base = stored ?: DefaultLook.copy(header = false, bandedRows = false)
-            host.run("table.look", CommandArgs.LookChoice(change(base)))
+            host.run("tabla.opcionesEstilo", CommandArgs.LookChoice(change(base)))
         },
         description = description,
     )

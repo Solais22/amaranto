@@ -104,9 +104,9 @@ private fun imageCommand(id: String, title: String, change: (Image, CommandArgs)
     }
 
 internal fun imageCommands(): List<Command> = listOf(
-    command("insert.image", "Insertar imagen", execute = ::insertImage),
+    command("insertar.imagen", "Insertar imagen", execute = ::insertImage),
     command(
-        "insert.pageBreak",
+        "insertar.saltoPagina",
         "Salto de página",
         "Ctrl+Enter",
         enabled = { it.selection.start.cell == null && it.selection.end.cell == null },
@@ -116,26 +116,26 @@ internal fun imageCommands(): List<Command> = listOf(
         if (position.cell != null) null else CommandResult(base.after(base.document.placeBlock(position, PageBreak)))
     },
     command(
-        "insert.blankPage",
+        "insertar.paginaEnBlanco",
         "Página en blanco",
         enabled = { it.selection.start.cell == null && it.selection.end.cell == null },
     ) { state, _ -> insertBlankPage(state) },
-    imageCommand("image.resize", "Cambiar tamaño de imagen") { image, args ->
+    imageCommand("imagen.redimensionar", "Cambiar tamaño de imagen") { image, args ->
         val size = args.expect<CommandArgs.Size>()
         image.copy(width = size.width, height = size.height)
     },
-    imageCommand("image.scale", "Escalar imagen") { image, args ->
+    imageCommand("imagen.escalar", "Escalar imagen") { image, args ->
         val percent = args.expect<CommandArgs.Number>().value.coerceIn(MinPercent, MaxPercent)
         image.scaledToWidth(maxOf(MinWidth, (image.width.toLong() * percent / 100).toInt()))
     },
-    command("image.fitWidth", "Ajustar al ancho", enabled = { it.selectedImage() != null }) { state, _ ->
+    command("imagen.anchoDePagina", "Ajustar al ancho", enabled = { it.selectedImage() != null }) { state, _ ->
         state.selectedImage()?.let { state.withImage(it.scaledToWidth(state.availableWidth(state.selection.start))) }
     },
-    imageCommand("image.rotate", "Girar imagen") { image, args ->
+    imageCommand("imagen.girar", "Girar imagen") { image, args ->
         val degrees = (args as? CommandArgs.Number)?.value ?: 90
         image.copy(rotationDegrees = Math.floorMod(image.rotationDegrees + degrees, 360))
     },
-    imageCommand("image.reshape", "Cambiar imagen") { image, args ->
+    imageCommand("imagen.deformar", "Cambiar imagen") { image, args ->
         val shape = args.expect<CommandArgs.ImageShape>()
         image.copy(
             width = maxOf(MinWidth, shape.width),
@@ -143,25 +143,25 @@ internal fun imageCommands(): List<Command> = listOf(
             crop = if (image.shape != null) Crop() else shape.crop,
         )
     },
-    imageCommand("image.crop", "Recortar imagen") { image, args ->
+    imageCommand("imagen.recortar", "Recortar imagen") { image, args ->
         // Las figuras no se recortan: se estiran.
         if (image.shape != null) image else image.copy(crop = args.expect<CommandArgs.Cropping>().crop)
     },
-    imageCommand("image.wrap", "Ajuste de texto") { image, args ->
+    imageCommand("imagen.ajusteTexto", "Ajuste de texto") { image, args ->
         image.copy(wrap = args.expect<CommandArgs.Wrapping>().wrap)
     },
-    imageCommand("image.adjust", "Brillo y contraste") { image, args ->
+    imageCommand("imagen.brilloContraste", "Brillo y contraste") { image, args ->
         val adjust = args.expect<CommandArgs.ImageAdjust>()
         image.copy(
             brightness = adjust.brightness.coerceIn(-Image.MaxAdjust, Image.MaxAdjust),
             contrast = adjust.contrast.coerceIn(-Image.MaxAdjust, Image.MaxAdjust),
         )
     },
-    imageCommand("image.tone", "Estilo de color de la imagen") { image, args ->
+    imageCommand("imagen.tonoColor", "Estilo de color de la imagen") { image, args ->
         image.copy(tone = args.expect<CommandArgs.ImageToneChoice>().tone)
     },
     command(
-        "image.move",
+        "imagen.mover",
         "Mover imagen",
         enabled = { it.selectedImage() != null },
     ) { state, args ->
@@ -176,23 +176,23 @@ internal fun imageCommands(): List<Command> = listOf(
         )
         CommandResult(state.copy(document = state.document.replaceInContainer(at, at.localIndex, at.localIndex + 1, listOf(moved))))
     },
-    imageCommand("image.front", "Traer al frente") { image, _ ->
+    imageCommand("imagen.alFrente", "Traer al frente") { image, _ ->
         image.copy(wrap = TextWrap.IN_FRONT)
     },
-    imageCommand("image.back", "Enviar atrás") { image, _ ->
+    imageCommand("imagen.alFondo", "Enviar atrás") { image, _ ->
         image.copy(wrap = TextWrap.BEHIND)
     },
-    imageCommand("image.layerUp", "Subir una capa") { image, _ ->
+    imageCommand("imagen.capaArriba", "Subir una capa") { image, _ ->
         image.copy(layer = minOf(Image.MaxLayer, image.layer + 1))
     },
-    imageCommand("image.layerDown", "Bajar una capa") { image, _ ->
+    imageCommand("imagen.capaAbajo", "Bajar una capa") { image, _ ->
         image.copy(layer = maxOf(-Image.MaxLayer, image.layer - 1))
     },
-    imageCommand("image.align", "Alinear imagen") { image, args ->
+    imageCommand("imagen.alinear", "Alinear imagen") { image, args ->
         image.copy(align = args.expect<CommandArgs.ImageAlign>().alignment)
     },
     command(
-        "image.shape",
+        "imagen.figura",
         "Estilo de la forma",
         enabled = { it.selectedImage()?.shape != null },
     ) { state, args ->
@@ -205,7 +205,7 @@ internal fun imageCommands(): List<Command> = listOf(
         )
         CommandResult(state.copy(document = updated))
     },
-    imageCommand("image.altText", "Texto alternativo") { image, args ->
+    imageCommand("imagen.textoAlternativo", "Texto alternativo") { image, args ->
         image.copy(altText = args.expect<CommandArgs.Text>().value)
     },
 )

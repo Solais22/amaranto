@@ -103,11 +103,12 @@ Las fases van ordenadas por dependencia técnica. Cada versión cierra un bloque
 
 Orden propuesto, de mayor a menor importancia para quien escribe en el teléfono:
 
-- [ ] Notas al pie reales con importación y exportación de Word (0.41)
-- [ ] Campos genéricos, marcadores y referencias cruzadas; números de página en el índice (0.42)
-- [ ] Fidelidad con Word: cuadros de texto, formas, tablas anidadas, columnas y ecuaciones al abrir (0.43)
-- [ ] Listas multinivel (0.44)
-- [ ] Importar y exportar .rtf, .odt y .html; exportar páginas como imagen (0.45)
-- [ ] Subrayado de errores mientras se escribe, gramática y tesauro (0.46)
-- [ ] Modo lectura, modo enfoque y panel de navegación por títulos (0.47)
-- [ ] Galería y panel de estilos; estilos de carácter (0.48)
+- [x] Nombres de comandos propios, en español: se reemplazó el vocabulario que coincidía con el de otro proyecto (0.41)
+- [ ] Notas al pie reales con importación y exportación de Word (0.42)
+- [ ] Campos genéricos, marcadores y referencias cruzadas; números de página en el índice (0.43)
+- [ ] Fidelidad con Word: cuadros de texto, formas, tablas anidadas, columnas y ecuaciones al abrir (0.44)
+- [ ] Listas multinivel (0.45)
+- [ ] Importar y exportar .rtf, .odt y .html; exportar páginas como imagen (0.46)
+- [ ] Subrayado de errores mientras se escribe, gramática y tesauro (0.47)
+- [ ] Modo lectura, modo enfoque y panel de navegación por títulos (0.48)
+- [ ] Galería y panel de estilos; estilos de carácter (0.49)

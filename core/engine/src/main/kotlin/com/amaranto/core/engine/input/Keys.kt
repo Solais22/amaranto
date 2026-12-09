@@ -36,10 +36,10 @@ interface LineNavigator {
 fun EditorSession.press(stroke: KeyStroke, clipboard: PlainClipboard, lines: LineNavigator? = null): KeyOutcome {
     if (stroke.ctrl) return pressWithControl(stroke, clipboard)
     when (stroke.key) {
-        EditorKey.ENTER -> execute("edit.newParagraph")
+        EditorKey.ENTER -> execute("edicion.nuevoParrafo")
         EditorKey.TAB -> tab(backwards = stroke.shift)
-        EditorKey.BACKSPACE -> execute("edit.deleteBackward")
-        EditorKey.DELETE -> execute("edit.deleteForward")
+        EditorKey.BACKSPACE -> execute("edicion.borrarAtras")
+        EditorKey.DELETE -> execute("edicion.borrarAdelante")
         EditorKey.LEFT -> moveHorizontally(-1, byWord = false, extend = stroke.shift)
         EditorKey.RIGHT -> moveHorizontally(1, byWord = false, extend = stroke.shift)
         EditorKey.UP -> moveByLine(-1, stroke.shift, lines)
@@ -56,19 +56,19 @@ fun EditorSession.press(stroke: KeyStroke, clipboard: PlainClipboard, lines: Lin
 private fun EditorSession.pressWithControl(stroke: KeyStroke, clipboard: PlainClipboard): KeyOutcome {
     val shift = stroke.shift
     when (stroke.key) {
-        EditorKey.A -> execute("select.all")
-        EditorKey.B -> execute("format.bold")
-        EditorKey.I -> execute("format.italic")
-        EditorKey.U -> execute("format.underline")
-        EditorKey.Z -> execute(if (shift) "edit.redo" else "edit.undo")
-        EditorKey.Y -> execute("edit.redo")
-        EditorKey.C -> if (shift) execute("format.copy") else copy(clipboard)
-        EditorKey.X -> if (shift) execute("format.strikethrough") else cut(clipboard)
-        EditorKey.V -> if (shift) execute("format.paste") else paste(clipboard)
-        EditorKey.E -> execute("para.alignCenter")
-        EditorKey.L -> execute(if (shift) "para.bullets" else "para.alignLeft")
-        EditorKey.R -> execute("para.alignRight")
-        EditorKey.J -> execute("para.justify")
+        EditorKey.A -> execute("seleccion.todo")
+        EditorKey.B -> execute("formato.negrita")
+        EditorKey.I -> execute("formato.cursiva")
+        EditorKey.U -> execute("formato.subrayado")
+        EditorKey.Z -> execute(if (shift) "edicion.rehacer" else "edicion.deshacer")
+        EditorKey.Y -> execute("edicion.rehacer")
+        EditorKey.C -> if (shift) execute("formato.copiarFormato") else copy(clipboard)
+        EditorKey.X -> if (shift) execute("formato.tachado") else cut(clipboard)
+        EditorKey.V -> if (shift) execute("formato.pegarFormato") else paste(clipboard)
+        EditorKey.E -> execute("parrafo.centrar")
+        EditorKey.L -> execute(if (shift) "parrafo.vinetas" else "parrafo.alinearIzquierda")
+        EditorKey.R -> execute("parrafo.alinearDerecha")
+        EditorKey.J -> execute("parrafo.justificar")
         EditorKey.F -> return KeyOutcome.FIND
         EditorKey.S -> return KeyOutcome.SAVE
         EditorKey.LEFT -> moveHorizontally(-1, byWord = true, extend = shift)
@@ -163,14 +163,14 @@ private fun EditorSession.moveByLine(direction: Int, extend: Boolean, lines: Lin
 
 private fun EditorSession.deleteWord(direction: Int) {
     val cursor = state.selection.focus
-    val command = if (direction < 0) "edit.deleteBackward" else "edit.deleteForward"
+    val command = if (direction < 0) "edicion.borrarAtras" else "edicion.borrarAdelante"
     val target = neighbour(cursor, direction, byWord = true)
     if (!state.selection.isCollapsed || target.copy(offset = 0) != cursor.copy(offset = 0)) {
         execute(command)
         return
     }
     val range = DocRange(minOf(cursor, target), maxOf(cursor, target))
-    execute("edit.replaceText", CommandArgs.Replace(range, ""))
+    execute("edicion.sustituirTexto", CommandArgs.Replace(range, ""))
 }
 
 /** En listas cambia de nivel; en tablas salta de celda; en el resto escribe un tabulador. */
@@ -179,9 +179,9 @@ private fun EditorSession.tab(backwards: Boolean) {
     val paragraph = state.document.paragraphAt(cursor)
     when {
         paragraph != null && isInList(paragraph) ->
-            execute(if (backwards) "para.indentDecrease" else "para.indentIncrease")
+            execute(if (backwards) "parrafo.reducirSangria" else "parrafo.aumentarSangria")
         cursor.cell != null -> nextCell(cursor, if (backwards) -1 else 1)
-        backwards -> execute("para.indentDecrease")
+        backwards -> execute("parrafo.reducirSangria")
         else -> type("\t")
     }
 }

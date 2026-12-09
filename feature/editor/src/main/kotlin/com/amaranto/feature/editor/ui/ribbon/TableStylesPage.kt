@@ -67,7 +67,7 @@ internal fun TableStylesPage(host: EditorHost) {
                     LookThumbnail("Estilo $noun, $name", pattern, accent, current, chosen) {
                         // Las opciones elegidas se conservan al cambiar de estilo.
                         val base = current ?: TableLook(pattern, accent)
-                        host.run("table.look", CommandArgs.LookChoice(base.copy(pattern = pattern, accent = accent)))
+                        host.run("tabla.opcionesEstilo", CommandArgs.LookChoice(base.copy(pattern = pattern, accent = accent)))
                     }
                 }
             }

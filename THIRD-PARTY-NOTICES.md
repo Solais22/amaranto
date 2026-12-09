@@ -14,4 +14,6 @@ licencia, todas compatibles con Apache 2.0. No se incluye código copiado de ell
 Las pruebas usan JUnit 4 (Eclipse Public License 1.0), que no se distribuye dentro de la app.
 
 El formato de Word (.docx, OOXML) es un estándar público (ECMA-376 / ISO 29500); Amaranto lo lee
-y lo escribe con código propio. WordCraft se consultó solo como referencia de funciones.
+y lo escribe con código propio. WordCraft (storytold, Apache-2.0 o MIT) se consultó solo para saber qué funciones existen en un
+procesador de textos; no se copió código, estructura ni nombres de comandos (desde la 0.41 los
+identificadores de comandos son propios, en español).

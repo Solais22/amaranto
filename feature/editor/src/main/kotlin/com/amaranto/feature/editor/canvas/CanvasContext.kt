@@ -170,7 +170,7 @@ class CanvasContext(
             resize.columnWidths == drag.geometry.drag(drag.grip, 0f, 0f).columnWidths
         if (unchanged || !isUpToDate(drag.geometry)) return
         if (session.state.selection.focus.blockIndex != drag.geometry.blockIndex) return
-        session.execute("table.resize", CommandArgs.TableShape(resize.columnWidths, resize.rowHeights))
+        session.execute("tabla.redimensionar", CommandArgs.TableShape(resize.columnWidths, resize.rowHeights))
     }
 
     /** Las medidas que ajustan la tabla activa a lo que contiene, o null fuera de una tabla. */
@@ -226,13 +226,13 @@ class CanvasContext(
         val result = drag.result ?: return
         val image = drag.fragment.image
         if (result.width == image.width && result.height == image.height && result.crop == image.crop) return
-        session.execute("image.reshape", CommandArgs.ImageShape(result.width, result.height, result.crop))
+        session.execute("imagen.deformar", CommandArgs.ImageShape(result.width, result.height, result.crop))
     }
 
     /** Selecciona entera la imagen de [position], para darle formato o moverla. */
     fun selectImage(position: DocPosition) {
         val chosen = Selection(position.copy(offset = 0), position.copy(offset = 1))
-        session.execute("select.set", CommandArgs.Select(chosen))
+        session.execute("seleccion.fijar", CommandArgs.Select(chosen))
     }
 
     private fun isFree(image: com.amaranto.core.model.block.Image) =
@@ -258,7 +258,7 @@ class CanvasContext(
         val dx = LayoutUnits.toTwips(viewport.toUnits(drag.delta.x))
         val dy = LayoutUnits.toTwips(viewport.toUnits(drag.delta.y))
         if (dx == 0 && dy == 0) return
-        session.execute("image.move", CommandArgs.Nudge(dx, dy))
+        session.execute("imagen.mover", CommandArgs.Nudge(dx, dy))
     }
 
     /**
@@ -276,7 +276,7 @@ class CanvasContext(
                 0 -> com.amaranto.core.model.style.Alignment.CENTER
                 else -> com.amaranto.core.model.style.Alignment.END
             }
-            session.execute("image.align", CommandArgs.ImageAlign(side))
+            session.execute("imagen.alinear", CommandArgs.ImageAlign(side))
             return
         }
         val left = LayoutUnits.fromTwips(setup.margins.start)
@@ -297,7 +297,7 @@ class CanvasContext(
         }
         val moveX = LayoutUnits.toTwips(dx)
         val moveY = LayoutUnits.toTwips(dy)
-        if (moveX != 0 || moveY != 0) session.execute("image.move", CommandArgs.Nudge(moveX, moveY))
+        if (moveX != 0 || moveY != 0) session.execute("imagen.mover", CommandArgs.Nudge(moveX, moveY))
     }
 
     /** La posición de la imagen que hay bajo un punto de la pantalla, si la hay. */

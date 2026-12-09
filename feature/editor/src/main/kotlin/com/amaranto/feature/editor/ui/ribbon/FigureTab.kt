@@ -92,12 +92,12 @@ private fun RotationSection(host: EditorHost) {
             Stepper(
                 name = "giro",
                 value = "$degrees°",
-                onLess = { host.run("image.rotate", CommandArgs.Number(-RotationStep)) },
-                onMore = { host.run("image.rotate", CommandArgs.Number(RotationStep)) },
+                onLess = { host.run("imagen.girar", CommandArgs.Number(-RotationStep)) },
+                onMore = { host.run("imagen.girar", CommandArgs.Number(RotationStep)) },
             )
             RibbonPill(
                 "Sin giro",
-                onClick = { host.run("image.rotate", CommandArgs.Number(-degrees)) },
+                onClick = { host.run("imagen.girar", CommandArgs.Number(-degrees)) },
                 enabled = degrees != 0,
                 description = "Devolver el objeto a su posición original",
             )
@@ -147,7 +147,7 @@ private fun resize(host: EditorHost, widthPercent: Int, heightPercent: Int) {
     val image: Image = host.session.state.selectedPicture ?: return
     val width = image.width + image.width * widthPercent / 100
     val height = image.height + image.height * heightPercent / 100
-    host.run("image.reshape", CommandArgs.ImageShape(width, height, image.crop))
+    host.run("imagen.deformar", CommandArgs.ImageShape(width, height, image.crop))
 }
 
 @Composable
@@ -157,13 +157,13 @@ private fun OrderSection(host: EditorHost) {
             RibbonPill(
                 "Traer al frente",
                 icon = AmarantoIcons.BringFront,
-                onClick = { host.run("image.front") },
+                onClick = { host.run("imagen.alFrente") },
                 description = "Poner la figura delante del texto",
             )
             RibbonPill(
                 "Enviar atrás",
                 icon = AmarantoIcons.SendBack,
-                onClick = { host.run("image.back") },
+                onClick = { host.run("imagen.alFondo") },
                 description = "Poner la figura detrás del texto",
             )
         }
@@ -171,13 +171,13 @@ private fun OrderSection(host: EditorHost) {
             RibbonPill(
                 "Subir una capa",
                 icon = AmarantoIcons.BringFront,
-                onClick = { host.run("image.layerUp") },
+                onClick = { host.run("imagen.capaArriba") },
                 description = "Poner el objeto encima de otros objetos sueltos",
             )
             RibbonPill(
                 "Bajar una capa",
                 icon = AmarantoIcons.SendBack,
-                onClick = { host.run("image.layerDown") },
+                onClick = { host.run("imagen.capaAbajo") },
                 description = "Poner el objeto debajo de otros objetos sueltos",
             )
         }

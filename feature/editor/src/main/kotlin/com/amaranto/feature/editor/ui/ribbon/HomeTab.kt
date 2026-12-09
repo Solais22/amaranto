@@ -42,7 +42,7 @@ private const val MaxSpace = 31680
 private const val TwipsPerPoint = 20f
 
 /** El menor tamaño de letra de la selección, en medios puntos. */
-private fun EditorSession.fontSize(): Int? = editor.registry.require("format.fontSize")
+private fun EditorSession.fontSize(): Int? = editor.registry.require("formato.tamanoLetra")
     .values(state)
     .mapNotNull { it.toIntOrNull() }
     .minOrNull()
@@ -81,8 +81,8 @@ internal fun HomeTab(host: EditorHost) {
     SpecialIndentSection(host)
     TabsSection(host)
     RibbonRow {
-        ActionPill(host, "format.copy", "Copiar formato", AmarantoIcons.FormatCopy)
-        ActionPill(host, "format.paste", "Pegar formato", AmarantoIcons.FormatPaste)
+        ActionPill(host, "formato.copiarFormato", "Copiar formato", AmarantoIcons.FormatCopy)
+        ActionPill(host, "formato.pegarFormato", "Pegar formato", AmarantoIcons.FormatPaste)
     }
     RibbonRow {
         RibbonPill(
@@ -98,12 +98,12 @@ internal fun HomeTab(host: EditorHost) {
 private fun PaginationSection(host: EditorHost) {
     RibbonSection("Saltos de página") {
         RibbonRow {
-            PaginationPill(host, "para.keepWithNext", "Con el siguiente", "Mantener el párrafo en la misma página que el siguiente")
-            PaginationPill(host, "para.keepLines", "Líneas juntas", "No partir el párrafo entre dos páginas")
+            PaginationPill(host, "parrafo.conSiguiente", "Con el siguiente", "Mantener el párrafo en la misma página que el siguiente")
+            PaginationPill(host, "parrafo.lineasJuntas", "Líneas juntas", "No partir el párrafo entre dos páginas")
         }
         RibbonRow {
-            PaginationPill(host, "para.pageBreakBefore", "Salto antes", "Empezar el párrafo siempre en una página nueva")
-            PaginationPill(host, "para.widowControl", "Viudas y huérfanas", "Evitar una sola línea suelta al principio o al final de una página")
+            PaginationPill(host, "parrafo.saltoAntes", "Salto antes", "Empezar el párrafo siempre en una página nueva")
+            PaginationPill(host, "parrafo.controlViudas", "Viudas y huérfanas", "Evitar una sola línea suelta al principio o al final de una página")
         }
     }
 }
@@ -148,7 +148,7 @@ private fun ParagraphFrameSection(host: EditorHost) {
 private fun FrameChoice(host: EditorHost, label: String, border: Border?) {
     RibbonPill(
         label,
-        onClick = { host.run("para.border", CommandArgs.ParagraphBorder(border)) },
+        onClick = { host.run("parrafo.borde", CommandArgs.ParagraphBorder(border)) },
         description = "Marco alrededor del párrafo: ${label.lowercase()}",
     )
 }
@@ -160,17 +160,17 @@ private fun LetterCaseSection(host: EditorHost) {
     val revision = host.revision
     RibbonSection("Cambiar mayúsculas") {
         RibbonRow {
-            CommandButton(session, revision, "format.allCaps", AmarantoIcons.Uppercase, "Todo en mayúsculas sin cambiar las letras escritas")
+            CommandButton(session, revision, "formato.todoMayusculas", AmarantoIcons.Uppercase, "Todo en mayúsculas sin cambiar las letras escritas")
             CommandButton(
-                session, revision, "format.uppercase", AmarantoIcons.Uppercase, "Cambiar a mayúsculas",
+                session, revision, "formato.mayusculas", AmarantoIcons.Uppercase, "Cambiar a mayúsculas",
                 toggles = false,
             )
             CommandButton(
-                session, revision, "format.lowercase", AmarantoIcons.Lowercase, "Cambiar a minúsculas",
+                session, revision, "formato.minusculas", AmarantoIcons.Lowercase, "Cambiar a minúsculas",
                 toggles = false,
             )
             CommandButton(
-                session, revision, "format.capitalize", AmarantoIcons.Capitalize, "Mayúscula en cada palabra",
+                session, revision, "formato.capitalizar", AmarantoIcons.Capitalize, "Mayúscula en cada palabra",
                 toggles = false,
             )
         }
@@ -187,13 +187,13 @@ internal fun ActionPill(host: EditorHost, command: String, label: String, icon: 
 @Composable
 private fun FontRow(host: EditorHost) {
     val session = host.session
-    val family = host.state("format.fontFamily").value
-    val size = host.state("format.fontSize").value?.toIntOrNull()
-    val color = host.state("format.color").value?.toIntOrNull()
-    val highlight = host.state("format.highlight").value?.toIntOrNull()
+    val family = host.state("formato.tipoLetra").value
+    val size = host.state("formato.tamanoLetra").value?.toIntOrNull()
+    val color = host.state("formato.colorLetra").value?.toIntOrNull()
+    val highlight = host.state("formato.resaltado").value?.toIntOrNull()
     fun step(direction: Int) {
         val current = session.fontSize() ?: return
-        host.run("format.fontSize", CommandArgs.Number(FontSizes.step(current, direction)))
+        host.run("formato.tamanoLetra", CommandArgs.Number(FontSizes.step(current, direction)))
     }
     // Sin desplazamiento: el nombre de la fuente se queda con el sitio que sobre.
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -234,17 +234,17 @@ private fun CharacterRow(host: EditorHost) {
     // Los ocho botones se reparten el ancho para que se vean todos a la vez.
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         val share = Modifier.weight(1f)
-        CommandButton(session, revision, "format.bold", AmarantoIcons.Bold, "Negrita", share)
-        CommandButton(session, revision, "format.italic", AmarantoIcons.Italic, "Cursiva", share)
-        CommandButton(session, revision, "format.underline", AmarantoIcons.Underline, "Subrayado", share)
-        CommandButton(session, revision, "format.strikethrough", AmarantoIcons.Strikethrough, "Tachado", share)
-        CommandButton(session, revision, "format.superscript", AmarantoIcons.Superscript, "Superíndice", share)
-        CommandButton(session, revision, "format.subscript", AmarantoIcons.Subscript, "Subíndice", share)
+        CommandButton(session, revision, "formato.negrita", AmarantoIcons.Bold, "Negrita", share)
+        CommandButton(session, revision, "formato.cursiva", AmarantoIcons.Italic, "Cursiva", share)
+        CommandButton(session, revision, "formato.subrayado", AmarantoIcons.Underline, "Subrayado", share)
+        CommandButton(session, revision, "formato.tachado", AmarantoIcons.Strikethrough, "Tachado", share)
+        CommandButton(session, revision, "formato.superindice", AmarantoIcons.Superscript, "Superíndice", share)
+        CommandButton(session, revision, "formato.subindice", AmarantoIcons.Subscript, "Subíndice", share)
         CommandButton(
-            session, revision, "format.clear", AmarantoIcons.FormatClear, "Borrar formato", share,
+            session, revision, "formato.borrarFormato", AmarantoIcons.FormatClear, "Borrar formato", share,
             toggles = false,
         )
-        CommandButton(session, revision, "edit.redo", AmarantoIcons.Redo, "Rehacer", share, toggles = false)
+        CommandButton(session, revision, "edicion.rehacer", AmarantoIcons.Redo, "Rehacer", share, toggles = false)
     }
 }
 
@@ -255,23 +255,23 @@ private fun ParagraphRow(host: EditorHost) {
     val revision = host.revision
     // Seis por fila: arriba alineación y sangría, abajo las listas.
     FlowRow(Modifier.fillMaxWidth(), maxItemsInEachRow = 6) {
-        CommandButton(session, revision, "para.alignLeft", AmarantoIcons.AlignStart, "Alinear a la izquierda")
-        CommandButton(session, revision, "para.alignCenter", AmarantoIcons.AlignCenter, "Centrar")
-        CommandButton(session, revision, "para.alignRight", AmarantoIcons.AlignEnd, "Alinear a la derecha")
-        CommandButton(session, revision, "para.justify", AmarantoIcons.Justify, "Justificar")
+        CommandButton(session, revision, "parrafo.alinearIzquierda", AmarantoIcons.AlignStart, "Alinear a la izquierda")
+        CommandButton(session, revision, "parrafo.centrar", AmarantoIcons.AlignCenter, "Centrar")
+        CommandButton(session, revision, "parrafo.alinearDerecha", AmarantoIcons.AlignEnd, "Alinear a la derecha")
+        CommandButton(session, revision, "parrafo.justificar", AmarantoIcons.Justify, "Justificar")
         CommandButton(
-            session, revision, "para.indentDecrease", AmarantoIcons.IndentDecrease, "Disminuir sangría",
+            session, revision, "parrafo.reducirSangria", AmarantoIcons.IndentDecrease, "Disminuir sangría",
             toggles = false,
         )
         CommandButton(
-            session, revision, "para.indentIncrease", AmarantoIcons.IndentIncrease, "Aumentar sangría",
+            session, revision, "parrafo.aumentarSangria", AmarantoIcons.IndentIncrease, "Aumentar sangría",
             toggles = false,
         )
-        CommandButton(session, revision, "para.bullets", AmarantoIcons.BulletList, "Viñetas")
-        CommandButton(session, revision, "para.numbering", AmarantoIcons.NumberedList, "Numeración")
-        CommandButton(session, revision, "para.letters", AmarantoIcons.LetterList, "Lista con letras")
+        CommandButton(session, revision, "parrafo.vinetas", AmarantoIcons.BulletList, "Viñetas")
+        CommandButton(session, revision, "parrafo.numeracion", AmarantoIcons.NumberedList, "Numeración")
+        CommandButton(session, revision, "parrafo.letras", AmarantoIcons.LetterList, "Lista con letras")
         CommandButton(
-            session, revision, "para.restartNumbering", AmarantoIcons.Restart, "Reiniciar numeración",
+            session, revision, "parrafo.reiniciarNumeracion", AmarantoIcons.Restart, "Reiniciar numeración",
             toggles = false,
         )
     }
@@ -279,7 +279,7 @@ private fun ParagraphRow(host: EditorHost) {
 
 @Composable
 private fun StyleRow(host: EditorHost) {
-    val current = host.state("style.apply").value
+    val current = host.state("estilo.aplicar").value
     val styles = host.observe {
         state.document.styles.styles.values
             .filter { it.type == StyleType.PARAGRAPH }
@@ -290,7 +290,7 @@ private fun StyleRow(host: EditorHost) {
             styles.forEach { (id, name) ->
                 RibbonPill(
                     label = name,
-                    onClick = { host.run("style.apply", CommandArgs.Text(id)) },
+                    onClick = { host.run("estilo.aplicar", CommandArgs.Text(id)) },
                     selected = id == current,
                     icon = AmarantoIcons.Styles,
                 )
@@ -301,13 +301,13 @@ private fun StyleRow(host: EditorHost) {
 
 @Composable
 private fun LineSpacingSection(host: EditorHost) {
-    val current = host.state("para.lineSpacing").value?.toIntOrNull()
+    val current = host.state("parrafo.interlineado").value?.toIntOrNull()
     RibbonSection("Interlineado") {
         RibbonRow {
             LineSpacings.forEach { (value, label) ->
                 RibbonPill(
                     label = label,
-                    onClick = { host.run("para.lineSpacing", CommandArgs.Number(value)) },
+                    onClick = { host.run("parrafo.interlineado", CommandArgs.Number(value)) },
                     selected = value == current,
                     description = "Interlineado $label",
                     icon = AmarantoIcons.LineSpacing,
@@ -320,8 +320,8 @@ private fun LineSpacingSection(host: EditorHost) {
 /** Espacio antes y después del párrafo, de seis en seis puntos. */
 @Composable
 internal fun SpacingSection(host: EditorHost) {
-    val before = host.state("para.spaceBefore").value
-    val after = host.state("para.spaceAfter").value
+    val before = host.state("parrafo.espacioAntes").value
+    val after = host.state("parrafo.espacioDespues").value
     fun change(command: String, current: String?, direction: Int) {
         val next = ((current?.toIntOrNull() ?: 0) + direction * SpaceStep).coerceIn(0, MaxSpace)
         host.run(command, CommandArgs.Number(next))
@@ -331,15 +331,15 @@ internal fun SpacingSection(host: EditorHost) {
             Stepper(
                 name = "espacio antes",
                 value = pointsText(before),
-                onLess = { change("para.spaceBefore", before, -1) },
-                onMore = { change("para.spaceBefore", before, 1) },
+                onLess = { change("parrafo.espacioAntes", before, -1) },
+                onMore = { change("parrafo.espacioAntes", before, 1) },
             )
             RibbonDivider()
             Stepper(
                 name = "espacio después",
                 value = pointsText(after),
-                onLess = { change("para.spaceAfter", after, -1) },
-                onMore = { change("para.spaceAfter", after, 1) },
+                onLess = { change("parrafo.espacioDespues", after, -1) },
+                onMore = { change("parrafo.espacioDespues", after, 1) },
             )
         }
     }
@@ -347,7 +347,7 @@ internal fun SpacingSection(host: EditorHost) {
 
 @Composable
 private fun SpecialIndentSection(host: EditorHost) {
-    val state = host.state("para.specialIndent")
+    val state = host.state("parrafo.sangriaEspecial")
     RibbonSection("Sangría especial") {
         RibbonRow {
             listOf(
@@ -357,7 +357,7 @@ private fun SpecialIndentSection(host: EditorHost) {
             ).forEach { (kind, label) ->
                 RibbonPill(
                     label = label,
-                    onClick = { host.run("para.specialIndent", CommandArgs.Text(kind.name)) },
+                    onClick = { host.run("parrafo.sangriaEspecial", CommandArgs.Text(kind.name)) },
                     selected = state.value == kind.name,
                     enabled = state.enabled,
                     icon = AmarantoIcons.IndentSpecial,
@@ -374,7 +374,7 @@ private fun TabsSection(host: EditorHost) {
         RibbonRow {
             RibbonPill(
                 "Insertar tabulador",
-                onClick = { host.run("edit.insertText", CommandArgs.Text("\t")) },
+                onClick = { host.run("edicion.escribirTexto", CommandArgs.Text("\t")) },
                 description = "Escribe un tabulador en el cursor",
                 icon = AmarantoIcons.TabInsert,
             )

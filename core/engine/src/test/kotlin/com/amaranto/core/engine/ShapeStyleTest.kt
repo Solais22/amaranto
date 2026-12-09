@@ -16,16 +16,16 @@ class ShapeStyleTest {
     private fun conForma(shape: ShapeSpec?): Editor {
         val editor = editor("Hola")
         editor.select(0, 4)
-        editor.execute("insert.image", CommandArgs.Picture(Image("forma-1", 2000, 1000, shape = shape)))
+        editor.execute("insertar.imagen", CommandArgs.Picture(Image("forma-1", 2000, 1000, shape = shape)))
         return editor
     }
 
     @Test
     fun `el estilo de una forma cambia su imagen y su descripcion de dibujo`() {
         val editor = conForma(ShapeSpec("OVAL", -65536, null, 14))
-        assertTrue(editor.commandState("image.shape").enabled)
+        assertTrue(editor.commandState("imagen.figura").enabled)
         val nuevo = ShapeSpec("OVAL", -16776961, -256, 30)
-        assertTrue(editor.execute("image.shape", CommandArgs.ShapeChange("forma-2", nuevo)))
+        assertTrue(editor.execute("imagen.figura", CommandArgs.ShapeChange("forma-2", nuevo)))
         val image = editor.state.selectedPicture
         assertNotNull(image)
         assertEquals("forma-2", image.mediaId)
@@ -36,8 +36,8 @@ class ShapeStyleTest {
     @Test
     fun `una imagen que no es forma no admite estilo de forma`() {
         val editor = conForma(null)
-        assertFalse(editor.commandState("image.shape").enabled)
-        assertFalse(editor.execute("image.shape", CommandArgs.ShapeChange("x", ShapeSpec("OVAL", 0, null))))
+        assertFalse(editor.commandState("imagen.figura").enabled)
+        assertFalse(editor.execute("imagen.figura", CommandArgs.ShapeChange("x", ShapeSpec("OVAL", 0, null))))
         assertNull(editor.state.selectedPicture?.shape)
     }
 

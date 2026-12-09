@@ -124,7 +124,7 @@ private fun EditorState.withSpecialIndent(paragraph: Paragraph, kind: SpecialInd
 }
 
 private val specialIndent: Command = command(
-    "para.specialIndent",
+    "parrafo.sangriaEspecial",
     "Sangría especial",
     enabled = { it.indentable().isNotEmpty() },
     values = { state ->
@@ -149,15 +149,15 @@ private fun EditorState.withTabStops(change: (List<TabStop>) -> List<TabStop>): 
     }
 
 private val tabStopCommands: List<Command> = listOf(
-    command("para.tabStop", "Añadir tabulador") { state, args ->
+    command("parrafo.tabulacion", "Añadir tabulador") { state, args ->
         val stop = args.expect<CommandArgs.TabChoice>().stop
         state.withTabStops { stops -> stops.filterNot { it.position == stop.position } + stop }
     },
-    command("para.tabStopRemove", "Quitar tabulador") { state, args ->
+    command("parrafo.quitarTabulacion", "Quitar tabulador") { state, args ->
         val position = args.expect<CommandArgs.Number>().value
         state.withTabStops { stops -> stops.filterNot { it.position == position } }
     },
-    command("para.tabStopsClear", "Quitar todos los tabuladores") { state, _ ->
+    command("parrafo.borrarTabulaciones", "Quitar todos los tabuladores") { state, _ ->
         // Un párrafo sin tabuladores propios hereda los del estilo, así que solo se vacían los propios.
         state.updateParagraphs { it.copy(properties = it.properties.copy(tabStops = emptyList())) }
     },
@@ -165,40 +165,40 @@ private val tabStopCommands: List<Command> = listOf(
 
 internal fun paragraphCommands(): List<Command> = tabStopCommands + listOf(
     pagination(
-        "para.keepWithNext",
+        "parrafo.conSiguiente",
         "Mantener con el siguiente",
         { paragraph, properties -> properties.keepWithNext ?: (paragraph.styleId in KeepWithNextStyles) },
         { copy(keepWithNext = it) },
     ),
-    pagination("para.keepLines", "Mantener líneas juntas", { _, p -> p.keepLinesTogether == true }, { copy(keepLinesTogether = it) }),
-    pagination("para.pageBreakBefore", "Salto de página antes", { _, p -> p.pageBreakBefore == true }, { copy(pageBreakBefore = it) }),
-    pagination("para.widowControl", "Control de viudas y huérfanas", { _, p -> p.widowControl != false }, { copy(widowControl = it) }),
-    command("para.shading", "Sombreado del párrafo") { state, args ->
+    pagination("parrafo.lineasJuntas", "Mantener líneas juntas", { _, p -> p.keepLinesTogether == true }, { copy(keepLinesTogether = it) }),
+    pagination("parrafo.saltoAntes", "Salto de página antes", { _, p -> p.pageBreakBefore == true }, { copy(pageBreakBefore = it) }),
+    pagination("parrafo.controlViudas", "Control de viudas y huérfanas", { _, p -> p.widowControl != false }, { copy(widowControl = it) }),
+    command("parrafo.sombreado", "Sombreado del párrafo") { state, args ->
         val color = args.expect<CommandArgs.Color>().argb
         state.updateParagraphs { it.copy(properties = it.properties.copy(shading = color)) }
     },
-    command("para.border", "Borde del párrafo") { state, args ->
+    command("parrafo.borde", "Borde del párrafo") { state, args ->
         val border = args.expect<CommandArgs.ParagraphBorder>().border
         state.updateParagraphs { it.copy(properties = it.properties.copy(border = border)) }
     },
-    alignment("para.alignLeft", "Alinear a la izquierda", "Ctrl+L", Alignment.START),
-    alignment("para.alignCenter", "Centrar", "Ctrl+E", Alignment.CENTER),
-    alignment("para.alignRight", "Alinear a la derecha", "Ctrl+R", Alignment.END),
-    alignment("para.justify", "Justificar", "Ctrl+J", Alignment.JUSTIFY),
-    command("para.indentIncrease", "Aumentar sangría o nivel", "Tab") { state, _ -> indent(state, 1) },
-    command("para.indentDecrease", "Disminuir sangría o nivel", "Shift+Tab") { state, _ -> indent(state, -1) },
-    measure("para.lineSpacing", "Interlineado (240 = sencillo)", 120..720, { it.lineSpacing }) {
+    alignment("parrafo.alinearIzquierda", "Alinear a la izquierda", "Ctrl+L", Alignment.START),
+    alignment("parrafo.centrar", "Centrar", "Ctrl+E", Alignment.CENTER),
+    alignment("parrafo.alinearDerecha", "Alinear a la derecha", "Ctrl+R", Alignment.END),
+    alignment("parrafo.justificar", "Justificar", "Ctrl+J", Alignment.JUSTIFY),
+    command("parrafo.aumentarSangria", "Aumentar sangría o nivel", "Tab") { state, _ -> indent(state, 1) },
+    command("parrafo.reducirSangria", "Disminuir sangría o nivel", "Shift+Tab") { state, _ -> indent(state, -1) },
+    measure("parrafo.interlineado", "Interlineado (240 = sencillo)", 120..720, { it.lineSpacing }) {
         copy(lineSpacing = it)
     },
-    measure("para.spaceBefore", "Espacio antes del párrafo", 0..31680, { it.spaceBefore }) {
+    measure("parrafo.espacioAntes", "Espacio antes del párrafo", 0..31680, { it.spaceBefore }) {
         copy(spaceBefore = it)
     },
-    measure("para.spaceAfter", "Espacio después del párrafo", 0..31680, { it.spaceAfter }) {
+    measure("parrafo.espacioDespues", "Espacio después del párrafo", 0..31680, { it.spaceAfter }) {
         copy(spaceAfter = it)
     },
-    measure("para.indentStart", "Sangría izquierda", MEASURE, { it.indentStart }) { copy(indentStart = it) },
-    measure("para.indentEnd", "Sangría derecha", MEASURE, { it.indentEnd }) { copy(indentEnd = it) },
-    measure("para.firstLineIndent", "Sangría de primera línea", MEASURE, { it.firstLineIndent }) {
+    measure("parrafo.sangriaIzquierda", "Sangría izquierda", MEASURE, { it.indentStart }) { copy(indentStart = it) },
+    measure("parrafo.sangriaDerecha", "Sangría derecha", MEASURE, { it.indentEnd }) { copy(indentEnd = it) },
+    measure("parrafo.sangriaPrimeraLinea", "Sangría de primera línea", MEASURE, { it.firstLineIndent }) {
         copy(firstLineIndent = it)
     },
     specialIndent,

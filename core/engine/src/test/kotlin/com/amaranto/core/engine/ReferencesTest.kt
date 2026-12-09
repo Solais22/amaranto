@@ -13,9 +13,9 @@ class ReferencesTest {
     private fun conTitulos(): Editor {
         val editor = editor("Intro", "texto", "Detalle", "más texto")
         editor.select(0, 0)
-        editor.run("style.apply", "Heading1")
+        editor.run("estilo.aplicar", "Heading1")
         editor.select(2, 0)
-        editor.run("style.apply", "Heading2")
+        editor.run("estilo.aplicar", "Heading2")
         return editor
     }
 
@@ -23,7 +23,7 @@ class ReferencesTest {
     fun `el indice se inserta tras el bloque actual con una entrada por titulo`() {
         val editor = conTitulos()
         editor.select(1, 0)
-        editor.execute("references.insertToc")
+        editor.execute("referencias.insertarIndice")
         assertEquals(listOf("Intro", "texto", "Índice", "Intro", "Detalle", "Detalle", "más texto"), editor.texts)
         assertEquals("TOC1", editor.paragraph(3).styleId)
         assertEquals("TOC2", editor.paragraph(4).styleId)
@@ -33,30 +33,30 @@ class ReferencesTest {
     @Test
     fun `insertar otra vez regenera el indice sin duplicarlo`() {
         val editor = conTitulos()
-        editor.execute("references.insertToc")
+        editor.execute("referencias.insertarIndice")
         val primero = editor.texts
-        editor.execute("references.insertToc")
+        editor.execute("referencias.insertarIndice")
         assertEquals(primero, editor.texts)
     }
 
     @Test
     fun `actualizar refleja titulos nuevos y solo esta disponible con indice`() {
         val editor = conTitulos()
-        assertFalse(editor.commandState("references.updateToc").enabled)
-        editor.execute("references.insertToc")
-        assertTrue(editor.commandState("references.updateToc").enabled)
+        assertFalse(editor.commandState("referencias.actualizarIndice").enabled)
+        editor.execute("referencias.insertarIndice")
+        assertTrue(editor.commandState("referencias.actualizarIndice").enabled)
         val ultimo = editor.document.blockCount - 1
         editor.select(ultimo, 0)
-        editor.run("style.apply", "Heading1")
-        editor.execute("references.updateToc")
+        editor.run("estilo.aplicar", "Heading1")
+        editor.execute("referencias.actualizarIndice")
         assertTrue(editor.texts.count { it == "más texto" } == 2, "el título nuevo entra al índice")
     }
 
     @Test
     fun `las entradas del indice no cuentan como titulos`() {
         val editor = conTitulos()
-        editor.execute("references.insertToc")
-        editor.execute("references.updateToc")
+        editor.execute("referencias.insertarIndice")
+        editor.execute("referencias.actualizarIndice")
         val titulos = com.amaranto.core.model.Outline.of(editor.document).map { it.text }
         assertEquals(listOf("Intro", "Detalle"), titulos)
     }
@@ -65,11 +65,11 @@ class ReferencesTest {
     fun `las leyendas se numeran por etiqueta y orden`() {
         val editor = editor("uno", "dos", "tres")
         editor.select(2, 0)
-        editor.run("references.caption", "Figura")
+        editor.run("referencias.leyenda", "Figura")
         editor.select(0, 0)
-        editor.run("references.caption", "Figura")
+        editor.run("referencias.leyenda", "Figura")
         editor.select(0, 0)
-        editor.run("references.caption", "Tabla")
+        editor.run("referencias.leyenda", "Tabla")
         val leyendas = editor.texts.filter { it.startsWith("Figura") || it.startsWith("Tabla") }
         assertEquals(listOf("Tabla 1: ", "Figura 1: ", "Figura 2: "), leyendas)
     }
@@ -78,7 +78,7 @@ class ReferencesTest {
     fun `tras insertar la leyenda el cursor queda al final para escribir`() {
         val editor = editor("uno")
         editor.select(0, 0)
-        editor.run("references.caption", "Figura")
+        editor.run("referencias.leyenda", "Figura")
         val caption = editor.paragraph(1)
         assertEquals("Caption", caption.styleId)
         assertEquals(1, editor.cursor.blockIndex)
@@ -91,14 +91,14 @@ class ReferencesTest {
     fun `una etiqueta desconocida no hace nada`() {
         val editor = editor("uno")
         val antes = editor.texts
-        editor.run("references.caption", "Gráfica")
+        editor.run("referencias.leyenda", "Gráfica")
         assertEquals(antes, editor.texts)
     }
 
     @Test
     fun `los estilos se anaden al documento una sola vez`() {
         val editor = editor("uno")
-        editor.execute("references.insertToc")
+        editor.execute("referencias.insertarIndice")
         assertNotNull(editor.document.styles["TOC1"])
         assertNotNull(editor.document.styles[References.TOC_TITLE])
         assertEquals(editor.document.styles, References.withStyles(editor.document).styles)
@@ -108,9 +108,9 @@ class ReferencesTest {
     fun `una nota al final pone la marca en el texto y la nota numerada al final`() {
         val editor = editor("Hola mundo", "otro")
         editor.select(0, 4)
-        assertTrue(editor.run("references.endnote", "Fuente uno"))
+        assertTrue(editor.run("referencias.notaAlFinal", "Fuente uno"))
         editor.select(1, 4)
-        assertTrue(editor.run("references.endnote", "Fuente dos"))
+        assertTrue(editor.run("referencias.notaAlFinal", "Fuente dos"))
         assertEquals(listOf("Hola1 mundo", "otro2", "Notas", "1. Fuente uno", "2. Fuente dos"), editor.texts)
         assertEquals("Note", editor.paragraph(4).styleId)
         assertEquals(1, editor.cursor.blockIndex)
@@ -119,7 +119,7 @@ class ReferencesTest {
     @Test
     fun `una nota vacia se rechaza`() {
         val editor = editor("Hola")
-        assertFalse(editor.run("references.endnote", "  "))
+        assertFalse(editor.run("referencias.notaAlFinal", "  "))
         assertEquals(listOf("Hola"), editor.texts)
     }
 
@@ -127,7 +127,7 @@ class ReferencesTest {
     fun `el cuadro de texto es una tabla de una celda con borde y el cursor dentro`() {
         val editor = editor("Hola")
         editor.select(0, 4)
-        assertTrue(editor.execute("insert.textBox"))
+        assertTrue(editor.execute("insertar.cuadroTexto"))
         val box = editor.state.document.blocks.filterIsInstance<com.amaranto.core.model.block.Table>().single()
         assertEquals(1, box.rows.size)
         assertEquals(1, box.columnCount)

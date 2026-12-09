@@ -37,7 +37,7 @@ private fun findNext(session: EditorSession, query: String): String? {
     val pattern = TextSearch.compile(query, SearchOptions()) ?: return null
     val matches = TextSearch.find(session.state.document, pattern)
     if (matches.isEmpty()) return "Sin resultados"
-    session.execute("edit.findNext", CommandArgs.Find(query))
+    session.execute("edicion.buscarSiguiente", CommandArgs.Find(query))
     val selected = session.state.selection.range
     val number = matches.indexOfFirst { it.range == selected } + 1
     return "$number de ${matches.size}"
@@ -53,11 +53,11 @@ private fun replace(session: EditorSession, query: String, replacement: String, 
     if (matches.isEmpty()) return "Sin resultados"
     val args = CommandArgs.Find(query, replacement)
     if (all) {
-        session.execute("edit.replaceAll", args)
+        session.execute("edicion.reemplazarTodo", args)
         return if (matches.size == 1) "1 cambiado" else "${matches.size} cambiados"
     }
     val replaces = matches.any { it.range == session.state.selection.range }
-    session.execute("edit.replace", args)
+    session.execute("edicion.reemplazar", args)
     if (!replaces) return "Encontrado"
     val left = TextSearch.find(session.state.document, pattern).size
     return if (left == 0) "No quedan más" else "Cambiado"

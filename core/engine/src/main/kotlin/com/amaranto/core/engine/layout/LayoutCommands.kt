@@ -141,83 +141,83 @@ private fun sectionBreak(state: EditorState): CommandResult? {
 
 internal fun layoutCommands(): List<Command> = listOf(
     command(
-        "layout.sectionBreak",
+        "pagina.saltoSeccion",
         "Salto de sección",
         enabled = { it.selection.start.cell == null && it.selection.end.cell == null },
     ) { state, _ -> sectionBreak(state) },
     command(
-        "layout.removeSectionBreak",
+        "pagina.quitarSaltoSeccion",
         "Quitar salto de sección",
         enabled = { it.document.sectionIndexOf(it.selection.focus.blockIndex) > 0 },
     ) { state, _ ->
         val index = state.document.sectionIndexOf(state.selection.focus.blockIndex)
         state.document.mergeSectionWithPrevious(index)?.let { CommandResult(state.copy(document = it)) }
     },
-    command("layout.pageSetup", "Configurar página") { state, args ->
+    command("pagina.configurarPagina", "Configurar página") { state, args ->
         val setup = args.expect<CommandArgs.Page>().setup
         state.updateSection { it.copy(pageSetup = setup) }
     },
-    orientation("layout.portrait", "Orientación vertical", Orientation.PORTRAIT),
-    orientation("layout.landscape", "Orientación horizontal", Orientation.LANDSCAPE),
-    command("layout.pageSize", "Tamaño de papel (en vertical, en twips)") { state, args ->
+    orientation("pagina.vertical", "Orientación vertical", Orientation.PORTRAIT),
+    orientation("pagina.horizontal", "Orientación horizontal", Orientation.LANDSCAPE),
+    command("pagina.tamanoPagina", "Tamaño de papel (en vertical, en twips)") { state, args ->
         val size = args.expect<CommandArgs.Size>()
         state.changeSetup { it.changedTo(size = PageSize(size.width, size.height)) }
     },
-    command("layout.margins", "Márgenes") { state, args ->
+    command("pagina.margenes", "Márgenes") { state, args ->
         val margins = args.expect<CommandArgs.PageMargins>().margins
         state.changeSetup { it.changedTo(margins = margins) }
     },
-    command("layout.columns", "Columnas") { state, args ->
+    command("pagina.columnas", "Columnas") { state, args ->
         val count = args.expect<CommandArgs.Number>().value
         val setup = state.pageSetup
         if (count !in 1..PageSetup.MaxColumns) return@command null
         runCatching { setup.copy(columns = count) }.getOrNull()
             ?.let { state.updateSection { section -> section.copy(pageSetup = it) } }
     },
-    command("layout.pageColor", "Color de página") { state, args ->
+    command("pagina.colorPagina", "Color de página") { state, args ->
         val color = args.expect<CommandArgs.Color>().argb
         state.updateSection { it.copy(pageSetup = it.pageSetup.copy(color = color)) }
     },
-    command("layout.header", "Editar encabezado") { state, args ->
+    command("pagina.encabezado", "Editar encabezado") { state, args ->
         val text = args.expect<CommandArgs.Text>().value
         state.updateSection { it.copy(header = rewrite(it.header, text)) }
     },
-    command("layout.footer", "Editar pie de página") { state, args ->
+    command("pagina.pie", "Editar pie de página") { state, args ->
         val text = args.expect<CommandArgs.Text>().value
         state.updateSection { it.copy(footer = rewrite(it.footer, text)) }
     },
-    command("layout.firstHeader", "Encabezado de la primera página") { state, args ->
+    command("pagina.encabezadoPrimera", "Encabezado de la primera página") { state, args ->
         val text = args.expect<CommandArgs.Text>().value
         state.updateSection { it.copy(firstHeader = rewrite(it.firstHeader, text)) }
     },
-    command("layout.firstFooter", "Pie de la primera página") { state, args ->
+    command("pagina.piePrimera", "Pie de la primera página") { state, args ->
         val text = args.expect<CommandArgs.Text>().value
         state.updateSection { it.copy(firstFooter = rewrite(it.firstFooter, text)) }
     },
-    command("layout.evenHeader", "Encabezado de las páginas pares") { state, args ->
+    command("pagina.encabezadoPar", "Encabezado de las páginas pares") { state, args ->
         val text = args.expect<CommandArgs.Text>().value
         state.updateSection { it.copy(evenHeader = rewrite(it.evenHeader, text)) }
     },
-    command("layout.evenFooter", "Pie de las páginas pares") { state, args ->
+    command("pagina.piePar", "Pie de las páginas pares") { state, args ->
         val text = args.expect<CommandArgs.Text>().value
         state.updateSection { it.copy(evenFooter = rewrite(it.evenFooter, text)) }
     },
     command(
-        "layout.differentFirstPage",
+        "pagina.primeraDistinta",
         "Primera página distinta",
         toggle = { state -> if (state.section().differentFirstPage) ToggleState.ON else ToggleState.OFF },
     ) { state, _ ->
         state.updateSection { it.copy(differentFirstPage = !it.differentFirstPage) }
     },
     command(
-        "layout.differentOddEven",
+        "pagina.parImpar",
         "Páginas pares e impares distintas",
         toggle = { state -> if (state.section().differentOddEven) ToggleState.ON else ToggleState.OFF },
     ) { state, _ ->
         state.updateSection { it.copy(differentOddEven = !it.differentOddEven) }
     },
     command(
-        "layout.pageNumbers",
+        "pagina.numerosPagina",
         "Números de página",
         toggle = { state ->
             val on = state.section().footer?.paragraphs?.any { it.isPageNumber() } == true

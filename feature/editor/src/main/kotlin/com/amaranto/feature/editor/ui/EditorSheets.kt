@@ -56,8 +56,8 @@ private fun OptionsSheet(
 
     GlassSheet(visible = ui.dialog == EditorDialog.OPTIONS, title = "Opciones", onDismiss = dismiss) {
         // Solo se ofrece cuando hay algo que rehacer.
-        if (host.state("edit.redo").enabled) {
-            SheetAction(AmarantoIcons.Redo, "Rehacer", closing { session.execute("edit.redo") })
+        if (host.state("edicion.rehacer").enabled) {
+            SheetAction(AmarantoIcons.Redo, "Rehacer", closing { session.execute("edicion.rehacer") })
         }
         SheetAction(AmarantoIcons.Edit, "Cambiar nombre", { ui.dialog = EditorDialog.RENAME })
         SheetAction(AmarantoIcons.Save, "Guardar como Word (.docx)", closing(onSaveAsWord))
@@ -71,7 +71,7 @@ private fun OptionsSheet(
             AmarantoIcons.SelectAll,
             "Seleccionar todo",
             closing {
-                session.execute("select.all")
+                session.execute("seleccion.todo")
                 host.context.ui.menuVisible = true
             },
         )

@@ -24,12 +24,12 @@ private fun reviewCommand(id: String, title: String, run: (EditorState, CommandA
 
 internal fun reviewCommands(): List<Command> = listOf(
     command(
-        "review.trackChanges",
+        "revision.controlCambios",
         "Control de cambios",
         toggle = { if (it.trackChanges) ToggleState.ON else ToggleState.OFF },
     ) { state, _ -> CommandResult(state.copy(trackChanges = !state.trackChanges), recordsHistory = false) },
     command(
-        "review.addComment",
+        "revision.nuevoComentario",
         "Nuevo comentario",
         enabled = { !it.selection.isCollapsed },
     ) { state, args ->
@@ -41,7 +41,7 @@ internal fun reviewCommands(): List<Command> = listOf(
             CommandResult(state.copy(document = state.document.addComment(state.selection.range, comment)))
         }
     },
-    command("review.replyComment", "Responder al comentario") { state, args ->
+    command("revision.responderComentario", "Responder al comentario") { state, args ->
         val target = args.expect<CommandArgs.CommentTarget>()
         val text = target.text.trim()
         if (text.isEmpty() || target.id !in state.document.comments) {
@@ -53,7 +53,7 @@ internal fun reviewCommands(): List<Command> = listOf(
             )
         }
     },
-    command("review.resolveComment", "Resolver comentario") { state, args ->
+    command("revision.resolverComentario", "Resolver comentario") { state, args ->
         val id = args.expect<CommandArgs.CommentTarget>().id
         if (id !in state.document.comments) {
             null
@@ -61,16 +61,16 @@ internal fun reviewCommands(): List<Command> = listOf(
             CommandResult(state.copy(document = state.document.updateComment(id) { it.copy(resolved = !it.resolved) }))
         }
     },
-    command("review.deleteComment", "Eliminar comentario") { state, args ->
+    command("revision.borrarComentario", "Eliminar comentario") { state, args ->
         val id = args.expect<CommandArgs.CommentTarget>().id
         if (id !in state.document.comments) null else CommandResult(state.copy(document = state.document.removeComment(id)))
     },
-    reviewCommand("review.acceptAll", "Aceptar todos los cambios") { state, _ -> state.resolve(true, null) },
-    reviewCommand("review.rejectAll", "Rechazar todos los cambios") { state, _ -> state.resolve(false, null) },
-    reviewCommand("review.accept", "Aceptar cambio") { state, args ->
+    reviewCommand("revision.aceptarTodo", "Aceptar todos los cambios") { state, _ -> state.resolve(true, null) },
+    reviewCommand("revision.rechazarTodo", "Rechazar todos los cambios") { state, _ -> state.resolve(false, null) },
+    reviewCommand("revision.aceptar", "Aceptar cambio") { state, args ->
         state.resolve(true, args.expect<CommandArgs.Revisions>().ids)
     },
-    reviewCommand("review.reject", "Rechazar cambio") { state, args ->
+    reviewCommand("revision.rechazar", "Rechazar cambio") { state, args ->
         state.resolve(false, args.expect<CommandArgs.Revisions>().ids)
     },
 )

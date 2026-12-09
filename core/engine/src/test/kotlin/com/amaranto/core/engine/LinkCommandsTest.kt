@@ -27,7 +27,7 @@ class LinkCommandsTest {
     fun `un texto seleccionado se convierte en enlace`() {
         val editor = editor("Mira la web ahora")
         editor.select(0, 5, 11)
-        assertTrue(editor.run("insert.link", "ejemplo.com"))
+        assertTrue(editor.run("insertar.enlace", "ejemplo.com"))
         assertEquals("Mira la web ahora", editor.paragraph(0).text)
         editor.select(0, 7)
         assertEquals("https://ejemplo.com", editor.state.linkUnderCaret)
@@ -39,7 +39,7 @@ class LinkCommandsTest {
     fun `sin seleccion se escribe la direccion como enlace`() {
         val editor = editor("Ver ")
         editor.select(0, 4)
-        editor.run("insert.link", "ejemplo.com")
+        editor.run("insertar.enlace", "ejemplo.com")
         assertEquals("Ver ejemplo.com", editor.paragraph(0).text)
         assertEquals("https://ejemplo.com", editor.state.linkUnderCaret)
     }
@@ -48,7 +48,7 @@ class LinkCommandsTest {
     fun `una direccion no valida no cambia nada`() {
         val editor = editor("texto")
         editor.select(0, 0, 5)
-        assertFalse(editor.run("insert.link", "javascript:x"))
+        assertFalse(editor.run("insertar.enlace", "javascript:x"))
         assertEquals("texto", editor.paragraph(0).text)
     }
 
@@ -56,24 +56,24 @@ class LinkCommandsTest {
     fun `quitar el enlace en el cursor lo quita entero`() {
         val editor = editor("Mira la web ahora")
         editor.select(0, 5, 11)
-        editor.run("insert.link", "ejemplo.com")
+        editor.run("insertar.enlace", "ejemplo.com")
         editor.select(0, 8)
-        assertTrue(editor.commandState("insert.removeLink").enabled)
-        editor.execute("insert.removeLink")
+        assertTrue(editor.commandState("insertar.quitarEnlace").enabled)
+        editor.execute("insertar.quitarEnlace")
         editor.select(0, 8)
         assertNull(editor.state.linkUnderCaret)
-        assertFalse(editor.commandState("insert.removeLink").enabled)
+        assertFalse(editor.commandState("insertar.quitarEnlace").enabled)
     }
 
     @Test
     fun `el enlace sobrevive a copiar y pegar`() {
         val editor = editor("ab cd")
         editor.select(0, 0, 2)
-        editor.run("insert.link", "ejemplo.com")
+        editor.run("insertar.enlace", "ejemplo.com")
         editor.select(0, 0, 2)
-        editor.execute("edit.copy")
+        editor.execute("edicion.copiar")
         editor.select(0, 5)
-        editor.execute("edit.paste")
+        editor.execute("edicion.pegar")
         editor.select(0, 6)
         assertEquals("https://ejemplo.com", editor.state.linkUnderCaret)
     }

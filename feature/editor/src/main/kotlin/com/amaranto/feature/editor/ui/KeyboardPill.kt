@@ -155,21 +155,21 @@ private fun pillItems(host: EditorHost): List<PillItem> {
         )
     }
     return listOf(
-        command("format.bold", AmarantoIcons.Bold, "Negrita"),
-        command("format.italic", AmarantoIcons.Italic, "Cursiva"),
-        command("format.underline", AmarantoIcons.Underline, "Subrayado"),
+        command("formato.negrita", AmarantoIcons.Bold, "Negrita"),
+        command("formato.cursiva", AmarantoIcons.Italic, "Cursiva"),
+        command("formato.subrayado", AmarantoIcons.Underline, "Subrayado"),
         tray(PillTray.TEXT_COLOR, AmarantoIcons.TextColor, "Color de letra"),
         tray(PillTray.HIGHLIGHT, AmarantoIcons.Highlighter, "Resaltado"),
-        command("para.bullets", AmarantoIcons.BulletList, "Viñetas"),
-        command("para.numbering", AmarantoIcons.NumberedList, "Numeración"),
-        command("para.indentDecrease", AmarantoIcons.IndentDecrease, "Disminuir sangría", toggles = false),
-        command("para.indentIncrease", AmarantoIcons.IndentIncrease, "Aumentar sangría", toggles = false),
+        command("parrafo.vinetas", AmarantoIcons.BulletList, "Viñetas"),
+        command("parrafo.numeracion", AmarantoIcons.NumberedList, "Numeración"),
+        command("parrafo.reducirSangria", AmarantoIcons.IndentDecrease, "Disminuir sangría", toggles = false),
+        command("parrafo.aumentarSangria", AmarantoIcons.IndentIncrease, "Aumentar sangría", toggles = false),
         tray(PillTray.STYLES, AmarantoIcons.Styles, "Estilos"),
         tray(PillTray.ALIGNMENT, AmarantoIcons.AlignStart, "Alineación"),
         table,
-        command("insert.pageBreak", AmarantoIcons.PageBreak, "Salto de página", toggles = false),
+        command("insertar.saltoPagina", AmarantoIcons.PageBreak, "Salto de página", toggles = false),
         tray(PillTray.SYMBOLS, AmarantoIcons.Symbol, "Símbolo"),
-        command("edit.redo", AmarantoIcons.Redo, "Rehacer", toggles = false),
+        command("edicion.rehacer", AmarantoIcons.Redo, "Rehacer", toggles = false),
     )
 }
 
@@ -192,10 +192,10 @@ private fun Tray(host: EditorHost, tray: PillTray) {
             PillTray.ALIGNMENT -> RibbonRow {
                 val session = host.session
                 val revision = host.revision
-                CommandButton(session, revision, "para.alignLeft", AmarantoIcons.AlignStart, "Alinear a la izquierda")
-                CommandButton(session, revision, "para.alignCenter", AmarantoIcons.AlignCenter, "Centrar")
-                CommandButton(session, revision, "para.alignRight", AmarantoIcons.AlignEnd, "Alinear a la derecha")
-                CommandButton(session, revision, "para.justify", AmarantoIcons.Justify, "Justificar")
+                CommandButton(session, revision, "parrafo.alinearIzquierda", AmarantoIcons.AlignStart, "Alinear a la izquierda")
+                CommandButton(session, revision, "parrafo.centrar", AmarantoIcons.AlignCenter, "Centrar")
+                CommandButton(session, revision, "parrafo.alinearDerecha", AmarantoIcons.AlignEnd, "Alinear a la derecha")
+                CommandButton(session, revision, "parrafo.justificar", AmarantoIcons.Justify, "Justificar")
             }
         }
     }
@@ -203,7 +203,7 @@ private fun Tray(host: EditorHost, tray: PillTray) {
 
 @Composable
 private fun StyleTray(host: EditorHost) {
-    val current = host.state("style.apply").value
+    val current = host.state("estilo.aplicar").value
     val styles = host.observe {
         state.document.styles.styles.values
             .filter { it.type == StyleType.PARAGRAPH }
@@ -213,7 +213,7 @@ private fun StyleTray(host: EditorHost) {
         styles.forEach { (id, name) ->
             RibbonPill(
                 label = name,
-                onClick = { host.run("style.apply", CommandArgs.Text(id)) },
+                onClick = { host.run("estilo.aplicar", CommandArgs.Text(id)) },
                 selected = id == current,
             )
         }

@@ -81,13 +81,13 @@ private fun applyStyleSet(state: EditorState, args: CommandArgs): CommandResult?
 
 internal fun designCommands(): List<Command> = listOf(
     command(
-        "design.paragraphSpacing",
+        "diseno.espaciadoParrafo",
         "Espaciado entre párrafos",
         values = { setOf(it.spacingPreset?.name.orEmpty()) },
         execute = ::applySpacing,
     ),
     command(
-        "design.styleSet",
+        "diseno.conjuntoEstilos",
         "Juego de estilos",
         values = { setOf(it.styleSet?.name.orEmpty()) },
         execute = ::applyStyleSet,

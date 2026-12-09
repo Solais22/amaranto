@@ -18,14 +18,14 @@ import com.amaranto.core.model.references.References
 private fun EditorState.hasToc(): Boolean = References.tocRange(document) != null
 
 internal fun referenceCommands(): List<Command> = listOf(
-    command("references.insertToc", "Índice") { state, _ ->
+    command("referencias.insertarIndice", "Índice") { state, _ ->
         val (document, at) = References.insertToc(state.document, state.selection.end.blockIndex)
         CommandResult(state.copy(document = document, selection = Selection(DocPosition(at, 0)), typingFormat = null))
     },
-    command("references.updateToc", "Actualizar índice", enabled = { it.hasToc() }) { state, _ ->
+    command("referencias.actualizarIndice", "Actualizar índice", enabled = { it.hasToc() }) { state, _ ->
         References.updateToc(state.document)?.let { CommandResult(state.copy(document = it, typingFormat = null)) }
     },
-    command("references.endnote", "Insertar nota al final") { state, args ->
+    command("referencias.notaAlFinal", "Insertar nota al final") { state, args ->
         val text = args.expect<CommandArgs.Text>().value.trim()
         if (text.isEmpty()) return@command null
         val base = state.deleteSelection()
@@ -40,7 +40,7 @@ internal fun referenceCommands(): List<Command> = listOf(
         )
         CommandResult(base.copy(document = marker.document, selection = Selection(marker.position), typingFormat = null))
     },
-    command("references.caption", "Insertar leyenda") { state, args ->
+    command("referencias.leyenda", "Insertar leyenda") { state, args ->
         val label = args.expect<CommandArgs.Text>().value
         if (label !in References.CaptionLabels) return@command null
         val top = state.selection.end.blockIndex

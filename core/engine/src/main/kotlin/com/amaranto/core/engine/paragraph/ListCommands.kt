@@ -102,11 +102,11 @@ private fun restart(state: EditorState, args: CommandArgs): CommandResult? {
 }
 
 internal fun listCommands(): List<Command> = listOf(
-    listToggle("para.bullets", "Viñetas", ListKind.BULLET, "Ctrl+Shift+L"),
-    listToggle("para.numbering", "Lista numerada", ListKind.DECIMAL),
-    listToggle("para.letters", "Lista con letras", ListKind.LOWER_LETTER),
+    listToggle("parrafo.vinetas", "Viñetas", ListKind.BULLET, "Ctrl+Shift+L"),
+    listToggle("parrafo.numeracion", "Lista numerada", ListKind.DECIMAL),
+    listToggle("parrafo.letras", "Lista con letras", ListKind.LOWER_LETTER),
     command(
-        "para.restartNumbering",
+        "parrafo.reiniciarNumeracion",
         "Reiniciar numeración",
         enabled = { it.currentListRef() != null },
         execute = ::restart,

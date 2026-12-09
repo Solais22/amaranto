@@ -94,7 +94,7 @@ fun EditorTopBar(
         BarButton(AmarantoIcons.Search, "Buscar", onClick = { host.ui.openFind() })
         BarButton(AmarantoIcons.FitWidth, "Ajustar al ancho", onClick = host.context.viewport::fitWidth)
         CommandButton(
-            host.session, host.revision, "edit.undo", AmarantoIcons.Undo, "Deshacer", toggles = false,
+            host.session, host.revision, "edicion.deshacer", AmarantoIcons.Undo, "Deshacer", toggles = false,
         )
         BarButton(AmarantoIcons.More, "Más opciones", onClick = onMore)
     }

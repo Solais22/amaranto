@@ -93,15 +93,15 @@ fun HeaderFooterSheet(host: EditorHost) {
 
         fun submit() {
             val current = host.session.state
-            apply("layout.header", header, current.headerText)
-            apply("layout.footer", footer, current.footerText)
+            apply("pagina.encabezado", header, current.headerText)
+            apply("pagina.pie", footer, current.footerText)
             if (differentFirst) {
-                apply("layout.firstHeader", firstHeader, current.firstHeaderText)
-                apply("layout.firstFooter", firstFooter, current.firstFooterText)
+                apply("pagina.encabezadoPrimera", firstHeader, current.firstHeaderText)
+                apply("pagina.piePrimera", firstFooter, current.firstFooterText)
             }
             if (differentEven) {
-                apply("layout.evenHeader", evenHeader, current.evenHeaderText)
-                apply("layout.evenFooter", evenFooter, current.evenFooterText)
+                apply("pagina.encabezadoPar", evenHeader, current.evenHeaderText)
+                apply("pagina.piePar", evenFooter, current.evenFooterText)
             }
             dismiss()
         }
@@ -113,7 +113,7 @@ fun HeaderFooterSheet(host: EditorHost) {
             AmarantoIcons.Document,
             if (differentFirst) "Primera página distinta: activada" else "Primera página distinta: desactivada",
             {
-                host.run("layout.differentFirstPage")
+                host.run("pagina.primeraDistinta")
                 differentFirst = !differentFirst
             },
         )
@@ -127,7 +127,7 @@ fun HeaderFooterSheet(host: EditorHost) {
             AmarantoIcons.Document,
             if (differentEven) "Pares e impares distintas: activado" else "Pares e impares distintas: desactivado",
             {
-                host.run("layout.differentOddEven")
+                host.run("pagina.parImpar")
                 differentEven = !differentEven
             },
         )
@@ -157,9 +157,9 @@ fun CommentSheet(host: EditorHost) {
             val written = text.text.toString()
             if (written.isBlank()) return
             if (target == null) {
-                host.run("review.addComment", CommandArgs.Text(written))
+                host.run("revision.nuevoComentario", CommandArgs.Text(written))
             } else {
-                host.run("review.replyComment", CommandArgs.CommentTarget(target, written))
+                host.run("revision.responderComentario", CommandArgs.CommentTarget(target, written))
             }
             dismiss()
         }
@@ -181,7 +181,7 @@ fun LinkSheet(host: EditorHost) {
         val address = remember { TextFieldState() }
         var message by remember { mutableStateOf<String?>(null) }
         fun submit() {
-            if (host.run("insert.link", CommandArgs.Text(address.text.toString()))) {
+            if (host.run("insertar.enlace", CommandArgs.Text(address.text.toString()))) {
                 dismiss()
             } else {
                 message = "La dirección no es válida. Usa una página web (ejemplo.com), un correo o un teléfono (tel:)."
@@ -213,7 +213,7 @@ fun NoteSheet(host: EditorHost) {
         val note = remember { TextFieldState() }
         var message by remember { mutableStateOf<String?>(null) }
         fun submit() {
-            if (host.run("references.endnote", CommandArgs.Text(note.text.toString()))) {
+            if (host.run("referencias.notaAlFinal", CommandArgs.Text(note.text.toString()))) {
                 note.edit { replace(0, length, "") }
                 dismiss()
             } else {
@@ -259,7 +259,7 @@ fun TabStopsSheet(host: EditorHost) {
                 SheetAction(
                     AmarantoIcons.Trash,
                     "Quitar el de ${Measures.cmText(stop.position)} cm ($alignName$leaderName)",
-                    onClick = { host.run("para.tabStopRemove", CommandArgs.Number(stop.position)) },
+                    onClick = { host.run("parrafo.quitarTabulacion", CommandArgs.Number(stop.position)) },
                 )
             }
         }
@@ -288,11 +288,11 @@ fun TabStopsSheet(host: EditorHost) {
                 message = BadNumber
             } else {
                 message = null
-                host.run("para.tabStop", CommandArgs.TabChoice(TabStop(twips, align, leader)))
+                host.run("parrafo.tabulacion", CommandArgs.TabChoice(TabStop(twips, align, leader)))
                 position.edit { replace(0, length, "") }
             }
         })
-        SheetAction(AmarantoIcons.Trash, "Quitar todos", onClick = { host.run("para.tabStopsClear") })
+        SheetAction(AmarantoIcons.Trash, "Quitar todos", onClick = { host.run("parrafo.borrarTabulaciones") })
     }
 }
 
@@ -358,7 +358,7 @@ fun MarginsSheet(host: EditorHost) {
                 error = BadNumber
             } else {
                 val next = Margins(t, b, s, e)
-                val changed = host.run("layout.margins", CommandArgs.PageMargins(next))
+                val changed = host.run("pagina.margenes", CommandArgs.PageMargins(next))
                 if (!changed && host.session.state.pageSetup.margins != next) error = NoRoomNotice else dismiss()
             }
         })
@@ -387,7 +387,7 @@ fun PaperSheet(host: EditorHost) {
             if (w == null || h == null) {
                 error = BadNumber
             } else {
-                val changed = host.run("layout.pageSize", CommandArgs.Size(w, h))
+                val changed = host.run("pagina.tamanoPagina", CommandArgs.Size(w, h))
                 val current = host.session.state.pageSetup.size
                 if (!changed && (current.width != w || current.height != h)) {
                     error = NoRoomNotice
