@@ -82,6 +82,8 @@ class StoredDocumentRepository(
 
     override suspend fun media(id: String): Map<String, ByteArray> = locked { store.readMedia(id) }
 
+    override suspend fun mediaItem(id: String, mediaId: String): ByteArray? = locked { store.readMediaItem(id, mediaId) }
+
     override suspend fun rename(id: String, title: String) {
         val clean = title.trim()
         if (clean.isEmpty()) return

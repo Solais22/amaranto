@@ -176,6 +176,15 @@ class StoredDocumentRepositoryTest {
     }
 
     @Test
+    fun leeUnaSolaImagenSinCargarLasDemas() = runBlocking {
+        val id = repository.add("Carta", document("Hola"), mapOf("a.png" to byteArrayOf(1), "b.png" to byteArrayOf(2, 3)))
+
+        assertEquals(listOf(2, 3), repository.mediaItem(id, "b.png")!!.map { it.toInt() })
+        assertNull(repository.mediaItem(id, "no-existe.png"))
+        assertNull(repository.mediaItem(id, "../b.png"))
+    }
+
+    @Test
     fun loImportadoGuardaSusImagenesYLasCopiaAlDuplicar() = runBlocking {
         val media = mapOf("foto.png" to byteArrayOf(1, 2, 3))
         val id = repository.add("Carta", document("Hola"), media)

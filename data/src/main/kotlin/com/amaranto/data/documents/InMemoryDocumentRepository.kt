@@ -74,6 +74,8 @@ class InMemoryDocumentRepository(
 
     override suspend fun media(id: String): Map<String, ByteArray> = entry(id)?.media.orEmpty()
 
+    override suspend fun mediaItem(id: String, mediaId: String): ByteArray? = entry(id)?.media?.get(mediaId)
+
     override suspend fun rename(id: String, title: String) {
         val clean = title.trim()
         if (clean.isEmpty()) return

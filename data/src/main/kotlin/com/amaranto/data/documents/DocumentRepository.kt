@@ -28,6 +28,9 @@ interface DocumentRepository {
     /** Las imágenes de un documento, por su `mediaId`. */
     suspend fun media(id: String): Map<String, ByteArray>
 
+    /** Una sola imagen de un documento, o null si no existe; así no se lee el resto. */
+    suspend fun mediaItem(id: String, mediaId: String): ByteArray?
+
     suspend fun rename(id: String, title: String)
 
     suspend fun duplicate(id: String)

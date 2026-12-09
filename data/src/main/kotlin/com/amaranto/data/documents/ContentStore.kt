@@ -79,6 +79,14 @@ class ContentStore(private val directory: File) {
     fun readMedia(id: String): Map<String, ByteArray> =
         mediaFolder(id).listFiles().orEmpty().sortedBy { it.name }.associate { it.name to it.readBytes() }
 
+    /** Una imagen de un documento; null si no existe o su nombre no es válido. */
+    @Throws(IOException::class)
+    fun readMediaItem(id: String, name: String): ByteArray? {
+        if (!MediaName.matches(name)) return null
+        val file = File(mediaFolder(id), name)
+        return if (file.isFile) file.readBytes() else null
+    }
+
     private fun file(id: String): File = File(directory, "${checked(id)}.amd")
 
     private fun mediaFolder(id: String): File = File(File(directory, "imagenes"), checked(id))

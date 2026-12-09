@@ -214,7 +214,7 @@ class EditorViewModel @Inject constructor(
     }
 
     /** Las imágenes del documento abierto, listas para dibujar. */
-    val images = ImageStore()
+    val images = ImageStore(viewModelScope) { documents.mediaItem(documentId, it) }
 
     /**
      * Inserta la imagen del archivo [uri] en el cursor. La imagen se guarda con el documento
@@ -437,8 +437,7 @@ class EditorViewModel @Inject constructor(
                 } else {
                     savedPages = documents.documents.first()
                         .firstOrNull { it.id == documentId }?.pageCount ?: 0
-                    // Las imágenes se decodifican antes de enseñar la hoja, fuera del hilo principal.
-                    withContext(Dispatchers.Default) { images.putAll(documents.media(documentId)) }
+                    // Las imágenes ya no se cargan aquí: cada una se lee al dibujarla por primera vez.
                     session.open(content)
                     pending.value = session.state.document
                     loadState = LoadState.READY
