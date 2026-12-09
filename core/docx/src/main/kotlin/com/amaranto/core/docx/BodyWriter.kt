@@ -63,7 +63,13 @@ internal class BodyWriter(
     private val nextDrawingId: () -> Int,
     /** Devuelve la relación de un enlace externo, o null si esta parte no admite enlaces. */
     private val hyperlinks: (String) -> String? = { null },
+    /** Da el número de Word de una nota al pie con ese texto; null si esta parte no admite notas. */
+    private val footnote: ((String) -> Int)? = null,
 ) {
+    /** Marcador abierto en el párrafo que se escribe y números que Word pide únicos en el archivo. */
+    private var openBookmark: String? = null
+    private var bookmarkId = 0
+
     /** Número del siguiente tramo de texto, en el mismo orden que [CommentRanges]. */
     private var position = 0
 
@@ -137,9 +143,33 @@ internal class BodyWriter(
             position = at + 1
             index = end
         }
+        closeBookmark(xml)
+    }
+
+    /** Word solo admite letras, cifras y guion bajo, sin empezar por cifra, y hasta 40 caracteres. */
+    private fun bookmarkName(name: String): String {
+        val safe = name.map { if (it.isLetterOrDigit() || it == '_') it else '_' }.joinToString("")
+        return (if (safe.firstOrNull()?.isDigit() != false) "m$safe" else safe).take(40)
+    }
+
+    private fun closeBookmark(xml: XmlWriter) {
+        if (openBookmark == null) return
+        xml.element("w:bookmarkEnd", "w:id" to bookmarkId)
+        openBookmark = null
+    }
+
+    private fun trackBookmark(xml: XmlWriter, name: String?) {
+        if (name == openBookmark) return
+        closeBookmark(xml)
+        if (name != null) {
+            bookmarkId++
+            xml.element("w:bookmarkStart", "w:id" to bookmarkId, "w:name" to bookmarkName(name))
+            openBookmark = name
+        }
     }
 
     private fun run(xml: XmlWriter, run: Run, deleted: Boolean) {
+        trackBookmark(xml, run.annotations.bookmark)
         val change = run.annotations.formatChange
         fun piece(content: XmlWriter.() -> Unit) {
             xml.element("w:r") {
@@ -156,7 +186,10 @@ internal class BodyWriter(
                 content()
             }
         }
-        if (run.field == FieldType.PAGE_NUMBER) {
+        val noteId = if (run.field == FieldType.FOOTNOTE) run.note?.let { footnote?.invoke(it) } else null
+        if (noteId != null) {
+            piece { element("w:footnoteReference", "w:id" to noteId) }
+        } else if (run.field == FieldType.PAGE_NUMBER) {
             // Campo largo: a diferencia del corto, puede ir dentro de un cambio controlado.
             piece { element("w:fldChar", "w:fldCharType" to "begin") }
             piece {

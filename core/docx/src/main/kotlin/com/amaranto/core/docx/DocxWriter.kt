@@ -69,6 +69,7 @@ object DocxWriter {
             }
             val references = headersAndFooters()
             mainPart(ids, references)
+            footnotes()
             styles()
             settings()
             if (document.numbering.abstracts.isNotEmpty()) numbering()
@@ -76,6 +77,40 @@ object DocxWriter {
             relationships()
             core()
             contentTypes()
+        }
+
+        /** Textos de las notas al pie, en el orden en que se escriben; su número en Word es su posición. */
+        private val footnoteTexts = ArrayList<String>()
+
+        private fun footnoteId(text: String): Int {
+            footnoteTexts.add(text)
+            return footnoteTexts.size
+        }
+
+        /** Escribe `footnotes.xml` con las notas que salieron en el cuerpo, si hubo alguna. */
+        private fun footnotes() {
+            if (footnoteTexts.isEmpty()) return
+            val bytes = XmlWriter.document("w:footnotes", *Namespaces) {
+                element("w:footnote", "w:type" to "separator", "w:id" to -1) {
+                    element("w:p") { element("w:r") { element("w:separator") } }
+                }
+                element("w:footnote", "w:type" to "continuationSeparator", "w:id" to 0) {
+                    element("w:p") { element("w:r") { element("w:continuationSeparator") } }
+                }
+                footnoteTexts.forEachIndexed { index, text ->
+                    element("w:footnote", "w:id" to index + 1) {
+                        element("w:p") {
+                            element("w:r") {
+                                element("w:rPr") { element("w:vertAlign", "w:val" to "superscript") }
+                                element("w:footnoteRef")
+                            }
+                            element("w:r") { textContent(this, " $text") }
+                        }
+                    }
+                }
+            }
+            part("footnotes.xml", "footnotes", bytes)
+            link("footnotes", "footnotes.xml")
         }
 
         private fun usedComments(): List<Int> {
@@ -194,7 +229,7 @@ object DocxWriter {
         }
 
         private fun mainPart(ids: CommentIds, references: List<SideReferences>) {
-            val body = BodyWriter(CommentRanges(document.blocks, ids), ::image, { ++drawings }, ::externalLink)
+            val body = BodyWriter(CommentRanges(document.blocks, ids), ::image, { ++drawings }, ::externalLink, ::footnoteId)
             val color = document.sections.firstNotNullOfOrNull { it.pageSetup.color }
             val bytes = XmlWriter.document("w:document", *Namespaces) {
                 if (color != null) element("w:background", "w:color" to Ooxml.hex(color))

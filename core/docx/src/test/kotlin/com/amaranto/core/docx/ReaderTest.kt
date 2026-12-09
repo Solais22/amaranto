@@ -9,6 +9,7 @@ import com.amaranto.core.model.block.Table
 import com.amaranto.core.model.block.VerticalMerge
 import com.amaranto.core.model.list.NumberFormat
 import com.amaranto.core.model.style.NumberingRef
+import com.amaranto.core.model.references.Footnotes
 import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -126,7 +127,36 @@ class ReaderTest {
         assertEquals(1440, image.width)
         assertEquals(1440, image.height)
         assertEquals("datos", result.media[image.mediaId]?.decodeToString())
-        assertEquals(listOf("Notas al pie y notas al final: no se importan (1)"), result.losses)
+        assertEquals(listOf("Notas al final y notas al pie fuera del texto principal: no se importan (1)"), result.losses)
+    }
+
+    @Test
+    fun lasNotasAlPieSeImportanConSuTextoYSeNumeran() {
+        val notes = """
+            <w:footnote w:type="separator" w:id="-1"><w:p><w:r><w:separator/></w:r></w:p></w:footnote>
+            <w:footnote w:id="1"><w:p><w:r><w:footnoteRef/></w:r><w:r><w:t xml:space="preserve"> Primera </w:t></w:r><w:r><w:t>nota.</w:t></w:r></w:p></w:footnote>
+            <w:footnote w:id="2"><w:p><w:r><w:t>Segunda.</w:t></w:r></w:p></w:footnote>
+        """
+        val result = body(
+            """<w:p><w:r><w:t>uno</w:t></w:r><w:r><w:footnoteReference w:id="2"/></w:r></w:p>
+               <w:p><w:r><w:t>dos</w:t></w:r><w:r><w:footnoteReference w:id="1"/></w:r></w:p>
+               <w:tbl><w:tblGrid><w:gridCol w:w="1000"/></w:tblGrid><w:tr><w:tc><w:p><w:r><w:footnoteReference w:id="1"/></w:r></w:p></w:tc></w:tr></w:tbl><w:p/>""",
+            "footnotes" to Samples.part("w:footnotes", notes),
+        )
+        val entries = Footnotes.list(result.document)
+        assertEquals(listOf("Segunda.", "Primera nota."), entries.map { it.text })
+        assertEquals(listOf("uno1", "dos2"), paragraphs(result).take(2).map { it.text })
+        // La del interior de la tabla no se puede conservar y se avisa.
+        assertEquals(1, result.losses.size)
+    }
+
+    @Test
+    fun lasColumnasSeImportanYSoloSeAvisaDeLasDesiguales() {
+        val iguales = body("""<w:p/><w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:left="1440" w:right="1440" w:top="1440" w:bottom="1440"/><w:cols w:num="2" w:space="720"/></w:sectPr>""")
+        assertEquals(2, iguales.document.sections.first().pageSetup.columns)
+        assertEquals(emptyList(), iguales.losses)
+        val desiguales = body("""<w:p/><w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:cols w:num="2" w:space="720" w:equalWidth="0"/></w:sectPr>""")
+        assertEquals(1, desiguales.losses.size)
     }
 
     @Test

@@ -43,6 +43,8 @@ import com.amaranto.core.model.style.TabAlign
 import com.amaranto.core.model.style.TabLeader
 import com.amaranto.core.model.style.TabStop
 import com.amaranto.core.model.style.VerticalPosition
+import com.amaranto.core.model.references.Bookmarks
+import com.amaranto.core.model.references.Footnotes
 import org.junit.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -83,6 +85,32 @@ class RoundTripTest {
     }
 
     private fun text(value: String, format: CharFormat = CharFormat()) = Paragraph(listOf(Run(value, format)))
+
+    @Test
+    fun lasNotasAlPieYLosMarcadoresVuelvenIgual() {
+        val mark = CharFormat(verticalPosition = VerticalPosition.SUPERSCRIPT)
+        val bookmarked = RunAnnotations(bookmark = "Mi marcador")
+        val document = Document(
+            listOf(
+                Paragraph(
+                    listOf(
+                        Run("Texto "),
+                        Run("1", mark, field = FieldType.FOOTNOTE, note = "Primera nota"),
+                        Run(" y más", annotations = bookmarked),
+                        Run(" cierre", annotations = bookmarked, format = CharFormat(bold = true)),
+                        Run(" fin"),
+                    ),
+                ),
+                Paragraph(listOf(Run("Otro"), Run("2", mark, field = FieldType.FOOTNOTE, note = "Segunda & <nota>"))),
+            ).let { listOf(Section(it)) },
+        )
+        val result = roundTrip(document)
+        assertEquals(listOf("Primera nota", "Segunda & <nota>"), Footnotes.list(result.document).map { it.text })
+        // Word solo admite letras, cifras y guion bajo en el nombre.
+        assertEquals(listOf("Mi_marcador"), Bookmarks.list(result.document).map { it.name })
+        assertEquals(com.amaranto.core.model.position.DocPosition(0, 7), Bookmarks.list(result.document).single().position)
+        assertTrue(result.losses.isEmpty())
+    }
 
     @Test
     fun documentoVacio() {

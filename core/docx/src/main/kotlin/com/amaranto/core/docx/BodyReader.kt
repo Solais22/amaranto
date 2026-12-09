@@ -27,7 +27,9 @@ import com.amaranto.core.model.review.RunAnnotations
 import com.amaranto.core.model.style.CharFormat
 import com.amaranto.core.model.style.NumberingRef
 import com.amaranto.core.model.style.ParagraphProperties
+import com.amaranto.core.model.references.Bookmarks
 import com.amaranto.core.model.style.StyleSheet
+import com.amaranto.core.model.style.VerticalPosition
 import kotlin.math.roundToInt
 
 /** Lo que comparten todas las partes de un mismo archivo. */
@@ -38,6 +40,8 @@ internal class ReadContext(
     val media: MediaCollector,
     /** Comentarios principales del archivo (las respuestas cuelgan de ellos). */
     val commentIds: Set<Int>,
+    /** Texto de las notas al pie del archivo, por su número en Word. */
+    val footnotes: Map<Int, String> = emptyMap(),
 ) {
     /** Comentarios que de verdad aparecen en el texto. */
     val usedComments = LinkedHashSet<Int>()
@@ -51,6 +55,9 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
 
     private val relationships = relationships.associateBy { it.id }
     private val openComments = LinkedHashSet<Int>()
+
+    /** Marcadores abiertos: número de Word y nombre. El texto toma el primero que siga abierto. */
+    private val openBookmarks = LinkedHashMap<String, String>()
 
     /** Campos abiertos. Un campo largo, como un índice, ocupa varios párrafos. */
     private val fields = ArrayList<Field>()
@@ -107,6 +114,8 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
             }
             "w:commentRangeStart" -> openComment(node)
             "w:commentRangeEnd" -> closeComment(node)
+            "w:bookmarkStart" -> openBookmark(node)
+            "w:bookmarkEnd" -> node["w:id"]?.let(openBookmarks::remove)
             "m:oMathPara", "m:oMath" -> {
                 val pieces = Pieces(place, StyleSheet.NORMAL, ParagraphProperties(), CharFormat())
                 equation(node, pieces, Marks())
@@ -163,6 +172,8 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
                 "w:fldSimple" -> simpleField(child, pieces, marks)
                 "w:commentRangeStart" -> openComment(child)
                 "w:commentRangeEnd" -> closeComment(child)
+                "w:bookmarkStart" -> openBookmark(child)
+                "w:bookmarkEnd" -> child["w:id"]?.let(openBookmarks::remove)
                 "m:oMath", "m:oMathPara" -> equation(child, pieces, marks)
                 "mc:AlternateContent" -> Nodes.preferred(child)?.let { inline(it, pieces, marks) }
             }
@@ -176,7 +187,7 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
         val change = properties?.child("w:rPrChange")?.let {
             FormatChange(revision(it), context.properties.charFormat(it.child("w:rPr")))
         }
-        val annotations = RunAnnotations(marks.insertion, marks.deletion, change, openComments.toSet(), marks.link)
+        val annotations = annotationsFor(marks, change)
         val look = Run("", format, styleId, annotations)
         val text = StringBuilder()
 
@@ -223,7 +234,24 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
                     flush()
                     if (!hidden()) legacyPicture(child, pieces)
                 }
-                "w:footnoteReference", "w:endnoteReference" -> context.losses.add(Loss.FOOTNOTES)
+                "w:footnoteReference" -> {
+                    flush()
+                    val note = context.footnotes[child["w:id"]?.toIntOrNull()]
+                    // Solo en el cuerpo: las celdas, encabezados y pies no reservan sitio para notas.
+                    if (note != null && pieces.place == Place.BODY && !hidden()) {
+                        pieces.runs.add(
+                            look.copy(
+                                text = "0",
+                                format = look.format.copy(verticalPosition = VerticalPosition.SUPERSCRIPT),
+                                field = FieldType.FOOTNOTE,
+                                note = note,
+                            ),
+                        )
+                    } else {
+                        context.losses.add(Loss.FOOTNOTES)
+                    }
+                }
+                "w:endnoteReference" -> context.losses.add(Loss.FOOTNOTES)
                 "w:commentReference" -> {
                     flush()
                     referenceComment(child, pieces)
@@ -275,7 +303,7 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
             text = "",
             format = context.properties.charFormat(properties),
             styleId = properties?.value("w:rStyle")?.let { context.styles.characterIds[it] },
-            annotations = RunAnnotations(marks.insertion, marks.deletion, null, openComments.toSet(), marks.link),
+            annotations = annotationsFor(marks, null),
         )
         pieces.runs.add(pageNumber(look))
     }
@@ -299,12 +327,22 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
         }
         collect(node)
         if (text.isNotEmpty()) {
-            val annotations = RunAnnotations(marks.insertion, marks.deletion, null, openComments.toSet(), marks.link)
+            val annotations = annotationsFor(marks, null)
             pieces.runs.add(Run(text.toString(), annotations = annotations))
         }
     }
 
     // --- Comentarios y revisiones ---
+
+    private fun annotationsFor(marks: Marks, change: FormatChange?) =
+        RunAnnotations(marks.insertion, marks.deletion, change, openComments.toSet(), marks.link, openBookmarks.values.firstOrNull())
+
+    /** Los marcadores ocultos de Word (su nombre empieza por «_») no se importan. */
+    private fun openBookmark(node: XmlNode) {
+        val id = node["w:id"] ?: return
+        val name = Bookmarks.clean(node["w:name"].orEmpty())?.takeIf { !it.startsWith("_") } ?: return
+        if (openBookmarks.size < MaxOpenBookmarks) openBookmarks[id] = name
+    }
 
     private fun openComment(node: XmlNode) {
         val id = node["w:id"]?.toIntOrNull() ?: return
@@ -613,6 +651,7 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
     private companion object {
         const val MaxColumns = 500
         const val MaxOpenFields = 40
+        const val MaxOpenBookmarks = 40
         const val MaxImageTwips = 100_000
     }
 }

@@ -2,7 +2,7 @@ package com.amaranto.core.docx
 
 /** Contenido de Word que Amaranto todavía no sabe conservar. [counted] indica si se cuentan casos. */
 internal enum class Loss(val text: String, val counted: Boolean = true) {
-    FOOTNOTES("Notas al pie y notas al final: no se importan"),
+    FOOTNOTES("Notas al final y notas al pie fuera del texto principal: no se importan"),
     SHAPES("Formas, gráficos y objetos incrustados: no se importan"),
     TEXT_BOXES("Cuadros de texto: su texto queda como párrafos normales"),
     LINKS("Algunos enlaces: se conserva el texto, no el destino (solo se guardan los de páginas web y correos)"),
@@ -10,7 +10,7 @@ internal enum class Loss(val text: String, val counted: Boolean = true) {
     NESTED_TABLES("Tablas dentro de tablas: quedan como texto"),
     FIELDS("Campos automáticos, como el índice: queda su texto actual"),
     HEADER_CONTENT("Imágenes y tablas dentro de encabezados y pies", counted = false),
-    COLUMNS("Texto en columnas: se muestra en una sola", counted = false),
+    COLUMNS("Columnas de distinto ancho o más de tres: se muestran iguales o en una sola", counted = false),
     IMAGE_POSITION("Posición exacta de las imágenes flotantes", counted = false),
     FORMATTING(
         "Formato avanzado (versalitas, texto oculto, tabulaciones, bordes de párrafo, interlineado exacto)",

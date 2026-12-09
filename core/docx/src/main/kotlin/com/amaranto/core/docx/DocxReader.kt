@@ -1,6 +1,7 @@
 package com.amaranto.core.docx
 
 import com.amaranto.core.model.Document
+import com.amaranto.core.model.references.Footnotes
 import com.amaranto.core.model.ModelPool
 import com.amaranto.core.model.block.Block
 import com.amaranto.core.model.block.Paragraph
@@ -51,7 +52,7 @@ object DocxReader {
         val numbering = NumberingReader.read(part("numbering"), stylesPart)
         val comments = CommentsReader.read(part("comments"), part("commentsExtended"))
         val media = MediaCollector(pkg)
-        val context = ReadContext(styles, PropertyReader(theme, losses), losses, media, comments.keys)
+        val context = ReadContext(styles, PropertyReader(theme, losses), losses, media, comments.keys, FootnotesReader.read(part("footnotes")))
         val evenHeaders = Ooxml.toggle(part("settings")?.child("w:evenAndOddHeaders")) == true
 
         // `w:background` va antes del cuerpo en el archivo: se conoce cuando llega el primer bloque.
@@ -74,7 +75,9 @@ object DocxReader {
 
         fun close(settings: XmlNode?, blocks: List<Block>) {
             val columns = settings?.child("w:cols")?.get("w:num")?.toIntOrNull() ?: 1
-            if (columns > 1) losses.add(Loss.COLUMNS)
+            // Las columnas se importan; solo se avisa de las que Amaranto no puede reproducir.
+            val unequal = settings?.child("w:cols")?.get("w:equalWidth") in listOf("0", "false", "off")
+            if (columns > PageSetup.MaxColumns || (columns > 1 && unequal)) losses.add(Loss.COLUMNS)
             header = side(settings, "w:headerReference", header)
             footer = side(settings, "w:footerReference", footer)
             val titlePage = Ooxml.toggle(settings?.child("w:titlePg")) == true
@@ -153,7 +156,7 @@ object DocxReader {
 
         val used = comments.filterKeys { it in context.usedComments }
         return DocxImport(
-            document = Document(sections, styles.sheet, numbering, used),
+            document = Footnotes.renumber(Document(sections, styles.sheet, numbering, used)),
             media = media.files,
             losses = losses.messages(),
         )
