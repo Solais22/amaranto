@@ -8,7 +8,7 @@ import com.amaranto.core.model.style.StyleSheet
 import com.amaranto.core.model.text.codePointLength
 import com.amaranto.core.model.text.substringByCodePoints
 
-enum class FieldType { PAGE_NUMBER }
+enum class FieldType { PAGE_NUMBER, FOOTNOTE }
 
 /** Texto con un mismo formato. Un campo (p. ej. número de página) ocupa un run propio. */
 data class Run(
@@ -17,6 +17,8 @@ data class Run(
     val styleId: String? = null,
     val annotations: RunAnnotations = RunAnnotations.NONE,
     val field: FieldType? = null,
+    /** Texto de la nota al pie cuando [field] es [FieldType.FOOTNOTE]; [text] es su número. */
+    val note: String? = null,
 ) {
     val length: Int get() = text.codePointLength
 

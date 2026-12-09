@@ -1,6 +1,7 @@
 package com.amaranto.core.engine
 
 import com.amaranto.core.model.block.Paragraph
+import com.amaranto.core.model.references.Footnotes
 import com.amaranto.core.model.references.References
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -114,6 +115,27 @@ class ReferencesTest {
         assertEquals(listOf("Hola1 mundo", "otro2", "Notas", "1. Fuente uno", "2. Fuente dos"), editor.texts)
         assertEquals("Note", editor.paragraph(4).styleId)
         assertEquals(1, editor.cursor.blockIndex)
+    }
+
+    @Test
+    fun `una nota al pie lleva su texto en la marca y no crea parrafos`() {
+        val editor = editor("Hola mundo", "otro")
+        editor.select(1, 4)
+        assertTrue(editor.run("referencias.notaAlPie", "Fuente uno"))
+        editor.select(0, 4)
+        assertTrue(editor.run("referencias.notaAlPie", "Fuente dos"))
+        assertEquals(listOf("Hola1 mundo", "otro2"), editor.texts)
+        assertEquals(listOf("Fuente dos", "Fuente uno"), Footnotes.list(editor.state.document).map { it.text })
+        assertEquals(5, editor.cursor.offset)
+        assertTrue(editor.execute("edicion.deshacer"))
+        assertEquals(listOf("Hola mundo", "otro1"), editor.texts)
+    }
+
+    @Test
+    fun `una nota al pie vacia se rechaza`() {
+        val editor = editor("Hola")
+        assertFalse(editor.run("referencias.notaAlPie", " "))
+        assertEquals(listOf("Hola"), editor.texts)
     }
 
     @Test

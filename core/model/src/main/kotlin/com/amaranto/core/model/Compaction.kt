@@ -62,7 +62,7 @@ class ModelPool {
         val styleId = shareOrNull(value.styleId)
         val annotations = share(value.annotations)
         if (format === value.format && styleId === value.styleId && annotations === value.annotations) return value
-        return Run(value.text, format, styleId, annotations, value.field)
+        return Run(value.text, format, styleId, annotations, value.field, value.note)
     }
 
     fun table(value: Table): Table = Table(

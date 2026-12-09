@@ -2,6 +2,7 @@ package com.amaranto.core.layout
 
 import com.amaranto.core.model.Document
 import com.amaranto.core.model.block.Border
+import com.amaranto.core.model.block.FieldType
 import com.amaranto.core.model.block.Image
 import com.amaranto.core.model.block.PageBreak
 import com.amaranto.core.model.block.Paragraph
@@ -15,6 +16,9 @@ import com.amaranto.core.model.list.ListLabels
 import com.amaranto.core.model.page.HeaderFooter
 import com.amaranto.core.model.page.Section
 import com.amaranto.core.model.style.Alignment
+import com.amaranto.core.model.style.CharFormat
+import com.amaranto.core.model.style.StyleSheet
+import com.amaranto.core.model.style.VerticalPosition
 import com.amaranto.core.model.style.KeepWithNextStyles
 import com.amaranto.core.model.position.CellAddress
 import com.amaranto.core.model.position.DocPosition
@@ -211,6 +215,7 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
         pages.forEachIndexed { index, page ->
             val firstOfSection = offset + index == 0 || previousSection != page.sectionIndex
             placeHeaderAndFooter(document, page, offset + index, firstOfSection)
+            placeNotes(document, page)
             previousSection = page.sectionIndex
         }
         if (complete) {
@@ -310,6 +315,74 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
             measured[request] ?: measurer.measure(request).also { measureCount++ }
             ).also { used[request] = it }
 
+    /** Una nota al pie ya medida, lista para dibujarse. */
+    private class PageNote(val request: ParagraphRequest, val height: Float)
+
+    /** La marca de una nota al pie dentro de un párrafo, con el offset donde está. */
+    private class NoteMark(val offset: Int, val number: String, val text: String)
+
+    private fun noteMarks(paragraph: Paragraph): List<NoteMark> {
+        var result: ArrayList<NoteMark>? = null
+        var offset = 0
+        for (run in paragraph.runs) {
+            val note = run.note
+            if (run.field == FieldType.FOOTNOTE && note != null) {
+                val list = result ?: ArrayList<NoteMark>().also { result = it }
+                list.add(NoteMark(offset, run.text, note))
+            }
+            offset += run.length
+        }
+        return result ?: emptyList()
+    }
+
+    private fun noteStyle(document: Document): TextStyle =
+        RequestBuilder.style(document, CharFormat(fontSizeHalfPoints = NoteHalfPoints), null, StyleSheet.NORMAL)
+
+    private fun noteRequest(document: Document, mark: NoteMark, width: Float): ParagraphRequest {
+        val style = noteStyle(document)
+        return ParagraphRequest(
+            runs = listOf(
+                StyledRun(mark.number, style.copy(verticalPosition = VerticalPosition.SUPERSCRIPT)),
+                StyledRun(" " + mark.text, style),
+            ),
+            emptyStyle = style,
+            width = width,
+        )
+    }
+
+    private fun separatorRequest(document: Document, width: Float): ParagraphRequest {
+        val style = noteStyle(document)
+        return ParagraphRequest(
+            runs = listOf(StyledRun("_".repeat(SeparatorChars), style)),
+            emptyStyle = style,
+            width = width,
+        )
+    }
+
+    /** Dibuja las notas de la página pegadas al fondo, bajo un separador corto. */
+    private fun placeNotes(document: Document, page: PageBuilder) {
+        if (page.notes.isEmpty()) return
+        val separator = separatorRequest(document, page.pageWidth)
+        var y = page.baseLimit - page.noteSpace
+        for (request in listOf(separator) + page.notes.map { it.request }) {
+            val result = measure(request)
+            page.fragments.add(
+                TextFragment(
+                    position = DocPosition(0, 0),
+                    text = request.text,
+                    measured = result,
+                    firstLine = 0,
+                    lastLine = result.lines.lastIndex,
+                    x = page.contentLeft,
+                    paragraphTop = y,
+                    bounds = LayoutRect(page.contentLeft, y, page.contentLeft + request.width, y + result.height),
+                    role = TextRole.FOOTER,
+                ),
+            )
+            y += result.height
+        }
+    }
+
     /** El hueco de una imagen con texto alrededor: de qué lado está, cuánto ocupa y hasta dónde baja. */
     private class SideZone(val atStart: Boolean, val width: Float, val bottom: Float)
 
@@ -322,7 +395,14 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
         val pageWidth = LayoutUnits.fromTwips(setup.contentWidth)
         val contentTop = LayoutUnits.fromTwips(setup.margins.top)
         val contentHeight = LayoutUnits.fromTwips(setup.contentHeight)
-        val limit = contentTop + contentHeight
+        val baseLimit = contentTop + contentHeight
+
+        /** Notas al pie de esta página y el alto que se les reserva abajo (con el separador). */
+        val notes = ArrayList<PageNote>()
+        var noteSpace = 0f
+
+        /** Hasta dónde llega el texto: lo que queda sobre las notas al pie. */
+        val limit: Float get() = baseLimit - noteSpace
         val fragments = ArrayList<Fragment>()
 
         /** Tramos de tabla que se dibujan bajo demanda; cada uno va en el hueco [Chunk.atIndex] de [fragments]. */
@@ -435,6 +515,15 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
         if (page.hasContent) page.y += plan.spaceBefore
         val result = measureBesideImage(page, plan)
         val lines = result.lines
+        // Notas al pie: cada marca va a la línea que la contiene y su nota a esa misma página.
+        val marks = noteMarks(paragraph)
+        val markLines = IntArray(marks.size) { i ->
+            val at = marks[i].offset
+            lines.indexOfFirst { at < it.end }.let { if (it < 0) lines.lastIndex else it }
+        }
+        val markRequests = marks.map { noteRequest(document, it, page.contentWidth) }
+        val markHeights = markRequests.map { measure(it).height }
+        val separatorHeight = if (marks.isEmpty()) 0f else measure(separatorRequest(document, page.pageWidth)).height
         var first = 0
         while (first < lines.size) {
             val top = lines[first].top
@@ -442,12 +531,24 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
                 val bottom = if (line == lines.lastIndex) maxOf(result.height, lines[line].bottom) else lines[line].bottom
                 return page.y + bottom - top
             }
-            if (bottomOf(first) > page.limit + Tolerance && page.hasContent) {
+            /** Lo que las notas de las líneas [from]..[to] añaden a lo ya reservado en la página. */
+            fun noteCost(from: Int, to: Int): Float {
+                var cost = 0f
+                var any = false
+                for (i in marks.indices) {
+                    if (markLines[i] in from..to) {
+                        cost += markHeights[i]
+                        any = true
+                    }
+                }
+                return if (any && page.notes.isEmpty()) cost + separatorHeight else cost
+            }
+            if (bottomOf(first) + noteCost(first, first) > page.limit + Tolerance && page.hasContent) {
                 page = newPage(pages)
                 continue
             }
             var last = first
-            while (last < lines.lastIndex && bottomOf(last + 1) <= page.limit + Tolerance) last++
+            while (last < lines.lastIndex && bottomOf(last + 1) + noteCost(first, last + 1) <= page.limit + Tolerance) last++
             if (first == 0 && last == lines.lastIndex && page.hasContent && (plan.keepWithNext ?: (paragraph.styleId in KeepWithNextStyles))) {
                 // Un título no se queda solo al pie de la página: pasa con las líneas que le siguen.
                 val lineHeight = lines[last].bottom - lines[last].top
@@ -478,6 +579,13 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
                 }
             }
             val bottom = bottomOf(last)
+            if (marks.isNotEmpty()) {
+                val cost = noteCost(first, last)
+                for (i in marks.indices) {
+                    if (markLines[i] in first..last) page.notes.add(PageNote(markRequests[i], markHeights[i]))
+                }
+                page.noteSpace += cost
+            }
             val x = page.contentLeft + plan.left
             if (resync != null && page.isFresh) checkJoin(pages, position.blockIndex, first, result)
             if (first == 0) plan.label?.let { page.fragments.add(labelFragment(it, result, position, page)) }
@@ -958,6 +1066,10 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
 
         /** Líneas mínimas de un párrafo en cada página al partirlo (viudas y huérfanas). */
         const val MinSplitLines = 2
+
+        /** Cuerpo de las notas al pie (9 pt) y largo de su línea separadora. */
+        const val NoteHalfPoints = 18
+        const val SeparatorChars = 18
 
         val BreakHeight = LayoutUnits.fromTwips(240)
         val CellPadding = LayoutUnits.fromTwips(108)

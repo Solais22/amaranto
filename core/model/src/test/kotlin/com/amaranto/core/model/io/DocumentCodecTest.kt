@@ -70,8 +70,9 @@ private fun richDocument(): Document {
         ),
         field = FieldType.PAGE_NUMBER,
     )
+    val footnote = Run("1", field = FieldType.FOOTNOTE, note = "Texto de la nota")
     val paragraph = Paragraph(
-        runs = listOf(run, Run("normal")),
+        runs = listOf(run, Run("normal"), footnote),
         styleId = "Heading1",
         properties = properties,
         markFormat = format,
@@ -191,7 +192,7 @@ class DocumentCodecTest {
     fun avisaCuandoElModeloCambia() {
         val expected = mapOf(
             Document::class.java to 4, Section::class.java to 10, PageSetup::class.java to 6,
-            Paragraph::class.java to 6, Run::class.java to 5, Table::class.java to 5,
+            Paragraph::class.java to 6, Run::class.java to 6, Table::class.java to 5,
             TableRow::class.java to 3, TableCell::class.java to 6, Image::class.java to 15,
             CharFormat::class.java to 10, ParagraphProperties::class.java to 16, Style::class.java to 7,
             StyleSheet::class.java to 3, Comment::class.java to 6, RunAnnotations::class.java to 5,

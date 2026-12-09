@@ -73,7 +73,7 @@ object DocumentCodec {
 
     /** "AMRD". */
     private const val Magic = 0x414D5244
-    private const val Version = 14
+    private const val Version = 15
 
     /** Desde esta versión el contenido va comprimido: un documento enorme ocupaba cientos de MB. */
     private const val FirstCompressed = 14
@@ -320,6 +320,7 @@ object DocumentCodec {
         textOrNull(value.styleId)
         annotations(value.annotations)
         optional(value.field) { enum(it) }
+        textOrNull(value.note)
     }
 
     private fun DataInputStream.run(): Run = Run(
@@ -328,6 +329,7 @@ object DocumentCodec {
         styleId = textOrNull(),
         annotations = annotations(),
         field = optional { enum<FieldType>() },
+        note = if (reading.get() >= 15) textOrNull() else null,
     )
 
     private fun DataOutputStream.table(value: Table) {

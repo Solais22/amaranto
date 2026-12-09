@@ -227,6 +227,33 @@ fun NoteSheet(host: EditorHost) {
     }
 }
 
+/** Escribir el texto de una nota al pie: sale al fondo de la página donde queda su marca. */
+@Composable
+fun FootnoteSheet(host: EditorHost) {
+    val ui = host.ui
+    val dismiss = { ui.dialog = null }
+    GlassSheet(
+        visible = ui.dialog == EditorDialog.FOOTNOTE,
+        title = "Nota al pie",
+        onDismiss = dismiss,
+    ) {
+        val note = remember { TextFieldState() }
+        var message by remember { mutableStateOf<String?>(null) }
+        fun submit() {
+            if (host.run("referencias.notaAlPie", CommandArgs.Text(note.text.toString()))) {
+                note.edit { replace(0, length, "") }
+                dismiss()
+            } else {
+                message = "Escribe el texto de la nota."
+            }
+        }
+        SheetNote("Se pone un número en el cursor y la nota aparece al pie de esa misma página.")
+        GlassTextField(note, "Texto de la nota", onImeAction = ::submit)
+        message?.let { SheetNote(it) }
+        SheetAction(AmarantoIcons.Check, "Insertar nota", ::submit)
+    }
+}
+
 /** Tabuladores del párrafo: lista de los que hay, quitarlos y añadir uno con su alineación y relleno. */
 @Composable
 fun TabStopsSheet(host: EditorHost) {

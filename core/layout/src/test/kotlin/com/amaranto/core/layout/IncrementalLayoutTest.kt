@@ -2,9 +2,11 @@ package com.amaranto.core.layout
 
 import com.amaranto.core.model.Document
 import com.amaranto.core.model.block.Block
+import com.amaranto.core.model.block.FieldType
 import com.amaranto.core.model.block.Image
 import com.amaranto.core.model.block.PageBreak
 import com.amaranto.core.model.block.Paragraph
+import com.amaranto.core.model.block.Run
 import com.amaranto.core.model.block.Table
 import com.amaranto.core.model.block.TableCell
 import com.amaranto.core.model.block.TableRow
@@ -40,7 +42,7 @@ class IncrementalLayoutTest {
         0 -> PageBreak
         1 -> Image("i", 600 + random.nextInt(300), 200 + random.nextInt(200), wrap = if (random.nextBoolean()) TextWrap.INLINE else TextWrap.SQUARE)
         2 -> Table(List(2) { 1000 }, List(1 + random.nextInt(8)) { r -> TableRow(List(2) { TableCell(listOf(p(sentence(random, 4)))) }) })
-        else -> p(
+        else -> withNote(random, p(
             sentence(random),
             ParagraphProperties(
                 keepWithNext = if (random.nextInt(8) == 0) true else null,
@@ -49,7 +51,15 @@ class IncrementalLayoutTest {
                 spaceBefore = if (random.nextBoolean()) random.nextInt(60) else null,
                 spaceAfter = if (random.nextBoolean()) random.nextInt(60) else null,
             ),
-        )
+        ))
+    }
+
+    /** De vez en cuando el párrafo lleva una nota al pie en medio del texto. */
+    private fun withNote(random: Random, paragraph: Paragraph): Paragraph {
+        if (random.nextInt(6) != 0) return paragraph
+        val mark = Run("1", field = FieldType.FOOTNOTE, note = sentence(random, 1 + random.nextInt(12)))
+        val at = random.nextInt(paragraph.length + 1)
+        return paragraph.replaceRange(at, at, listOf(mark))
     }
 
     /** Un cambio al azar que conserva la identidad de los bloques que no toca. */

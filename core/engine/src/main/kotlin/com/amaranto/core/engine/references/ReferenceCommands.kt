@@ -13,6 +13,7 @@ import com.amaranto.core.model.style.VerticalPosition
 import com.amaranto.core.model.block.Paragraph
 import com.amaranto.core.model.block.Table
 import com.amaranto.core.model.position.DocPosition
+import com.amaranto.core.model.references.Footnotes
 import com.amaranto.core.model.references.References
 
 private fun EditorState.hasToc(): Boolean = References.tocRange(document) != null
@@ -39,6 +40,19 @@ internal fun referenceCommands(): List<Command> = listOf(
             base.caretFormat()?.styleId,
         )
         CommandResult(base.copy(document = marker.document, selection = Selection(marker.position), typingFormat = null))
+    },
+    command(
+        "referencias.notaAlPie",
+        "Insertar nota al pie",
+        // Solo en párrafos del cuerpo: las celdas no reservan espacio para notas.
+        enabled = { it.selection.start.cell == null },
+    ) { state, args ->
+        val text = args.expect<CommandArgs.Text>().value.trim()
+        if (text.isEmpty()) return@command null
+        val base = state.deleteSelection()
+        val format = base.caretFormat()?.format ?: CharFormat()
+        val (document, caret) = Footnotes.insert(base.document, base.selection.start, text, format) ?: return@command null
+        CommandResult(base.copy(document = document, selection = Selection(caret), typingFormat = null))
     },
     command("referencias.leyenda", "Insertar leyenda") { state, args ->
         val label = args.expect<CommandArgs.Text>().value

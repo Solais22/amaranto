@@ -125,6 +125,13 @@ internal fun InsertTab(host: EditorHost) {
                 enabled = host.state("referencias.notaAlFinal").enabled,
                 description = "Poner un número en el texto y la nota numerada al final del documento",
             )
+            RibbonPill(
+                "Nota al pie",
+                icon = AmarantoIcons.EndNote,
+                onClick = { host.ui.dialog = EditorDialog.FOOTNOTE },
+                enabled = host.state("referencias.notaAlPie").enabled,
+                description = "Poner un número en el texto y la nota al pie de esa misma página",
+            )
         }
     }
     RibbonSection("Páginas") {

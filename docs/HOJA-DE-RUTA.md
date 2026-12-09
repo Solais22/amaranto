@@ -104,7 +104,8 @@ Las fases van ordenadas por dependencia técnica. Cada versión cierra un bloque
 Orden propuesto, de mayor a menor importancia para quien escribe en el teléfono:
 
 - [x] Nombres de comandos propios, en español: se reemplazó el vocabulario que coincidía con el de otro proyecto (0.41)
-- [ ] Notas al pie reales con importación y exportación de Word (0.42)
+- [x] Notas al pie reales: marca con su texto, reservadas al fondo de la página (0.42)
+- [ ] Notas al pie en Word: importación y exportación como notas de Word (0.44, con la fidelidad)
 - [ ] Campos genéricos, marcadores y referencias cruzadas; números de página en el índice (0.43)
 - [ ] Fidelidad con Word: cuadros de texto, formas, tablas anidadas, columnas y ecuaciones al abrir (0.44)
 - [ ] Listas multinivel (0.45)

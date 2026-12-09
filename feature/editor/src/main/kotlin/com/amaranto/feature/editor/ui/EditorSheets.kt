@@ -29,6 +29,7 @@ fun EditorSheets(
     LinkSheet(host)
     TabStopsSheet(host)
     NoteSheet(host)
+    FootnoteSheet(host)
     ColorEditorSheet(host)
     MarginsSheet(host)
     PaperSheet(host)
