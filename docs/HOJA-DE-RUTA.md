@@ -89,7 +89,7 @@ Las fases van ordenadas por dependencia técnica. Cada versión cierra un bloque
 - [x] Word muy grandes, cuarta parte: las tablas enormes se maquetan solo en lo que se ve (0.37)
 - [x] Novedades legibles: cada punto se lee completo (0.37.1)
 - [x] Word muy grandes, quinta parte: las imágenes se cargan solo al verlas, con tope de memoria (0.38)
-- [ ] Word muy grandes, sexta parte: maquetar solo la zona editada al escribir (0.39)
+- [x] Word muy grandes, sexta parte: al escribir solo se rehace la zona editada (0.39)
 
 ## Fase H · Interfaz y vista (0.24 y después)
 - [ ] Modo lectura y modo enfoque

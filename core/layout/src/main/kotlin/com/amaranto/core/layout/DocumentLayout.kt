@@ -128,6 +128,13 @@ class PageLayout internal constructor(
     private val build: (() -> List<Fragment>)?,
     firstBlock: Int,
     lastBlock: Int,
+    /** Bloque y línea con que empieza la página si lo primero que lleva es texto; -1 si no. */
+    internal val startBlock: Int = -1,
+    internal val startLine: Int = -1,
+    /** La medida del párrafo con que empieza la página; sirve para saber si otra pasada lo partió igual. */
+    internal val startMeasured: MeasuredParagraph? = null,
+    /** Si al acabar la página aún había una imagen con texto alrededor. */
+    internal val endsBesideImage: Boolean = false,
 ) {
     constructor(setup: PageSetup, fragments: List<Fragment>) : this(setup, fragments, null, -1, -1) {
         computeRange = true

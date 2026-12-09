@@ -44,6 +44,31 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
     var measureCount: Int = 0
         private set
 
+    /** La última maquetación completa y lo que se usó para hacerla, para rehacer solo lo que cambió. */
+    private var lastDocument: Document? = null
+    private var lastLayout: DocumentLayout? = null
+    private var lastLabels: Map<DocPosition, String> = emptyMap()
+
+    /** Pasadas parciales seguidas desde la última completa; cada cierto número se hace una completa. */
+    private var partialRuns = 0
+
+    /** Páginas que se reutilizaron de la maquetación anterior desde que se creó el motor. */
+    var reusedPages: Int = 0
+        private set
+
+    /** Pasadas que solo rehicieron una parte del documento. */
+    var partialCount: Int = 0
+        private set
+
+    /** Hasta dónde llega lo que puede reutilizarse de la maquetación anterior en la pasada actual. */
+    private var resync: Resync? = null
+
+    /** Cómo reanudar una pasada: desde qué página y bloque, y qué bloques son idénticos al final. */
+    private class Resync(val old: DocumentLayout, val page: Int, val firstBlock: Int, val dirtyEnd: Int, val canJoin: Boolean)
+
+    /** Señal interna: la página nueva empieza igual que la [oldPage] de antes, el resto vale tal cual. */
+    private class Converged(val oldPage: Int) : RuntimeException(null, null, false, false)
+
     /** Páginas que se pueden crear en la pasada actual; más allá se corta la maquetación. */
     private var pageLimit = Int.MAX_VALUE
 
@@ -56,19 +81,101 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
      * Sirve para enseñar enseguida un documento enorme mientras se calcula el resto.
      */
     fun layout(document: Document, maxPages: Int = Int.MAX_VALUE): DocumentLayout {
+        if (maxPages == Int.MAX_VALUE) partial(document)?.let { return it }
+        return pass(document, maxPages, ListLabels.compute(document), null)
+    }
+
+    /**
+     * Rehace solo lo que cambió respecto a la última maquetación completa: las páginas anteriores a
+     * la edición se reutilizan y, cuando una página nueva empieza exactamente como una de antes,
+     * también todas las siguientes. Null si no se puede y hay que repartir todo.
+     */
+    private fun partial(document: Document): DocumentLayout? {
+        val before = lastDocument ?: return null
+        val old = lastLayout ?: return null
+        if (!old.complete || partialRuns >= FullEvery) return null
+        if (document.styles !== before.styles && document.styles != before.styles) return null
+        if (document.numbering !== before.numbering && document.numbering != before.numbering) return null
+        if (document.sections.size != before.sections.size) return null
+        // Con varias columnas el estado de la página al empezar un bloque no es siempre el de una página nueva.
+        if (document.sections.any { it.pageSetup.columns > 1 }) return null
+        for (i in document.sections.indices) {
+            val a = before.sections[i]
+            val b = document.sections[i]
+            if (a !== b && !sameFrame(a, b)) return null
+        }
+        val a = before.blocks
+        val b = document.blocks
+        var first = 0
+        while (first < a.size && first < b.size && a[first] === b[first]) first++
+        if (first == a.size && first == b.size) {
+            // Los bloques son los mismos (cambió otra cosa, como un comentario): la misma disposición.
+            return DocumentLayout(document, old.pages, true).also {
+                lastDocument = document
+                lastLayout = it
+            }
+        }
+        var endOld = a.size
+        var endNew = b.size
+        while (endOld > first && endNew > first && a[endOld - 1] === b[endNew - 1]) {
+            endOld--
+            endNew--
+        }
+        val labels = ListLabels.compute(document)
+        if (labels != lastLabels) return null
+        val pages = old.pages
+        // El bloque anterior al cambio también cuenta: si su página tenía hueco, lo nuevo puede caber en ella.
+        val anchor = (first - 1).coerceAtLeast(0)
+        var page = pages.indexOfFirst { it.lastBlock >= anchor }
+        if (page < 0) page = pages.lastIndex
+        // Se retrocede hasta una página que empieza con un bloque entero y no comparte bloque con la anterior.
+        while (page > 0) {
+            val previous = pages[page - 1].lastBlock
+            val current = pages[page].firstBlock
+            // Una página que acaba junto a una imagen puede dejar a su párrafo medido a medias para la siguiente.
+            if (current != Int.MAX_VALUE && previous in 0 until current && current <= anchor && !pages[page - 1].endsBesideImage) break
+            page--
+        }
+        val firstBlock = if (page == 0) 0 else pages[page].firstBlock
+        val resume = Resync(old, page, firstBlock, endNew - 1, canJoin = a.size == b.size)
+        return pass(document, Int.MAX_VALUE, labels, resume)
+    }
+
+    /** Si dos secciones tienen la misma hoja, encabezados y pies; los bloques se comparan aparte. */
+    private fun sameFrame(a: Section, b: Section): Boolean =
+        a.pageSetup == b.pageSetup && a.header == b.header && a.footer == b.footer &&
+            a.differentFirstPage == b.differentFirstPage && a.firstHeader == b.firstHeader &&
+            a.firstFooter == b.firstFooter && a.differentOddEven == b.differentOddEven &&
+            a.evenHeader == b.evenHeader && a.evenFooter == b.evenFooter
+
+    private fun pass(document: Document, maxPages: Int, labels: Map<DocPosition, String>, resume: Resync?): DocumentLayout {
         pageLimit = maxPages.coerceAtLeast(1)
-        used = HashMap(measured.size)
+        used = HashMap(if (resume == null) measured.size else 64)
         usedRowHeights = IdentityHashMap()
         later = java.util.concurrent.ConcurrentHashMap()
-        val labels = ListLabels.compute(document)
+        resync = resume
         val labelled = labels.keys.mapTo(HashSet()) { it.blockIndex }
         val pages = ArrayList<PageBuilder>()
-        var blockIndex = 0
+        val skipBefore = resume?.firstBlock ?: 0
+        var sectionStart = 0
         var complete = true
+        var joined = -1
         try {
             document.sections.forEachIndexed { sectionIndex, section ->
-                startSection(pages, sectionIndex, section)
-                for (block in section.blocks) {
+                val count = section.blocks.size
+                val start = sectionStart
+                sectionStart += count
+                if (start + count <= skipBefore && count > 0) return@forEachIndexed
+                val from = (skipBefore - start).coerceAtLeast(0)
+                if (from == 0) {
+                    startSection(pages, sectionIndex, section)
+                } else if (pages.isEmpty()) {
+                    // Se reanuda en mitad de una sección: la página donde empieza ya existía.
+                    addPage(pages, PageBuilder(sectionIndex, section))
+                }
+                for (offset in from until count) {
+                    val block = section.blocks[offset]
+                    val blockIndex = start + offset
                     val position = DocPosition(blockIndex, 0)
                     when (block) {
                         is Paragraph -> placeParagraph(pages, document, block, position, labels[position])
@@ -79,14 +186,18 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
                             placeTable(pages, document, block, blockIndex, labels, labelled)
                         }
                     }
-                    blockIndex++
                 }
             }
         } catch (_: LimitReached) {
             // La página que iba a abrirse no existe: las anteriores están completas.
             complete = false
+        } catch (found: Converged) {
+            // La página en construcción es idéntica a una anterior: se descarta y se reutilizan las viejas.
+            joined = found.oldPage
+            pages.removeAt(pages.lastIndex)
         } finally {
             pageLimit = Int.MAX_VALUE
+            resync = null
         }
         pages.forEach { page ->
             // Entre objetos sueltos manda la capa; con la misma capa, el orden del documento.
@@ -94,20 +205,48 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
             page.fragments.addAll(page.front)
             orderBehind(page.fragments)
         }
+        val offset = resume?.page ?: 0
+        // Para saber si una página abre sección hace falta la sección de la que la precede.
+        var previousSection = if (offset == 0) -1 else document.sectionIndexOf(resume!!.old.pages[offset - 1].lastBlock)
         pages.forEachIndexed { index, page ->
-            val firstOfSection = index == 0 || pages[index - 1].sectionIndex != page.sectionIndex
-            placeHeaderAndFooter(document, page, index, firstOfSection)
+            val firstOfSection = offset + index == 0 || previousSection != page.sectionIndex
+            placeHeaderAndFooter(document, page, offset + index, firstOfSection)
+            previousSection = page.sectionIndex
         }
         if (complete) {
-            measured = used
-            rowHeights = usedRowHeights
+            if (resume == null) {
+                // Copia: el reparto de tablas sigue leyendo [used] desde otro hilo y [measured] se amplía.
+                measured = HashMap(used)
+                rowHeights = usedRowHeights
+            } else {
+                // Solo se midió lo tocado: lo anterior sigue valiendo y se añade lo nuevo.
+                measured.putAll(used)
+                rowHeights.putAll(usedRowHeights)
+            }
         } else {
             // Una pasada cortada no vio todo el documento: se conserva también lo anterior.
             // Se copia en vez de añadir, porque las páginas ya entregadas leen el mapa viejo.
             measured = HashMap(measured).also { it.putAll(used) }
             rowHeights = IdentityHashMap(rowHeights).also { it.putAll(usedRowHeights) }
         }
-        return DocumentLayout(document, pages.map { finish(it) }, complete)
+        val finished = ArrayList<PageLayout>()
+        if (resume != null) finished.addAll(resume.old.pages.subList(0, offset))
+        pages.mapTo(finished) { finish(it) }
+        if (joined >= 0) finished.addAll(resume!!.old.pages.subList(joined, resume.old.pages.size))
+        if (resume != null) {
+            reusedPages += offset + (if (joined >= 0) resume.old.pages.size - joined else 0)
+            partialCount++
+            partialRuns++
+        } else if (complete) {
+            partialRuns = 0
+        }
+        val result = DocumentLayout(document, finished, complete)
+        if (complete) {
+            lastDocument = document
+            lastLayout = result
+            lastLabels = labels
+        }
+        return result
     }
 
     /** La página terminada: sus fragmentos, o la receta para crearlos si hay tablas por dibujar. */
@@ -126,9 +265,30 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
             if (chunk.block < first) first = chunk.block
             if (chunk.block > last) last = chunk.block
         }
-        if (chunks.isEmpty()) return PageLayout(setup, fragments, null, first, last)
+        // Cómo empieza la página: solo vale si lo primero que lleva es texto de un párrafo.
+        var startLine = -1
+        var startMeasured: MeasuredParagraph? = null
+        if (first != Int.MAX_VALUE && chunks.none { it.block == first }) {
+            var line = Int.MAX_VALUE
+            var onlyText = true
+            for (fragment in fragments) {
+                if (bodyBlockOf(fragment) != first) continue
+                if (fragment is TextFragment) {
+                    if (fragment.firstLine < line) {
+                        line = fragment.firstLine
+                        startMeasured = fragment.measured
+                    }
+                } else {
+                    onlyText = false
+                }
+            }
+            if (onlyText && line != Int.MAX_VALUE) startLine = line
+        }
+        val startBlock = if (startLine >= 0) first else -1
+        val besideImage = page.side != null
+        if (chunks.isEmpty()) return PageLayout(setup, fragments, null, first, last, startBlock, startLine, startMeasured, besideImage)
         val parts = ArrayList(chunks)
-        return PageLayout(setup, null, { assemble(fragments, parts) }, first, last)
+        return PageLayout(setup, null, { assemble(fragments, parts) }, first, last, startBlock, startLine, startMeasured, besideImage)
     }
 
     /** Los fragmentos en su orden, con cada tramo de tabla en el sitio donde se colocó. */
@@ -192,6 +352,10 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
 
         /** Imágenes delante del texto: se añaden al final para dibujarse encima. */
         val front = ArrayList<ImageFragment>()
+
+        /** Si la página aún no tiene nada colocado y se escribe en su primera columna. */
+        val isFresh: Boolean
+            get() = fragments.isEmpty() && chunks.isEmpty() && front.isEmpty() && column == 0
 
         /** Pasa a la columna siguiente. Devuelve false si esta era la última de la página. */
         fun nextColumn(): Boolean {
@@ -289,7 +453,7 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
                 val lineHeight = lines[last].bottom - lines[last].top
                 if (bottomOf(last) + plan.spaceAfter + MinSplitLines * lineHeight > page.limit + Tolerance) {
                     page = newPage(pages)
-                    continue
+                        continue
                 }
             }
             if (first == 0 && last < lines.lastIndex && plan.keepLinesTogether && page.hasContent &&
@@ -310,11 +474,12 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
                 } else if (page.hasContent) {
                     // No hay forma de partirlo bien aquí: pasa entero a la página siguiente.
                     page = newPage(pages)
-                    continue
+                        continue
                 }
             }
             val bottom = bottomOf(last)
             val x = page.contentLeft + plan.left
+            if (resync != null && page.isFresh) checkJoin(pages, position.blockIndex, first, result)
             if (first == 0) plan.label?.let { page.fragments.add(labelFragment(it, result, position, page)) }
             page.fragments.add(
                 TextFragment(
@@ -336,6 +501,16 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
             if (first < lines.size) page = newPage(pages)
         }
         page.y += plan.spaceAfter
+    }
+
+    /** Si esta página nueva empieza como la del mismo número de la maquetación anterior, se une a ella. */
+    private fun checkJoin(pages: List<PageBuilder>, block: Int, line: Int, result: MeasuredParagraph) {
+        val resume = resync ?: return
+        if (!resume.canJoin || block <= resume.dirtyEnd) return
+        val index = resume.page + pages.size - 1
+        val old = resume.old.pages.getOrNull(index) ?: return
+        // El mismo objeto medido garantiza que el párrafo se partió igual (junto a una imagen o no).
+        if (old.startBlock == block && old.startLine == line && old.startMeasured === result) throw Converged(index)
     }
 
     /** Cuánto se corre una imagen de [width] hacia la derecha dentro de [available] según su alineación. */
@@ -771,6 +946,9 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
 
     internal companion object {
         const val Tolerance = 0.5f
+
+        /** Cada tantas pasadas parciales seguidas se hace una completa, que de paso limpia las cachés. */
+        const val FullEvery = 200
 
         /** Hueco entre una imagen flotante y el texto que la rodea, en unidades de diseño. */
         const val WrapGap = 8f
