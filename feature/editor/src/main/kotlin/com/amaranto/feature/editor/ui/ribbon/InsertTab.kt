@@ -126,6 +126,13 @@ internal fun InsertTab(host: EditorHost) {
                 description = "Poner un número en el texto y la nota numerada al final del documento",
             )
             RibbonPill(
+                "Marcador",
+                icon = AmarantoIcons.Logs,
+                onClick = { host.ui.dialog = EditorDialog.BOOKMARKS },
+                enabled = true,
+                description = "Poner nombre a un texto para volver a él o citar su página",
+            )
+            RibbonPill(
                 "Nota al pie",
                 icon = AmarantoIcons.EndNote,
                 onClick = { host.ui.dialog = EditorDialog.FOOTNOTE },

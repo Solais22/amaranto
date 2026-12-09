@@ -13,6 +13,7 @@ import com.amaranto.core.model.style.VerticalPosition
 import com.amaranto.core.model.block.Paragraph
 import com.amaranto.core.model.block.Table
 import com.amaranto.core.model.position.DocPosition
+import com.amaranto.core.model.references.Bookmarks
 import com.amaranto.core.model.references.Footnotes
 import com.amaranto.core.model.references.References
 
@@ -54,6 +55,32 @@ internal fun referenceCommands(): List<Command> = listOf(
         val format = base.caretFormat()?.format ?: CharFormat()
         val (document, caret) = Footnotes.insert(base.document, base.selection.start, text, format) ?: return@command null
         CommandResult(base.copy(document = document, selection = Selection(caret), typingFormat = null))
+    },
+    command(
+        "referencias.marcador",
+        "Poner marcador",
+        enabled = { !it.selection.isCollapsed && it.selection.start.cell == null && it.selection.end.cell == null },
+    ) { state, args ->
+        val name = args.expect<CommandArgs.Text>().value
+        Bookmarks.set(state.document, state.selection.range, name)?.let { CommandResult(state.copy(document = it)) }
+    },
+    command("referencias.quitarMarcador", "Quitar marcador", enabled = { Bookmarks.list(it.document).isNotEmpty() }) { state, args ->
+        val name = args.expect<CommandArgs.Text>().value
+        if (Bookmarks.find(state.document, name) == null) return@command null
+        CommandResult(state.copy(document = Bookmarks.remove(state.document, name)))
+    },
+    // El texto va como «marcador<TAB>página»: la página la calcula quien pagina.
+    command(
+        "referencias.citarPagina",
+        "Citar página de un marcador",
+        enabled = { Bookmarks.list(it.document).isNotEmpty() && it.selection.start.cell == null },
+    ) { state, args ->
+        val (name, page) = args.expect<CommandArgs.Text>().value.split('\t').takeIf { it.size == 2 } ?: return@command null
+        if (Bookmarks.find(state.document, name) == null || page.toIntOrNull() == null) return@command null
+        val base = state.deleteSelection()
+        val format = base.caretFormat()
+        val inserted = base.document.insertText(base.selection.start, "página $page", format?.format ?: CharFormat(), format?.styleId)
+        CommandResult(base.copy(document = inserted.document, selection = Selection(inserted.position), typingFormat = null))
     },
     command("referencias.leyenda", "Insertar leyenda") { state, args ->
         val label = args.expect<CommandArgs.Text>().value

@@ -19,6 +19,8 @@ data class RunAnnotations(
     val commentIds: Set<Int> = emptySet(),
     /** Destino del enlace (http, https, mailto o tel); null si el texto no es un enlace. */
     val link: String? = null,
+    /** Nombre del marcador que cubre este texto; null si no hay. Cada nombre se usa en un solo sitio. */
+    val bookmark: String? = null,
 ) {
     companion object {
         val NONE = RunAnnotations()

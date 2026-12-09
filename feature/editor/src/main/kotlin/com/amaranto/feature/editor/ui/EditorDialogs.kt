@@ -41,6 +41,7 @@ import com.amaranto.core.model.style.TabLeader
 import com.amaranto.core.model.style.TabStop
 import com.amaranto.core.model.Heading
 import com.amaranto.core.model.Outline
+import com.amaranto.core.model.references.Bookmarks
 import com.amaranto.core.model.page.Margins
 import com.amaranto.core.model.page.Measures
 import com.amaranto.core.model.position.Selection
@@ -251,6 +252,61 @@ fun FootnoteSheet(host: EditorHost) {
         GlassTextField(note, "Texto de la nota", onImeAction = ::submit)
         message?.let { SheetNote(it) }
         SheetAction(AmarantoIcons.Check, "Insertar nota", ::submit)
+    }
+}
+
+/** Marcadores: poner uno en el texto seleccionado, volver a él, quitarlo o citar su página. */
+@Composable
+fun BookmarksSheet(host: EditorHost) {
+    val ui = host.ui
+    val dismiss = { ui.dialog = null }
+    GlassSheet(
+        visible = ui.dialog == EditorDialog.BOOKMARKS,
+        title = "Marcadores",
+        onDismiss = dismiss,
+    ) {
+        val name = remember { TextFieldState() }
+        var message by remember { mutableStateOf<String?>(null) }
+        // Se vuelve a leer la lista cada vez que cambia el documento.
+        val marks = Bookmarks.list(host.session.state.document)
+        fun mark() {
+            val ok = host.run("referencias.marcador", CommandArgs.Text(name.text.toString()))
+            if (ok) {
+                name.edit { replace(0, length, "") }
+                message = null
+            } else {
+                message = "Selecciona un texto de un solo párrafo y escribe un nombre de hasta ${Bookmarks.MaxNameLength} letras."
+            }
+        }
+        SheetNote("Selecciona un texto, ponle nombre y podrás volver a él o citar su página.")
+        GlassTextField(name, "Nombre del marcador", onImeAction = ::mark)
+        message?.let { SheetNote(it) }
+        SheetAction(AmarantoIcons.Check, "Marcar la selección", ::mark)
+        marks.forEach { mark ->
+            SheetNote(mark.name)
+            SheetAction(
+                AmarantoIcons.ChevronRight,
+                "Ir a este marcador",
+                onClick = {
+                    dismiss()
+                    host.session.select(Selection(mark.position))
+                    host.context.layout()?.caret(mark.position)?.let(host.context.viewport::showAtTop)
+                },
+            )
+            SheetAction(
+                AmarantoIcons.Logs,
+                "Citar su página en el texto",
+                onClick = {
+                    val page = host.context.layout()?.pageOfBlock(mark.position.blockIndex)?.plus(1)
+                    if (page == null) {
+                        message = "Aún no se calculó la paginación; inténtalo otra vez."
+                    } else if (host.run("referencias.citarPagina", CommandArgs.Text(mark.name + "\t" + page))) {
+                        dismiss()
+                    }
+                },
+            )
+            SheetAction(AmarantoIcons.Trash, "Quitar marcador", onClick = { host.run("referencias.quitarMarcador", CommandArgs.Text(mark.name)) })
+        }
     }
 }
 

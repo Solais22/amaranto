@@ -73,7 +73,7 @@ object DocumentCodec {
 
     /** "AMRD". */
     private const val Magic = 0x414D5244
-    private const val Version = 15
+    private const val Version = 16
 
     /** Desde esta versión el contenido va comprimido: un documento enorme ocupaba cientos de MB. */
     private const val FirstCompressed = 14
@@ -627,6 +627,7 @@ object DocumentCodec {
         }
         list(value.commentIds) { writeInt(it) }
         optional(value.link) { text(it) }
+        optional(value.bookmark) { text(it) }
     }
 
     private fun DataInputStream.annotations(): RunAnnotations {
@@ -636,6 +637,7 @@ object DocumentCodec {
             formatChange = optional { FormatChange(revision(), charFormat()) },
             commentIds = list { readInt() }.toSet(),
             link = if (reading.get() >= 4) optional { text() } else null,
+            bookmark = if (reading.get() >= 16) optional { text() } else null,
         )
         return if (value == RunAnnotations.NONE) RunAnnotations.NONE else value
     }

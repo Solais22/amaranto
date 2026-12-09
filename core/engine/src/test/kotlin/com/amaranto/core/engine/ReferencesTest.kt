@@ -2,6 +2,7 @@ package com.amaranto.core.engine
 
 import com.amaranto.core.model.block.Paragraph
 import com.amaranto.core.engine.command.CommandArgs
+import com.amaranto.core.model.references.Bookmarks
 import com.amaranto.core.model.references.Footnotes
 import com.amaranto.core.model.style.TabAlign
 import com.amaranto.core.model.style.TabLeader
@@ -148,6 +149,22 @@ class ReferencesTest {
         assertEquals(5, editor.cursor.offset)
         assertTrue(editor.execute("edicion.deshacer"))
         assertEquals(listOf("Hola mundo", "otro1"), editor.texts)
+    }
+
+    @Test
+    fun `un marcador se pone sobre la seleccion, se cita y se quita`() {
+        val editor = editor("Hola mundo", "fin")
+        assertFalse(editor.run("referencias.marcador", "X"))
+        editor.select(0, 5, 10)
+        assertTrue(editor.run("referencias.marcador", "Mundo"))
+        assertEquals(listOf("Mundo"), Bookmarks.list(editor.state.document).map { it.name })
+        editor.select(1, 3)
+        assertTrue(editor.run("referencias.citarPagina", "Mundo\t4"))
+        assertEquals(listOf("Hola mundo", "finpágina 4"), editor.texts)
+        assertFalse(editor.run("referencias.citarPagina", "Otro\t4"))
+        assertTrue(editor.run("referencias.quitarMarcador", "Mundo"))
+        assertTrue(Bookmarks.list(editor.state.document).isEmpty())
+        assertFalse(editor.run("referencias.quitarMarcador", "Mundo"))
     }
 
     @Test
