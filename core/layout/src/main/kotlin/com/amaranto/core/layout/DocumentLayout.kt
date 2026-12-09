@@ -218,6 +218,9 @@ class DocumentLayout(
         }
     }
 
+    /** La página (desde 0) donde empieza el bloque [block] del cuerpo, o null si no está en la maquetación. */
+    fun pageOfBlock(block: Int): Int? = pagesTouching(block).firstOrNull()
+
     /** Las páginas que tocan el bloque [block], sin crear los fragmentos de las demás. */
     private fun pagesTouching(block: Int): List<Int> {
         var low = 0

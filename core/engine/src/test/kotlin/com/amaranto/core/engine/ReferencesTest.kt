@@ -1,7 +1,10 @@
 package com.amaranto.core.engine
 
 import com.amaranto.core.model.block.Paragraph
+import com.amaranto.core.engine.command.CommandArgs
 import com.amaranto.core.model.references.Footnotes
+import com.amaranto.core.model.style.TabAlign
+import com.amaranto.core.model.style.TabLeader
 import com.amaranto.core.model.references.References
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -29,6 +32,22 @@ class ReferencesTest {
         assertEquals("TOC1", editor.paragraph(3).styleId)
         assertEquals("TOC2", editor.paragraph(4).styleId)
         assertEquals(2, editor.cursor.blockIndex)
+    }
+
+    @Test
+    fun `con numeros de pagina cada entrada termina en tabulador con puntos y su numero`() {
+        val editor = conTitulos()
+        editor.select(1, 0)
+        assertTrue(editor.execute("referencias.insertarIndice", CommandArgs.PageList(listOf(1, 3))))
+        assertEquals(listOf("Intro\t1", "Detalle\t3"), editor.texts.slice(3..4))
+        val stop = editor.paragraph(3).properties.tabStops.single()
+        assertEquals(TabAlign.RIGHT, stop.align)
+        assertEquals(TabLeader.DOTS, stop.leader)
+        assertTrue(editor.execute("referencias.actualizarIndice", CommandArgs.PageList(listOf(2, 5))))
+        assertEquals(listOf("Intro\t2", "Detalle\t5"), editor.texts.slice(3..4))
+        // Sin números vuelve al índice simple.
+        assertTrue(editor.execute("referencias.actualizarIndice"))
+        assertEquals(listOf("Intro", "Detalle"), editor.texts.slice(3..4))
     }
 
     @Test

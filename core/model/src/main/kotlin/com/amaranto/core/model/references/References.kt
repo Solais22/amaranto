@@ -9,6 +9,9 @@ import com.amaranto.core.model.style.CharFormat
 import com.amaranto.core.model.style.ParagraphProperties
 import com.amaranto.core.model.style.Style
 import com.amaranto.core.model.style.StyleSheet
+import com.amaranto.core.model.style.TabAlign
+import com.amaranto.core.model.style.TabLeader
+import com.amaranto.core.model.style.TabStop
 
 /** Índice y leyendas: estilos propios, creación de entradas y renumeración. */
 object References {
@@ -88,40 +91,62 @@ object References {
         return first until end
     }
 
-    /** Párrafos del índice actual: título y una entrada por cada título del documento. */
-    fun tocParagraphs(document: Document): List<Paragraph> {
+    /**
+     * Párrafos del índice actual: título y una entrada por cada título del documento. Con [pages]
+     * (la página de cada título, en orden) cada entrada termina en un tabulador con puntos y su
+     * número, alineado al margen derecho de [width] twips.
+     */
+    fun tocParagraphs(document: Document, pages: List<Int>? = null, width: Int = 0): List<Paragraph> {
         val headings = Outline.of(document).filter { it.level < TOC_LEVELS }
         val result = ArrayList<Paragraph>(headings.size + 1)
         result.add(Paragraph(listOf(Run("Índice")), styleId = TOC_TITLE))
         if (headings.isEmpty()) {
             result.add(Paragraph(listOf(Run("Aún no hay títulos. Aplica un estilo de título y actualiza el índice.")), styleId = tocStyleId(0)))
         }
-        for (heading in headings) {
-            result.add(Paragraph(listOf(Run(heading.text)), styleId = tocStyleId(heading.level)))
+        val numbered = pages != null && width > 0
+        val stops = if (numbered) listOf(TabStop(width.coerceIn(1, TabStop.MaxPosition), TabAlign.RIGHT, TabLeader.DOTS)) else emptyList()
+        headings.forEachIndexed { index, heading ->
+            val number = pages?.getOrNull(index)
+            val text = if (numbered && number != null) "${heading.text}\t$number" else heading.text
+            result.add(
+                Paragraph(
+                    listOf(Run(text)),
+                    styleId = tocStyleId(heading.level),
+                    properties = ParagraphProperties(tabStops = stops),
+                ),
+            )
         }
         return result
     }
 
+    /** Cuántos títulos hay para el índice: cuántos números de página hacen falta. */
+    fun tocHeadingCount(document: Document): Int = Outline.of(document).count { it.level < TOC_LEVELS }
+
+    /** Ancho de texto, en twips, de la sección donde caería el bloque [block]. */
+    private fun textWidth(document: Document, block: Int): Int =
+        document.sections[document.sectionIndexOf(block.coerceIn(0, maxOf(0, document.blockCount - 1)))].pageSetup.contentWidth
+
     /**
      * Inserta el índice tras el bloque [afterBlock] o, si ya existe uno, lo regenera en su sitio.
-     * Devuelve el documento y el índice del bloque del título del índice.
+     * Devuelve el documento y el índice del bloque del título del índice. [pages] pone el número
+     * de página de cada título.
      */
-    fun insertToc(document: Document, afterBlock: Int): Pair<Document, Int> {
+    fun insertToc(document: Document, afterBlock: Int, pages: List<Int>? = null): Pair<Document, Int> {
         val base = withStyles(document)
         val existing = tocRange(base)
-        val paragraphs = tocParagraphs(base)
+        val at = existing?.first ?: (afterBlock + 1).coerceIn(0, base.blockCount)
+        val paragraphs = tocParagraphs(base, pages, textWidth(base, at))
         return if (existing != null) {
             base.replaceBlocks(existing.first, existing.last + 1, paragraphs) to existing.first
         } else {
-            val at = (afterBlock + 1).coerceIn(0, base.blockCount)
             base.replaceBlocks(at, at, paragraphs) to at
         }
     }
 
     /** Regenera el índice existente. Devuelve null si el documento no tiene. */
-    fun updateToc(document: Document): Document? {
+    fun updateToc(document: Document, pages: List<Int>? = null): Document? {
         val range = tocRange(document) ?: return null
-        return withStyles(document).replaceBlocks(range.first, range.last + 1, tocParagraphs(document))
+        return withStyles(document).replaceBlocks(range.first, range.last + 1, tocParagraphs(document, pages, textWidth(document, range.first)))
     }
 
     /** Etiqueta y número de una leyenda, o null si el párrafo no lo es. */

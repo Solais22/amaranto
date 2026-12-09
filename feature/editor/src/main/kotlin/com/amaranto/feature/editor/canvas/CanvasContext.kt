@@ -23,7 +23,10 @@ import com.amaranto.core.layout.ImageGeometry
 import com.amaranto.core.layout.ImageGrip
 import com.amaranto.core.layout.ImageReshape
 import com.amaranto.core.layout.LayoutRect
+import com.amaranto.core.layout.LayoutEngine
 import com.amaranto.core.layout.LayoutUnits
+import com.amaranto.core.model.Outline
+import com.amaranto.core.model.references.References
 import com.amaranto.feature.editor.input.InputController
 import com.amaranto.feature.editor.media.ImageStore
 import kotlin.math.abs
@@ -119,6 +122,26 @@ class CanvasContext(
     val layout: () -> DocumentLayout?,
 ) {
     private var measuredTable: Pair<DocumentLayout, TableGeometry>? = null
+
+    /**
+     * La página de cada título del índice tal como quedará el documento con el índice puesto. Se
+     * pagina un borrador dos veces: el índice ocupa páginas y mueve los títulos que le siguen.
+     * Es una paginación completa que corre al pulsar el botón, no al escribir.
+     */
+    fun tocPages(): List<Int> {
+        val document = session.state.document
+        val after = session.state.selection.end.blockIndex
+        var pages = List(References.tocHeadingCount(document)) { 1 }
+        repeat(2) {
+            val draft = References.insertToc(document, after, pages).first
+            val laidOut = LayoutEngine(measurer).layout(draft)
+            val headings = Outline.of(draft).filter { it.level < References.TOC_LEVELS }
+            pages = headings.mapIndexed { index, heading ->
+                (laidOut.pageOfBlock(heading.position.blockIndex) ?: pages.getOrElse(index) { 0 }) + 1
+            }
+        }
+        return pages
+    }
 
     /** La tabla donde está el cursor, medida sobre la paginación actual. */
     fun activeTable(): TableGeometry? {

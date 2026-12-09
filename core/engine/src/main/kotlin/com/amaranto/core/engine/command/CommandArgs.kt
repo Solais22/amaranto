@@ -24,6 +24,9 @@ sealed interface CommandArgs {
     data object None : CommandArgs
     data class Text(val value: String) : CommandArgs
     data class Number(val value: Int) : CommandArgs
+
+    /** Un número de página por cada título del índice, en orden. Los calcula quien pagina. */
+    data class PageList(val pages: List<Int>) : CommandArgs
     data class Color(val argb: Int?) : CommandArgs
     data class Select(val selection: Selection) : CommandArgs
     data class Replace(val range: DocRange, val text: String) : CommandArgs

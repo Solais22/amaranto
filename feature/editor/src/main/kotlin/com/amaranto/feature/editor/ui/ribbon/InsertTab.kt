@@ -76,15 +76,15 @@ internal fun InsertTab(host: EditorHost) {
             RibbonPill(
                 "Índice",
                 icon = AmarantoIcons.Toc,
-                onClick = { host.run("referencias.insertarIndice") },
+                onClick = { host.run("referencias.insertarIndice", CommandArgs.PageList(host.context.tocPages())) },
                 enabled = toc.enabled,
-                description = "Insertar un índice con los títulos del documento, o regenerar el que ya existe",
+                description = "Insertar un índice con los títulos y sus páginas, o regenerar el que ya existe",
             )
             val update = host.state("referencias.actualizarIndice")
             RibbonPill(
                 "Actualizar índice",
                 icon = AmarantoIcons.TocUpdate,
-                onClick = { host.run("referencias.actualizarIndice") },
+                onClick = { host.run("referencias.actualizarIndice", CommandArgs.PageList(host.context.tocPages())) },
                 enabled = update.enabled,
             )
         }

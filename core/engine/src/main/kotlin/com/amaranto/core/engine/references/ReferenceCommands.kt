@@ -19,12 +19,13 @@ import com.amaranto.core.model.references.References
 private fun EditorState.hasToc(): Boolean = References.tocRange(document) != null
 
 internal fun referenceCommands(): List<Command> = listOf(
-    command("referencias.insertarIndice", "Índice") { state, _ ->
-        val (document, at) = References.insertToc(state.document, state.selection.end.blockIndex)
+    command("referencias.insertarIndice", "Índice") { state, args ->
+        val pages = (args as? CommandArgs.PageList)?.pages
+        val (document, at) = References.insertToc(state.document, state.selection.end.blockIndex, pages)
         CommandResult(state.copy(document = document, selection = Selection(DocPosition(at, 0)), typingFormat = null))
     },
-    command("referencias.actualizarIndice", "Actualizar índice", enabled = { it.hasToc() }) { state, _ ->
-        References.updateToc(state.document)?.let { CommandResult(state.copy(document = it, typingFormat = null)) }
+    command("referencias.actualizarIndice", "Actualizar índice", enabled = { it.hasToc() }) { state, args ->
+        References.updateToc(state.document, (args as? CommandArgs.PageList)?.pages)?.let { CommandResult(state.copy(document = it, typingFormat = null)) }
     },
     command("referencias.notaAlFinal", "Insertar nota al final") { state, args ->
         val text = args.expect<CommandArgs.Text>().value.trim()
