@@ -5,7 +5,7 @@ object WordNames {
     private const val Extension = ".docx"
     private const val MaxLength = 100
     private val TextExtensions = listOf(".txt", ".md", ".markdown")
-    private val WebExtensions = listOf(".html", ".htm")
+    private val WebExtensions = listOf(".html", ".htm", ".rtf")
 
     /** Caracteres que algunos sistemas no admiten en un nombre de archivo. */
     private val Forbidden = Regex("""[\\/:*?"<>|\p{Cntrl}]""")
@@ -27,6 +27,9 @@ object WordNames {
         val name = fileName.orEmpty().lowercase()
         return name.endsWith(".html") || name.endsWith(".htm")
     }
+
+    /** Si [fileName] es texto enriquecido (.rtf). */
+    fun isRtf(fileName: String?): Boolean = fileName.orEmpty().lowercase().endsWith(".rtf")
 
     /** Si [fileName] es de Markdown (y se leen sus marcas). */
     fun isMarkdown(fileName: String?): Boolean {

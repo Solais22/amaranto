@@ -10,6 +10,7 @@ import com.amaranto.core.docx.DocxWriter
 import com.amaranto.core.model.Document
 import com.amaranto.core.model.io.Html
 import com.amaranto.core.model.io.PlainText
+import com.amaranto.core.model.io.Rtf
 import com.amaranto.data.documents.DocumentRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.ByteArrayOutputStream
@@ -56,6 +57,19 @@ class WordTransfer @Inject constructor(
         } ?: throw WordTransferException(Unreadable)
 
         val name = displayName(uri)
+        if (WordNames.isRtf(name) || resolver.getType(uri) in RtfMimeTypes || Rtf.looksLikeRtf(bytes)) {
+            // Texto enriquecido: el archivo es ASCII (lo demás va escapado), así que se lee byte a byte.
+            val text = String(bytes, Charsets.ISO_8859_1)
+            val rtfId = try {
+                documents.add(Rtf.titleOf(text) ?: WordNames.title(name), Rtf.import(text), emptyMap())
+            } catch (error: IOException) {
+                throw WordTransferException("No se pudo guardar el documento en el teléfono", error)
+            }
+            return@withContext OpenedWord(
+                rtfId,
+                listOf("Las imágenes, notas, estilos y encabezados del archivo no se importan: queda el texto con su formato básico."),
+            )
+        }
         if (WordNames.isHtml(name) || resolver.getType(uri) == Html.MimeType) {
             // Página web: se lee como UTF-8 con el lector propio de Amaranto.
             val text = String(bytes, Charsets.UTF_8)
@@ -173,6 +187,29 @@ class WordTransfer @Inject constructor(
         }
     }
 
+    /**
+     * Escribe [content] como texto enriquecido (.rtf) en el archivo elegido; las imágenes no viajan.
+     *
+     * @throws WordTransferException si no se puede escribir.
+     */
+    suspend fun saveRtf(uri: Uri, content: Document, title: String) = withContext(Dispatchers.IO) {
+        try {
+            val bytes = Rtf.export(content, title).toByteArray(Charsets.ISO_8859_1)
+            val stream = resolver.openOutputStream(uri, "wt") ?: throw WordTransferException(Unwritable)
+            stream.use { it.write(bytes) }
+        } catch (error: WordTransferException) {
+            throw error
+        } catch (error: IOException) {
+            throw WordTransferException(Unwritable, error)
+        } catch (error: SecurityException) {
+            throw WordTransferException(Unwritable, error)
+        } catch (error: UnsupportedOperationException) {
+            throw WordTransferException(Unwritable, error)
+        } catch (error: IllegalArgumentException) {
+            throw WordTransferException(Unwritable, error)
+        }
+    }
+
     private fun readLimited(stream: InputStream): ByteArray {
         val result = ByteArrayOutputStream()
         val buffer = ByteArray(64 * 1024)
@@ -203,10 +240,11 @@ class WordTransfer @Inject constructor(
 
         /** Lo que ofrece el selector: algunas apps entregan los `.docx` sin decir qué son. */
         val OpenTypes = listOf(
-            MimeType, "application/octet-stream", "text/plain", "text/markdown", "text/x-markdown", Html.MimeType,
+            MimeType, "application/octet-stream", "text/plain", "text/markdown", "text/x-markdown", Html.MimeType, Rtf.MimeType, "text/rtf",
         )
 
         const val TextMimeType = "text/plain"
+        val RtfMimeTypes = setOf(Rtf.MimeType, "text/rtf")
         const val MarkdownMimeType = "text/markdown"
 
         private const val Unreadable = "No se pudo leer el archivo"

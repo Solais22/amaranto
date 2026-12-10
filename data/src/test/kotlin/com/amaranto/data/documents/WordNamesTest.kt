@@ -21,6 +21,8 @@ class WordNamesTest {
         assertEquals("notas", WordNames.title("notas.txt"))
         assertEquals("diario", WordNames.title("diario.MD"))
         assertEquals("notas.pdf", WordNames.title("notas.pdf"))
+        assertEquals("informe", WordNames.title("informe.rtf"))
+        assertEquals("pagina", WordNames.title("pagina.html"))
         assertEquals("notas.md", WordNames.fileName("notas", ".md"))
         assertEquals(true, WordNames.isText("a.txt"))
         assertEquals(true, WordNames.isMarkdown("a.markdown"))

@@ -59,6 +59,7 @@ import com.amaranto.core.designsystem.tokens.GlassTokens
 import com.amaranto.core.designsystem.tokens.MotionTokens
 import com.amaranto.core.engine.input.SessionChange
 import com.amaranto.core.model.io.Html
+import com.amaranto.core.model.io.Rtf
 import com.amaranto.data.word.WordNames
 import com.amaranto.feature.editor.export.PdfNames
 import com.amaranto.feature.editor.export.PdfPrintAdapter
@@ -240,6 +241,10 @@ fun EditorScreen(
     val htmlPicker = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument(Html.MimeType),
     ) { uri -> uri?.let { viewModel.exportHtml(it, title) } }
+
+    val rtfPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument(Rtf.MimeType),
+    ) { uri -> uri?.let { viewModel.exportRtf(it, title) } }
 
     LaunchedEffect(viewModel.pdfAction) {
         val action = viewModel.pdfAction ?: return@LaunchedEffect
@@ -439,6 +444,13 @@ fun EditorScreen(
                 onSaveAsHtml = {
                     try {
                         htmlPicker.launch(WordNames.fileName(title, ".html"))
+                    } catch (_: ActivityNotFoundException) {
+                        ui.notify("Este teléfono no tiene un selector de archivos")
+                    }
+                },
+                onSaveAsRtf = {
+                    try {
+                        rtfPicker.launch(WordNames.fileName(title, ".rtf"))
                     } catch (_: ActivityNotFoundException) {
                         ui.notify("Este teléfono no tiene un selector de archivos")
                     }

@@ -20,10 +20,11 @@ fun EditorSheets(
     onSaveAsText: () -> Unit,
     onSaveAsMarkdown: () -> Unit,
     onSaveAsHtml: () -> Unit,
+    onSaveAsRtf: () -> Unit,
     onSharePdf: () -> Unit,
     onPrint: () -> Unit,
 ) {
-    OptionsSheet(host, onSaveAsWord, onSaveAsPdf, onSaveAsText, onSaveAsMarkdown, onSaveAsHtml, onSharePdf, onPrint)
+    OptionsSheet(host, onSaveAsWord, onSaveAsPdf, onSaveAsText, onSaveAsMarkdown, onSaveAsHtml, onSaveAsRtf, onSharePdf, onPrint)
     RenameSheet(host.ui, title, onRename)
     HeaderFooterSheet(host)
     CommentSheet(host)
@@ -49,6 +50,7 @@ private fun OptionsSheet(
     onSaveAsText: () -> Unit,
     onSaveAsMarkdown: () -> Unit,
     onSaveAsHtml: () -> Unit,
+    onSaveAsRtf: () -> Unit,
     onSharePdf: () -> Unit,
     onPrint: () -> Unit,
 ) {
@@ -71,6 +73,7 @@ private fun OptionsSheet(
         SheetAction(AmarantoIcons.Save, "Guardar como texto (.txt)", closing(onSaveAsText))
         SheetAction(AmarantoIcons.Save, "Guardar como Markdown (.md)", closing(onSaveAsMarkdown))
         SheetAction(AmarantoIcons.Save, "Guardar como página web (.html)", closing(onSaveAsHtml))
+        SheetAction(AmarantoIcons.Save, "Guardar como texto enriquecido (.rtf)", closing(onSaveAsRtf))
         SheetAction(AmarantoIcons.Share, "Compartir como PDF", closing(onSharePdf))
         SheetAction(AmarantoIcons.Print, "Imprimir", closing(onPrint))
         SheetAction(AmarantoIcons.Search, "Buscar y reemplazar", closing { ui.openFind(replace = true) })
