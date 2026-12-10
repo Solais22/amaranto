@@ -5,6 +5,7 @@ import com.amaranto.core.model.list.Numbering
 import com.amaranto.core.model.block.Paragraph
 import com.amaranto.core.model.block.Run
 import com.amaranto.core.model.block.Table
+import com.amaranto.core.model.block.VerticalMerge
 import com.amaranto.core.model.io.Html
 import com.amaranto.core.model.list.ListKind
 import com.amaranto.core.model.list.ListLabels
@@ -63,8 +64,7 @@ class HtmlTest {
         assertEquals(Alignment.CENTER, items.last().properties.alignment)
         assertNull(items.last().properties.numbering)
         val labels = ListLabels.compute(document).values.toList()
-        // La lista numerada anidada es otra lista, empezada en el nivel 2: sus etiquetas son las de ese nivel.
-        assertEquals(listOf("•", "a.", "b.", "•"), labels.take(4))
+        assertEquals(listOf("•", "1.", "2.", "•"), labels.take(4))
     }
 
     @Test
@@ -137,6 +137,58 @@ class HtmlTest {
         assertEquals(Alignment.END, paragraphs(back)[1].properties.alignment)
         assertEquals(listOf(0, 1, 0), paragraphs(back).drop(2).take(3).map { it.properties.numbering!!.level })
         assertEquals(1, back.blocks.count { it === PageBreak })
+    }
+
+    private val png = java.util.Base64.getDecoder().decode(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+    )
+
+    @Test
+    fun `imagenes incrustadas entran y salen`() {
+        val data = java.util.Base64.getEncoder().encodeToString(png)
+        val imported = Html.read(
+            "<p>antes</p><p><img src=\"data:image/png;base64,$data\" width=\"40\" alt=\"punto\"></p>" +
+                "<img src=\"https://a.org/x.png\"><img src=\"data:image/png;base64,@@@@\"><p>despues</p>",
+        )
+        val images = imported.document.blocks.filterIsInstance<com.amaranto.core.model.block.Image>()
+        assertEquals(1, images.size)
+        assertEquals(40 * 15, images[0].width)
+        assertEquals(40 * 15, images[0].height)
+        assertEquals("punto", images[0].altText)
+        assertTrue(imported.media.getValue(images[0].mediaId).contentEquals(png))
+        assertEquals(listOf("antes", "despues"), paragraphs(imported.document).map { it.text })
+        val html = Html.export(imported.document, "t", imported.media)
+        assertTrue(html.contains("data:image/png;base64,$data"))
+        val again = Html.read(html)
+        assertEquals(1, again.document.blocks.count { it is com.amaranto.core.model.block.Image })
+        // Sin los bytes de la imagen no se puede escribir.
+        assertFalse(Html.export(imported.document, "t").contains("<img"))
+    }
+
+    @Test
+    fun `celdas combinadas hacia abajo`() {
+        val document = Html.import(
+            "<table><tr><td rowspan=\"2\">A</td><td>B</td></tr><tr><td>C</td></tr><tr><td>D</td><td>E</td></tr></table>",
+        )
+        val table = document.blocks.filterIsInstance<Table>().single()
+        assertEquals(2, table.columnCount)
+        assertEquals(
+            listOf(VerticalMerge.RESTART, VerticalMerge.NONE),
+            table.rows[0].cells.map { it.verticalMerge },
+        )
+        assertEquals(VerticalMerge.CONTINUE, table.rows[1].cells[0].verticalMerge)
+        assertEquals("C", (table.rows[1].cells[1].blocks.single() as Paragraph).text)
+        assertEquals(listOf(VerticalMerge.NONE, VerticalMerge.NONE), table.rows[2].cells.map { it.verticalMerge })
+        val html = Html.export(document, "t")
+        assertTrue(html.contains("rowspan=\"2\""))
+        val back = Html.import(html).blocks.filterIsInstance<Table>().single()
+        assertEquals(table.rows.map { r -> r.cells.map { it.verticalMerge } }, back.rows.map { r -> r.cells.map { it.verticalMerge } })
+    }
+
+    @Test
+    fun `lista numerada dentro de una de vinetas conserva su formato`() {
+        val document = Html.import("<ul><li>a<ol><li>uno</li><li>dos</li></ol></li></ul>")
+        assertEquals(listOf("•", "1.", "2."), ListLabels.compute(document).values.toList())
     }
 
     private val PageBreakParagraphFree = PageBreak

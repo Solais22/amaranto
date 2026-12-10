@@ -61,26 +61,26 @@ class WordTransfer @Inject constructor(
             // Texto enriquecido: el archivo es ASCII (lo demás va escapado), así que se lee byte a byte.
             val text = String(bytes, Charsets.ISO_8859_1)
             val rtfId = try {
-                documents.add(Rtf.titleOf(text) ?: WordNames.title(name), Rtf.import(text), emptyMap())
+                Rtf.read(text).let { documents.add(Rtf.titleOf(text) ?: WordNames.title(name), it.document, it.media) }
             } catch (error: IOException) {
                 throw WordTransferException("No se pudo guardar el documento en el teléfono", error)
             }
             return@withContext OpenedWord(
                 rtfId,
-                listOf("Las imágenes, notas, estilos y encabezados del archivo no se importan: queda el texto con su formato básico."),
+                listOf("Las notas, los estilos y los encabezados del archivo no se importan; de las imágenes solo entran las PNG y JPEG."),
             )
         }
         if (WordNames.isHtml(name) || resolver.getType(uri) == Html.MimeType) {
             // Página web: se lee como UTF-8 con el lector propio de Amaranto.
             val text = String(bytes, Charsets.UTF_8)
             val webId = try {
-                documents.add(Html.titleOf(text) ?: WordNames.title(name), Html.import(text), emptyMap())
+                Html.read(text).let { documents.add(Html.titleOf(text) ?: WordNames.title(name), it.document, it.media) }
             } catch (error: IOException) {
                 throw WordTransferException("No se pudo guardar el documento en el teléfono", error)
             }
             return@withContext OpenedWord(
                 webId,
-                listOf("Las imágenes, los estilos de la página y su diseño no se importan: queda el texto con su formato básico."),
+                listOf("Del diseño de la página solo se toma el formato del texto y las imágenes incrustadas; las que están en internet no se descargan."),
             )
         }
         if (WordNames.isText(name) || resolver.getType(uri)?.startsWith("text/") == true) {
@@ -165,13 +165,13 @@ class WordTransfer @Inject constructor(
     }
 
     /**
-     * Escribe [content] como página web (.html) en el archivo elegido; las imágenes no viajan.
+     * Escribe [content] como página web (.html) en el archivo elegido; las imágenes PNG y JPEG (GIF solo en .html) viajan dentro del archivo.
      *
      * @throws WordTransferException si no se puede escribir.
      */
-    suspend fun saveHtml(uri: Uri, content: Document, title: String) = withContext(Dispatchers.IO) {
+    suspend fun saveHtml(uri: Uri, content: Document, title: String, media: Map<String, ByteArray>) = withContext(Dispatchers.IO) {
         try {
-            val bytes = Html.export(content, title).toByteArray(Charsets.UTF_8)
+            val bytes = Html.export(content, title, media).toByteArray(Charsets.UTF_8)
             val stream = resolver.openOutputStream(uri, "wt") ?: throw WordTransferException(Unwritable)
             stream.use { it.write(bytes) }
         } catch (error: WordTransferException) {
@@ -188,13 +188,13 @@ class WordTransfer @Inject constructor(
     }
 
     /**
-     * Escribe [content] como texto enriquecido (.rtf) en el archivo elegido; las imágenes no viajan.
+     * Escribe [content] como texto enriquecido (.rtf) en el archivo elegido; las imágenes PNG y JPEG (GIF solo en .html) viajan dentro del archivo.
      *
      * @throws WordTransferException si no se puede escribir.
      */
-    suspend fun saveRtf(uri: Uri, content: Document, title: String) = withContext(Dispatchers.IO) {
+    suspend fun saveRtf(uri: Uri, content: Document, title: String, media: Map<String, ByteArray>) = withContext(Dispatchers.IO) {
         try {
-            val bytes = Rtf.export(content, title).toByteArray(Charsets.ISO_8859_1)
+            val bytes = Rtf.export(content, title, media).toByteArray(Charsets.ISO_8859_1)
             val stream = resolver.openOutputStream(uri, "wt") ?: throw WordTransferException(Unwritable)
             stream.use { it.write(bytes) }
         } catch (error: WordTransferException) {

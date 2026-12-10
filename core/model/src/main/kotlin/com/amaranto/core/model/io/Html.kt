@@ -2,12 +2,14 @@ package com.amaranto.core.model.io
 
 import com.amaranto.core.model.Document
 import com.amaranto.core.model.block.Block
+import com.amaranto.core.model.block.Image
 import com.amaranto.core.model.block.PageBreak
 import com.amaranto.core.model.block.Paragraph
 import com.amaranto.core.model.block.Run
 import com.amaranto.core.model.block.Table
 import com.amaranto.core.model.block.TableCell
 import com.amaranto.core.model.block.TableRow
+import com.amaranto.core.model.block.VerticalMerge
 import com.amaranto.core.model.list.ListKind
 import com.amaranto.core.model.list.Numbering
 import com.amaranto.core.model.page.Section
@@ -31,7 +33,7 @@ object Html {
 
     // ───────────────────────────── Escritura ─────────────────────────────
 
-    fun export(document: Document, title: String): String {
+    fun export(document: Document, title: String, media: Map<String, ByteArray> = emptyMap()): String {
         val out = StringBuilder()
         out.append("<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n<meta charset=\"utf-8\">\n")
         out.append("<title>").append(escape(title)).append("</title>\n")
@@ -60,7 +62,8 @@ object Html {
                 } else {
                     paragraph(out, block)
                 }
-                is Table -> table(out, block)
+                is Table -> table(out, block, media)
+                is Image -> imageTag(block, media)?.let { out.append("<p>").append(it).append("</p>\n") }
                 is PageBreak -> out.append("<div style=\"").append(PageBreakMark).append("\"></div>\n")
                 else -> Unit
             }
@@ -92,21 +95,57 @@ object Html {
         out.append('>').append(inline(paragraph.runs)).append("</").append(tag).append(">\n")
     }
 
-    private fun table(out: StringBuilder, table: Table) {
+    private fun table(out: StringBuilder, table: Table, media: Map<String, ByteArray>) {
         out.append("<table>\n")
-        for (row in table.rows) {
+        for ((r, row) in table.rows.withIndex()) {
             out.append("<tr>")
+            var column = 0
             for (cell in row.cells) {
+                val start = column
+                column += cell.gridSpan
+                if (cell.verticalMerge == VerticalMerge.CONTINUE) continue
+                var rows = 1
+                if (cell.verticalMerge == VerticalMerge.RESTART) {
+                    while (r + rows < table.rows.size && continuesAt(table.rows[r + rows], start)) rows++
+                }
                 val tag = if (row.isHeader) "th" else "td"
                 out.append('<').append(tag)
                 if (cell.gridSpan > 1) out.append(" colspan=\"").append(cell.gridSpan).append('"')
+                if (rows > 1) out.append(" rowspan=\"").append(rows).append('"')
                 out.append('>')
-                out.append(cell.blocks.filterIsInstance<Paragraph>().joinToString("<br>") { inline(it.runs) })
+                out.append(
+                    cell.blocks.mapNotNull {
+                        when (it) {
+                            is Paragraph -> inline(it.runs)
+                            is Image -> imageTag(it, media)
+                            else -> null
+                        }
+                    }.joinToString("<br>"),
+                )
                 out.append("</").append(tag).append(">")
             }
             out.append("</tr>\n")
         }
         out.append("</table>\n")
+    }
+
+    /** Si la fila [row] tiene, empezando en la columna [column], una celda que continúa la de arriba. */
+    private fun continuesAt(row: TableRow, column: Int): Boolean {
+        var at = 0
+        for (cell in row.cells) {
+            if (at == column) return cell.verticalMerge == VerticalMerge.CONTINUE
+            at += cell.gridSpan
+        }
+        return false
+    }
+
+    /** La imagen como `<img>` con sus bytes dentro de la página; null si no hay bytes o no es PNG, JPEG ni GIF. */
+    private fun imageTag(image: Image, media: Map<String, ByteArray>): String? {
+        val bytes = media[image.mediaId] ?: return null
+        val info = ImageInfo.of(bytes) ?: return null
+        val data = java.util.Base64.getEncoder().encodeToString(bytes)
+        return "<img src=\"data:${info.mime};base64,$data\" width=\"${image.width / TwipsPerPixel}\" " +
+            "height=\"${image.height / TwipsPerPixel}\" alt=\"${escape(image.altText)}\">"
     }
 
     private fun inline(runs: List<Run>): String = buildString {
@@ -151,7 +190,13 @@ object Html {
     // ───────────────────────────── Lectura ─────────────────────────────
 
     /** Lee [html] como documento; lo que no entiende se ignora y el texto siempre se conserva. */
-    fun import(html: String): Document = HtmlReader(html).read()
+    fun import(html: String): Document = HtmlReader(html).read().document
+
+    /** Lo que se lee de una página: el documento y los bytes de sus imágenes por `mediaId`. */
+    class Imported(val document: Document, val media: Map<String, ByteArray>)
+
+    /** Como [import], pero también devuelve las imágenes incrustadas en la página (`data:`). */
+    fun read(html: String): Imported = HtmlReader(html).read()
 
     /** Título de la página, o null si no tiene. */
     fun titleOf(html: String): String? =
@@ -209,11 +254,16 @@ object Html {
             var header = false
             var cellBlocks: ArrayList<Block>? = null
             var span = 1
+            var rowSpan = 1
+            val rowSpans = ArrayList<Int>()
+            val carried = HashMap<Int, IntArray>() // columna → [filas que faltan, ancho en columnas]
         }
         private var table: TableBuilder? = null
         private var tableDepth = 0
 
-        fun read(): Document {
+        private val media = LinkedHashMap<String, ByteArray>()
+
+        fun read(): Imported {
             var i = 0
             val text = source.removePrefix("﻿")
             while (i < text.length) {
@@ -239,7 +289,7 @@ object Html {
             flush(force = false)
             closeTable()
             if (blocks.isEmpty()) blocks.add(Paragraph())
-            return Document(sections = listOf(Section(blocks)), numbering = numbering)
+            return Imported(Document(sections = listOf(Section(blocks)), numbering = numbering), media)
         }
 
         /** Posición del `>` que cierra la marca, sin contar los que van entre comillas. */
@@ -379,13 +429,42 @@ object Html {
             val content = t.cellBlocks ?: return
             flush(force = false)
             t.cellBlocks = null
-            t.cells.add(TableCell(blocks = content.ifEmpty { listOf(Paragraph()) }, gridSpan = t.span))
+            t.cells.add(
+                TableCell(
+                    blocks = content.ifEmpty { listOf(Paragraph()) },
+                    gridSpan = t.span,
+                    verticalMerge = if (t.rowSpan > 1) VerticalMerge.RESTART else VerticalMerge.NONE,
+                ),
+            )
+            t.rowSpans.add(t.rowSpan)
         }
 
         private fun closeRow(t: TableBuilder) {
             closeCell(t)
-            if (t.cells.isNotEmpty()) t.rows.add(TableRow(t.cells.toList(), isHeader = t.header))
+            if (t.cells.isNotEmpty()) {
+                // Las celdas de arriba con «rowspan» dejan una celda de continuación en cada fila que cubren.
+                val result = ArrayList<TableCell>()
+                var column = 0
+                fun fillCarried() {
+                    while (true) {
+                        val carry = t.carried[column] ?: break
+                        result.add(TableCell(gridSpan = carry[1], verticalMerge = VerticalMerge.CONTINUE))
+                        carry[0]--
+                        if (carry[0] <= 0) t.carried.remove(column)
+                        column += carry[1]
+                    }
+                }
+                t.cells.forEachIndexed { i, cell ->
+                    fillCarried()
+                    result.add(cell)
+                    if (t.rowSpans[i] > 1) t.carried[column] = intArrayOf(t.rowSpans[i] - 1, cell.gridSpan)
+                    column += cell.gridSpan
+                }
+                fillCarried()
+                t.rows.add(TableRow(result.toList(), isHeader = t.header))
+            }
             t.cells = ArrayList()
+            t.rowSpans.clear()
             t.header = false
         }
 
@@ -407,6 +486,7 @@ object Html {
             when (name) {
                 "script", "style", "head", "title", "svg", "noscript" -> if (!selfClosed) skipUntil = name
                 "body" -> inBody = true
+                "img" -> image(attributes)
                 "br" -> {
                     if (runs.isEmpty() && !inPre) runs = ArrayList()
                     addBreak()
@@ -452,7 +532,7 @@ object Html {
                     flush(false)
                     val list = lists.lastOrNull() ?: OpenList(ListKind.BULLET).also { lists.add(it) }
                     if (list.id == null) {
-                        val (updated, id) = numbering.addList(list.kind)
+                        val (updated, id) = numbering.addList(list.kind, (lists.size - 1).coerceIn(0, 8))
                         numbering = updated
                         list.id = id
                     }
@@ -470,10 +550,38 @@ object Html {
                     closeCell(it)
                     it.header = name == "th"
                     it.span = attribute(attributes, "colspan").toIntOrNull()?.coerceIn(1, 64) ?: 1
+                    it.rowSpan = attribute(attributes, "rowspan").toIntOrNull()?.coerceIn(1, 64) ?: 1
                     it.cellBlocks = ArrayList()
                 }
                 else -> Unit
             }
+        }
+
+        /** Una imagen incrustada (`data:`); las que apuntan a internet no se descargan. */
+        private fun image(attributes: String) {
+            val src = decode(attribute(attributes, "src")).trim()
+            val match = Regex("""^data:image/[a-zA-Z.+-]+;base64,(.*)$""", setOf(RegexOption.DOT_MATCHES_ALL)).find(src) ?: return
+            if (match.groupValues[1].length > MaxImageBytes * 4 / 3) return
+            val bytes = try {
+                java.util.Base64.getMimeDecoder().decode(match.groupValues[1])
+            } catch (_: IllegalArgumentException) {
+                return
+            }
+            val info = ImageInfo.of(bytes) ?: return
+            var width = attribute(attributes, "width").trim().removeSuffix("px").toDoubleOrNull()?.takeIf { it > 0 }
+            var height = attribute(attributes, "height").trim().removeSuffix("px").toDoubleOrNull()?.takeIf { it > 0 }
+            if (width != null && height == null) height = width * info.height / info.width
+            if (height != null && width == null) width = height * info.width / info.height
+            var w = ((width ?: info.width.toDouble()) * TwipsPerPixel).toInt().coerceAtLeast(1)
+            var h = ((height ?: info.height.toDouble()) * TwipsPerPixel).toInt().coerceAtLeast(1)
+            if (w > MaxPageImage) {
+                h = (h.toLong() * MaxPageImage / w).toInt().coerceAtLeast(1)
+                w = MaxPageImage
+            }
+            val id = "web-${media.size + 1}"
+            media[id] = bytes
+            flush(false)
+            emit(Image(id, w, h, altText = decode(attribute(attributes, "alt")).take(MaxAlt)))
         }
 
         private fun addBreak() {
@@ -619,6 +727,10 @@ object Html {
     }
 
     private const val TableWidth = 9000
+    private const val TwipsPerPixel = 15
+    private const val MaxAlt = 500
+    private const val MaxPageImage = 9000
+    private const val MaxImageBytes = 20 * 1024 * 1024
 
     private val NamedColors = mapOf(
         "black" to 0x000000, "white" to 0xFFFFFF, "red" to 0xFF0000, "green" to 0x008000, "blue" to 0x0000FF,

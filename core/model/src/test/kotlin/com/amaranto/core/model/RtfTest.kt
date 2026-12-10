@@ -17,6 +17,7 @@ import com.amaranto.core.model.style.ParagraphProperties
 import com.amaranto.core.model.style.VerticalPosition
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -163,5 +164,64 @@ class RtfTest {
         assertEquals(table.columnWidths, read.columnWidths)
         assertEquals(listOf("A", "B", "1", "2x"), read.rows.flatMap { r -> r.cells.map { (it.blocks.single() as Paragraph).text } })
         assertEquals("fin", (back.blocks.last() as Paragraph).text)
+    }
+
+    private val png = java.util.Base64.getDecoder().decode(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+    )
+
+    private fun hex(bytes: ByteArray) = bytes.joinToString("") { "%02x".format(it) }
+
+    @Test
+    fun `imagenes de Word con copia no se duplican`() {
+        val imported = Rtf.read(
+            "{\\rtf1\\pard\\qc antes\\par {\\*\\shppict{\\pict\\pngblip\\picwgoal1500\\pichgoal600 ${hex(png)}}}" +
+                "{\\*\\nonshppict{\\pict\\wmetafile8 0102}}\\par\\pard despues\\par}",
+        )
+        val blocks = imported.document.blocks
+        assertEquals(3, blocks.size)
+        val image = blocks[1] as com.amaranto.core.model.block.Image
+        assertEquals(1500, image.width)
+        assertEquals(600, image.height)
+        assertTrue(imported.media.getValue(image.mediaId).contentEquals(png))
+        assertEquals("despues", (blocks[2] as Paragraph).text)
+    }
+
+    @Test
+    fun `imagen exportada vuelve y una corrupta se ignora`() {
+        val image = com.amaranto.core.model.block.Image("m1", 3000, 1500)
+        val original = Document(sections = listOf(Section(listOf(Paragraph(listOf(Run("a"))), image, Paragraph(listOf(Run("b")))))))
+        val rtf = Rtf.export(original, "t", mapOf("m1" to png))
+        assertTrue(rtf.all { it.code < 128 })
+        val back = Rtf.read(rtf)
+        val read = back.document.blocks.filterIsInstance<com.amaranto.core.model.block.Image>().single()
+        assertEquals(3000, read.width)
+        assertEquals(1500, read.height)
+        assertEquals(listOf("a", "b"), paragraphs(back.document).map { it.text })
+        assertTrue(back.media.getValue(read.mediaId).contentEquals(png))
+        assertEquals(0, Rtf.read("{\\rtf1{\\pict\\pngblip 00ff00}}").document.blocks.count { it is com.amaranto.core.model.block.Image })
+        assertFalse(Rtf.export(original, "t").contains("pict"))
+    }
+
+    @Test
+    fun `celdas combinadas en ambos sentidos`() {
+        val cell = { text: String, span: Int, merge: com.amaranto.core.model.block.VerticalMerge ->
+            com.amaranto.core.model.block.TableCell(listOf(Paragraph(listOf(Run(text)))), gridSpan = span, verticalMerge = merge)
+        }
+        val none = com.amaranto.core.model.block.VerticalMerge.NONE
+        val table = Table(
+            listOf(2000, 3000, 4000),
+            listOf(
+                com.amaranto.core.model.block.TableRow(listOf(cell("A", 2, none), cell("B", 1, com.amaranto.core.model.block.VerticalMerge.RESTART))),
+                com.amaranto.core.model.block.TableRow(listOf(cell("C", 1, none), cell("D", 1, none), cell("", 1, com.amaranto.core.model.block.VerticalMerge.CONTINUE))),
+            ),
+        )
+        val back = Rtf.import(Rtf.export(Document(sections = listOf(Section(listOf(table)))), "t")).blocks.filterIsInstance<Table>().single()
+        assertEquals(table.columnWidths, back.columnWidths)
+        assertEquals(listOf(2, 1), back.rows[0].cells.map { it.gridSpan })
+        assertEquals(listOf("A", "B"), back.rows[0].cells.map { (it.blocks.single() as Paragraph).text })
+        assertEquals(com.amaranto.core.model.block.VerticalMerge.RESTART, back.rows[0].cells[1].verticalMerge)
+        assertEquals(com.amaranto.core.model.block.VerticalMerge.CONTINUE, back.rows[1].cells[2].verticalMerge)
+        assertEquals(3, back.rows[1].cells.size)
     }
 }

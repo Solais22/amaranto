@@ -225,7 +225,7 @@ class EditorViewModel @Inject constructor(
                 if (content == null) {
                     "No se pudo guardar: el documento ya no existe"
                 } else {
-                    word.saveHtml(uri, content, title)
+                    word.saveHtml(uri, content, title, documents.media(documentId))
                     "Guardado como página web"
                 }
             } catch (error: IOException) {
@@ -247,7 +247,7 @@ class EditorViewModel @Inject constructor(
                 if (content == null) {
                     "No se pudo guardar: el documento ya no existe"
                 } else {
-                    word.saveRtf(uri, content, title)
+                    word.saveRtf(uri, content, title, documents.media(documentId))
                     "Guardado como texto enriquecido"
                 }
             } catch (error: IOException) {

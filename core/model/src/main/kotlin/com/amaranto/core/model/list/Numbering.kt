@@ -46,12 +46,25 @@ data class Numbering(
         }
     }
 
-    /** Crea una lista nueva y devuelve su `numId`. */
-    fun addList(kind: ListKind): Pair<Numbering, Int> {
+    /**
+     * Crea una lista nueva y devuelve su `numId`. Con [firstLevel] mayor que 0, ese nivel usa el
+     * formato del primero (para una lista que empieza ya dentro de otra, como una numerada en una de viñetas).
+     */
+    fun addList(kind: ListKind, firstLevel: Int = 0): Pair<Numbering, Int> {
         val abstractId = (abstracts.keys.maxOrNull() ?: 0) + 1
         val numId = nextNumId()
+        val levels = preset(kind).toMutableList()
+        if (firstLevel in 1..8 && kind != ListKind.OUTLINE) {
+            val base = levels[0]
+            val own = levels[firstLevel]
+            levels[firstLevel] = base.copy(
+                text = base.text.replace("%1", "%${firstLevel + 1}"),
+                indentStart = own.indentStart,
+                hanging = own.hanging,
+            )
+        }
         val updated = Numbering(
-            abstracts + (abstractId to AbstractNumbering(abstractId, preset(kind))),
+            abstracts + (abstractId to AbstractNumbering(abstractId, levels)),
             instances + (numId to NumberingInstance(numId, abstractId)),
         )
         return updated to numId
