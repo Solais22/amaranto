@@ -189,11 +189,16 @@ internal class BodyWriter(
         val noteId = if (run.field == FieldType.FOOTNOTE) run.note?.let { footnote?.invoke(it) } else null
         if (noteId != null) {
             piece { element("w:footnoteReference", "w:id" to noteId) }
-        } else if (run.field == FieldType.PAGE_NUMBER) {
+        } else if (run.field == FieldType.PAGE_NUMBER || run.field == FieldType.TOTAL_PAGES || run.field == FieldType.TODAY) {
+            val instruction = when (run.field) {
+                FieldType.TOTAL_PAGES -> " NUMPAGES "
+                FieldType.TODAY -> " DATE \\@ \"d 'de' MMMM 'de' yyyy\" "
+                else -> " PAGE "
+            }
             // Campo largo: a diferencia del corto, puede ir dentro de un cambio controlado.
             piece { element("w:fldChar", "w:fldCharType" to "begin") }
             piece {
-                element(if (deleted) "w:delInstrText" else "w:instrText", "xml:space" to "preserve") { text(" PAGE ") }
+                element(if (deleted) "w:delInstrText" else "w:instrText", "xml:space" to "preserve") { text(instruction) }
             }
             piece { element("w:fldChar", "w:fldCharType" to "separate") }
             piece { textContent(this, run.text, deleted) }

@@ -113,6 +113,22 @@ class RoundTripTest {
     }
 
     @Test
+    fun elTotalDePaginasYLaFechaDelPieVuelvenIgual() {
+        val footer = HeaderFooter(
+            listOf(
+                Paragraph(listOf(Run("Página "), Run("1", field = FieldType.PAGE_NUMBER), Run(" de "), Run("1", field = FieldType.TOTAL_PAGES))),
+                Paragraph(listOf(Run("1", field = FieldType.TODAY).copy(text = "1"))),
+            ),
+        )
+        val document = Document(listOf(Section(listOf(text("cuerpo")), footer = footer)))
+        val result = roundTrip(document)
+        val back = result.document.sections.single().footer!!.paragraphs
+        assertEquals(listOf(FieldType.PAGE_NUMBER, FieldType.TOTAL_PAGES), back[0].runs.mapNotNull { it.field })
+        assertEquals(listOf(FieldType.TODAY), back[1].runs.mapNotNull { it.field })
+        assertTrue(result.losses.isEmpty())
+    }
+
+    @Test
     fun documentoVacio() {
         val result = roundTrip(Document())
         assertSame(Document(), result.document)

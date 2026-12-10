@@ -38,6 +38,9 @@ private const val InsertionColor = 0xFF2F6FD0.toInt()
 private const val LinkColor = 0xFF1A5FB4.toInt()
 private const val DeletionColor = 0xFFC0392B.toInt()
 
+/** Lo que valen los campos de encabezado y pie en esta maquetación: total de páginas y fecha de hoy. */
+internal class PageFields(val total: Int, val today: String)
+
 /** Resuelve la cascada de estilos y las sangrías de un párrafo. */
 internal object RequestBuilder {
 
@@ -56,12 +59,17 @@ internal object RequestBuilder {
         )
     }
 
-    private fun styled(document: Document, paragraph: Paragraph, run: Run, pageNumber: Int?): StyledRun {
+    private fun styled(document: Document, paragraph: Paragraph, run: Run, pageNumber: Int?, fields: PageFields?): StyledRun {
         var style = style(document, run.format, run.styleId, paragraph.styleId)
         if (run.annotations.insertion != null) style = style.copy(underline = true, color = InsertionColor)
         if (run.annotations.link != null) style = style.copy(underline = true, color = LinkColor)
         if (run.annotations.deletion != null) style = style.copy(strikethrough = true, color = DeletionColor)
-        val text = if (run.field == FieldType.PAGE_NUMBER && pageNumber != null) pageNumber.toString() else run.text
+        val text = when {
+            run.field == FieldType.PAGE_NUMBER && pageNumber != null -> pageNumber.toString()
+            run.field == FieldType.TOTAL_PAGES && fields != null -> fields.total.toString()
+            run.field == FieldType.TODAY && fields != null -> fields.today
+            else -> run.text
+        }
         val caps = document.styles.resolveCharFormat(run.format, run.styleId, paragraph.styleId).allCaps == true
         // Letra por letra para que cada posición del texto siga siendo la misma.
         return StyledRun(if (caps) String(CharArray(text.length) { text[it].uppercaseChar() }) else text, style)
@@ -73,6 +81,7 @@ internal object RequestBuilder {
         availableWidth: Float,
         label: String? = null,
         pageNumber: Int? = null,
+        fields: PageFields? = null,
         inCell: Boolean = false,
     ): ParagraphPlan {
         var direct = paragraph.properties
@@ -105,7 +114,7 @@ internal object RequestBuilder {
             .coerceIn(MinLineSpacing, MaxLineSpacing)
 
         val request = ParagraphRequest(
-            runs = paragraph.runs.map { styled(document, paragraph, it, pageNumber) },
+            runs = paragraph.runs.map { styled(document, paragraph, it, pageNumber, fields) },
             emptyStyle = emptyStyle,
             width = width,
             alignment = properties.alignment ?: Alignment.START,

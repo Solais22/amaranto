@@ -62,14 +62,23 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
     /** Campos abiertos. Un campo largo, como un índice, ocupa varios párrafos. */
     private val fields = ArrayList<Field>()
 
-    private class Field {
+    private class Field(val side: Boolean = false) {
         val instruction = StringBuilder()
         var separated = false
         var look: Run? = null
 
         val keyword: String
             get() = instruction.trim().split(' ', '\\').first().uppercase()
-        val isPage: Boolean get() = keyword == "PAGE"
+        /** Campos que se reconocen y se dibujan solos: el número de página y, en encabezados y pies, el total y la fecha. */
+        val isPage: Boolean get() = type != null
+
+        val type: FieldType?
+            get() = when {
+                keyword == "PAGE" -> FieldType.PAGE_NUMBER
+                side && keyword == "NUMPAGES" -> FieldType.TOTAL_PAGES
+                side && keyword == "DATE" -> FieldType.TODAY
+                else -> null
+            }
     }
 
     /** Un cuadro de texto de Word: su contenido y el aspecto que declara (null = sin dato). */
@@ -224,7 +233,7 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
                 "w:fldChar" -> {
                     flush()
                     when (child["w:fldCharType"]) {
-                        "begin" -> if (fields.size < MaxOpenFields) fields.add(Field())
+                        "begin" -> if (fields.size < MaxOpenFields) fields.add(Field(pieces.place == Place.SIDE))
                         "separate" -> fields.lastOrNull()?.separated = true
                         "end" -> endField(pieces, look)
                     }
@@ -289,14 +298,14 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
     private fun endField(pieces: Pieces, look: Run) {
         val field = fields.removeLastOrNull() ?: return
         if (field.isPage) {
-            if (!hidden()) pieces.runs.add(pageNumber(field.look ?: look))
+            if (!hidden()) pieces.runs.add(pageNumber(field.look ?: look, field.type))
         } else {
             reportField(field.keyword)
         }
     }
 
     private fun simpleField(node: XmlNode, pieces: Pieces, marks: Marks) {
-        val field = Field().apply { instruction.append(node["w:instr"].orEmpty()) }
+        val field = Field(pieces.place == Place.SIDE).apply { instruction.append(node["w:instr"].orEmpty()) }
         if (!field.isPage) {
             reportField(field.keyword)
             inline(node, pieces, marks)
@@ -310,7 +319,7 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
             styleId = properties?.value("w:rStyle")?.let { context.styles.characterIds[it] },
             annotations = annotationsFor(marks, null),
         )
-        pieces.runs.add(pageNumber(look))
+        pieces.runs.add(pageNumber(look, field.type))
     }
 
     private fun reportField(keyword: String) {
@@ -321,7 +330,8 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
         }
     }
 
-    private fun pageNumber(look: Run) = look.copy(text = "1", field = FieldType.PAGE_NUMBER)
+    private fun pageNumber(look: Run, type: FieldType? = FieldType.PAGE_NUMBER) =
+        look.copy(text = "1", field = type ?: FieldType.PAGE_NUMBER)
 
     private fun equation(node: XmlNode, pieces: Pieces, marks: Marks) {
         context.losses.add(Loss.EQUATIONS)

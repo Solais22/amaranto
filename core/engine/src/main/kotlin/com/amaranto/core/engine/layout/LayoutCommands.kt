@@ -96,9 +96,16 @@ private fun orientation(id: String, title: String, value: Orientation): Command 
 
 private fun Paragraph.isPageNumber() = runs.any { it.field == FieldType.PAGE_NUMBER }
 
+private fun Paragraph.hasTotal() = runs.any { it.field == FieldType.TOTAL_PAGES }
+
+private fun Paragraph.hasToday() = runs.any { it.field == FieldType.TODAY }
+
+/** Los párrafos del pie que son campos automáticos y no texto escrito: se conservan al editar el texto. */
+private fun Paragraph.isAutomatic() = isPageNumber() || hasTotal() || hasToday()
+
 /** Sustituye el texto del encabezado o pie y conserva el número de página. */
 private fun rewrite(current: HeaderFooter?, text: String): HeaderFooter? {
-    val numbers = current?.paragraphs.orEmpty().filter { it.isPageNumber() }
+    val numbers = current?.paragraphs.orEmpty().filter { it.isAutomatic() }
     val lines = if (text.isEmpty()) emptyList() else text.split('\n').map { Paragraph(listOfNotNull(
         it.takeIf(String::isNotEmpty)?.let(::Run),
     )) }
@@ -114,6 +121,39 @@ private fun togglePageNumbers(footer: HeaderFooter?): HeaderFooter? {
         paragraphs + Paragraph(
             runs = listOf(Run("1", field = FieldType.PAGE_NUMBER)),
             properties = ParagraphProperties(alignment = Alignment.CENTER),
+        )
+    }
+    return if (updated.isEmpty()) null else HeaderFooter(updated)
+}
+
+/** «Página 3 de 12»: reemplaza al número suelto, o lo quita si ya estaba. */
+private fun togglePageOfTotal(footer: HeaderFooter?): HeaderFooter? {
+    val paragraphs = footer?.paragraphs.orEmpty()
+    val updated = if (paragraphs.any { it.hasTotal() }) {
+        paragraphs.filterNot { it.hasTotal() }
+    } else {
+        paragraphs.filterNot { it.isPageNumber() } + Paragraph(
+            runs = listOf(
+                Run("Página "),
+                Run("1", field = FieldType.PAGE_NUMBER),
+                Run(" de "),
+                Run("1", field = FieldType.TOTAL_PAGES),
+            ),
+            properties = ParagraphProperties(alignment = Alignment.CENTER),
+        )
+    }
+    return if (updated.isEmpty()) null else HeaderFooter(updated)
+}
+
+/** La fecha de hoy, a la derecha del pie: se actualiza sola cada día. */
+private fun toggleToday(footer: HeaderFooter?): HeaderFooter? {
+    val paragraphs = footer?.paragraphs.orEmpty()
+    val updated = if (paragraphs.any { it.hasToday() }) {
+        paragraphs.filterNot { it.hasToday() }
+    } else {
+        paragraphs + Paragraph(
+            runs = listOf(Run("", field = FieldType.TODAY)),
+            properties = ParagraphProperties(alignment = Alignment.END),
         )
     }
     return if (updated.isEmpty()) null else HeaderFooter(updated)
@@ -225,5 +265,23 @@ internal fun layoutCommands(): List<Command> = listOf(
         },
     ) { state, _ ->
         state.updateSection { it.copy(footer = togglePageNumbers(it.footer)) }
+    },
+    command(
+        "pagina.paginaDeTotal",
+        "Página X de Y",
+        toggle = { state ->
+            if (state.section().footer?.paragraphs?.any { it.hasTotal() } == true) ToggleState.ON else ToggleState.OFF
+        },
+    ) { state, _ ->
+        state.updateSection { it.copy(footer = togglePageOfTotal(it.footer)) }
+    },
+    command(
+        "pagina.fechaEnPie",
+        "Fecha de hoy en el pie",
+        toggle = { state ->
+            if (state.section().footer?.paragraphs?.any { it.hasToday() } == true) ToggleState.ON else ToggleState.OFF
+        },
+    ) { state, _ ->
+        state.updateSection { it.copy(footer = toggleToday(it.footer)) }
     },
 )

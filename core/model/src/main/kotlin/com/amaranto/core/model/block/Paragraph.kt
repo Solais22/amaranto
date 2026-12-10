@@ -8,7 +8,16 @@ import com.amaranto.core.model.style.StyleSheet
 import com.amaranto.core.model.text.codePointLength
 import com.amaranto.core.model.text.substringByCodePoints
 
-enum class FieldType { PAGE_NUMBER, FOOTNOTE }
+enum class FieldType {
+    PAGE_NUMBER,
+    FOOTNOTE,
+
+    /** Cuántas páginas tiene el documento; solo en encabezados y pies. */
+    TOTAL_PAGES,
+
+    /** La fecha de hoy; solo en encabezados y pies. */
+    TODAY,
+}
 
 /** Texto con un mismo formato. Un campo (p. ej. número de página) ocupa un run propio. */
 data class Run(

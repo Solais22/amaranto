@@ -31,6 +31,9 @@ import java.util.IdentityHashMap
  */
 class LayoutEngine(private val measurer: ParagraphMeasurer) {
 
+    /** La fecha de hoy, para el campo de fecha de encabezados y pies (las pruebas la fijan). */
+    internal var today: () -> java.time.LocalDate = { java.time.LocalDate.now() }
+
     /** Falso fuerza el reparto completo de las tablas (sirve para comparar en las pruebas). */
     internal var lazyTables = true
 
@@ -101,6 +104,8 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
         if (document.styles !== before.styles && document.styles != before.styles) return null
         if (document.numbering !== before.numbering && document.numbering != before.numbering) return null
         if (document.sections.size != before.sections.size) return null
+        // El total de páginas está en cada encabezado o pie: si cambia, cambian todos.
+        if (usesTotalPages(document)) return null
         // Con varias columnas el estado de la página al empezar un bloque no es siempre el de una página nueva.
         if (document.sections.any { it.pageSetup.columns > 1 }) return null
         for (i in document.sections.indices) {
@@ -212,9 +217,10 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
         val offset = resume?.page ?: 0
         // Para saber si una página abre sección hace falta la sección de la que la precede.
         var previousSection = if (offset == 0) -1 else document.sectionIndexOf(resume!!.old.pages[offset - 1].lastBlock)
+        val fields = PageFields(offset + pages.size, todayText())
         pages.forEachIndexed { index, page ->
             val firstOfSection = offset + index == 0 || previousSection != page.sectionIndex
-            placeHeaderAndFooter(document, page, offset + index, firstOfSection)
+            placeHeaderAndFooter(document, page, offset + index, firstOfSection, fields)
             placeNotes(document, page)
             previousSection = page.sectionIndex
         }
@@ -1006,19 +1012,33 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
         }
     }
 
-    private fun placeHeaderAndFooter(document: Document, page: PageBuilder, index: Int, firstOfSection: Boolean) {
+    private fun todayText(): String {
+        val date = today()
+        val months = listOf(
+            "enero", "febrero", "marzo", "abril", "mayo", "junio",
+            "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
+        )
+        return "${date.dayOfMonth} de ${months[date.monthValue - 1]} de ${date.year}"
+    }
+
+    private fun usesTotalPages(document: Document): Boolean = document.sections.any { section ->
+        listOfNotNull(section.header, section.footer, section.firstHeader, section.firstFooter, section.evenHeader, section.evenFooter)
+            .any { side -> side.paragraphs.any { p -> p.runs.any { it.field == FieldType.TOTAL_PAGES } } }
+    }
+
+    private fun placeHeaderAndFooter(document: Document, page: PageBuilder, index: Int, firstOfSection: Boolean, fields: PageFields) {
         val setup = page.section.pageSetup
         val number = index + 1
         page.section.headerFor(number, firstOfSection)?.let { header ->
-            placeMargin(document, page, header, number, HeaderDistance, TextRole.HEADER)
+            placeMargin(document, page, header, number, HeaderDistance, TextRole.HEADER, fields)
         }
         page.section.footerFor(number, firstOfSection)?.let { footer ->
             val height = footer.paragraphs.sumOf {
-                measure(RequestBuilder.plan(document, it, page.pageWidth, pageNumber = number).request)
+                measure(RequestBuilder.plan(document, it, page.pageWidth, pageNumber = number, fields = fields).request)
                     .height.toDouble()
             }.toFloat()
             val top = LayoutUnits.fromTwips(setup.height) - HeaderDistance - height
-            placeMargin(document, page, footer, number, top, TextRole.FOOTER)
+            placeMargin(document, page, footer, number, top, TextRole.FOOTER, fields)
         }
     }
 
@@ -1029,10 +1049,11 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
         number: Int,
         top: Float,
         role: TextRole,
+        fields: PageFields,
     ) {
         var y = top
         for (paragraph in content.paragraphs) {
-            val plan = RequestBuilder.plan(document, paragraph, page.pageWidth, pageNumber = number)
+            val plan = RequestBuilder.plan(document, paragraph, page.pageWidth, pageNumber = number, fields = fields)
             val result = measure(plan.request)
             val x = page.pageLeft + plan.left
             page.fragments.add(

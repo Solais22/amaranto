@@ -188,6 +188,20 @@ internal fun InsertTab(host: EditorHost) {
                 icon = AmarantoIcons.PageNumber,
                 selected = host.state("pagina.numerosPagina").toggle == ToggleState.ON,
             )
+            RibbonPill(
+                "Página X de Y",
+                onClick = { host.run("pagina.paginaDeTotal") },
+                icon = AmarantoIcons.PageNumber,
+                selected = host.state("pagina.paginaDeTotal").toggle == ToggleState.ON,
+                description = "Pone «Página 3 de 12» en el pie y lo mantiene al día",
+            )
+            RibbonPill(
+                "Fecha de hoy",
+                onClick = { host.run("pagina.fechaEnPie") },
+                icon = AmarantoIcons.Header,
+                selected = host.state("pagina.fechaEnPie").toggle == ToggleState.ON,
+                description = "Pone la fecha de hoy en el pie; se actualiza sola cada día",
+            )
         }
     }
     RibbonSection("Texto") {

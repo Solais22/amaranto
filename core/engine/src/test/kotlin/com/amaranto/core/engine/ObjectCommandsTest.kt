@@ -297,6 +297,27 @@ class ObjectCommandsTest {
         assertNull(editor.document.sections[0].footer)
     }
 
+    @Test
+    fun `pagina X de Y y fecha de hoy en el pie`() {
+        val editor = editor("a")
+        editor.execute("pagina.numerosPagina")
+        editor.execute("pagina.paginaDeTotal")
+        var footer = editor.document.sections[0].footer!!.paragraphs
+        assertEquals(1, footer.size)
+        assertEquals(listOf(FieldType.PAGE_NUMBER, FieldType.TOTAL_PAGES), footer[0].runs.mapNotNull { it.field })
+        assertEquals(ToggleState.ON, editor.commandState("pagina.paginaDeTotal").toggle)
+        editor.execute("pagina.fechaEnPie")
+        assertEquals(ToggleState.ON, editor.commandState("pagina.fechaEnPie").toggle)
+        // Cambiar el texto del pie no pierde los campos.
+        editor.run("pagina.pie", "Pie")
+        footer = editor.document.sections[0].footer!!.paragraphs
+        assertEquals("Pie", footer.first().text)
+        assertEquals(setOf(FieldType.PAGE_NUMBER, FieldType.TOTAL_PAGES, FieldType.TODAY), footer.flatMap { p -> p.runs.mapNotNull { it.field } }.toSet())
+        editor.execute("pagina.paginaDeTotal")
+        editor.execute("pagina.fechaEnPie")
+        assertEquals(listOf("Pie"), editor.document.sections[0].footer!!.paragraphs.map { it.text })
+    }
+
     private fun Editor.fill(vararg values: String) {
         values.forEachIndexed { r, text ->
             select(inCell(0, r, 0), inCell(0, r, 0))
