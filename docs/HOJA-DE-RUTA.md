@@ -112,7 +112,7 @@ Orden propuesto, de mayor a menor importancia para quien escribe en el teléfono
 - [ ] Fidelidad con Word, tercera parte: formas, tablas anidadas y ecuaciones al abrir (0.45b)
 - [x] Campos de total de páginas y fecha de hoy en el pie, también en Word (0.46)
 - [ ] Entradas del índice que llevan al título (0.46b)
-- [ ] Listas multinivel (0.47)
+- [x] Listas multinivel: esquema 1., 1.1., formato por nivel y valor de arranque (0.47)
 - [ ] Importar y exportar .rtf, .odt y .html; exportar páginas como imagen (0.48)
 - [ ] Subrayado de errores mientras se escribe y gramática con reglas propias en español; el tesauro espera a tener un diccionario con licencia compatible (0.49)
 - [ ] Modo lectura, modo enfoque y panel de navegación por títulos (0.50)

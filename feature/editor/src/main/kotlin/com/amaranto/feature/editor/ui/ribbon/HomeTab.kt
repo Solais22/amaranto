@@ -270,9 +270,18 @@ private fun ParagraphRow(host: EditorHost) {
         CommandButton(session, revision, "parrafo.vinetas", AmarantoIcons.BulletList, "Viñetas")
         CommandButton(session, revision, "parrafo.numeracion", AmarantoIcons.NumberedList, "Numeración")
         CommandButton(session, revision, "parrafo.letras", AmarantoIcons.LetterList, "Lista con letras")
-        CommandButton(
-            session, revision, "parrafo.reiniciarNumeracion", AmarantoIcons.Restart, "Reiniciar numeración",
-            toggles = false,
+        CommandButton(session, revision, "parrafo.listaMultinivel", AmarantoIcons.Logs, "Lista de esquema (1., 1.1., 1.1.1.)")
+        BarButton(
+            icon = AmarantoIcons.LetterList,
+            description = "Formato de la lista",
+            onClick = { host.ui.dialog = EditorDialog.LIST_FORMAT },
+            enabled = host.state("parrafo.formatoLista").enabled,
+        )
+        BarButton(
+            icon = AmarantoIcons.Restart,
+            description = "Empezar la numeración en…",
+            onClick = { host.ui.dialog = EditorDialog.LIST_START },
+            enabled = host.state("parrafo.reiniciarNumeracion").enabled,
         )
     }
 }

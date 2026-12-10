@@ -21,7 +21,8 @@ data class AbstractNumbering(val id: Int, val levels: List<ListLevel>) {
 
 data class NumberingInstance(val numId: Int, val abstractId: Int, val startOverrides: Map<Int, Int> = emptyMap())
 
-enum class ListKind { BULLET, DECIMAL, LOWER_LETTER }
+/** Tipos de lista que se pueden crear: con viñetas, numerada, con letras o de esquema (1., 1.1., 1.1.1.). */
+enum class ListKind { BULLET, DECIMAL, LOWER_LETTER, OUTLINE }
 
 /** Definiciones abstractas e instancias de numeración, como en OOXML. */
 data class Numbering(
@@ -32,7 +33,12 @@ data class Numbering(
         instances[ref.numId]?.let { abstracts[it.abstractId] }?.levels?.get(ref.level)
 
     fun kindOf(numId: Int): ListKind? {
-        val first = instances[numId]?.let { abstracts[it.abstractId] }?.levels?.first() ?: return null
+        val levels = instances[numId]?.let { abstracts[it.abstractId] }?.levels ?: return null
+        val first = levels.first()
+        // Una lista de esquema cuenta el segundo nivel junto con el primero: «1.1.».
+        if (first.format == NumberFormat.DECIMAL && levels[1].format == NumberFormat.DECIMAL && levels[1].text.startsWith("%1.%2")) {
+            return ListKind.OUTLINE
+        }
         return when (first.format) {
             NumberFormat.BULLET -> ListKind.BULLET
             NumberFormat.LOWER_LETTER, NumberFormat.UPPER_LETTER -> ListKind.LOWER_LETTER
@@ -49,6 +55,19 @@ data class Numbering(
             instances + (numId to NumberingInstance(numId, abstractId)),
         )
         return updated to numId
+    }
+
+    /**
+     * Cambia cómo se numera el nivel [level] de la lista [numId]: el formato y su texto (`%n` es el
+     * contador de ese nivel; el resto del texto, como «.» o «)», va tal cual). Conserva sangrías.
+     */
+    fun withLevelFormat(numId: Int, level: Int, format: NumberFormat, text: String): Numbering? {
+        val abstractId = instances[numId]?.abstractId ?: return null
+        val abstract = abstracts[abstractId] ?: return null
+        val current = abstract.levels.getOrNull(level) ?: return null
+        val levels = abstract.levels.toMutableList()
+        levels[level] = current.copy(format = format, text = text)
+        return copy(abstracts = abstracts + (abstractId to abstract.copy(levels = levels)))
     }
 
     /** Nueva instancia de la misma lista que reinicia [level] en [start]. */
@@ -69,7 +88,10 @@ data class Numbering(
         }
         return List(9) { level ->
             val indent = 720 * (level + 1)
-            if (kind == ListKind.BULLET) {
+            if (kind == ListKind.OUTLINE) {
+                val text = (1..level + 1).joinToString(".") { "%$it" } + "."
+                ListLevel(NumberFormat.DECIMAL, text, indentStart = indent, hanging = 360 + 180 * level)
+            } else if (kind == ListKind.BULLET) {
                 ListLevel(NumberFormat.BULLET, bullets[level % 3], indentStart = indent)
             } else {
                 val suffix = if (kind == ListKind.LOWER_LETTER && level == 0) ")" else "."

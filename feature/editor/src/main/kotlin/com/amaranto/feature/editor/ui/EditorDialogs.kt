@@ -40,6 +40,7 @@ import com.amaranto.core.model.style.TabAlign
 import com.amaranto.core.model.style.TabLeader
 import com.amaranto.core.model.style.TabStop
 import com.amaranto.core.model.Heading
+import com.amaranto.core.engine.paragraph.ListFormats
 import com.amaranto.core.model.Outline
 import com.amaranto.core.model.references.Bookmarks
 import com.amaranto.core.model.page.Margins
@@ -252,6 +253,53 @@ fun FootnoteSheet(host: EditorHost) {
         GlassTextField(note, "Texto de la nota", onImeAction = ::submit)
         message?.let { SheetNote(it) }
         SheetAction(AmarantoIcons.Check, "Insertar nota", ::submit)
+    }
+}
+
+/** Elegir cómo se numera el nivel de lista donde está el cursor. */
+@Composable
+fun ListFormatSheet(host: EditorHost) {
+    val ui = host.ui
+    val dismiss = { ui.dialog = null }
+    GlassSheet(
+        visible = ui.dialog == EditorDialog.LIST_FORMAT,
+        title = "Formato de la lista",
+        onDismiss = dismiss,
+    ) {
+        SheetNote("Cambia solo el nivel donde está el cursor; los demás niveles no se tocan.")
+        ListFormats.all.keys.forEach { key ->
+            val example = if (key.any { it.isLetterOrDigit() }) "$key  ${key.replace("1", "2").replace("a", "b").replace("A", "B").replace("i", "ii").replace("I", "II")}" else "$key  $key"
+            SheetAction(AmarantoIcons.NumberedList, example) {
+                if (host.run("parrafo.formatoLista", CommandArgs.Text(key))) dismiss()
+            }
+        }
+    }
+}
+
+/** Empezar la numeración en un número elegido desde el párrafo donde está el cursor. */
+@Composable
+fun ListStartSheet(host: EditorHost) {
+    val ui = host.ui
+    val dismiss = { ui.dialog = null }
+    GlassSheet(
+        visible = ui.dialog == EditorDialog.LIST_START,
+        title = "Empezar en…",
+        onDismiss = dismiss,
+    ) {
+        val value = remember { TextFieldState("1") }
+        var message by remember { mutableStateOf<String?>(null) }
+        fun submit() {
+            val number = value.text.toString().trim().toIntOrNull()
+            if (number != null && number >= 0 && host.run("parrafo.reiniciarNumeracion", CommandArgs.Number(number))) {
+                dismiss()
+            } else {
+                message = "Escribe un número entero desde 0."
+            }
+        }
+        SheetNote("Desde este párrafo la lista sigue contando a partir del número que elijas.")
+        GlassTextField(value, "Número inicial", onImeAction = ::submit)
+        message?.let { SheetNote(it) }
+        SheetAction(AmarantoIcons.Check, "Empezar aquí", ::submit)
     }
 }
 

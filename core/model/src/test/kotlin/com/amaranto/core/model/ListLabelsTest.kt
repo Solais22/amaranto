@@ -58,4 +58,21 @@ class ListLabelsTest {
         assertEquals("5000", ListLabels.format(5000, NumberFormat.UPPER_ROMAN))
         assertEquals("3", ListLabels.format(3, NumberFormat.DECIMAL))
     }
+
+    @Test
+    fun `lista de esquema numera 1, 1-1, 1-1-1`() {
+        val (numbering, id) = Numbering().addList(ListKind.OUTLINE)
+        val result = labels(numbering, item(id), item(id, 1), item(id, 2), item(id, 1), item(id), item(id, 1))
+        assertEquals(listOf("1.", "1.1.", "1.1.1.", "1.2.", "2.", "2.1."), result)
+        assertEquals(ListKind.OUTLINE, numbering.kindOf(id))
+    }
+
+    @Test
+    fun `cambiar el formato de un nivel no toca los demas`() {
+        val (base, id) = Numbering().addList(ListKind.DECIMAL)
+        val numbering = base.withLevelFormat(id, 1, NumberFormat.LOWER_LETTER, "%2)")!!
+        val result = labels(numbering, item(id), item(id, 1), item(id, 1), item(id))
+        assertEquals(listOf("1.", "a)", "b)", "2."), result)
+        assertNull(base.withLevelFormat(99, 0, NumberFormat.DECIMAL, "%1."))
+    }
 }

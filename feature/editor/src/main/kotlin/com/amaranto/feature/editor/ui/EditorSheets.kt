@@ -31,6 +31,8 @@ fun EditorSheets(
     NoteSheet(host)
     FootnoteSheet(host)
     BookmarksSheet(host)
+    ListFormatSheet(host)
+    ListStartSheet(host)
     ColorEditorSheet(host)
     MarginsSheet(host)
     PaperSheet(host)

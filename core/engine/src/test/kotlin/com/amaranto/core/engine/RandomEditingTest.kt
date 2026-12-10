@@ -99,6 +99,7 @@ class RandomEditingTest {
         "parrafo.tabulacion" -> CommandArgs.TabChoice(com.amaranto.core.model.style.TabStop(random.nextInt(1, 9000) * 2))
         "referencias.notaAlFinal", "referencias.notaAlPie" -> CommandArgs.Text(listOf("", "nota", " x ").random(random))
         "referencias.marcador", "referencias.quitarMarcador" -> CommandArgs.Text(listOf("A", "B", " ").random(random))
+        "parrafo.formatoLista" -> CommandArgs.Text(listOf("1.", "a)", "I.", "•", "zz").random(random))
         "referencias.citarPagina" -> CommandArgs.Text(listOf("A\t2", "B\t1", "A", "A\tx").random(random))
         "imagen.brilloContraste" -> CommandArgs.ImageAdjust(random.nextInt(-150, 150), random.nextInt(-150, 150))
         "imagen.tonoColor" -> CommandArgs.ImageToneChoice(com.amaranto.core.model.block.ImageTone.entries.random(random))

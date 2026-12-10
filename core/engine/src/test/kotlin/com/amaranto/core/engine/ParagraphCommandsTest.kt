@@ -133,6 +133,31 @@ class ParagraphCommandsTest {
     }
 
     @Test
+    fun `lista de esquema con niveles y formato propio por nivel`() {
+        val editor = editor("a", "b", "c")
+        editor.selectAll()
+        editor.execute("parrafo.listaMultinivel")
+        editor.select(1, 0)
+        editor.execute("parrafo.aumentarSangria")
+        assertEquals(listOf("1.", "1.1.", "2."), editor.labels())
+        editor.execute("parrafo.formatoLista", CommandArgs.Text("a)"))
+        assertEquals(listOf("1.", "a)", "2."), editor.labels())
+        editor.select(0, 0)
+        editor.execute("parrafo.formatoLista", CommandArgs.Text("I."))
+        assertEquals(listOf("I.", "a)", "II."), editor.labels())
+        assertFalse(editor.execute("parrafo.formatoLista", CommandArgs.Text("???")))
+        editor.select(2, 0)
+        editor.execute("parrafo.formatoLista", CommandArgs.Text("➤"))
+        assertEquals(listOf("➤", "a)", "➤"), editor.labels())
+    }
+
+    @Test
+    fun `formato de lista no se ofrece fuera de una lista`() {
+        val editor = editor("a")
+        assertFalse(editor.commandState("parrafo.formatoLista").enabled)
+    }
+
+    @Test
     fun `quitar una numeracion que viene del estilo`() {
         val editor = editor("a")
         editor.execute("parrafo.vinetas")
