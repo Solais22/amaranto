@@ -213,6 +213,28 @@ class EditorViewModel @Inject constructor(
         }
     }
 
+    /** Escribe el documento como página web (.html) en el archivo [uri]. */
+    fun exportHtml(uri: Uri, title: String) {
+        saveScope.launch {
+            exportNotice = try {
+                val content = if (loadState == LoadState.READY) {
+                    session.state.document
+                } else {
+                    documents.content(documentId)
+                }
+                if (content == null) {
+                    "No se pudo guardar: el documento ya no existe"
+                } else {
+                    word.saveHtml(uri, content, title)
+                    "Guardado como página web"
+                }
+            } catch (error: IOException) {
+                AppLog.e("Editor", "Fallo de archivo", error)
+                error.message ?: "No se pudo guardar el archivo"
+            }
+        }
+    }
+
     /** Las imágenes del documento abierto, listas para dibujar. */
     val images = ImageStore(viewModelScope) { documents.mediaItem(documentId, it) }
 

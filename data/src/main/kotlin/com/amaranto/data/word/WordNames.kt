@@ -5,6 +5,7 @@ object WordNames {
     private const val Extension = ".docx"
     private const val MaxLength = 100
     private val TextExtensions = listOf(".txt", ".md", ".markdown")
+    private val WebExtensions = listOf(".html", ".htm")
 
     /** Caracteres que algunos sistemas no admiten en un nombre de archivo. */
     private val Forbidden = Regex("""[\\/:*?"<>|\p{Cntrl}]""")
@@ -21,6 +22,12 @@ object WordNames {
         return TextExtensions.any { name.endsWith(it) }
     }
 
+    /** Si [fileName] es una página web. */
+    fun isHtml(fileName: String?): Boolean {
+        val name = fileName.orEmpty().lowercase()
+        return name.endsWith(".html") || name.endsWith(".htm")
+    }
+
     /** Si [fileName] es de Markdown (y se leen sus marcas). */
     fun isMarkdown(fileName: String?): Boolean {
         val name = fileName.orEmpty().lowercase()
@@ -30,7 +37,7 @@ object WordNames {
     /** El nombre del documento que se abre desde el archivo [fileName]. */
     fun title(fileName: String?): String {
         val name = fileName.orEmpty().substringAfterLast('/').trim()
-        val known = (listOf(Extension) + TextExtensions).firstOrNull { name.endsWith(it, ignoreCase = true) }
+        val known = (listOf(Extension) + TextExtensions + WebExtensions).firstOrNull { name.endsWith(it, ignoreCase = true) }
         val withoutExtension = if (known != null) name.dropLast(known.length) else name
         return withoutExtension.trim().take(MaxLength).trim().ifEmpty { "Documento importado" }
     }

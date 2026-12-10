@@ -58,6 +58,7 @@ import com.amaranto.core.designsystem.theme.LocalGlassSettings
 import com.amaranto.core.designsystem.tokens.GlassTokens
 import com.amaranto.core.designsystem.tokens.MotionTokens
 import com.amaranto.core.engine.input.SessionChange
+import com.amaranto.core.model.io.Html
 import com.amaranto.data.word.WordNames
 import com.amaranto.feature.editor.export.PdfNames
 import com.amaranto.feature.editor.export.PdfPrintAdapter
@@ -235,6 +236,10 @@ fun EditorScreen(
     val markdownPicker = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument(WordTransfer.MarkdownMimeType),
     ) { uri -> uri?.let { viewModel.exportText(it, markdown = true) } }
+
+    val htmlPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument(Html.MimeType),
+    ) { uri -> uri?.let { viewModel.exportHtml(it, title) } }
 
     LaunchedEffect(viewModel.pdfAction) {
         val action = viewModel.pdfAction ?: return@LaunchedEffect
@@ -427,6 +432,13 @@ fun EditorScreen(
                 onSaveAsMarkdown = {
                     try {
                         markdownPicker.launch(WordNames.fileName(title, ".md"))
+                    } catch (_: ActivityNotFoundException) {
+                        ui.notify("Este teléfono no tiene un selector de archivos")
+                    }
+                },
+                onSaveAsHtml = {
+                    try {
+                        htmlPicker.launch(WordNames.fileName(title, ".html"))
                     } catch (_: ActivityNotFoundException) {
                         ui.notify("Este teléfono no tiene un selector de archivos")
                     }
