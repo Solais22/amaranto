@@ -70,6 +70,24 @@ data class Numbering(
         return copy(abstracts = abstracts + (abstractId to abstract.copy(levels = levels)))
     }
 
+    /**
+     * Una copia de la lista [numId] con otro formato en [level], pensada para unos pocos párrafos:
+     * cuenta aparte de la original. Devuelve la numeración nueva y el `numId` de la copia.
+     */
+    fun detachedWithLevelFormat(numId: Int, level: Int, format: NumberFormat, text: String): Pair<Numbering, Int>? {
+        val abstract = instances[numId]?.abstractId?.let { abstracts[it] } ?: return null
+        val current = abstract.levels.getOrNull(level) ?: return null
+        val levels = abstract.levels.toMutableList()
+        levels[level] = current.copy(format = format, text = text)
+        val abstractId = (abstracts.keys.maxOrNull() ?: 0) + 1
+        val newId = nextNumId()
+        val updated = Numbering(
+            abstracts + (abstractId to AbstractNumbering(abstractId, levels)),
+            instances + (newId to NumberingInstance(newId, abstractId)),
+        )
+        return updated to newId
+    }
+
     /** Nueva instancia de la misma lista que reinicia [level] en [start]. */
     fun restart(numId: Int, level: Int, start: Int): Pair<Numbering, Int> {
         val source = requireNotNull(instances[numId]) { "La lista $numId no existe" }

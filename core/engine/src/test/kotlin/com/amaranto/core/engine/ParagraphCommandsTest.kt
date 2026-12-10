@@ -152,6 +152,50 @@ class ParagraphCommandsTest {
     }
 
     @Test
+    fun `formato propio con tipo y texto`() {
+        val editor = editor("a", "b")
+        editor.selectAll()
+        editor.execute("parrafo.numeracion")
+        editor.execute("parrafo.formatoLista", CommandArgs.Text("1\tArtículo %n:"))
+        assertEquals(listOf("Artículo 1:", "Artículo 2:"), editor.labels())
+        editor.execute("parrafo.formatoLista", CommandArgs.Text("a\t(%n)"))
+        assertEquals(listOf("(a)", "(b)"), editor.labels())
+        editor.execute("parrafo.formatoLista", CommandArgs.Text("I\tParte"))
+        assertEquals(listOf("Parte I", "Parte II"), editor.labels())
+        // Formatos que no valen: tipo desconocido, sin texto, con «%» suelto, muy largo.
+        for (bad in listOf("x\t%n", "1\t", "1\t100%2", "1\t" + "x".repeat(30), "sin tabulador")) {
+            assertFalse(editor.execute("parrafo.formatoLista", CommandArgs.Text(bad)), bad)
+        }
+        assertEquals(listOf("Parte I", "Parte II"), editor.labels())
+    }
+
+    @Test
+    fun `formato solo en los parrafos elegidos no toca el resto`() {
+        val editor = editor("a", "b", "c", "d")
+        editor.selectAll()
+        editor.execute("parrafo.numeracion")
+        editor.select(1, 0)
+        editor.execute("parrafo.formatoListaSoloAqui", CommandArgs.Text("a)"))
+        assertEquals(listOf("1.", "a)", "2.", "3."), editor.labels())
+        assertEquals(2, editor.document.numbering.abstracts.size)
+        editor.execute("edicion.deshacer")
+        assertEquals(listOf("1.", "2.", "3.", "4."), editor.labels())
+    }
+
+    @Test
+    fun `formato solo aqui con varios parrafos seguidos comparte la copia`() {
+        val editor = editor("a", "b", "c", "d")
+        editor.selectAll()
+        editor.execute("parrafo.numeracion")
+        editor.select(at(1, 0), at(2, 1))
+        editor.execute("parrafo.formatoListaSoloAqui", CommandArgs.Text("I."))
+        assertEquals(listOf("1.", "I.", "II.", "2."), editor.labels())
+        assertEquals(2, editor.document.numbering.abstracts.size)
+        editor.select(0, 0)
+        assertFalse(editor.execute("parrafo.formatoListaSoloAqui", CommandArgs.Text("???")))
+    }
+
+    @Test
     fun `formato de lista no se ofrece fuera de una lista`() {
         val editor = editor("a")
         assertFalse(editor.commandState("parrafo.formatoLista").enabled)

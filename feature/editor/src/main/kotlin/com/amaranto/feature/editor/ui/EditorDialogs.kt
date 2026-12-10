@@ -256,7 +256,10 @@ fun FootnoteSheet(host: EditorHost) {
     }
 }
 
-/** Elegir cómo se numera el nivel de lista donde está el cursor. */
+/** Los contadores que se pueden usar en un formato propio: clave y ejemplo. */
+private val CounterTypes = listOf("1" to "1, 2, 3", "a" to "a, b, c", "A" to "A, B, C", "i" to "i, ii, iii", "I" to "I, II, III")
+
+/** Elegir cómo se numera el nivel de lista donde está el cursor: uno de los formatos o uno propio. */
 @Composable
 fun ListFormatSheet(host: EditorHost) {
     val ui = host.ui
@@ -266,13 +269,38 @@ fun ListFormatSheet(host: EditorHost) {
         title = "Formato de la lista",
         onDismiss = dismiss,
     ) {
-        SheetNote("Cambia solo el nivel donde está el cursor; los demás niveles no se tocan.")
-        ListFormats.all.keys.forEach { key ->
-            val example = if (key.any { it.isLetterOrDigit() }) "$key  ${key.replace("1", "2").replace("a", "b").replace("A", "B").replace("i", "ii").replace("I", "II")}" else "$key  $key"
-            SheetAction(AmarantoIcons.NumberedList, example) {
-                if (host.run("parrafo.formatoLista", CommandArgs.Text(key))) dismiss()
-            }
+        var onlyHere by remember { mutableStateOf(false) }
+        var counter by remember { mutableStateOf(0) }
+        val custom = remember { TextFieldState("Artículo %n:") }
+        var message by remember { mutableStateOf<String?>(null) }
+        val command = if (onlyHere) "parrafo.formatoListaSoloAqui" else "parrafo.formatoLista"
+        fun choose(argument: String): Boolean = host.run(command, CommandArgs.Text(argument)).also { done ->
+            if (done) dismiss()
         }
+        SheetAction(
+            AmarantoIcons.Logs,
+            if (onlyHere) "Se aplica: solo a los párrafos elegidos" else "Se aplica: a todo el nivel de la lista",
+            { onlyHere = !onlyHere },
+        )
+        SheetNote(
+            if (onlyHere) "Los párrafos elegidos pasan a una copia de la lista que cuenta aparte; el resto no cambia."
+            else "Cambia el nivel donde está el cursor, en toda la lista.",
+        )
+        ListFormats.all.keys.forEach { key ->
+            SheetAction(AmarantoIcons.NumberedList, key) { choose(key) }
+        }
+        SheetNote("Formato propio: escribe el texto y pon %n donde va el contador.")
+        GlassTextField(custom, "Por ejemplo: Artículo %n:")
+        SheetAction(AmarantoIcons.LetterList, "Contador: ${CounterTypes[counter].second}", {
+            counter = (counter + 1) % CounterTypes.size
+        })
+        message?.let { SheetNote(it) }
+        SheetAction(AmarantoIcons.Check, "Usar formato propio", {
+            val text = custom.text.toString().trim()
+            if (!choose(CounterTypes[counter].first + "\t" + text)) {
+                message = "Escribe un texto de hasta 24 caracteres; el contador se pone con %n y no se admite otro %."
+            }
+        })
     }
 }
 

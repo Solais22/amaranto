@@ -118,18 +118,82 @@ object ListFormats {
     )
 }
 
-/** Cambia cómo se numera el nivel donde está el cursor. El nombre es una clave de [ListFormats]. */
+/** Un formato de nivel ya resuelto: cómo se cuenta y el texto con `%n` donde va el contador. */
+private class ChosenFormat(val format: NumberFormat, val pattern: String)
+
+private val CustomTypes = mapOf(
+    "1" to NumberFormat.DECIMAL, "a" to NumberFormat.LOWER_LETTER, "A" to NumberFormat.UPPER_LETTER,
+    "i" to NumberFormat.LOWER_ROMAN, "I" to NumberFormat.UPPER_ROMAN,
+)
+
+/** Máximo de caracteres de una etiqueta propia, para que quepa en la sangría de la lista. */
+private const val MaxCustomLabel = 24
+
+/**
+ * Entiende el argumento: una clave de [ListFormats] («a)») o un formato propio, «tipo TAB texto»
+ * (por ejemplo «1\tArtículo %n:»). Con tipo y sin `%n` el contador se agrega al final.
+ */
+private fun chosenFormat(args: CommandArgs): ChosenFormat? {
+    val value = (args as? CommandArgs.Text)?.value ?: return null
+    ListFormats.all[value]?.let { return ChosenFormat(it.first, it.second) }
+    val type = CustomTypes[value.substringBefore('\t')] ?: return null
+    if ('\t' !in value) return null
+    val text = value.substringAfter('\t')
+    if (text.isBlank() || text.length > MaxCustomLabel || text.any { it.isISOControl() }) return null
+    // Un «%» suelto podría apuntar a otro nivel: solo se admite «%n».
+    if (Regex("%(?!n)").containsMatchIn(text)) return null
+    return ChosenFormat(type, if ("%n" in text) text else "$text %n")
+}
+
+/** Cambia cómo se numera el nivel donde está el cursor, en toda la lista. */
 private fun levelFormat(state: EditorState, args: CommandArgs): CommandResult? {
     val ref = state.currentListRef() ?: return null
-    val (format, pattern) = ListFormats.all[(args as? CommandArgs.Text)?.value] ?: return null
-    val text = pattern.replace("%n", "%${ref.level + 1}")
-    val numbering = state.document.numbering.withLevelFormat(ref.numId, ref.level, format, text) ?: return null
+    val chosen = chosenFormat(args) ?: return null
+    val text = chosen.pattern.replace("%n", "%${ref.level + 1}")
+    val numbering = state.document.numbering.withLevelFormat(ref.numId, ref.level, chosen.format, text) ?: return null
     return CommandResult(state.copy(document = state.document.copy(numbering = numbering)))
+}
+
+/**
+ * Cambia el formato solo de los párrafos seleccionados: pasan a una copia de la lista que cuenta
+ * aparte, y el resto de la lista original no cambia. Los párrafos seguidos del mismo nivel
+ * comparten la copia.
+ */
+private fun paragraphFormat(state: EditorState, args: CommandArgs): CommandResult? {
+    val chosen = chosenFormat(args) ?: return null
+    var numbering = state.document.numbering
+    var document = state.document
+    var changed = false
+    var previous: Triple<Int, Int, Int>? = null // numId original, nivel, numId de la copia
+    for (span in state.paragraphTargets()) {
+        val ref = state.listRef(span.paragraph)
+        if (ref == null) {
+            previous = null
+            continue
+        }
+        val reuse = previous?.takeIf { it.first == ref.numId && it.second == ref.level }?.third
+        val copyId = reuse ?: run {
+            val text = chosen.pattern.replace("%n", "%${ref.level + 1}")
+            val (updated, id) = numbering.detachedWithLevelFormat(ref.numId, ref.level, chosen.format, text) ?: return null
+            numbering = updated
+            id
+        }
+        previous = Triple(ref.numId, ref.level, copyId)
+        val properties = span.paragraph.properties.copy(numbering = ref.copy(numId = copyId))
+        document = document.copy(numbering = numbering).replaceParagraph(span.position, span.paragraph.copy(properties = properties))
+        changed = true
+    }
+    if (!changed) return null
+    return CommandResult(state.copy(document = document.copy(numbering = numbering)))
 }
 
 internal fun listCommands(): List<Command> = listOf(
     listToggle("parrafo.listaMultinivel", "Lista de esquema", ListKind.OUTLINE),
     command("parrafo.formatoLista", "Formato de la lista", enabled = { it.currentListRef() != null }, execute = ::levelFormat),
+    command(
+        "parrafo.formatoListaSoloAqui", "Formato de lista solo en este párrafo",
+        enabled = { it.currentListRef() != null }, execute = ::paragraphFormat,
+    ),
     listToggle("parrafo.vinetas", "Viñetas", ListKind.BULLET, "Ctrl+Shift+L"),
     listToggle("parrafo.numeracion", "Lista numerada", ListKind.DECIMAL),
     listToggle("parrafo.letras", "Lista con letras", ListKind.LOWER_LETTER),
