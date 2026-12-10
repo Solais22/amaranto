@@ -246,6 +246,10 @@ fun EditorScreen(
         ActivityResultContracts.CreateDocument(Rtf.MimeType),
     ) { uri -> uri?.let { viewModel.exportRtf(it, title) } }
 
+    val odtPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument(WordTransfer.OdtMimeType),
+    ) { uri -> uri?.let { viewModel.exportOdt(it, title) } }
+
     LaunchedEffect(viewModel.pdfAction) {
         val action = viewModel.pdfAction ?: return@LaunchedEffect
         viewModel.onPdfActionHandled()
@@ -444,6 +448,13 @@ fun EditorScreen(
                 onSaveAsHtml = {
                     try {
                         htmlPicker.launch(WordNames.fileName(title, ".html"))
+                    } catch (_: ActivityNotFoundException) {
+                        ui.notify("Este teléfono no tiene un selector de archivos")
+                    }
+                },
+                onSaveAsOdt = {
+                    try {
+                        odtPicker.launch(WordNames.fileName(title, ".odt"))
                     } catch (_: ActivityNotFoundException) {
                         ui.notify("Este teléfono no tiene un selector de archivos")
                     }

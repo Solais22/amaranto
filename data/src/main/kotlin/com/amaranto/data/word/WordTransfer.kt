@@ -7,6 +7,8 @@ import android.provider.OpenableColumns
 import com.amaranto.core.docx.DocxException
 import com.amaranto.core.docx.DocxReader
 import com.amaranto.core.docx.DocxWriter
+import com.amaranto.core.docx.OdtReader
+import com.amaranto.core.docx.OdtWriter
 import com.amaranto.core.model.Document
 import com.amaranto.core.model.io.Html
 import com.amaranto.core.model.io.PlainText
@@ -92,6 +94,19 @@ class WordTransfer @Inject constructor(
                 throw WordTransferException("No se pudo guardar el documento en el teléfono", error)
             }
             return@withContext OpenedWord(textId, emptyList())
+        }
+        if (WordNames.isOdt(name) || resolver.getType(uri) == OdtWriter.MimeType) {
+            val odt = try {
+                OdtReader.read(bytes)
+            } catch (error: DocxException) {
+                throw WordTransferException(error.message.orEmpty(), error)
+            }
+            val odtId = try {
+                documents.add(odt.title ?: WordNames.title(name), odt.document, odt.media)
+            } catch (error: IOException) {
+                throw WordTransferException("No se pudo guardar el documento en el teléfono", error)
+            }
+            return@withContext OpenedWord(odtId, odt.losses)
         }
         val imported = try {
             DocxReader.read(bytes)
@@ -188,6 +203,29 @@ class WordTransfer @Inject constructor(
     }
 
     /**
+     * Escribe [content] como documento de OpenDocument Texto (.odt) en el archivo elegido.
+     *
+     * @throws WordTransferException si no se puede escribir.
+     */
+    suspend fun saveOdt(uri: Uri, content: Document, title: String, media: Map<String, ByteArray>) = withContext(Dispatchers.IO) {
+        try {
+            val bytes = OdtWriter.write(content, media, title)
+            val stream = resolver.openOutputStream(uri, "wt") ?: throw WordTransferException(Unwritable)
+            stream.use { it.write(bytes) }
+        } catch (error: WordTransferException) {
+            throw error
+        } catch (error: IOException) {
+            throw WordTransferException(Unwritable, error)
+        } catch (error: SecurityException) {
+            throw WordTransferException(Unwritable, error)
+        } catch (error: UnsupportedOperationException) {
+            throw WordTransferException(Unwritable, error)
+        } catch (error: IllegalArgumentException) {
+            throw WordTransferException(Unwritable, error)
+        }
+    }
+
+    /**
      * Escribe [content] como texto enriquecido (.rtf) en el archivo elegido; las imágenes PNG y JPEG (GIF solo en .html) viajan dentro del archivo.
      *
      * @throws WordTransferException si no se puede escribir.
@@ -237,10 +275,11 @@ class WordTransfer @Inject constructor(
 
     companion object {
         const val MimeType = DocxWriter.MimeType
+        const val OdtMimeType = OdtWriter.MimeType
 
         /** Lo que ofrece el selector: algunas apps entregan los `.docx` sin decir qué son. */
         val OpenTypes = listOf(
-            MimeType, "application/octet-stream", "text/plain", "text/markdown", "text/x-markdown", Html.MimeType, Rtf.MimeType, "text/rtf",
+            MimeType, "application/octet-stream", "text/plain", "text/markdown", "text/x-markdown", Html.MimeType, Rtf.MimeType, "text/rtf", OdtWriter.MimeType,
         )
 
         const val TextMimeType = "text/plain"

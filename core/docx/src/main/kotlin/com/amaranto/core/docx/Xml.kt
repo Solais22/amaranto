@@ -71,9 +71,28 @@ internal object Xml {
         put("http://schemas.microsoft.com/office/word/2010/wordprocessingShape", "wps")
         put("urn:schemas-microsoft-com:vml", "v")
         put("http://purl.org/dc/elements/1.1/", "dc")
+        // OpenDocument (.odt)
+        for (name in listOf("office", "text", "table", "style", "meta")) {
+            put("urn:oasis:names:tc:opendocument:xmlns:$name:1.0", name)
+        }
+        put("urn:oasis:names:tc:opendocument:xmlns:drawing:1.0", "draw")
+        put("urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0", "fo")
+        put("urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0", "svg")
+        put("urn:oasis:names:tc:opendocument:xmlns:manifest:1.0", "manifest")
+        put("http://www.w3.org/1999/xlink", "xlink")
     }
 
     fun parse(bytes: ByteArray): XmlNode = parse(ByteArrayInputStream(bytes))
+
+    /**
+     * Como [parse], pero el texto que va entre elementos se guarda en orden como hijos llamados
+     * `#text`: lo que necesita un formato de texto mezclado con marcas, como los párrafos de OpenDocument.
+     */
+    fun parseMixed(bytes: ByteArray): XmlNode {
+        val handler = TreeHandler(null, mixed = true)
+        run(ByteArrayInputStream(bytes), handler)
+        return handler.root ?: throw DocxException("El archivo está dañado: hay una parte vacía")
+    }
 
     fun parse(input: InputStream): XmlNode {
         val handler = TreeHandler(null)
@@ -145,7 +164,7 @@ internal object Xml {
         }
     }
 
-    private class TreeHandler(private val onChild: ((XmlNode, XmlNode) -> Unit)?) : DefaultHandler() {
+    private class TreeHandler(private val onChild: ((XmlNode, XmlNode) -> Unit)?, private val mixed: Boolean = false) : DefaultHandler() {
         var root: XmlNode? = null
         var sawBody = false
         private val open = ArrayList<XmlNode>()
@@ -180,7 +199,15 @@ internal object Xml {
         }
 
         override fun characters(chars: CharArray, start: Int, length: Int) {
-            open.lastOrNull()?.append(chars, start, length)
+            val parent = open.lastOrNull() ?: return
+            if (!mixed) {
+                parent.append(chars, start, length)
+                return
+            }
+            // Texto y elementos mezclados: cada tramo de texto es un hijo, para conservar el orden.
+            val last = parent.children.lastOrNull()
+            if (last != null && last.name == "#text") last.append(chars, start, length)
+            else parent.children.add(XmlNode("#text", emptyMap()).also { it.append(chars, start, length) })
         }
 
         // Nada se descarga de fuera del archivo.

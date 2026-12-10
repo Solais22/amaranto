@@ -235,6 +235,28 @@ class EditorViewModel @Inject constructor(
         }
     }
 
+    /** Escribe el documento como OpenDocument Texto (.odt) en el archivo [uri]. */
+    fun exportOdt(uri: Uri, title: String) {
+        saveScope.launch {
+            exportNotice = try {
+                val content = if (loadState == LoadState.READY) {
+                    session.state.document
+                } else {
+                    documents.content(documentId)
+                }
+                if (content == null) {
+                    "No se pudo guardar: el documento ya no existe"
+                } else {
+                    word.saveOdt(uri, content, title, documents.media(documentId))
+                    "Guardado como documento de OpenDocument"
+                }
+            } catch (error: IOException) {
+                AppLog.e("Editor", "Fallo de archivo", error)
+                error.message ?: "No se pudo guardar el archivo"
+            }
+        }
+    }
+
     /** Escribe el documento como texto enriquecido (.rtf) en el archivo [uri]. */
     fun exportRtf(uri: Uri, title: String) {
         saveScope.launch {

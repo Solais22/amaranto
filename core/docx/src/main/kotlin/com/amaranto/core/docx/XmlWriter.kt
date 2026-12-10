@@ -23,6 +23,14 @@ internal class XmlWriter {
 
     fun text(value: String) = escape(value, inAttribute = false)
 
+    /** Agrega XML ya escrito por otro [XmlWriter] (su [fragment]). */
+    fun raw(xml: String) {
+        output.append(xml)
+    }
+
+    /** Lo escrito hasta ahora, sin la cabecera `<?xml?>`. */
+    fun fragment(): String = output.toString()
+
     private fun escape(value: String, inAttribute: Boolean) {
         var index = 0
         while (index < value.length) {

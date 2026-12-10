@@ -38,6 +38,9 @@ internal class DocxPackage private constructor(
         return if (name in large) openLarge(name, MaxEntryBytes)?.use(Xml::parse) else null
     }
 
+    /** La parte como árbol que conserva el orden del texto entre elementos (`#text`). */
+    fun xmlMixed(path: String): XmlNode? = bytes(path)?.let { Xml.parseMixed(it) }
+
     /** La parte como flujo, sin cargarla entera. Quien la lea debe cerrarla. */
     fun stream(path: String): InputStream? {
         val name = key(path)
