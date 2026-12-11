@@ -74,6 +74,45 @@ class ReferencesTest {
     }
 
     @Test
+    fun `cada entrada del indice enlaza con un marcador oculto de su titulo`() {
+        val editor = conTitulos()
+        editor.select(1, 0)
+        editor.execute("referencias.insertarIndice")
+        val enlaces = (3..4).map { editor.paragraph(it).runs.first().annotations.link }
+        assertTrue(enlaces.all { it != null && it.startsWith("#_Toc") })
+        assertEquals(2, enlaces.toSet().size)
+        // Los marcadores ocultos no se ofrecen en la lista de marcadores de la persona.
+        assertTrue(Bookmarks.list(editor.document).isEmpty())
+        val primero = Bookmarks.find(editor.document, enlaces[0]!!.drop(1))
+        val segundo = Bookmarks.find(editor.document, enlaces[1]!!.drop(1))
+        assertEquals(0, primero?.blockIndex)
+        assertEquals(5, segundo?.blockIndex)
+    }
+
+    @Test
+    fun `ir al destino lleva el cursor al titulo y actualizar conserva los marcadores`() {
+        val editor = conTitulos()
+        editor.select(1, 0)
+        editor.execute("referencias.insertarIndice")
+        editor.select(4, 0)
+        assertTrue(editor.commandState("insertar.irAlDestino").enabled)
+        assertTrue(editor.execute("insertar.irAlDestino"))
+        assertEquals(5, editor.cursor.blockIndex)
+        val antes = (3..4).map { editor.paragraph(it).runs.first().annotations.link }
+        editor.execute("referencias.actualizarIndice")
+        assertEquals(antes, (3..4).map { editor.paragraph(it).runs.first().annotations.link })
+        // Fuera de un enlace interno el comando no está disponible.
+        editor.select(0, 0)
+        assertFalse(editor.commandState("insertar.irAlDestino").enabled)
+    }
+
+    @Test
+    fun `los nombres de marcador de la persona no pueden ser ocultos`() {
+        assertEquals(null, Bookmarks.clean("_Toc1"))
+        assertEquals("Mi marca", Bookmarks.clean("  Mi   marca "))
+    }
+
+    @Test
     fun `las entradas del indice no cuentan como titulos`() {
         val editor = conTitulos()
         editor.execute("referencias.insertarIndice")

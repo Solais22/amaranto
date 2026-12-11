@@ -111,7 +111,7 @@ Orden propuesto, de mayor a menor importancia para quien escribe en el teléfono
 - [x] Cuadros de texto de Word al abrir (0.45.1)
 - [ ] Fidelidad con Word, tercera parte: formas, tablas anidadas y ecuaciones al abrir (0.45b)
 - [x] Campos de total de páginas y fecha de hoy en el pie, también en Word (0.46)
-- [ ] Entradas del índice que llevan al título (0.46b)
+- [x] Entradas del índice que llevan al título (0.46b)
 - [x] Listas multinivel: esquema 1., 1.1., formato por nivel y valor de arranque (0.47)
 - [x] Importar y exportar páginas web (.html) con lector y escritor propios (0.48)
 - [x] Importar y exportar .rtf con lector y escritor propios (0.48b, versión 0.48.2; imágenes y celdas combinadas en la 0.48.3)

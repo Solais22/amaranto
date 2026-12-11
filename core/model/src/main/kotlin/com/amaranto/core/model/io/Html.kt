@@ -1,5 +1,6 @@
 package com.amaranto.core.model.io
 
+import com.amaranto.core.model.link.Hyperlinks
 import com.amaranto.core.model.Document
 import com.amaranto.core.model.block.Block
 import com.amaranto.core.model.block.Image
@@ -159,7 +160,7 @@ object Html {
             f.fontSizeHalfPoints?.let { css.add("font-size:${if (it % 2 == 0) it / 2 else "${it / 2}.5"}pt") }
             if (f.allCaps == true) css.add("text-transform:uppercase")
             val tags = ArrayList<String>()
-            run.annotations.link?.let { tags.add("a") }
+            run.annotations.link?.takeIf { Hyperlinks.internalTarget(it) == null }?.let { tags.add("a") }
             if (css.isNotEmpty()) tags.add("span")
             if (f.bold == true) tags.add("b")
             if (f.italic == true) tags.add("i")

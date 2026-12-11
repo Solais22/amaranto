@@ -1,5 +1,6 @@
 package com.amaranto.core.docx
 
+import com.amaranto.core.model.link.Hyperlinks
 import com.amaranto.core.model.Document
 import com.amaranto.core.model.block.Block
 import com.amaranto.core.model.block.Border
@@ -232,7 +233,7 @@ object OdtWriter {
                     continue
                 }
                 if (run.text.isEmpty()) continue
-                val link = run.annotations.link
+                val link = run.annotations.link?.takeIf { Hyperlinks.internalTarget(it) == null }
                 val style = run.format.takeIf { it != CharFormat() }?.let { textStyles.getOrPut(it) { "T${textStyles.size + 1}" } }
                 val write: XmlWriter.() -> Unit = {
                     if (style != null) element("text:span", "text:style-name" to style) { characters(this, run.text) } else characters(this, run.text)

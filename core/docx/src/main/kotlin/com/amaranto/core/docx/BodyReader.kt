@@ -174,7 +174,8 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
                 "w:hyperlink" -> {
                     // Solo se conservan los enlaces a direcciones externas y seguras; los vínculos
                     // a marcadores internos se leen como texto y se avisa.
-                    val target = child["r:id"]?.let { relationships[it] }?.takeIf { it.external }
+                    val anchor = child["w:anchor"]?.takeIf { it.startsWith(Bookmarks.AutoPrefix) && it.length <= Bookmarks.MaxNameLength }
+                    val target = anchor?.let { Hyperlinks.internal(it) } ?: child["r:id"]?.let { relationships[it] }?.takeIf { it.external }
                         ?.let { Hyperlinks.normalize(it.target) }
                     if (target == null) context.losses.add(Loss.LINKS)
                     inline(child, pieces, if (target != null) marks.copy(link = target) else marks)
@@ -355,7 +356,9 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
     /** Los marcadores ocultos de Word (su nombre empieza por «_») no se importan. */
     private fun openBookmark(node: XmlNode) {
         val id = node["w:id"] ?: return
-        val name = Bookmarks.clean(node["w:name"].orEmpty())?.takeIf { !it.startsWith("_") } ?: return
+        // Los marcadores ocultos de Word se descartan, salvo los de títulos del índice (_Toc…).
+        val name = Bookmarks.cleanAny(node["w:name"].orEmpty())
+            ?.takeIf { !Bookmarks.isHidden(it) || it.startsWith(Bookmarks.AutoPrefix) } ?: return
         if (openBookmarks.size < MaxOpenBookmarks) openBookmarks[id] = name
     }
 

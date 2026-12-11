@@ -749,6 +749,11 @@ private fun LinkSection(host: EditorHost) {
                 "Abrir enlace",
                 onClick = {
                     destination?.let { url ->
+                        // Un enlace interno (como los del índice) lleva a su marcador dentro del documento.
+                        if (url.startsWith("#")) {
+                            host.run("insertar.irAlDestino")
+                            return@let
+                        }
                         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         try {
                             context.startActivity(intent)
@@ -758,7 +763,11 @@ private fun LinkSection(host: EditorHost) {
                     }
                 },
                 enabled = destination != null,
-                description = destination ?: "Pon el cursor sobre un enlace",
+                description = when {
+                    destination == null -> "Pon el cursor sobre un enlace"
+                    destination.startsWith("#") -> "Va al título dentro del documento"
+                    else -> destination
+                },
                 icon = AmarantoIcons.LinkOpen,
             )
             RibbonPill("Quitar enlace", onClick = { host.run("insertar.quitarEnlace") }, enabled = remove.enabled, icon = AmarantoIcons.LinkRemove)

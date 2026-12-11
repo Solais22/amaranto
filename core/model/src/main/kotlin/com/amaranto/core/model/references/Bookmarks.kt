@@ -13,17 +13,26 @@ import com.amaranto.core.model.position.DocRange
 object Bookmarks {
     const val MaxNameLength = 40
 
+    /** Prefijo de los marcadores ocultos que Amaranto pone en los títulos (y que Word también usa). */
+    const val AutoPrefix = "_Toc"
+
     /** Un marcador: su nombre y dónde empieza. */
     data class Entry(val name: String, val position: DocPosition)
 
     /** El nombre limpio (sin espacios sobrantes ni saltos) o null si no sirve. */
-    fun clean(raw: String): String? {
+    fun clean(raw: String): String? = cleanAny(raw)?.takeIf { !isHidden(it) }
+
+    /** Como [clean], pero admite también los nombres ocultos (los que empiezan por «_»). */
+    fun cleanAny(raw: String): String? {
         val name = raw.trim().replace(Regex("\\s+"), " ")
         return name.takeIf { it.isNotEmpty() && it.length <= MaxNameLength }
     }
 
+    /** Los marcadores propios del programa (títulos del índice) no se ofrecen a la persona. */
+    fun isHidden(name: String): Boolean = name.startsWith("_")
+
     /** Todos los marcadores del cuerpo, en orden de lectura. */
-    fun list(document: Document): List<Entry> {
+    fun list(document: Document, includeHidden: Boolean = false): List<Entry> {
         val result = ArrayList<Entry>()
         val seen = HashSet<String>()
         for (index in 0 until document.blockCount) {
@@ -31,7 +40,7 @@ object Bookmarks {
             var offset = 0
             for (run in paragraph.runs) {
                 val name = run.annotations.bookmark
-                if (name != null && seen.add(name)) result.add(Entry(name, DocPosition(index, offset)))
+                if (name != null && (includeHidden || !isHidden(name)) && seen.add(name)) result.add(Entry(name, DocPosition(index, offset)))
                 offset += run.length
             }
         }
@@ -40,7 +49,7 @@ object Bookmarks {
 
     /** Dónde empieza el marcador [name], o null si no existe. */
     fun find(document: Document, name: String): DocPosition? =
-        list(document).firstOrNull { it.name == name }?.position
+        list(document, includeHidden = true).firstOrNull { it.name == name }?.position
 
     /**
      * Pone el marcador [name] sobre el texto de [range] (un solo párrafo del cuerpo). Si el nombre

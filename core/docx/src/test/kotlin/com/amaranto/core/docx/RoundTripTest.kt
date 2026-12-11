@@ -87,6 +87,27 @@ class RoundTripTest {
     private fun text(value: String, format: CharFormat = CharFormat()) = Paragraph(listOf(Run(value, format)))
 
     @Test
+    fun lasEntradasDelIndiceConservanSuEnlaceInternoAlVolver() {
+        val titulo = RunAnnotations(bookmark = "_Toc1")
+        val entrada = RunAnnotations(link = "#_Toc1")
+        val document = Document(
+            listOf(
+                Section(
+                    listOf(
+                        Paragraph(listOf(Run("Intro", annotations = entrada))),
+                        Paragraph(listOf(Run("Intro", annotations = titulo))),
+                    ),
+                ),
+            ),
+        )
+        val result = roundTrip(document)
+        assertEquals("#_Toc1", (result.document.block(0) as Paragraph).runs.single().annotations.link)
+        assertEquals(1, com.amaranto.core.model.references.Bookmarks.find(result.document, "_Toc1")?.blockIndex)
+        // Los marcadores ocultos no aparecen en la lista de la persona.
+        assertTrue(Bookmarks.list(result.document).isEmpty())
+    }
+
+    @Test
     fun lasNotasAlPieYLosMarcadoresVuelvenIgual() {
         val mark = CharFormat(verticalPosition = VerticalPosition.SUPERSCRIPT)
         val bookmarked = RunAnnotations(bookmark = "Mi marcador")

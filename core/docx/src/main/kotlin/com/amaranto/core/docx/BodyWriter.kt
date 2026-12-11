@@ -1,5 +1,6 @@
 package com.amaranto.core.docx
 
+import com.amaranto.core.model.link.Hyperlinks
 import com.amaranto.core.model.block.Block
 import com.amaranto.core.model.block.Border
 import com.amaranto.core.model.block.FieldType
@@ -133,8 +134,13 @@ internal class BodyWriter(
             val insertion = first.insertion
             val wrapped: XmlWriter.() -> Unit =
                 if (insertion != null) ({ revisionElement("w:ins", insertion, inner) }) else inner
-            val relation = first.link?.let(hyperlinks)
-            if (relation != null) xml.element("w:hyperlink", "r:id" to relation, "w:history" to 1, content = wrapped) else xml.wrapped()
+            val anchor = Hyperlinks.internalTarget(first.link)
+            val relation = if (anchor == null) first.link?.let(hyperlinks) else null
+            when {
+                anchor != null -> xml.element("w:hyperlink", "w:anchor" to bookmarkName(anchor), "w:history" to 1, content = wrapped)
+                relation != null -> xml.element("w:hyperlink", "r:id" to relation, "w:history" to 1, content = wrapped)
+                else -> xml.wrapped()
+            }
             val ending = comments?.endingAt(at).orEmpty()
             ending.forEach { xml.element("w:commentRangeEnd", "w:id" to it) }
             ending.forEach {

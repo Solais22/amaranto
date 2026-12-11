@@ -5,6 +5,8 @@ import com.amaranto.core.model.Outline
 import com.amaranto.core.model.block.Block
 import com.amaranto.core.model.block.Paragraph
 import com.amaranto.core.model.block.Run
+import com.amaranto.core.model.link.Hyperlinks
+import com.amaranto.core.model.review.RunAnnotations
 import com.amaranto.core.model.style.CharFormat
 import com.amaranto.core.model.style.ParagraphProperties
 import com.amaranto.core.model.style.Style
@@ -110,11 +112,42 @@ object References {
             val text = if (numbered && number != null) "${heading.text}\t$number" else heading.text
             result.add(
                 Paragraph(
-                    listOf(Run(text)),
+                    listOf(Run(text, annotations = anchor(document, heading.position.blockIndex))),
                     styleId = tocStyleId(heading.level),
                     properties = ParagraphProperties(tabStops = stops),
                 ),
             )
+        }
+        return result
+    }
+
+    /** El enlace al marcador del título del bloque [block], o sin enlace si no tiene marcador. */
+    private fun anchor(document: Document, block: Int): RunAnnotations {
+        val name = (document.block(block) as? Paragraph)?.runs?.firstNotNullOfOrNull { it.annotations.bookmark }
+        return if (name == null) RunAnnotations.NONE else RunAnnotations(link = Hyperlinks.internal(name))
+    }
+
+    /**
+     * Pone un marcador oculto sobre cada título del índice que aún no tenga uno, para que las
+     * entradas del índice puedan llevar a él.
+     */
+    private fun withHeadingAnchors(document: Document): Document {
+        var result = document
+        val used = Bookmarks.list(document, includeHidden = true).mapTo(HashSet()) { it.name }
+        var next = 1
+        for (heading in Outline.of(document).filter { it.level < TOC_LEVELS }) {
+            val index = heading.position.blockIndex
+            val paragraph = result.block(index) as? Paragraph ?: continue
+            if (paragraph.runs.any { it.annotations.bookmark != null }) continue
+            var name: String
+            do {
+                name = "${Bookmarks.AutoPrefix}${next++}"
+            } while (name in used)
+            used.add(name)
+            val marked = paragraph.mapRuns(0, paragraph.length) { run ->
+                run.copy(annotations = run.annotations.copy(bookmark = name))
+            }
+            result = result.replaceBlock(index, marked)
         }
         return result
     }
@@ -132,7 +165,7 @@ object References {
      * de página de cada título.
      */
     fun insertToc(document: Document, afterBlock: Int, pages: List<Int>? = null): Pair<Document, Int> {
-        val base = withStyles(document)
+        val base = withHeadingAnchors(withStyles(document))
         val existing = tocRange(base)
         val at = existing?.first ?: (afterBlock + 1).coerceIn(0, base.blockCount)
         val paragraphs = tocParagraphs(base, pages, textWidth(base, at))
@@ -146,7 +179,8 @@ object References {
     /** Regenera el índice existente. Devuelve null si el documento no tiene. */
     fun updateToc(document: Document, pages: List<Int>? = null): Document? {
         val range = tocRange(document) ?: return null
-        return withStyles(document).replaceBlocks(range.first, range.last + 1, tocParagraphs(document, pages, textWidth(document, range.first)))
+        val base = withHeadingAnchors(withStyles(document))
+        return base.replaceBlocks(range.first, range.last + 1, tocParagraphs(base, pages, textWidth(base, range.first)))
     }
 
     /** Etiqueta y número de una leyenda, o null si el párrafo no lo es. */

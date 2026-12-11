@@ -1,5 +1,6 @@
 package com.amaranto.core.model.io
 
+import com.amaranto.core.model.link.Hyperlinks
 import com.amaranto.core.model.Document
 import com.amaranto.core.model.block.Block
 import com.amaranto.core.model.block.Image
@@ -113,7 +114,7 @@ object Rtf {
         }
         for (run in paragraph.runs) {
             if (run.text.isEmpty()) continue
-            val link = run.annotations.link
+            val link = run.annotations.link?.takeIf { Hyperlinks.internalTarget(it) == null }
             if (link != null) out.append("{\\field{\\*\\fldinst HYPERLINK \"").append(escape(link)).append("\"}{\\fldrslt ")
             out.append('{')
             val opened = out.length

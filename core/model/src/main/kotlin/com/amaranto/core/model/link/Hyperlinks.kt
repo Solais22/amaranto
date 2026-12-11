@@ -29,6 +29,12 @@ object Hyperlinks {
         }
     }
 
+    /** Un enlace interno se guarda como «#nombre» y lleva al marcador de ese nombre. */
+    fun internal(bookmark: String): String = "#$bookmark"
+
+    /** El nombre del marcador al que lleva [url], o null si no es un enlace interno. */
+    fun internalTarget(url: String?): String? = url?.takeIf { it.length > 1 && it[0] == '#' }?.substring(1)
+
     /** Pone ([url] no nulo) o quita ([url] nulo) el enlace del texto de [range]. */
     fun Document.setLink(range: DocRange, url: String?): Document {
         var result = this
