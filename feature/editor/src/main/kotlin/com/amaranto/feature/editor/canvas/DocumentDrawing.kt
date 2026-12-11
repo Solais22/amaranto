@@ -4,11 +4,13 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.nativeCanvas
 import com.amaranto.core.designsystem.tokens.GlassTokens
@@ -69,6 +71,7 @@ fun DrawScope.drawDocument(context: CanvasContext, layout: DocumentLayout, accen
                 drawRect(accent.copy(alpha = GlassTokens.Editor.SelectionAlpha), rect.topLeft, rect.size)
             }
             drawGrammarWaves(context, layout, index, scale)
+            if (context.ui.mode == ViewMode.FOCUS) drawFocusDim(context, layout, index)
             val stroke = GlassTokens.Editor.ComposingStroke.toPx() / scale
             for (rect in underlined) {
                 drawLine(
@@ -84,7 +87,7 @@ fun DrawScope.drawDocument(context: CanvasContext, layout: DocumentLayout, accen
     drawTableControls(context, accent)
     drawImageControls(context, accent)
 
-    if (selection.isCollapsed && caretOn) {
+    if (selection.isCollapsed && caretOn && !session.editor.readOnly) {
         context.caretOnScreen(selection.focus)?.let { (top, bottom) ->
             drawLine(accent, top, bottom, strokeWidth = GlassTokens.Editor.CaretWidth.toPx())
         }
@@ -124,6 +127,27 @@ private fun DrawScope.drawGrammarWaves(context: CanvasContext, layout: DocumentL
             val rects = layout.selectionRects(page, DocPosition(block, issue.start), DocPosition(block, issue.end))
             for (rect in rects) drawWave(rect, scale)
         }
+    }
+}
+
+/**
+ * En modo enfoque atenúa toda la hoja menos el párrafo donde está el cursor. Si el cursor está
+ * en una tabla o en un objeto, no atenúa nada.
+ */
+private fun DrawScope.drawFocusDim(context: CanvasContext, layout: DocumentLayout, page: Int) {
+    val focus = context.session.state.selection.focus
+    if (focus.cell != null) return
+    val paragraph = context.session.state.document.blocks.getOrNull(focus.blockIndex) as? Paragraph ?: return
+    val lines = layout.selectionRects(page, DocPosition(focus.blockIndex, 0), DocPosition(focus.blockIndex, paragraph.length))
+    val sheet = layout.pages[page]
+    val clear = Path()
+    for (rect in lines) clear.addRect(androidx.compose.ui.geometry.Rect(rect.left, rect.top, rect.right, rect.bottom))
+    clipPath(clear, ClipOp.Difference) {
+        drawRect(
+            GlassTokens.Colors.Paper.copy(alpha = GlassTokens.Editor.FocusDimAlpha),
+            Offset.Zero,
+            Size(sheet.width, sheet.height),
+        )
     }
 }
 

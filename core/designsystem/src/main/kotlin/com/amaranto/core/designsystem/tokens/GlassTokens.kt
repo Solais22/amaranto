@@ -289,6 +289,8 @@ object GlassTokens {
         const val MagnifierZoom = 1.4f
         val MenuGap = 12.dp
         const val SelectionAlpha = 0.32f
+        /** Cuánto se atenúa, en modo enfoque, todo menos el párrafo donde se escribe. */
+        const val FocusDimAlpha = 0.62f
         const val PlaceholderAlpha = 0.18f
         /** Tamaño relativo de superíndices y subíndices. */
         const val ScriptScale = 0.65f

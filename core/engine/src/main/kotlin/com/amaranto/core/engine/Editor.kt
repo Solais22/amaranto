@@ -26,6 +26,12 @@ class Editor(
 
     val registry = CommandRegistry(commands + historyCommands())
 
+    /**
+     * En modo lectura ningún comando puede cambiar el documento (ni deshacer ni rehacer); mover la
+     * selección y copiar siguen funcionando.
+     */
+    var readOnly: Boolean = false
+
     /** Nombre con el que se firman los cambios y comentarios nuevos. */
     fun setReviewer(name: String) {
         if (name.isNotBlank()) state = state.copy(reviewer = name.trim())
@@ -42,6 +48,7 @@ class Editor(
         if (!command.isEnabled(before)) return false
         val tracked = if (before.trackChanges && id in TrackedEditing.Ids) TrackedEditing.run(id, args, before) else null
         val result = tracked ?: command.execute(before, args) ?: return false
+        if (readOnly && (result.state.document !== before.document || result.followUp != null)) return false
         if (result.followUp == null && result.state == before) return false
         if (!result.recordsHistory) {
             state = result.state

@@ -11,6 +11,7 @@ import com.amaranto.core.engine.input.EditorSession
 import com.amaranto.core.engine.input.PlainClipboard
 import com.amaranto.core.model.log.AppLog
 import com.amaranto.feature.editor.canvas.CanvasContext
+import com.amaranto.feature.editor.canvas.ViewMode
 
 /**
  * Lo que los controles del editor necesitan: ejecutar comandos y observar el estado.
@@ -24,6 +25,17 @@ class EditorHost(
     val clipboard: PlainClipboard,
 ) {
     val session: EditorSession get() = context.session
+
+    /** Cambia entre editar, leer y escribir con enfoque. */
+    fun enter(mode: ViewMode) {
+        val canvas = context.ui
+        canvas.menuVisible = false
+        canvas.caretHandle = false
+        canvas.mode = mode
+        session.editor.readOnly = mode == ViewMode.READING
+        if (mode == ViewMode.READING) context.input.hideKeyboard()
+        ui.closeFind()
+    }
 
     fun run(command: String, args: CommandArgs = CommandArgs.None): Boolean {
         val done = session.execute(command, args)

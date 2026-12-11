@@ -73,6 +73,9 @@ import com.amaranto.data.word.WordTransfer
 import com.amaranto.feature.editor.canvas.CanvasContext
 import com.amaranto.feature.editor.canvas.CanvasState
 import com.amaranto.feature.editor.proof.LiveGrammar
+import com.amaranto.feature.editor.canvas.ViewMode
+import com.amaranto.feature.editor.ui.FocusExit
+import com.amaranto.feature.editor.ui.ReadingBar
 import com.amaranto.feature.editor.canvas.ViewportState
 import com.amaranto.feature.editor.input.InputController
 import com.amaranto.feature.editor.input.SystemClipboard
@@ -211,8 +214,10 @@ fun EditorScreen(
 
     // Atrás cierra una cosa cada vez: el menú, la búsqueda, la bandeja o las herramientas.
     val toolsOpen = if (keyboardOpen) ribbon.tray != null else ribbon.expanded
-    BackHandler(enabled = ui.findVisible || canvas.ui.menuVisible || toolsOpen) {
+    val mode = canvas.ui.mode
+    BackHandler(enabled = mode != ViewMode.EDIT || ui.findVisible || canvas.ui.menuVisible || toolsOpen) {
         when {
+            mode != ViewMode.EDIT -> host.enter(ViewMode.EDIT)
             canvas.ui.menuVisible -> canvas.ui.menuVisible = false
             ui.findVisible -> ui.closeFind()
             keyboardOpen -> ribbon.tray = null
@@ -328,23 +333,33 @@ fun EditorScreen(
                     .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime)),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                EditorTopBar(
-                    title = title,
-                    status = saveStatus.takeIf { viewModel.loadState == LoadState.READY },
-                    host = host,
-                    onRename = {
-                        canvas.ui.menuVisible = false
-                        input.hideKeyboard()
-                        ui.dialog = EditorDialog.RENAME
-                    },
-                    compact = keyboardOpen,
-                    onBack = onBack,
-                    onMore = {
-                        canvas.ui.menuVisible = false
-                        input.hideKeyboard()
-                        ui.dialog = EditorDialog.OPTIONS
-                    },
-                )
+                AnimatedVisibility(
+                    visible = mode != ViewMode.FOCUS,
+                    enter = expandVertically(
+                        settings.motionSpring(visibilityThreshold = IntSize.VisibilityThreshold),
+                    ) + fadeIn(settings.fadeSpec()),
+                    exit = shrinkVertically(
+                        settings.motionSpring(visibilityThreshold = IntSize.VisibilityThreshold),
+                    ) + fadeOut(settings.fadeSpec()),
+                ) {
+                    EditorTopBar(
+                        title = title,
+                        status = saveStatus.takeIf { viewModel.loadState == LoadState.READY },
+                        host = host,
+                        onRename = {
+                            canvas.ui.menuVisible = false
+                            input.hideKeyboard()
+                            ui.dialog = EditorDialog.RENAME
+                        },
+                        compact = keyboardOpen,
+                        onBack = onBack,
+                        onMore = {
+                            canvas.ui.menuVisible = false
+                            input.hideKeyboard()
+                            ui.dialog = EditorDialog.OPTIONS
+                        },
+                    )
+                }
                 AnimatedVisibility(
                     visible = ui.findVisible,
                     enter = expandVertically(
@@ -383,7 +398,7 @@ fun EditorScreen(
                 )
                 AnimatedVisibility(
                     // Con el teclado escribiendo en la búsqueda, la píldora no tiene sentido.
-                    visible = keyboardOpen && ui.documentFocused,
+                    visible = keyboardOpen && ui.documentFocused && mode != ViewMode.READING,
                     enter = expandVertically(
                         settings.motionSpring(visibilityThreshold = IntSize.VisibilityThreshold),
                     ) + fadeIn(settings.fadeSpec()),
@@ -401,7 +416,7 @@ fun EditorScreen(
                     )
                 }
                 AnimatedVisibility(
-                    visible = !keyboardOpen,
+                    visible = !keyboardOpen && mode == ViewMode.EDIT,
                     enter = expandVertically(
                         settings.motionSpring(visibilityThreshold = IntSize.VisibilityThreshold),
                     ) + fadeIn(settings.fadeSpec()),
@@ -418,6 +433,8 @@ fun EditorScreen(
             }
         }
         BackdropConsumer(backdrop) {
+            ReadingBar(host, visible = mode == ViewMode.READING)
+            FocusExit(onClick = { host.enter(ViewMode.EDIT) }, visible = mode == ViewMode.FOCUS)
             ContextMenu(
                 context = canvas,
                 bounds = bounds,

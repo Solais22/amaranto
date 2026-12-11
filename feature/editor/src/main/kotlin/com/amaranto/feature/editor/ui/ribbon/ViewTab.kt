@@ -1,5 +1,6 @@
 package com.amaranto.feature.editor.ui.ribbon
 
+import com.amaranto.feature.editor.canvas.ViewMode
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -38,6 +39,22 @@ internal fun ViewTab(
         onCheckedChange = onZoomIndicator,
         modifier = Modifier.padding(horizontal = GlassTokens.Space.S),
     )
+    RibbonSection("Modos") {
+        RibbonRow {
+            RibbonPill(
+                "Modo lectura",
+                onClick = { host.enter(ViewMode.READING) },
+                icon = AmarantoIcons.Document,
+                description = "Lee sin editar: se esconden las herramientas y el teclado",
+            )
+            RibbonPill(
+                "Modo enfoque",
+                onClick = { host.enter(ViewMode.FOCUS) },
+                icon = AmarantoIcons.FitContent,
+                description = "Escribe sin distracciones: solo destaca el párrafo donde estás",
+            )
+        }
+    }
     RibbonSection("Navegación") {
         RibbonRow {
             RibbonPill(

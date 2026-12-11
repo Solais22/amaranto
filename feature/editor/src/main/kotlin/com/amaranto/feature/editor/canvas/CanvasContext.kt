@@ -65,7 +65,13 @@ class TableDrag(val geometry: TableGeometry, val grip: TableGrip, val onDot: Boo
 
 /** Lo que se muestra sobre la hoja además del texto. */
 @Stable
+/** Cómo se usa la hoja: editando, solo leyendo o escribiendo con enfoque. */
+enum class ViewMode { EDIT, READING, FOCUS }
+
 class CanvasState {
+    /** El modo de la hoja; en lectura no se edita y en enfoque solo destaca el párrafo actual. */
+    var mode by mutableStateOf(ViewMode.EDIT)
+
     var menuVisible by mutableStateOf(false)
 
     /** Muestra un asa bajo el cursor, tras colocarlo con un toque. */

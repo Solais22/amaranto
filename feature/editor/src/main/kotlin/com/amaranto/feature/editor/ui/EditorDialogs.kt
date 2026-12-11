@@ -42,6 +42,8 @@ import com.amaranto.core.model.style.TabStop
 import com.amaranto.core.model.Heading
 import com.amaranto.core.engine.paragraph.ListFormats
 import com.amaranto.core.model.Outline
+import com.amaranto.core.model.ReadingTime
+import com.amaranto.core.model.TextStatistics
 import com.amaranto.core.model.references.Bookmarks
 import com.amaranto.core.model.page.Margins
 import com.amaranto.core.model.page.Measures
@@ -568,12 +570,21 @@ fun OutlineSheet(host: EditorHost) {
         title = "Navegación",
         onDismiss = dismiss,
     ) {
-        val headings = remember { Outline.of(host.session.state.document) }
+        val document = host.session.state.document
+        val headings = remember { Outline.of(document) }
+        val words = remember { TextStatistics.of(document).words }
+        val minutes = ReadingTime.minutes(words)
+        if (minutes > 0) {
+            SheetNote("Lectura de unos $minutes min · $words palabras")
+        }
         if (headings.isEmpty()) {
             SheetNote("Aplica los estilos Título 1, 2 o 3 y aquí aparecerán tus títulos.")
         }
-        headings.forEach { heading ->
+        // La sección donde está el cursor queda marcada.
+        val current = remember { Outline.indexAt(headings, host.session.state.selection.focus.blockIndex) }
+        headings.forEachIndexed { position, heading ->
             SheetAction(
+                selected = position == current,
                 icon = AmarantoIcons.ChevronRight,
                 label = heading.text,
                 onClick = {
@@ -588,7 +599,7 @@ fun OutlineSheet(host: EditorHost) {
 }
 
 /** Pone el cursor al principio del título y lo deja arriba de la pantalla. */
-private fun EditorHost.goTo(heading: Heading) {
+internal fun EditorHost.goTo(heading: Heading) {
     session.select(Selection(heading.position))
     context.layout()?.caret(heading.position)?.let(context.viewport::showAtTop)
 }

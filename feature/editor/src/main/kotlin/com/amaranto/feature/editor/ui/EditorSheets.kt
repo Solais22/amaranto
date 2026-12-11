@@ -1,5 +1,6 @@
 package com.amaranto.feature.editor.ui
 
+import com.amaranto.feature.editor.canvas.ViewMode
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -96,6 +97,8 @@ private fun OptionsSheet(
         )
         SheetAction(AmarantoIcons.Paste, "Pegar", closing { session.paste(host.clipboard) })
         SheetAction(AmarantoIcons.Logs, "Panel de navegación", { ui.dialog = EditorDialog.OUTLINE })
+        SheetAction(AmarantoIcons.Document, "Modo lectura", { ui.dialog = null; host.enter(ViewMode.READING) })
+        SheetAction(AmarantoIcons.FitContent, "Modo enfoque", { ui.dialog = null; host.enter(ViewMode.FOCUS) })
         SheetAction(AmarantoIcons.ActualSize, "Tamaño real (100 %)", closing(host.context.viewport::actualSize))
     }
 }

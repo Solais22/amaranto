@@ -93,7 +93,7 @@ Las fases van ordenadas por dependencia técnica. Cada versión cierra un bloque
 - [x] Word muy grandes, sexta parte: al escribir solo se rehace la zona editada (0.39)
 
 ## Fase H · Interfaz y vista (0.24 y después)
-- [ ] Modo lectura y modo enfoque
+- [x] Modo lectura y modo enfoque (0.50)
 - [ ] Reglas y cuadrícula
 - [ ] Más idiomas de interfaz
 - [ ] Rediseño visual: guinda y tema claro
@@ -119,7 +119,7 @@ Orden propuesto, de mayor a menor importancia para quien escribe en el teléfono
 - [x] Importar y exportar .odt con lector y escritor propios (0.48c, versión 0.48.4)
 - [x] Exportar páginas como imagen (0.48d)
 - [x] Gramática con reglas propias en español, subrayado azul ondulado mientras se escribe y lista en Revisar con botón de aplicar; el tesauro espera a tener un diccionario con licencia compatible (0.49)
-- [ ] Modo lectura, modo enfoque y panel de navegación por títulos (0.50)
+- [x] Modo lectura, modo enfoque y panel de navegación por títulos (0.50)
 - [ ] Galería y panel de estilos; estilos de carácter (0.51)
 - [ ] Diseño para tablet: panel de esquema fijo en horizontal y barra más ancha en vertical (0.52)
 - [ ] Página: marca de agua, bordes de página, números de línea, letra capital, guiones y alineación vertical (0.53)

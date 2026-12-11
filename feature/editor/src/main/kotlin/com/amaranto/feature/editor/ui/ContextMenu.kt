@@ -178,7 +178,10 @@ private fun MenuRow(
             .padding(horizontal = GlassTokens.Space.Xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (hasSelection) {
+        if (session.editor.readOnly) {
+            if (hasSelection) MenuItem("Copiar", close { session.copy(clipboard) })
+            MenuItem("Todo", keep("seleccion.todo"), description = "Seleccionar todo")
+        } else if (hasSelection) {
             MenuItem("Cortar", close { session.cut(clipboard) })
             MenuItem("Copiar", close { session.copy(clipboard) })
             MenuItem("Pegar", close { session.paste(clipboard) })
