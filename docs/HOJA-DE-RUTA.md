@@ -116,7 +116,7 @@ Orden propuesto, de mayor a menor importancia para quien escribe en el teléfono
 - [x] Importar y exportar páginas web (.html) con lector y escritor propios (0.48)
 - [x] Importar y exportar .rtf con lector y escritor propios (0.48b, versión 0.48.2; imágenes y celdas combinadas en la 0.48.3)
 - [x] Importar y exportar .odt con lector y escritor propios (0.48c, versión 0.48.4)
-- [ ] Exportar páginas como imagen (0.48d)
+- [x] Exportar páginas como imagen (0.48d)
 - [ ] Subrayado de errores mientras se escribe y gramática con reglas propias en español; el tesauro espera a tener un diccionario con licencia compatible (0.49)
 - [ ] Modo lectura, modo enfoque y panel de navegación por títulos (0.50)
 - [ ] Galería y panel de estilos; estilos de carácter (0.51)

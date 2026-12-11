@@ -30,6 +30,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -250,6 +251,15 @@ fun EditorScreen(
         ActivityResultContracts.CreateDocument(WordTransfer.OdtMimeType),
     ) { uri -> uri?.let { viewModel.exportOdt(it, title) } }
 
+    // La página que se guarda se fija al abrir el selector, no al volver de él.
+    var imagePage by remember { mutableIntStateOf(0) }
+    val pageImagePicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument(PngMimeType),
+    ) { uri -> uri?.let { viewModel.exportPageImage(it, imagePage) } }
+    val allImagesPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument(ZipMimeType),
+    ) { uri -> uri?.let(viewModel::exportAllPageImages) }
+
     LaunchedEffect(viewModel.pdfAction) {
         val action = viewModel.pdfAction ?: return@LaunchedEffect
         viewModel.onPdfActionHandled()
@@ -466,6 +476,21 @@ fun EditorScreen(
                         ui.notify("Este teléfono no tiene un selector de archivos")
                     }
                 },
+                onSavePageImage = {
+                    imagePage = viewport.currentPage()
+                    try {
+                        pageImagePicker.launch(PdfNames.imageName(title, imagePage + 1))
+                    } catch (_: ActivityNotFoundException) {
+                        ui.notify("Este teléfono no tiene un selector de archivos")
+                    }
+                },
+                onSaveAllImages = {
+                    try {
+                        allImagesPicker.launch(PdfNames.imagesZipName(title))
+                    } catch (_: ActivityNotFoundException) {
+                        ui.notify("Este teléfono no tiene un selector de archivos")
+                    }
+                },
                 onSharePdf = viewModel::sharePdf,
                 onPrint = viewModel::printPdf,
             )
@@ -474,3 +499,5 @@ fun EditorScreen(
 }
 
 private const val PdfMimeType = "application/pdf"
+private const val PngMimeType = "image/png"
+private const val ZipMimeType = "application/zip"

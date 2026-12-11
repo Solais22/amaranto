@@ -28,6 +28,7 @@ import com.amaranto.data.preferences.PreferencesRepository
 import com.amaranto.data.word.WordTransfer
 import com.amaranto.core.engine.command.CommandArgs
 import com.amaranto.core.model.block.Image
+import com.amaranto.feature.editor.export.PageImageExporter
 import com.amaranto.feature.editor.export.PdfExporter
 import com.amaranto.feature.editor.media.ImageStore
 import com.amaranto.core.model.block.ShapeSpec
@@ -41,6 +42,7 @@ import com.amaranto.feature.editor.text.AndroidParagraphMeasurer
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.IOException
+import java.io.OutputStream
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -402,6 +404,39 @@ class EditorViewModel @Inject constructor(
             } catch (error: IOException) {
                 AppLog.e("Editor", "Fallo de archivo", error)
                 error.message ?: "No se pudo guardar el PDF"
+            }
+        }
+    }
+
+    /** Guarda la página [page] (desde 0) como imagen PNG en el archivo [uri]. */
+    fun exportPageImage(uri: Uri, page: Int) = exportImages(uri) { layout, out ->
+        if (PageImageExporter.writePage(layout, page, images, out)) "Página ${page + 1} guardada como imagen"
+        else "Esa página ya no existe"
+    }
+
+    /** Guarda todas las páginas como imágenes PNG dentro de un ZIP en el archivo [uri]. */
+    fun exportAllPageImages(uri: Uri) = exportImages(uri) { layout, out ->
+        val count = PageImageExporter.writeAll(layout, images, out)
+        if (count == 1) "Guardada 1 página como imagen" else "Guardadas $count páginas como imágenes"
+    }
+
+    private fun exportImages(uri: Uri, write: (DocumentLayout, OutputStream) -> String) {
+        viewModelScope.launch {
+            exportNotice = try {
+                if (loadState != LoadState.READY) {
+                    "El documento todavía se está preparando"
+                } else {
+                    val document = session.state.document
+                    // La paginación y el dibujo comparten hilo: la caché de medidas no admite concurrencia.
+                    withContext(layoutDispatcher) {
+                        val output = context.contentResolver.openOutputStream(uri, "w")
+                            ?: throw IOException("No se pudo escribir el archivo")
+                        output.use { write(engine.layout(document), it) }
+                    }
+                }
+            } catch (error: IOException) {
+                AppLog.e("Editor", "Fallo de archivo", error)
+                error.message ?: "No se pudo guardar la imagen"
             }
         }
     }

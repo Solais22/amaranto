@@ -13,4 +13,13 @@ object PdfNames {
         val clean = Forbidden.replace(title, "-").trim().trimStart('.').take(MaxLength).trim()
         return clean.ifEmpty { "Documento" } + Extension
     }
+
+    /** El nombre de la imagen de la página [page] (empieza en 1) del documento [title]. */
+    fun imageName(title: String, page: Int): String = baseName(title) + "-pagina-$page.png"
+
+    /** El nombre del ZIP con todas las páginas del documento [title] como imágenes. */
+    fun imagesZipName(title: String): String = baseName(title) + "-paginas.zip"
+
+    private fun baseName(title: String): String =
+        Forbidden.replace(title, "-").trim().trimStart('.').take(MaxLength).trim().ifEmpty { "Documento" }
 }

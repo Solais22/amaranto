@@ -49,7 +49,8 @@ object PdfExporter {
         }
     }
 
-    private fun drawPage(canvas: Canvas, page: PageLayout, images: ImageStore) {
+    /** Dibuja una página en unidades de maquetación; la usan el PDF y las imágenes. */
+    internal fun drawPage(canvas: Canvas, page: PageLayout, images: ImageStore) {
         val fill = Paint().apply { style = Paint.Style.FILL }
         fill.color = page.setup.color ?: White
         canvas.drawRect(0f, 0f, page.width, page.height, fill)
