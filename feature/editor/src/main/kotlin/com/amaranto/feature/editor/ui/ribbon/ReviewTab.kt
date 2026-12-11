@@ -23,7 +23,10 @@ import com.amaranto.core.designsystem.tokens.GlassTokens
 import com.amaranto.core.designsystem.icons.AmarantoIcons
 import com.amaranto.core.engine.command.CommandArgs
 import com.amaranto.core.engine.command.ToggleState
+import com.amaranto.core.model.Document
 import com.amaranto.core.model.TextStatistics
+import com.amaranto.core.model.review.GrammarSpans
+import com.amaranto.feature.editor.canvas.GrammarFound
 import com.amaranto.core.model.review.RevisionEntry
 import com.amaranto.core.model.review.RevisionType
 import com.amaranto.core.model.review.revisions
@@ -43,6 +46,7 @@ internal fun ReviewTab(host: EditorHost) {
     val pages = host.context.viewport.stack.count
 
     SpellingSection(host)
+    GrammarSection(host, document)
     TrackingSection(host)
     ChangesSection(host, document)
     CommentsSection(host, document)
@@ -238,6 +242,58 @@ private fun SpellingSection(host: EditorHost) {
                     },
                     icon = AmarantoIcons.AddWord,)
                 }
+            }
+        }
+    }
+}
+
+/** Las dudas de gramática que encontró la revisión en vivo, con un botón para aplicar cada corrección. */
+@Composable
+private fun GrammarSection(host: EditorHost, document: Document) {
+    val marks = host.context.grammar
+    val found = remember(document, marks.byBlock, marks.ignored) { marks.all(document) }
+
+    fun select(item: GrammarFound) {
+        val range = Selection(DocPosition(item.block, item.issue.start), DocPosition(item.block, item.issue.end))
+        host.run("seleccion.fijar", CommandArgs.Select(range))
+    }
+
+    fun apply(item: GrammarFound, text: String) {
+        select(item)
+        host.run("edicion.escribirTexto", CommandArgs.Text(text))
+        marks.onRefresh()
+    }
+
+    RibbonSection("Gramática") {
+        RibbonRow {
+            RibbonPill(
+                label = "Revisar gramática",
+                onClick = { marks.onRefresh() },
+                description = "Revisa ahora la gramática y la puntuación del documento",
+                icon = AmarantoIcons.SpellCheck,
+            )
+        }
+        NoteLine("Las dudas se subrayan en azul mientras escribes.")
+        if (found.isEmpty()) NoteLine("No se encontraron dudas de gramática.")
+        if (found.size > MaxShown) NoteLine("Se muestran $MaxShown de ${found.size}. Corrige y vuelve a revisar.")
+        found.take(MaxShown).forEach { item ->
+            val quote = item.span.ifBlank { "…" }
+            NoteLine("«$quote» · párrafo ${item.block + 1}")
+            NoteLine(item.issue.message)
+            RibbonRow {
+                val suggestion = item.issue.suggestion
+                if (suggestion != null) {
+                    RibbonPill("Aplicar: «$suggestion»", onClick = { apply(item, suggestion) })
+                }
+                RibbonPill("Ir al texto", onClick = { select(item) })
+                RibbonPill(
+                    "Omitir",
+                    onClick = {
+                        val paragraph = document.blocks.getOrNull(item.block) as? com.amaranto.core.model.block.Paragraph
+                        if (paragraph != null) marks.ignore(GrammarSpans.ignoreKey(paragraph.text, item.issue))
+                    },
+                    icon = AmarantoIcons.Skip,
+                )
             }
         }
     }

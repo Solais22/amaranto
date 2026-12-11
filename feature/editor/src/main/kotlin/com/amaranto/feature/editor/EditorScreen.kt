@@ -72,6 +72,7 @@ import androidx.core.content.FileProvider
 import com.amaranto.data.word.WordTransfer
 import com.amaranto.feature.editor.canvas.CanvasContext
 import com.amaranto.feature.editor.canvas.CanvasState
+import com.amaranto.feature.editor.proof.LiveGrammar
 import com.amaranto.feature.editor.canvas.ViewportState
 import com.amaranto.feature.editor.input.InputController
 import com.amaranto.feature.editor.input.SystemClipboard
@@ -169,6 +170,17 @@ fun EditorScreen(
             session.removeListener(listener)
             keyboard?.hide()
             viewModel.saveNow()
+        }
+    }
+
+    // Gramática en vivo: revisa tras una pausa al escribir y marca las dudas en la hoja.
+    DisposableEffect(canvas) {
+        val live = LiveGrammar(viewModel.session, canvas.grammar, scope)
+        canvas.grammar.onRefresh = { live.schedule(0L) }
+        live.start()
+        onDispose {
+            canvas.grammar.onRefresh = {}
+            live.stop()
         }
     }
 

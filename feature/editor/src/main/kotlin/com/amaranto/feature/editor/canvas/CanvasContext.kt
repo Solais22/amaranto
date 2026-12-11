@@ -121,6 +121,9 @@ class CanvasContext(
     /** La paginación más reciente. */
     val layout: () -> DocumentLayout?,
 ) {
+    /** Las dudas de gramática encontradas, para subrayarlas y listarlas. */
+    val grammar = GrammarMarks()
+
     private var measuredTable: Pair<DocumentLayout, TableGeometry>? = null
 
     /**

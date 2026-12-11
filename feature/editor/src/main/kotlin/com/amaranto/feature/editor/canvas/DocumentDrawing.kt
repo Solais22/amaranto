@@ -4,6 +4,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -23,7 +24,10 @@ import com.amaranto.core.layout.TableGrip
 import com.amaranto.core.layout.TextFragment
 import com.amaranto.core.model.block.Border
 import com.amaranto.core.model.block.BorderStyle
+import com.amaranto.core.model.block.Paragraph
+import com.amaranto.core.model.position.DocPosition
 import com.amaranto.core.model.position.DocRange
+import kotlin.math.min
 import com.amaranto.core.layout.ImageGeometry
 import com.amaranto.feature.editor.media.ImageStore
 import com.amaranto.feature.editor.media.drawImageFragment
@@ -64,6 +68,7 @@ fun DrawScope.drawDocument(context: CanvasContext, layout: DocumentLayout, accen
             for (rect in selected) {
                 drawRect(accent.copy(alpha = GlassTokens.Editor.SelectionAlpha), rect.topLeft, rect.size)
             }
+            drawGrammarWaves(context, layout, index, scale)
             val stroke = GlassTokens.Editor.ComposingStroke.toPx() / scale
             for (rect in underlined) {
                 drawLine(
@@ -98,6 +103,46 @@ fun DrawScope.drawDocument(context: CanvasContext, layout: DocumentLayout, accen
             style = Stroke(GlassTokens.Editor.CaretWidth.toPx()),
         )
     }
+}
+
+/**
+ * Subraya en azul, con una línea ondulada, las dudas de gramática de los párrafos que tocan la
+ * hoja [page]. Solo cuentan las dudas de un párrafo que no ha cambiado desde que se revisó.
+ */
+private fun DrawScope.drawGrammarWaves(context: CanvasContext, layout: DocumentLayout, page: Int, scale: Float) {
+    val marks = context.grammar
+    if (marks.byBlock.isEmpty()) return
+    val sheet = layout.pages[page]
+    val first = sheet.firstBlock
+    val last = sheet.lastBlock
+    if (first > last) return
+    val document = context.session.state.document
+    for (block in first..last) {
+        if (marks.byBlock[block] == null) continue
+        val paragraph = document.blocks.getOrNull(block) as? Paragraph ?: continue
+        for (issue in marks.current(block, paragraph)) {
+            val rects = layout.selectionRects(page, DocPosition(block, issue.start), DocPosition(block, issue.end))
+            for (rect in rects) drawWave(rect, scale)
+        }
+    }
+}
+
+/** Una línea en zigzag suave bajo [rect], con medidas que no cambian al hacer zoom. */
+private fun DrawScope.drawWave(rect: LayoutRect, scale: Float) {
+    val stroke = GlassTokens.Editor.GrammarStroke.toPx() / scale
+    val half = GlassTokens.Editor.GrammarWaveLength.toPx() / scale / 2f
+    val amplitude = GlassTokens.Editor.GrammarAmplitude.toPx() / scale
+    val baseline = rect.bottom - amplitude - stroke
+    val path = Path()
+    path.moveTo(rect.left, baseline)
+    var x = rect.left
+    var up = true
+    while (x < rect.right) {
+        x = min(x + half, rect.right)
+        path.lineTo(x, if (up) baseline - amplitude else baseline + amplitude)
+        up = !up
+    }
+    drawPath(path, GlassTokens.Colors.GrammarWave, style = Stroke(width = stroke))
 }
 
 /**

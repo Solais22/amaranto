@@ -43,6 +43,9 @@ object GlassTokens {
         val PaperLine = Color(0xFFCBCBE0)
         val PaperInk = Color(0xFF2A2A3D)
 
+        // Subrayado ondulado de las dudas de gramática sobre la hoja.
+        val GrammarWave = Color(0xFF2F6BFF)
+
         // Colores de etiqueta de las miniaturas.
         val DocBlue = Color(0xFF4FA8F0)
         val DocOrange = Color(0xFFFF9F55)
@@ -248,6 +251,10 @@ object GlassTokens {
         val PageCorner = 6.dp
         val CaretWidth = 2.dp
         val ComposingStroke = 1.5.dp
+        /** Grosor, largo de onda y altura del subrayado ondulado de gramática. */
+        val GrammarStroke = 1.dp
+        val GrammarWaveLength = 6.dp
+        val GrammarAmplitude = 1.5.dp
         val HandleRadius = 9.dp
         val HandleTouch = 24.dp
         /** Distancia máxima entre toques seguidos para contarlos como doble o triple. */
