@@ -287,7 +287,7 @@ fun ListFormatSheet(host: EditorHost) {
             else "Cambia el nivel donde está el cursor, en toda la lista.",
         )
         ListFormats.all.keys.forEach { key ->
-            SheetAction(AmarantoIcons.NumberedList, key) { choose(key) }
+            SheetAction(AmarantoIcons.NumberedList, key, onClick = { choose(key) })
         }
         SheetNote("Formato propio: escribe el texto y pon %n donde va el contador.")
         GlassTextField(custom, "Por ejemplo: Artículo %n:")
