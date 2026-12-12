@@ -291,6 +291,9 @@ object GlassTokens {
         const val SelectionAlpha = 0.32f
         /** Cuánto se atenúa, en modo enfoque, todo menos el párrafo donde se escribe. */
         const val FocusDimAlpha = 0.62f
+        /** Límites de cuánto crece o encoge el rótulo de un estilo en la galería según su tamaño. */
+        const val StylePreviewMinScale = 0.9f
+        const val StylePreviewMaxScale = 1.35f
         const val PlaceholderAlpha = 0.18f
         /** Tamaño relativo de superíndices y subíndices. */
         const val ScriptScale = 0.65f

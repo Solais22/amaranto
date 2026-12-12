@@ -43,6 +43,7 @@ fun EditorSheets(
     MarginsSheet(host)
     PaperSheet(host)
     OutlineSheet(host)
+    StylesSheet(host)
 }
 
 /** Lo que no cambia el formato: lo que se hace pocas veces. */

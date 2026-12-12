@@ -59,7 +59,9 @@ class RandomEditingTest {
         "parrafo.interlineado" -> CommandArgs.Number(random.nextInt(120, 480))
         "parrafo.espacioAntes", "parrafo.espacioDespues", "parrafo.sangriaIzquierda", "parrafo.sangriaDerecha", "parrafo.sangriaPrimeraLinea" ->
             CommandArgs.Number(random.nextInt(0, 500))
-        "estilo.aplicar" -> CommandArgs.Text(listOf("Normal", "Title", "Heading1").random(random))
+        "estilo.aplicar" -> CommandArgs.Text(listOf("Normal", "Title", "Heading1", "Cita", "Enfasis", "Codigo").random(random))
+        "estilo.crearDeCaracter", "estilo.crearDeParrafo" -> CommandArgs.Text(listOf("Uno", "Dos tres", "Mi estilo").random(random))
+        "estilo.redefinir" -> CommandArgs.Text(listOf("Normal", "Heading1", "Cita", "Enfasis").random(random))
         "insertar.tabla" -> CommandArgs.TableSize(random.nextInt(1, 4), random.nextInt(1, 4))
         "tabla.redimensionar" -> {
             // Casi siempre el número de columnas de la tabla donde está el cursor.

@@ -72,7 +72,7 @@ internal fun HomePinned(host: EditorHost) {
 @Composable
 internal fun HomeTab(host: EditorHost) {
     ParagraphRow(host)
-    StyleRow(host)
+    StyleGallery(host)
     LetterCaseSection(host)
     ParagraphFrameSection(host)
     PaginationSection(host)
@@ -283,28 +283,6 @@ private fun ParagraphRow(host: EditorHost) {
             onClick = { host.ui.dialog = EditorDialog.LIST_START },
             enabled = host.state("parrafo.reiniciarNumeracion").enabled,
         )
-    }
-}
-
-@Composable
-private fun StyleRow(host: EditorHost) {
-    val current = host.state("estilo.aplicar").value
-    val styles = host.observe {
-        state.document.styles.styles.values
-            .filter { it.type == StyleType.PARAGRAPH }
-            .map { it.id to it.name }
-    }
-    RibbonSection("Estilos") {
-        RibbonRow {
-            styles.forEach { (id, name) ->
-                RibbonPill(
-                    label = name,
-                    onClick = { host.run("estilo.aplicar", CommandArgs.Text(id)) },
-                    selected = id == current,
-                    icon = AmarantoIcons.Styles,
-                )
-            }
-        }
     }
 }
 
