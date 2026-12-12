@@ -199,6 +199,7 @@ object DocxReader {
             color = color,
             columns = if (count > 1 && contentWidth - gap * (count - 1) >= PageSetup.MinColumnWidth * count) count else 1,
             columnGap = gap,
+            lineNumbers = settings?.child("w:lnNumType") != null,
             pageBorder = settings?.child("w:pgBorders")?.let { borders ->
                 // Amaranto guarda un solo borde para los cuatro lados: se toma el primero que exista.
                 listOf("w:top", "w:left", "w:bottom", "w:right").firstNotNullOfOrNull { borders.child(it) }

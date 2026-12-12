@@ -47,6 +47,7 @@ import com.amaranto.core.model.references.Bookmarks
 import com.amaranto.core.model.references.Footnotes
 import org.junit.Test
 import kotlin.test.assertContentEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
@@ -449,6 +450,14 @@ class RoundTripTest {
         val result = roundTrip(document)
         assertEquals(2, result.document.sections[0].pageSetup.columns)
         assertEquals(500, result.document.sections[0].pageSetup.columnGap)
+    }
+
+    @Test
+    fun losNumerosDeLineaSeConservan() {
+        val on = roundTrip(Document(listOf(Section(listOf(Paragraph(listOf(Run("T")))), PageSetup(lineNumbers = true)))))
+        assertTrue(on.document.sections[0].pageSetup.lineNumbers)
+        val off = roundTrip(Document(listOf(Section(listOf(Paragraph(listOf(Run("T")))), PageSetup()))))
+        assertFalse(off.document.sections[0].pageSetup.lineNumbers)
     }
 
     @Test

@@ -191,6 +191,13 @@ private fun PageDecorationSection(host: EditorHost) {
                 selected = watermark != null,
                 description = "Texto en diagonal detrás de cada hoja",
             )
+            RibbonPill(
+                "Números de línea",
+                onClick = { host.run("pagina.numerosLinea") },
+                icon = AmarantoIcons.Document,
+                selected = host.state("pagina.numerosLinea").toggle == ToggleState.ON,
+                description = "Numera las líneas en el margen, desde 1 en cada hoja",
+            )
             RibbonDivider()
             listOf("Sin borde", "Borde fino", "Borde medio", "Borde grueso").forEachIndexed { index, name ->
                 RibbonPill(

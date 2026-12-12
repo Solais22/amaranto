@@ -50,6 +50,16 @@ class PageAndDesignCommandsTest {
     }
 
     @Test
+    fun `los numeros de linea se activan y desactivan`() {
+        val editor = editor("hola")
+        assertFalse(editor.setup.lineNumbers)
+        assertTrue(editor.execute("pagina.numerosLinea"))
+        assertTrue(editor.setup.lineNumbers)
+        assertTrue(editor.execute("pagina.numerosLinea"))
+        assertFalse(editor.setup.lineNumbers)
+    }
+
+    @Test
     fun `el borde de pagina tiene tres grosores y se quita`() {
         val editor = editor("hola")
         assertEquals(0, editor.state.pageBorderLevel)

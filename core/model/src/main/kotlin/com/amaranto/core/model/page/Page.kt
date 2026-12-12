@@ -40,6 +40,8 @@ data class PageSetup(
     val watermark: String? = null,
     /** Borde alrededor de la hoja; null es sin borde. */
     val pageBorder: Border? = null,
+    /** Numera las líneas del cuerpo en el margen, empezando en 1 en cada hoja. */
+    val lineNumbers: Boolean = false,
 ) {
     val width: Int get() = if (orientation == Orientation.PORTRAIT) size.width else size.height
     val height: Int get() = if (orientation == Orientation.PORTRAIT) size.height else size.width

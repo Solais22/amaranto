@@ -268,6 +268,13 @@ internal fun layoutCommands(): List<Command> = listOf(
         state.updateSection { it.copy(evenFooter = rewrite(it.evenFooter, text)) }
     },
     command(
+        "pagina.numerosLinea",
+        "Números de línea",
+        toggle = { state -> if (state.section().pageSetup.lineNumbers) ToggleState.ON else ToggleState.OFF },
+    ) { state, _ ->
+        state.updateSection { it.copy(pageSetup = it.pageSetup.copy(lineNumbers = !it.pageSetup.lineNumbers)) }
+    },
+    command(
         "pagina.primeraDistinta",
         "Primera página distinta",
         toggle = { state -> if (state.section().differentFirstPage) ToggleState.ON else ToggleState.OFF },

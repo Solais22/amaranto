@@ -293,6 +293,7 @@ object DocxWriter {
                         for (side in listOf("w:top", "w:left", "w:bottom", "w:right")) element(side, *attributes)
                     }
                 }
+                if (setup.lineNumbers) element("w:lnNumType", "w:countBy" to 1, "w:restart" to "newPage")
                 if (setup.columns > 1) {
                     element("w:cols", "w:num" to setup.columns, "w:space" to setup.columnGap)
                 }

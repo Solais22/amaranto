@@ -25,6 +25,7 @@ import com.amaranto.core.layout.LayoutUnits
 import com.amaranto.core.layout.PageLayout
 import com.amaranto.core.layout.TableGrip
 import com.amaranto.core.layout.TextFragment
+import com.amaranto.core.layout.TextRole
 import com.amaranto.core.model.block.Border
 import com.amaranto.core.model.block.BorderStyle
 import com.amaranto.core.model.block.Paragraph
@@ -336,6 +337,7 @@ private fun DrawScope.drawPage(
             }
         }
     }
+    if (page.setup.lineNumbers) drawLineNumbers(page)
     page.setup.pageBorder?.let { drawPageBorder(it, page.width, page.height) }
 }
 
@@ -361,6 +363,28 @@ private fun DrawScope.drawWatermark(text: String, width: Float, height: Float) {
         // La línea base baja un tercio de la letra para que el texto quede centrado en vertical.
         native.drawText(text, width / 2f, height / 2f + paint.textSize / 3f, paint)
         native.restore()
+    }
+}
+
+/** Numera las líneas del cuerpo en el margen izquierdo; la cuenta empieza en 1 en cada hoja. */
+private fun DrawScope.drawLineNumbers(page: PageLayout) {
+    drawIntoCanvas { canvas ->
+        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            color = GlassTokens.Colors.PaperInk.copy(alpha = GlassTokens.Editor.LineNumberAlpha).toArgb()
+            textSize = LayoutUnits.PerPoint * GlassTokens.Editor.LineNumberSize
+            textAlign = android.graphics.Paint.Align.RIGHT
+        }
+        val right = LayoutUnits.fromTwips(page.setup.margins.start) - LayoutUnits.PerPoint * GlassTokens.Editor.LineNumberGap
+        var number = 0
+        for (fragment in page.fragments) {
+            if (fragment !is TextFragment || fragment.role != TextRole.BODY) continue
+            for (line in fragment.firstLine..fragment.lastLine) {
+                number++
+                val metrics = fragment.measured.lines[line]
+                // El número se apoya en la línea base de la línea que numera.
+                canvas.nativeCanvas.drawText(number.toString(), right, fragment.paragraphTop + metrics.baseline, paint)
+            }
+        }
     }
 }
 

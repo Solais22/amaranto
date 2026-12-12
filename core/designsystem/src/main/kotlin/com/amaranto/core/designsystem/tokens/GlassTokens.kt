@@ -265,6 +265,10 @@ object GlassTokens {
         const val WatermarkWidthFraction = 0.78f
         /** Inclinación de la marca de agua, en grados. */
         const val WatermarkAngle = -45f
+        /** Tamaño de la letra de los números de línea y su distancia al texto, en puntos de la hoja. */
+        const val LineNumberSize = 9f
+        const val LineNumberGap = 8f
+        const val LineNumberAlpha = 0.6f
         val CaretWidth = 2.dp
         val ComposingStroke = 1.5.dp
         /** Grosor, largo de onda y altura del subrayado ondulado de gramática. */
