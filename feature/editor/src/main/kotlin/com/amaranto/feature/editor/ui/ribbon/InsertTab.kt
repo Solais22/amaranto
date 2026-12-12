@@ -53,6 +53,7 @@ private const val GridColumns = 7
 internal fun InsertTab(host: EditorHost) {
     // Las herramientas de una tabla ya puesta están en la pestaña «Tabla».
     TableSection(host)
+    TextToTableSection(host)
     RibbonSection("Imagen") {
         RibbonRow {
             RibbonPill(
@@ -216,6 +217,19 @@ internal fun InsertTab(host: EditorHost) {
                 onClick = { host.ui.ribbon.show(RibbonPage.DATE) },
                 icon = AmarantoIcons.Calendar,
             )
+        }
+    }
+}
+
+/** Convierte los párrafos seleccionados en tabla: cada línea es una fila y el separador parte las columnas. */
+@Composable
+private fun TextToTableSection(host: EditorHost) {
+    val state = host.state("tabla.textoATabla")
+    RibbonSection("Texto a tabla · selecciona párrafos") {
+        RibbonRow {
+            RibbonPill("Tabulador", onClick = { host.run("tabla.textoATabla", CommandArgs.Text("tabulador")) }, enabled = state.enabled, description = "Convertir los párrafos seleccionados en tabla separando por tabuladores")
+            RibbonPill("Punto y coma", onClick = { host.run("tabla.textoATabla", CommandArgs.Text("punto_y_coma")) }, enabled = state.enabled, description = "Convertir los párrafos seleccionados en tabla separando por punto y coma")
+            RibbonPill("Coma", onClick = { host.run("tabla.textoATabla", CommandArgs.Text("coma")) }, enabled = state.enabled, description = "Convertir los párrafos seleccionados en tabla separando por comas")
         }
     }
 }

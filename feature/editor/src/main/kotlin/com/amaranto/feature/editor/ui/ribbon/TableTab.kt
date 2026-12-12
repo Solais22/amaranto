@@ -17,7 +17,54 @@ import com.amaranto.feature.editor.ui.EditorHost
 internal fun TableTab(host: EditorHost) {
     ColorSection(host)
     TableToolsSection(host)
+    FormulaSection(host)
+    ConvertSection(host)
     StyleSection(host)
+}
+
+/** Fórmulas rápidas: escriben el resultado en la celda del cursor (texto fijo, no se recalcula). */
+@Composable
+private fun FormulaSection(host: EditorHost) {
+    val ui = host.ui
+    @Composable
+    fun Formula(label: String, formula: String, description: String) {
+        RibbonPill(
+            label,
+            onClick = {
+                if (!host.run("tabla.formula", CommandArgs.Text(formula))) {
+                    ui.notify("No se pudo calcular: no hay números en esa dirección")
+                }
+            },
+            description = description,
+        )
+    }
+    RibbonSection("Fórmula · resultado en la celda") {
+        RibbonRow {
+            Formula("Suma arriba", "=SUMA(ARRIBA)", "Sumar los números de las celdas de arriba")
+            Formula("Suma izquierda", "=SUMA(IZQUIERDA)", "Sumar los números de las celdas de la izquierda")
+        }
+        RibbonRow {
+            Formula("Promedio arriba", "=PROMEDIO(ARRIBA)", "Promedio de las celdas de arriba")
+            Formula("Promedio izquierda", "=PROMEDIO(IZQUIERDA)", "Promedio de las celdas de la izquierda")
+        }
+        RibbonRow {
+            Formula("Máximo arriba", "=MAX(ARRIBA)", "Valor más alto de las celdas de arriba")
+            Formula("Mínimo arriba", "=MIN(ARRIBA)", "Valor más bajo de las celdas de arriba")
+            Formula("Contar arriba", "=CONTAR(ARRIBA)", "Cuántas celdas con número hay arriba")
+        }
+    }
+}
+
+/** Convierte la tabla del cursor en texto separado por el carácter elegido. */
+@Composable
+private fun ConvertSection(host: EditorHost) {
+    RibbonSection("Tabla a texto") {
+        RibbonRow {
+            RibbonPill("Con tabulador", onClick = { host.run("tabla.tablaATexto", CommandArgs.Text("tabulador")) }, description = "Convertir la tabla en texto separado por tabuladores")
+            RibbonPill("Con punto y coma", onClick = { host.run("tabla.tablaATexto", CommandArgs.Text("punto_y_coma")) }, description = "Convertir la tabla en texto separado por punto y coma")
+            RibbonPill("Con coma", onClick = { host.run("tabla.tablaATexto", CommandArgs.Text("coma")) }, description = "Convertir la tabla en texto separado por comas")
+        }
+    }
 }
 
 /** Cada botón selecciona lo que dice (celda, fila, columna o tabla) y abre la paleta de color. */

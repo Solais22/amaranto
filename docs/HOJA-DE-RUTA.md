@@ -128,6 +128,7 @@ Orden propuesto, de mayor a menor importancia para quien escribe en el teléfono
 - [x] Página: alineación vertical (0.53.2)
 - [x] Página: guiones (0.53.3)
 - [x] Página: letra capital (0.53.4)
-- [ ] Tablas: fórmulas, texto a tabla y filas que se parten entre páginas (0.54)
+- [x] Tablas: fórmulas y texto a tabla (0.54.0)
+- [ ] Tablas: filas que se parten entre páginas y dividir filas (0.54.1)
 - [ ] Revisión: comparar documentos, restringir edición y comprobador de accesibilidad (0.55)
 - [ ] Referencias: tabla de figuras, citas y bibliografía, índice analítico (0.56)

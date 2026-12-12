@@ -14,6 +14,10 @@ import com.amaranto.core.model.block.Table
 import com.amaranto.core.model.block.TableAlignment
 import com.amaranto.core.model.block.VerticalMerge
 import com.amaranto.core.model.edit.CellRegion
+import com.amaranto.core.model.edit.CellSeparator
+import com.amaranto.core.model.edit.TableConversion
+import com.amaranto.core.model.edit.TableFormula
+import com.amaranto.core.model.edit.withCellText
 import com.amaranto.core.model.edit.canSort
 import com.amaranto.core.model.edit.withTextAlignment
 import com.amaranto.core.model.edit.withRowHeightChanged
@@ -168,6 +172,42 @@ private fun insertTable(state: EditorState, args: CommandArgs): CommandResult? {
     return base.inCell(placed.document, placed.position.blockIndex - 1, 0, 0)
 }
 
+/** Escribe en la celda activa el resultado de la fórmula; null si la fórmula no es válida. */
+private fun applyFormula(state: EditorState, context: TableContext, args: CommandArgs): CommandResult? {
+    val formula = args.expect<CommandArgs.Text>().value
+    val row = context.anchor.row
+    val cell = context.anchor.cell
+    val tableRow = context.table.rows[row]
+    if (cell !in tableRow.cells.indices) return null
+    val result = TableFormula.evaluate(context.table, row, tableRow.gridStart(cell), formula) ?: return null
+    return state.reshaped(context, context.table.withCellText(row, cell, result))
+}
+
+/** Convierte los párrafos seleccionados en una tabla; el separador dice dónde empieza cada celda. */
+private fun textToTable(state: EditorState, args: CommandArgs): CommandResult? {
+    val separator = CellSeparator.of(args.expect<CommandArgs.Text>().value) ?: return null
+    val start = state.selection.start
+    val end = state.selection.end
+    if (start.cell != null || end.cell != null) return null
+    val blocks = (start.blockIndex..end.blockIndex).map { state.document.block(it) }
+    if (blocks.any { it !is Paragraph }) return null
+    val width = state.document.sections[state.document.sectionIndexOf(start.blockIndex)].pageSetup.contentWidth
+    val table = TableConversion.fromLines(blocks.map { (it as Paragraph).text }, separator, width) ?: return null
+    val document = state.document.replaceBlocks(start.blockIndex, end.blockIndex + 1, listOf(table))
+    return state.inCell(document, start.blockIndex, 0, 0)
+}
+
+/** Convierte la tabla en párrafos, uno por fila, con las celdas unidas por el separador. */
+private fun tableToText(state: EditorState, context: TableContext, args: CommandArgs): CommandResult? {
+    val separator = CellSeparator.of(args.expect<CommandArgs.Text>().value) ?: return null
+    val paragraphs = TableConversion.toLines(context.table, separator).map { line ->
+        if (line.isEmpty()) Paragraph() else Paragraph(listOf(com.amaranto.core.model.block.Run(line)))
+    }
+    val document = state.document.replaceBlocks(context.blockIndex, context.blockIndex + 1, paragraphs)
+    val position = DocPosition(context.blockIndex, 0)
+    return CommandResult(state.copy(document = document, selection = Selection(position), typingFormat = null))
+}
+
 /** Estilos listos del cuadro de texto: borde de los cuatro lados (o solo del inicio) y fondo. */
 private fun textBoxCell(preset: String, content: List<com.amaranto.core.model.block.Block>): com.amaranto.core.model.block.TableCell? {
     val none = com.amaranto.core.model.block.Border(com.amaranto.core.model.block.BorderStyle.NONE)
@@ -249,6 +289,14 @@ internal fun tableCommands(): List<Command> = textBoxCommands() + listOf(
         enabled = { it.selection.start.cell == null && it.selection.end.cell == null },
         execute = ::insertTable,
     ),
+    command(
+        "tabla.textoATabla",
+        "Convertir texto en tabla",
+        enabled = { it.selection.start.cell == null && it.selection.end.cell == null },
+        execute = ::textToTable,
+    ),
+    tableCommand("tabla.tablaATexto", "Convertir tabla en texto", execute = ::tableToText),
+    tableCommand("tabla.formula", "Fórmula de la celda", execute = ::applyFormula),
     tableCommand("tabla.filaArriba", "Insertar fila encima") { state, context, _ ->
         val row = context.region.top
         state.withTable(context, context.table.insertRowAbove(row), row, context.region.left)

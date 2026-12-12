@@ -195,7 +195,7 @@ class ObjectCommandsTest {
     @Test
     fun `los comandos de tabla se deshabilitan fuera`() {
         val editor = editor("a")
-        for (command in editor.registry.all.filter { it.id.startsWith("tabla.") }) {
+        for (command in editor.registry.all.filter { it.id.startsWith("tabla.") && it.id != "tabla.textoATabla" }) {
             assertFalse(editor.commandState(command.id).enabled, command.id)
             assertFalse(editor.execute(command.id), command.id)
         }
