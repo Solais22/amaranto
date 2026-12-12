@@ -50,6 +50,18 @@ class PageAndDesignCommandsTest {
     }
 
     @Test
+    fun `la alineacion vertical de la hoja se cambia`() {
+        val editor = editor("hola")
+        assertEquals(com.amaranto.core.model.block.VerticalAlign.TOP, editor.setup.verticalAlign)
+        assertTrue(editor.execute("pagina.verticalCentro"))
+        assertEquals(com.amaranto.core.model.block.VerticalAlign.CENTER, editor.setup.verticalAlign)
+        assertTrue(editor.execute("pagina.verticalAbajo"))
+        assertEquals(com.amaranto.core.model.block.VerticalAlign.BOTTOM, editor.setup.verticalAlign)
+        assertTrue(editor.execute("pagina.verticalArriba"))
+        assertEquals(com.amaranto.core.model.block.VerticalAlign.TOP, editor.setup.verticalAlign)
+    }
+
+    @Test
     fun `los numeros de linea se activan y desactivan`() {
         val editor = editor("hola")
         assertFalse(editor.setup.lineNumbers)

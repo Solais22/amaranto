@@ -2,6 +2,7 @@ package com.amaranto.core.model.page
 
 import com.amaranto.core.model.block.Block
 import com.amaranto.core.model.block.Border
+import com.amaranto.core.model.block.VerticalAlign
 import com.amaranto.core.model.block.Paragraph
 
 /** Tamaño del papel en vertical, en twips. */
@@ -42,6 +43,8 @@ data class PageSetup(
     val pageBorder: Border? = null,
     /** Numera las líneas del cuerpo en el margen, empezando en 1 en cada hoja. */
     val lineNumbers: Boolean = false,
+    /** Dónde queda el contenido de cada hoja: arriba, centrado o pegado abajo. */
+    val verticalAlign: VerticalAlign = VerticalAlign.TOP,
 ) {
     val width: Int get() = if (orientation == Orientation.PORTRAIT) size.width else size.height
     val height: Int get() = if (orientation == Orientation.PORTRAIT) size.height else size.width

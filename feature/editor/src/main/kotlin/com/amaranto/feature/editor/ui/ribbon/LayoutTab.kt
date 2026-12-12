@@ -199,6 +199,19 @@ private fun PageDecorationSection(host: EditorHost) {
                 description = "Numera las líneas en el margen, desde 1 en cada hoja",
             )
             RibbonDivider()
+            listOf(
+                Triple("Contenido arriba", "pagina.verticalArriba", "El contenido empieza arriba de la hoja"),
+                Triple("Contenido centrado", "pagina.verticalCentro", "El contenido queda centrado entre el margen de arriba y el de abajo"),
+                Triple("Contenido abajo", "pagina.verticalAbajo", "El contenido se pega al margen de abajo"),
+            ).forEach { (name, command, help) ->
+                RibbonPill(
+                    name,
+                    onClick = { host.run(command) },
+                    selected = host.state(command).toggle == ToggleState.ON,
+                    description = help,
+                )
+            }
+            RibbonDivider()
             listOf("Sin borde", "Borde fino", "Borde medio", "Borde grueso").forEachIndexed { index, name ->
                 RibbonPill(
                     name,

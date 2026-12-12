@@ -453,6 +453,14 @@ class RoundTripTest {
     }
 
     @Test
+    fun laAlineacionVerticalDeLaHojaSeConserva() {
+        for (align in com.amaranto.core.model.block.VerticalAlign.entries) {
+            val result = roundTrip(Document(listOf(Section(listOf(Paragraph(listOf(Run("T")))), PageSetup(verticalAlign = align)))))
+            assertEquals(align, result.document.sections[0].pageSetup.verticalAlign)
+        }
+    }
+
+    @Test
     fun losNumerosDeLineaSeConservan() {
         val on = roundTrip(Document(listOf(Section(listOf(Paragraph(listOf(Run("T")))), PageSetup(lineNumbers = true)))))
         assertTrue(on.document.sections[0].pageSetup.lineNumbers)

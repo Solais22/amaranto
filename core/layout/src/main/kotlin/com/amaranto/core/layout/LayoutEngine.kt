@@ -261,7 +261,49 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
     }
 
     /** La página terminada: sus fragmentos, o la receta para crearlos si hay tablas por dibujar. */
+    /** El mismo fragmento [dy] unidades más abajo. */
+    private fun Fragment.shifted(dy: Float): Fragment {
+        val moved = bounds.copy(top = bounds.top + dy, bottom = bounds.bottom + dy)
+        return when (this) {
+            is TextFragment -> TextFragment(position, text, measured, firstLine, lastLine, x, paragraphTop + dy, moved, role, shading, border)
+            is ImageFragment -> ImageFragment(position, image, moved)
+            is BreakFragment -> BreakFragment(position, moved)
+            is CellFragment -> CellFragment(position, moved, shading, top, bottom, start, end)
+        }
+    }
+
+    /**
+     * Baja el contenido de la hoja si la sección lo pide centrado o abajo. Solo se hace en hojas de
+     * una columna, sin notas al pie y sin tablas diferidas: ahí no se conoce el alto o chocaría.
+     */
+    private fun alignVertically(page: PageBuilder) {
+        val setup = page.section.pageSetup
+        if (setup.verticalAlign == VerticalAlign.TOP || setup.columns != 1) return
+        if (page.chunks.isNotEmpty() || page.notes.isNotEmpty() || page.fragments.isEmpty()) return
+        var top = Float.MAX_VALUE
+        var bottom = -Float.MAX_VALUE
+        for (fragment in page.fragments) {
+            if (fragment is TextFragment && (fragment.role == TextRole.HEADER || fragment.role == TextRole.FOOTER)) continue
+            top = minOf(top, fragment.bounds.top)
+            bottom = maxOf(bottom, fragment.bounds.bottom)
+        }
+        if (top > bottom) return
+        val free = page.baseLimit - bottom
+        val spare = (page.contentTop - top).coerceAtMost(0f)
+        val shift = when (setup.verticalAlign) {
+            VerticalAlign.CENTER -> (free + spare) / 2f
+            else -> free
+        }
+        if (shift <= 0f) return
+        for (index in page.fragments.indices) {
+            val fragment = page.fragments[index]
+            if (fragment is TextFragment && (fragment.role == TextRole.HEADER || fragment.role == TextRole.FOOTER)) continue
+            page.fragments[index] = fragment.shifted(shift)
+        }
+    }
+
     private fun finish(page: PageBuilder): PageLayout {
+        alignVertically(page)
         val setup = page.section.pageSetup
         val fragments = page.fragments
         val chunks = page.chunks

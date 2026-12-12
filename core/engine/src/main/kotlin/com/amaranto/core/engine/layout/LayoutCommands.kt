@@ -10,6 +10,7 @@ import com.amaranto.core.engine.command.expect
 import com.amaranto.core.model.block.Border
 import com.amaranto.core.model.block.BorderStyle
 import com.amaranto.core.model.block.FieldType
+import com.amaranto.core.model.block.VerticalAlign
 import com.amaranto.core.model.block.Paragraph
 import com.amaranto.core.model.block.Run
 import com.amaranto.core.model.page.HeaderFooter
@@ -106,6 +107,14 @@ private fun orientation(id: String, title: String, value: Orientation): Command 
     toggle = { if (it.section().pageSetup.orientation == value) ToggleState.ON else ToggleState.OFF },
 ) { state, _ ->
     state.changeSetup { it.changedTo(orientation = value) }
+}
+
+private fun verticalAlign(id: String, title: String, value: VerticalAlign): Command = command(
+    id,
+    title,
+    toggle = { if (it.section().pageSetup.verticalAlign == value) ToggleState.ON else ToggleState.OFF },
+) { state, _ ->
+    state.updateSection { it.copy(pageSetup = it.pageSetup.copy(verticalAlign = value)) }
 }
 
 private fun Paragraph.isPageNumber() = runs.any { it.field == FieldType.PAGE_NUMBER }
@@ -267,6 +276,9 @@ internal fun layoutCommands(): List<Command> = listOf(
         val text = args.expect<CommandArgs.Text>().value
         state.updateSection { it.copy(evenFooter = rewrite(it.evenFooter, text)) }
     },
+    verticalAlign("pagina.verticalArriba", "Contenido arriba", VerticalAlign.TOP),
+    verticalAlign("pagina.verticalCentro", "Contenido centrado en la hoja", VerticalAlign.CENTER),
+    verticalAlign("pagina.verticalAbajo", "Contenido abajo", VerticalAlign.BOTTOM),
     command(
         "pagina.numerosLinea",
         "Números de línea",

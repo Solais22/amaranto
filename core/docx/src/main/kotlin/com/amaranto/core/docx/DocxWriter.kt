@@ -297,6 +297,11 @@ object DocxWriter {
                 if (setup.columns > 1) {
                     element("w:cols", "w:num" to setup.columns, "w:space" to setup.columnGap)
                 }
+                when (setup.verticalAlign) {
+                    com.amaranto.core.model.block.VerticalAlign.TOP -> Unit
+                    com.amaranto.core.model.block.VerticalAlign.CENTER -> element("w:vAlign", "w:val" to "center")
+                    com.amaranto.core.model.block.VerticalAlign.BOTTOM -> element("w:vAlign", "w:val" to "bottom")
+                }
                 if (section.differentFirstPage) element("w:titlePg")
             }
         }
