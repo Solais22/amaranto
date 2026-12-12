@@ -9,7 +9,7 @@ import androidx.compose.runtime.setValue
 import com.amaranto.feature.editor.ui.ribbon.RibbonState
 
 /** Ventanas que se abren sobre el editor. */
-enum class EditorDialog { OPTIONS, RENAME, HEADER_FOOTER, MARGINS, PAPER, OUTLINE, COMMENT, LINK, TABS, NOTE, FOOTNOTE, BOOKMARKS, LIST_FORMAT, LIST_START, STYLES }
+enum class EditorDialog { OPTIONS, RENAME, HEADER_FOOTER, MARGINS, PAPER, OUTLINE, COMMENT, LINK, TABS, NOTE, FOOTNOTE, BOOKMARKS, LIST_FORMAT, LIST_START, STYLES, WATERMARK }
 
 /** Resultado de una búsqueda o de un reemplazo, junto a lo que se buscó. */
 data class FindResult(val query: String, val message: String)

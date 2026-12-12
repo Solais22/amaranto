@@ -1,6 +1,7 @@
 package com.amaranto.core.model.page
 
 import com.amaranto.core.model.block.Block
+import com.amaranto.core.model.block.Border
 import com.amaranto.core.model.block.Paragraph
 
 /** Tamaño del papel en vertical, en twips. */
@@ -35,6 +36,10 @@ data class PageSetup(
     val columns: Int = 1,
     /** Espacio entre columnas, en twips. */
     val columnGap: Int = DefaultColumnGap,
+    /** Texto en diagonal detrás del contenido de cada hoja (por ejemplo «BORRADOR»); null es sin marca. */
+    val watermark: String? = null,
+    /** Borde alrededor de la hoja; null es sin borde. */
+    val pageBorder: Border? = null,
 ) {
     val width: Int get() = if (orientation == Orientation.PORTRAIT) size.width else size.height
     val height: Int get() = if (orientation == Orientation.PORTRAIT) size.height else size.width
@@ -47,6 +52,7 @@ data class PageSetup(
     init {
         require(contentWidth > 0 && contentHeight > 0) { "Los márgenes no dejan espacio para el contenido" }
         require(columns in 1..MaxColumns) { "Las columnas van de 1 a $MaxColumns" }
+        require(watermark == null || watermark.length <= MaxWatermark) { "La marca de agua es demasiado larga" }
         require(columnGap >= 0 && (columns == 1 || columnWidth >= MinColumnWidth)) { "Las columnas no caben en la hoja" }
     }
 
@@ -54,6 +60,9 @@ data class PageSetup(
         const val MaxColumns = 3
         const val DefaultColumnGap = 720
         const val MinColumnWidth = 720
+
+        /** Letras máximas de la marca de agua. */
+        const val MaxWatermark = 40
     }
 }
 

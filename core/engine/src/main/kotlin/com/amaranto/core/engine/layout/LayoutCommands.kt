@@ -7,6 +7,8 @@ import com.amaranto.core.engine.command.CommandResult
 import com.amaranto.core.engine.command.ToggleState
 import com.amaranto.core.engine.command.command
 import com.amaranto.core.engine.command.expect
+import com.amaranto.core.model.block.Border
+import com.amaranto.core.model.block.BorderStyle
 import com.amaranto.core.model.block.FieldType
 import com.amaranto.core.model.block.Paragraph
 import com.amaranto.core.model.block.Run
@@ -37,6 +39,18 @@ private fun EditorState.section(): Section =
 
 /** La configuración de la hoja donde está el cursor. */
 val EditorState.pageSetup: PageSetup get() = section().pageSetup
+
+/** La marca de agua de la sección donde está el cursor; null si no tiene. */
+val EditorState.watermark: String? get() = section().pageSetup.watermark
+
+/** Grosor del borde de página donde está el cursor: 0 sin borde, 1 fino, 2 medio, 3 grueso. */
+val EditorState.pageBorderLevel: Int
+    get() = section().pageSetup.pageBorder?.let { border ->
+        PageBorderWidths.indexOfFirst { it >= border.widthEighthPoints }.let { if (it < 0) PageBorderWidths.size else it + 1 }
+    } ?: 0
+
+/** Grosores del borde de página en octavos de punto, del nivel 1 al 3. */
+private val PageBorderWidths = listOf(4, 12, 24)
 
 /** El texto del encabezado donde está el cursor, sin el número de página. */
 val EditorState.headerText: String get() = textOf(section().header)
@@ -217,6 +231,17 @@ internal fun layoutCommands(): List<Command> = listOf(
     command("pagina.colorPagina", "Color de página") { state, args ->
         val color = args.expect<CommandArgs.Color>().argb
         state.updateSection { it.copy(pageSetup = it.pageSetup.copy(color = color)) }
+    },
+    command("pagina.marcaAgua", "Marca de agua") { state, args ->
+        val text = args.expect<CommandArgs.Text>().value.trim()
+        if (text.length > PageSetup.MaxWatermark) return@command null
+        state.updateSection { it.copy(pageSetup = it.pageSetup.copy(watermark = text.ifEmpty { null })) }
+    },
+    command("pagina.bordePagina", "Borde de página (0 a 3)") { state, args ->
+        val level = args.expect<CommandArgs.Number>().value
+        if (level !in 0..PageBorderWidths.size) return@command null
+        val border = if (level == 0) null else Border(BorderStyle.SINGLE, PageBorderWidths[level - 1])
+        state.updateSection { it.copy(pageSetup = it.pageSetup.copy(pageBorder = border)) }
     },
     command("pagina.encabezado", "Editar encabezado") { state, args ->
         val text = args.expect<CommandArgs.Text>().value

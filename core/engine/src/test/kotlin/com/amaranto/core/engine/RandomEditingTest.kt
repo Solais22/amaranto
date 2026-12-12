@@ -111,6 +111,8 @@ class RandomEditingTest {
         "cuadro.tipoBorde" -> CommandArgs.Text(listOf("NONE", "SINGLE", "DOUBLE", "DASHED", "zzz").random(random))
         "cuadro.grosorBorde" -> CommandArgs.Number(random.nextInt(0, 20000))
         "pagina.columnas" -> CommandArgs.Number(random.nextInt(1, 5))
+        "pagina.marcaAgua" -> CommandArgs.Text(listOf("", "BORRADOR", "  copia  ", "x".repeat(60)).random(random))
+        "pagina.bordePagina" -> CommandArgs.Number(random.nextInt(-1, 5))
         "parrafo.quitarTabulacion" -> CommandArgs.Number(1440)
         "insertar.enlace" -> CommandArgs.Text(listOf("ejemplo.com", "ana@ejemplo.com", "no válido").random(random))
         "referencias.leyenda" -> CommandArgs.Text(listOf("Figura", "Tabla", "Ilustración").random(random))

@@ -8,6 +8,8 @@ import com.amaranto.core.model.block.Paragraph
 import com.amaranto.core.model.page.HeaderFooter
 import com.amaranto.core.model.page.Margins
 import com.amaranto.core.model.page.Orientation
+import com.amaranto.core.model.block.Border
+import com.amaranto.core.model.block.BorderStyle
 import com.amaranto.core.model.page.PageSetup
 import com.amaranto.core.model.page.PageSize
 import com.amaranto.core.model.page.Section
@@ -197,6 +199,13 @@ object DocxReader {
             color = color,
             columns = if (count > 1 && contentWidth - gap * (count - 1) >= PageSetup.MinColumnWidth * count) count else 1,
             columnGap = gap,
+            pageBorder = settings?.child("w:pgBorders")?.let { borders ->
+                // Amaranto guarda un solo borde para los cuatro lados: se toma el primero que exista.
+                listOf("w:top", "w:left", "w:bottom", "w:right").firstNotNullOfOrNull { borders.child(it) }
+            }?.takeIf { it.get("w:val").let { value -> value != null && value != "nil" && value != "none" } }?.let { side ->
+                val color = side.get("w:color")?.takeIf { it.length == 6 }?.toIntOrNull(16)?.let { 0xFF000000.toInt() or it }
+                Border(BorderStyle.SINGLE, (side.get("w:sz")?.toIntOrNull() ?: 4).coerceIn(2, 96), color)
+            },
         )
     }
 

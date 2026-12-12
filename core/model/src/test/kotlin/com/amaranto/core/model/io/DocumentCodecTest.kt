@@ -122,6 +122,15 @@ private fun richDocument(): Document {
 class DocumentCodecTest {
 
     @Test
+    fun laMarcaDeAguaYElBordeDePaginaSobreviven() {
+        val setup = PageSetup(watermark = "BORRADOR", pageBorder = Border(BorderStyle.SINGLE, 12, 0xFF112233.toInt()))
+        val document = Document(listOf(Section(listOf(Paragraph(listOf(Run("x")))), setup)))
+        assertEquals(document, DocumentCodec.decode(DocumentCodec.encode(document)))
+        val plain = Document(listOf(Section(listOf(Paragraph(listOf(Run("x")))), PageSetup())))
+        assertEquals(plain, DocumentCodec.decode(DocumentCodec.encode(plain)))
+    }
+
+    @Test
     fun todoElModeloSobreviveIdaYVuelta() {
         val document = richDocument()
         assertEquals(document, DocumentCodec.decode(DocumentCodec.encode(document)))
@@ -193,7 +202,7 @@ class DocumentCodecTest {
     @Test
     fun avisaCuandoElModeloCambia() {
         val expected = mapOf(
-            Document::class.java to 4, Section::class.java to 10, PageSetup::class.java to 6,
+            Document::class.java to 4, Section::class.java to 10, PageSetup::class.java to 8,
             Paragraph::class.java to 6, Run::class.java to 6, Table::class.java to 5,
             TableRow::class.java to 3, TableCell::class.java to 6, Image::class.java to 15,
             CharFormat::class.java to 10, ParagraphProperties::class.java to 16, Style::class.java to 7,

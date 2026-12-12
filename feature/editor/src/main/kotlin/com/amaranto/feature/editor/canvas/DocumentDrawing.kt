@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import com.amaranto.core.designsystem.tokens.GlassTokens
 import com.amaranto.core.layout.BreakFragment
 import com.amaranto.core.layout.CellFragment
@@ -298,6 +299,8 @@ private fun DrawScope.drawPage(
         size = Size(page.width, page.height),
         cornerRadius = CornerRadius(corner, corner),
     )
+    // La marca de agua va detrás del contenido.
+    page.setup.watermark?.let { drawWatermark(it, page.width, page.height) }
     for (fragment in page.fragments) {
         when (fragment) {
             is CellFragment -> drawCell(fragment)
@@ -333,6 +336,44 @@ private fun DrawScope.drawPage(
             }
         }
     }
+    page.setup.pageBorder?.let { drawPageBorder(it, page.width, page.height) }
+}
+
+/** Texto grande e inclinado en el centro de la hoja, apenas visible. */
+private fun DrawScope.drawWatermark(text: String, width: Float, height: Float) {
+    drawIntoCanvas { canvas ->
+        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            color = GlassTokens.Colors.PaperInk.copy(alpha = GlassTokens.Editor.WatermarkAlpha).toArgb()
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
+            textAlign = android.graphics.Paint.Align.CENTER
+        }
+        // Se mide con un tamaño de referencia y se ajusta para que el texto quepa en la hoja.
+        val reference = LayoutUnits.PerPoint * 100f
+        paint.textSize = reference
+        val measured = paint.measureText(text).coerceAtLeast(1f)
+        paint.textSize = minOf(
+            reference * (width * GlassTokens.Editor.WatermarkWidthFraction) / measured,
+            LayoutUnits.PerPoint * GlassTokens.Editor.WatermarkMaxSize,
+        )
+        val native = canvas.nativeCanvas
+        native.save()
+        native.rotate(GlassTokens.Editor.WatermarkAngle, width / 2f, height / 2f)
+        // La línea base baja un tercio de la letra para que el texto quede centrado en vertical.
+        native.drawText(text, width / 2f, height / 2f + paint.textSize / 3f, paint)
+        native.restore()
+    }
+}
+
+/** Marco de la hoja, a una distancia fija del canto. */
+private fun DrawScope.drawPageBorder(border: Border, width: Float, height: Float) {
+    if (border.style == BorderStyle.NONE) return
+    val inset = LayoutUnits.PerPoint * GlassTokens.Editor.PageBorderInset
+    drawRect(
+        color = border.color?.let { Color(it) } ?: GlassTokens.Colors.PaperInk,
+        topLeft = Offset(inset, inset),
+        size = Size(width - inset * 2, height - inset * 2),
+        style = Stroke(LayoutUnits.PerPoint * border.widthEighthPoints / 8f),
+    )
 }
 
 /** Fondo y marco de un párrafo; el marco se abre arriba o abajo si el párrafo sigue en otra página. */

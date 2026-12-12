@@ -282,6 +282,17 @@ object DocxWriter {
                     "w:footer" to minOf(708, margins.bottom),
                     "w:gutter" to 0,
                 )
+                setup.pageBorder?.takeIf { it.style != com.amaranto.core.model.block.BorderStyle.NONE }?.let { border ->
+                    element("w:pgBorders", "w:offsetFrom" to "page") {
+                        val attributes = arrayOf(
+                            "w:val" to "single",
+                            "w:sz" to border.widthEighthPoints.coerceIn(2, 96),
+                            "w:space" to 24,
+                            "w:color" to (border.color?.let { String.format("%06X", it and 0xFFFFFF) } ?: "auto"),
+                        )
+                        for (side in listOf("w:top", "w:left", "w:bottom", "w:right")) element(side, *attributes)
+                    }
+                }
                 if (setup.columns > 1) {
                     element("w:cols", "w:num" to setup.columns, "w:space" to setup.columnGap)
                 }

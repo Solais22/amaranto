@@ -73,7 +73,7 @@ object DocumentCodec {
 
     /** "AMRD". */
     private const val Magic = 0x414D5244
-    private const val Version = 16
+    private const val Version = 17
 
     /** Desde esta versión el contenido va comprimido: un documento enorme ocupaba cientos de MB. */
     private const val FirstCompressed = 14
@@ -252,6 +252,12 @@ object DocumentCodec {
         int(value.color)
         writeInt(value.columns)
         writeInt(value.columnGap)
+        textOrNull(value.watermark)
+        optional(value.pageBorder) { border ->
+            enum(border.style)
+            writeInt(border.widthEighthPoints)
+            int(border.color)
+        }
     }
 
     private fun DataInputStream.pageSetup(): PageSetup = PageSetup(
@@ -261,6 +267,12 @@ object DocumentCodec {
         color = intOrNull(),
         columns = if (reading.get() >= 5) readInt() else 1,
         columnGap = if (reading.get() >= 5) readInt() else PageSetup.DefaultColumnGap,
+        watermark = if (reading.get() >= 17) textOrNull() else null,
+        pageBorder = if (reading.get() >= 17) {
+            optional { Border(enum<BorderStyle>(), readInt(), intOrNull()) }
+        } else {
+            null
+        },
     )
 
     // --- Bloques ---

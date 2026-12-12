@@ -35,6 +35,7 @@ import com.amaranto.core.engine.layout.firstHeaderText
 import com.amaranto.core.engine.layout.footerText
 import com.amaranto.core.engine.layout.headerText
 import com.amaranto.core.engine.layout.pageSetup
+import com.amaranto.core.engine.layout.watermark
 import com.amaranto.core.engine.paragraph.tabStops
 import com.amaranto.core.model.style.TabAlign
 import com.amaranto.core.model.style.TabLeader
@@ -67,6 +68,31 @@ internal fun SheetNote(text: String, modifier: Modifier = Modifier) {
 @Composable
 private fun SheetError(message: String?) {
     if (message != null) SheetNote(message, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+}
+
+/** Marca de agua de la sección: un texto en diagonal detrás de cada hoja. */
+@Composable
+fun WatermarkSheet(host: EditorHost) {
+    val ui = host.ui
+    val dismiss = { ui.dialog = null }
+    GlassSheet(
+        visible = ui.dialog == EditorDialog.WATERMARK,
+        title = "Marca de agua",
+        onDismiss = dismiss,
+    ) {
+        val field = remember { TextFieldState(host.session.state.watermark.orEmpty()) }
+
+        fun write(text: String) {
+            if (host.run("pagina.marcaAgua", CommandArgs.Text(text))) dismiss() else ui.notify("La marca de agua es demasiado larga")
+        }
+        SheetNote("Aparece en diagonal detrás del texto, en todas las hojas de esta sección")
+        GlassTextField(field, "Texto de la marca de agua", imeAction = ImeAction.Done, onImeAction = { write(field.text.toString()) })
+        for (preset in listOf("BORRADOR", "CONFIDENCIAL", "COPIA")) {
+            SheetAction(AmarantoIcons.Document, preset, { write(preset) })
+        }
+        SheetAction(AmarantoIcons.Check, "Poner esta marca", { write(field.text.toString()) })
+        SheetAction(AmarantoIcons.Trash, "Quitar la marca de agua", { write("") })
+    }
 }
 
 @Composable

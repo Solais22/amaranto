@@ -5,7 +5,10 @@ import com.amaranto.core.engine.design.spacingPreset
 import com.amaranto.core.engine.design.styleSet
 import com.amaranto.core.engine.layout.footerText
 import com.amaranto.core.engine.layout.headerText
+import com.amaranto.core.engine.layout.pageBorderLevel
 import com.amaranto.core.engine.layout.pageSetup
+import com.amaranto.core.engine.layout.watermark
+import com.amaranto.core.model.page.PageSetup
 import com.amaranto.core.model.block.PageBreak
 import com.amaranto.core.model.block.Table
 import com.amaranto.core.model.page.MarginPreset
@@ -31,6 +34,35 @@ private fun Editor.special(kind: String) = run("parrafo.sangriaEspecial", kind)
 private fun Editor.indents(index: Int = 0) = paragraph(index).properties.let { it.indentStart to it.firstLineIndent }
 
 class PageAndDesignCommandsTest {
+
+    @Test
+    fun `la marca de agua se pone se recorta y se quita`() {
+        val editor = editor("hola")
+        assertTrue(editor.execute("pagina.marcaAgua", CommandArgs.Text("  BORRADOR ")))
+        assertEquals("BORRADOR", editor.setup.watermark)
+        assertEquals("BORRADOR", editor.state.watermark)
+        assertFalse(editor.execute("pagina.marcaAgua", CommandArgs.Text("x".repeat(PageSetup.MaxWatermark + 1))))
+        assertEquals("BORRADOR", editor.setup.watermark)
+        assertTrue(editor.execute("pagina.marcaAgua", CommandArgs.Text("")))
+        assertNull(editor.setup.watermark)
+        editor.execute("edicion.deshacer")
+        assertEquals("BORRADOR", editor.setup.watermark)
+    }
+
+    @Test
+    fun `el borde de pagina tiene tres grosores y se quita`() {
+        val editor = editor("hola")
+        assertEquals(0, editor.state.pageBorderLevel)
+        for (level in 1..3) {
+            assertTrue(editor.execute("pagina.bordePagina", CommandArgs.Number(level)))
+            assertEquals(level, editor.state.pageBorderLevel)
+        }
+        assertFalse(editor.execute("pagina.bordePagina", CommandArgs.Number(4)))
+        assertFalse(editor.execute("pagina.bordePagina", CommandArgs.Number(-1)))
+        assertEquals(3, editor.state.pageBorderLevel)
+        assertTrue(editor.execute("pagina.bordePagina", CommandArgs.Number(0)))
+        assertNull(editor.setup.pageBorder)
+    }
 
     @Test
     fun `cambia el tamano y los margenes de la hoja`() {

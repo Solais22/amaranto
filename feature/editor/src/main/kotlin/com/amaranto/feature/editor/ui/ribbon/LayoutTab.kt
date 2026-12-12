@@ -10,7 +10,9 @@ import com.amaranto.core.designsystem.theme.LocalGlassPalette
 import com.amaranto.core.designsystem.tokens.GlassTokens
 import com.amaranto.core.engine.command.CommandArgs
 import com.amaranto.core.engine.command.ToggleState
+import com.amaranto.core.engine.layout.pageBorderLevel
 import com.amaranto.core.engine.layout.pageSetup
+import com.amaranto.core.engine.layout.watermark
 import com.amaranto.core.model.page.MarginPreset
 import com.amaranto.core.model.page.Margins
 import com.amaranto.core.model.page.Measures
@@ -64,6 +66,7 @@ internal fun LayoutTab(host: EditorHost) {
         }
     }
     ColumnsSection(host)
+    PageDecorationSection(host)
     PaperSection(host)
     RibbonSection("Saltos") {
         RibbonRow {
@@ -170,6 +173,33 @@ private fun IndentSection(host: EditorHost) {
                 onLess = { change("parrafo.sangriaDerecha", end, -1) },
                 onMore = { change("parrafo.sangriaDerecha", end, 1) },
             )
+        }
+    }
+}
+
+/** Marca de agua y borde de la hoja. */
+@Composable
+private fun PageDecorationSection(host: EditorHost) {
+    val level = host.observe { state.pageBorderLevel }
+    val watermark = host.observe { state.watermark }
+    RibbonSection("Marca y borde") {
+        RibbonRow {
+            RibbonPill(
+                "Marca de agua",
+                onClick = { host.ui.dialog = EditorDialog.WATERMARK },
+                icon = AmarantoIcons.Document,
+                selected = watermark != null,
+                description = "Texto en diagonal detrás de cada hoja",
+            )
+            RibbonDivider()
+            listOf("Sin borde", "Borde fino", "Borde medio", "Borde grueso").forEachIndexed { index, name ->
+                RibbonPill(
+                    name,
+                    onClick = { host.run("pagina.bordePagina", CommandArgs.Number(index)) },
+                    selected = level == index,
+                    description = "Marco alrededor de la hoja",
+                )
+            }
         }
     }
 }

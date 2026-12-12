@@ -452,6 +452,15 @@ class RoundTripTest {
     }
 
     @Test
+    fun elBordeDePaginaSeConserva() {
+        val border = com.amaranto.core.model.block.Border(com.amaranto.core.model.block.BorderStyle.SINGLE, 12, 0xFF112233.toInt())
+        val document = Document(listOf(Section(listOf(Paragraph(listOf(Run("Texto")))), PageSetup(pageBorder = border))))
+        assertEquals(border, roundTrip(document).document.sections[0].pageSetup.pageBorder)
+        val without = roundTrip(Document(listOf(Section(listOf(Paragraph(listOf(Run("Texto")))), PageSetup()))))
+        assertEquals(null, without.document.sections[0].pageSetup.pageBorder)
+    }
+
+    @Test
     fun losTabuladoresPersonalizadosSeConservan() {
         val stops = listOf(
             TabStop(2880),

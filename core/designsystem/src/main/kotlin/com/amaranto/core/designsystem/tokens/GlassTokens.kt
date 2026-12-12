@@ -257,6 +257,14 @@ object GlassTokens {
         /** Hueco bajo la última hoja para que el indicador de página no tape el texto. */
         val PillSpace = 56.dp
         val PageCorner = 6.dp
+        /** Distancia del borde de página al canto de la hoja, en puntos de la hoja. */
+        const val PageBorderInset = 18f
+        /** Tamaño máximo de la letra de la marca de agua, en puntos de la hoja. */
+        const val WatermarkMaxSize = 160f
+        /** Parte del ancho de la hoja que ocupa la marca de agua. */
+        const val WatermarkWidthFraction = 0.78f
+        /** Inclinación de la marca de agua, en grados. */
+        const val WatermarkAngle = -45f
         val CaretWidth = 2.dp
         val ComposingStroke = 1.5.dp
         /** Grosor, largo de onda y altura del subrayado ondulado de gramática. */
@@ -303,6 +311,8 @@ object GlassTokens {
         const val StylePreviewMinScale = 0.9f
         const val StylePreviewMaxScale = 1.35f
         const val PlaceholderAlpha = 0.18f
+        /** Opacidad de la marca de agua. */
+        const val WatermarkAlpha = 0.16f
         /** Tamaño relativo de superíndices y subíndices. */
         const val ScriptScale = 0.65f
         const val SuperscriptShift = 0.38f
