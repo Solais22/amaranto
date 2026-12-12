@@ -112,7 +112,7 @@ fun Ribbon(
                     .fadeSides(tabScroll)
                     .horizontalScroll(tabScroll)
                     // El margen va dentro: al deslizar, las pestañas llegan a la orilla.
-                    .padding(horizontal = GlassTokens.Space.S),
+                    .padding(horizontal = GlassTokens.Space.S, vertical = GlassTokens.Space.Xs),
                 horizontalArrangement = Arrangement.spacedBy(GlassTokens.Space.Xs),
             ) {
                 (listOf(RibbonTab.TABLE, RibbonTab.FIGURE) + RibbonTab.entries.filter { it != RibbonTab.TABLE && it != RibbonTab.FIGURE })

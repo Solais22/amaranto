@@ -101,7 +101,9 @@ internal fun RibbonRow(modifier: Modifier = Modifier, content: @Composable RowSc
         modifier = modifier
             .fillMaxWidth()
             .fadeSides(scroll)
-            .horizontalScroll(scroll),
+            .horizontalScroll(scroll)
+            // El margen va dentro del desplazamiento: así la sombra de las píldoras no se recorta.
+            .padding(horizontal = GlassTokens.Space.S, vertical = GlassTokens.Space.Xs),
         horizontalArrangement = Arrangement.spacedBy(GlassTokens.Space.Xs),
         verticalAlignment = Alignment.CenterVertically,
         content = content,
@@ -195,6 +197,19 @@ internal fun RibbonPill(
                         palette.accent
                     } else {
                         GlassTokens.Colors.GlassWhite.copy(alpha = GlassTokens.Alpha.FaintChip)
+                    },
+                )
+                // Contorno: la elegida lo lleva claro sobre el relleno y las demás uno tenue, para que
+                // la elección no dependa solo del color.
+                .then(
+                    if (selected == null) {
+                        Modifier
+                    } else {
+                        Modifier.border(
+                            GlassTokens.Stroke.Hairline,
+                            if (on) palette.onAccent.copy(alpha = GlassTokens.Alpha.Highlight) else palette.divider,
+                            CircleShape,
+                        )
                     },
                 )
                 .shapedRipple(source, CircleShape)

@@ -38,15 +38,15 @@ internal fun DesignTab(host: EditorHost) {
     }
     val page = host.observe { state.pageSetup.color }
     RibbonSection("Color de página") {
-        RibbonRow {
-            Swatch(null, "Sin color", selected = page == null) {
-                host.run("pagina.colorPagina", CommandArgs.Color(null))
-            }
-            Palettes.page.forEach { color ->
-                Swatch(color.argb, color.name, selected = page == color.argb) {
-                    host.run("pagina.colorPagina", CommandArgs.Color(color.argb))
-                }
-            }
-        }
+        // Paleta base, «+» para un color propio y los propios ya usados.
+        ColorGrid(
+            colors = Palettes.page,
+            current = page?.toString() ?: "none",
+            noneValue = "none",
+            automatic = "Sin color",
+            custom = host.ui.customColors,
+            customTitle = "Color de página",
+            singleRow = true,
+        ) { host.run("pagina.colorPagina", CommandArgs.Color(it)) }
     }
 }

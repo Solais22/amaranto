@@ -1,6 +1,7 @@
 package com.amaranto.feature.library
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.input.TextFieldState
@@ -117,7 +118,11 @@ fun LibraryScreen(
             }
         }
         item(key = "filtros") {
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(GlassTokens.Space.S)) {
+            LazyRow(
+                // El margen va dentro para que la sombra de los chips no se recorte.
+                contentPadding = PaddingValues(horizontal = GlassTokens.Space.Xs, vertical = GlassTokens.Space.Xs),
+                horizontalArrangement = Arrangement.spacedBy(GlassTokens.Space.S),
+            ) {
                 items(LibraryFilter.entries, key = { it.name }) { filter ->
                     GlassChip(
                         label = filter.label,
