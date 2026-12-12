@@ -36,7 +36,7 @@ fun GlassButton(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .pressClickable(onClick = onClick, interactionSource = source, ripple = false)
+            .pressClickable(onClick = onClick, interactionSource = source, showRipple = false)
             .semantics { role = Role.Button }
             .glass(
                 shape = CircleShape,

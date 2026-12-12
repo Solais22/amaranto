@@ -76,7 +76,7 @@ private fun Swatch(accent: AccentChoice, selected: Boolean, onClick: () -> Unit)
     val source = remember { MutableInteractionSource() }
     Box(
         modifier = Modifier
-            .pressClickable(onClick = onClick, role = Role.RadioButton, interactionSource = source, ripple = false)
+            .pressClickable(onClick = onClick, role = Role.RadioButton, interactionSource = source, showRipple = false)
             .semantics {
                 contentDescription = accent.glassAccent.label
                 this.selected = selected

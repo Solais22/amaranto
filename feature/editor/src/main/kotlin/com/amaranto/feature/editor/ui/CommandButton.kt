@@ -92,7 +92,7 @@ fun BarButton(
                 onLongClickLabel = "Ver el nombre",
                 onLongClick = hint::show,
                 interactionSource = source,
-                ripple = false,
+                showRipple = false,
             )
             .hintWhenDisabled(enabled, hint)
             .semantics {

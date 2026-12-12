@@ -174,7 +174,7 @@ internal fun RibbonPill(
                 onLongClickLabel = description?.let { "Ver el nombre" },
                 onLongClick = longPress,
                 interactionSource = source,
-                ripple = false,
+                showRipple = false,
             )
             .hintWhenDisabled(enabled || description == null, hint)
             .semantics {
@@ -290,7 +290,7 @@ internal fun Swatch(
                 onLongClickLabel = "Ver el nombre",
                 onLongClick = hint::show,
                 interactionSource = source,
-                ripple = false,
+                showRipple = false,
             )
             .semantics {
                 contentDescription = name

@@ -158,7 +158,7 @@ private fun NavItem(
     val source = remember { MutableInteractionSource() }
     Column(
         modifier = modifier
-            .pressClickable(onClick = onClick, role = Role.Tab, interactionSource = source, ripple = false)
+            .pressClickable(onClick = onClick, role = Role.Tab, interactionSource = source, showRipple = false)
             .semantics { this.selected = selected }
             .height(GlassTokens.Size.NavItemHeight)
             .shapedRipple(source, RoundedCornerShape(GlassTokens.Radius.Bar)),

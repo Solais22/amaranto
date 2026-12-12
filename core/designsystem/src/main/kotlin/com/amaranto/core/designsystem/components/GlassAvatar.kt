@@ -31,7 +31,7 @@ fun GlassAvatar(
     val background = GlassTokens.Colors.DocPink
     val source = remember { MutableInteractionSource() }
     val clickable = if (onClick != null) {
-        Modifier.pressClickable(onClick = onClick, interactionSource = source, ripple = false)
+        Modifier.pressClickable(onClick = onClick, interactionSource = source, showRipple = false)
     } else {
         Modifier
     }

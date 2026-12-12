@@ -42,7 +42,7 @@ fun SettingsRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .pressClickable(onClick = onClick, interactionSource = source, ripple = false)
+            .pressClickable(onClick = onClick, interactionSource = source, showRipple = false)
             .glass(shape, GlassElevation.Card)
             .shapedRipple(source, shape)
             .heightIn(min = GlassTokens.Size.RowMinHeight)

@@ -37,7 +37,7 @@ fun GlassMiniBar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .pressClickable(onClick = onClick, onClickLabel = subtitle, interactionSource = source, ripple = false)
+            .pressClickable(onClick = onClick, onClickLabel = subtitle, interactionSource = source, showRipple = false)
             .glass(RoundedCornerShape(GlassTokens.Radius.Bar), GlassElevation.Floating)
             .shapedRipple(source, RoundedCornerShape(GlassTokens.Radius.Bar))
             .heightIn(min = GlassTokens.Size.MiniBarHeight)

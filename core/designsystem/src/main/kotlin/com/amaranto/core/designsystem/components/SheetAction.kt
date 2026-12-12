@@ -41,7 +41,7 @@ fun SheetAction(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .pressClickable(onClick = onClick, interactionSource = source, ripple = false)
+            .pressClickable(onClick = onClick, interactionSource = source, showRipple = false)
             .semantics { this.selected = selected }
             .glass(
                 shape = CircleShape,

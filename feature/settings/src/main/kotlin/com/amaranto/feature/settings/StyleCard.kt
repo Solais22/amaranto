@@ -71,7 +71,7 @@ private fun StyleOption(label: String, badge: String?, selected: Boolean, onClic
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .pressClickable(onClick = onClick, role = Role.RadioButton, interactionSource = source, ripple = false)
+            .pressClickable(onClick = onClick, role = Role.RadioButton, interactionSource = source, showRipple = false)
             .semantics { this.selected = selected }
             .then(fill)
             .shapedRipple(source, CircleShape)

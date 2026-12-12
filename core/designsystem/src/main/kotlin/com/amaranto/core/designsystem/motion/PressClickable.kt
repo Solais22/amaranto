@@ -36,7 +36,7 @@ fun Modifier.pressClickable(
     onLongClick: (() -> Unit)? = null,
     interactionSource: MutableInteractionSource? = null,
     /** En falso no se dibuja la onda: la dibuja [shapedRipple] sobre la forma visible del componente. */
-    ripple: Boolean = true,
+    showRipple: Boolean = true,
 ): Modifier {
     val settings = LocalGlassSettings.current
     val haptics = LocalHapticFeedback.current
@@ -54,7 +54,7 @@ fun Modifier.pressClickable(
         }
         .combinedClickable(
             interactionSource = source,
-            indication = if (ripple && settings.style == GlassStyle.Material) ripple() else null,
+            indication = if (showRipple && settings.style == GlassStyle.Material) ripple() else null,
             enabled = enabled,
             onClickLabel = onClickLabel,
             role = role,
@@ -70,7 +70,7 @@ fun Modifier.pressClickable(
 /**
  * Onda de pulsación del estilo Material recortada a la [shape] visible del componente, para que un
  * botón ovalado no se ilumine como un rectángulo. Va justo después del fondo (`glass`) y comparte la
- * [source] con el `pressClickable` que tiene `ripple = false`.
+ * [source] con el `pressClickable` que tiene `showRipple = false`.
  */
 @Suppress("ComposableModifierFactory")
 @Composable

@@ -39,7 +39,7 @@ fun GlassCard(
             onLongClick = onLongClick,
             onLongClickLabel = onLongClickLabel,
             interactionSource = source,
-            ripple = false,
+            showRipple = false,
         )
     } else {
         Modifier

@@ -37,6 +37,7 @@ fun DocumentRow(
     onMenu: (() -> Unit)? = null,
 ) {
     val palette = LocalGlassPalette.current
+    val source = remember { MutableInteractionSource() }
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -57,7 +58,7 @@ fun DocumentRow(
                 onLongClick = onMenu,
                 onLongClickLabel = "Más opciones",
                 interactionSource = source,
-                ripple = false,
+                showRipple = false,
             )
             .glass(RoundedCornerShape(GlassTokens.Radius.Card), GlassElevation.Card)
             .shapedRipple(source, RoundedCornerShape(GlassTokens.Radius.Card))

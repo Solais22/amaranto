@@ -45,7 +45,7 @@ fun GlassIconButton(
                 onLongClickLabel = "Ver el nombre",
                 onLongClick = hint::show,
                 interactionSource = source,
-                ripple = false,
+                showRipple = false,
             )
             .semantics { contentDescription = description }
             .size(maxOf(size, GlassTokens.Size.Touch)),

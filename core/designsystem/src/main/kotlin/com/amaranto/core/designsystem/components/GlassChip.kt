@@ -65,7 +65,7 @@ fun GlassChip(
     // La zona táctil mide 48 dp aunque la píldora visible sea más baja.
     Box(
         modifier = modifier
-            .pressClickable(onClick = onClick, role = Role.Tab, interactionSource = source, ripple = false)
+            .pressClickable(onClick = onClick, role = Role.Tab, interactionSource = source, showRipple = false)
             .semantics { this.selected = selected }
             .heightIn(min = GlassTokens.Size.Touch),
         contentAlignment = Alignment.Center,
