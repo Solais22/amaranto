@@ -287,7 +287,7 @@ class AndroidParagraphMeasurer(
 }
 
 /** Una letra capital: lo necesario para dibujarla y el hueco que deja en las primeras líneas. */
-private class DropCapLetter(val letter: String, val paint: TextPaint, val width: Float, val x: Float, val lines: Int)
+class DropCapLetter(val letter: String, val paint: TextPaint, val width: Float, val x: Float, val lines: Int)
 
 /** Carácter sin ancho ni dibujo: aparta del texto la letra que se dibuja como capital. */
 private class HiddenSpan : ReplacementSpan() {
