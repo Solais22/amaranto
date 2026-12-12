@@ -23,6 +23,7 @@ import com.amaranto.core.designsystem.components.GlassIconButton
 import com.amaranto.core.designsystem.icons.AmarantoIcons
 import com.amaranto.core.designsystem.theme.LocalGlassPalette
 import com.amaranto.core.designsystem.tokens.GlassTokens
+import com.amaranto.core.designsystem.tokens.contentMaxWidth
 import com.amaranto.data.documents.SaveStatus
 
 private val SaveStatus.label: String
@@ -50,7 +51,7 @@ fun EditorTopBar(
     val palette = LocalGlassPalette.current
     Row(
         modifier = Modifier
-            .widthIn(max = GlassTokens.Size.MaxContentWidth)
+            .widthIn(max = contentMaxWidth())
             .fillMaxWidth()
             .padding(
                 horizontal = GlassTokens.Space.Xs,

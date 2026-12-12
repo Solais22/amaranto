@@ -10,6 +10,7 @@ licencia, todas compatibles con Apache 2.0. No se incluye código copiado de ell
 | Hilt y Dagger | Google | Apache 2.0 |
 | Kotlin y kotlinx.coroutines | JetBrains | Apache 2.0 |
 | Haze (desenfoque de cristal) | Chris Banes | Apache 2.0 |
+| Letras Carlito, Arimo e Inter (se distribuyen dentro de la app) | The Carlito / Arimo / Inter Project Authors | SIL Open Font License 1.1 (textos en `licencias/`) |
 
 Las pruebas usan JUnit 4 (Eclipse Public License 1.0), que no se distribuye dentro de la app.
 

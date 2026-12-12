@@ -15,6 +15,8 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.ime
@@ -57,6 +59,10 @@ import com.amaranto.core.designsystem.motion.motionSpring
 import com.amaranto.core.designsystem.motion.sharedDocument
 import com.amaranto.core.designsystem.theme.LocalGlassSettings
 import com.amaranto.core.designsystem.tokens.GlassTokens
+import com.amaranto.core.designsystem.tokens.WidthClass
+import com.amaranto.core.designsystem.tokens.contentMaxWidth
+import com.amaranto.core.designsystem.tokens.currentWidthClass
+import com.amaranto.feature.editor.ui.NavigationPane
 import com.amaranto.core.designsystem.tokens.MotionTokens
 import com.amaranto.core.engine.input.SessionChange
 import com.amaranto.core.model.io.Html
@@ -325,12 +331,20 @@ fun EditorScreen(
                 .backdropSource(backdrop),
         ) {
             GlassBackground(Modifier.matchParentSize())
-            Column(
+            // En una pantalla ancha el esquema queda fijo junto a la hoja.
+            val pane = currentWidthClass() == WidthClass.WIDE && mode != ViewMode.FOCUS
+            Row(
                 modifier = Modifier
                     .fillMaxSize()
                     .statusBarsPadding()
                     // El hueco inferior sigue al teclado cuadro a cuadro, sin saltos.
                     .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime)),
+            ) {
+            if (pane) NavigationPane(host)
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight(),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 AnimatedVisibility(
@@ -391,7 +405,7 @@ fun EditorScreen(
                     // La hoja llega a los dos bordes de la pantalla.
                     modifier = Modifier
                         .weight(1f)
-                        .widthIn(max = GlassTokens.Size.MaxContentWidth)
+                        .widthIn(max = contentMaxWidth())
                         .fillMaxWidth()
                         .padding(bottom = GlassTokens.Space.Xxs),
                     zoomIndicator = zoomIndicator,
@@ -430,6 +444,7 @@ fun EditorScreen(
                         onZoomIndicator = viewModel::setZoomIndicator,
                     )
                 }
+            }
             }
         }
         BackdropConsumer(backdrop) {

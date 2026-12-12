@@ -26,6 +26,7 @@ import com.amaranto.core.designsystem.components.GlassTextField
 import com.amaranto.core.designsystem.icons.AmarantoIcons
 import com.amaranto.core.designsystem.theme.LocalGlassPalette
 import com.amaranto.core.designsystem.tokens.GlassTokens
+import com.amaranto.core.designsystem.tokens.contentMaxWidth
 import com.amaranto.core.engine.command.CommandArgs
 import com.amaranto.core.engine.input.EditorSession
 import com.amaranto.core.model.search.SearchOptions
@@ -98,7 +99,7 @@ fun FindBar(state: EditorUiState, session: EditorSession, onClose: () -> Unit) {
 
     Column(
         modifier = Modifier
-            .widthIn(max = GlassTokens.Size.MaxContentWidth)
+            .widthIn(max = contentMaxWidth())
             .fillMaxWidth()
             .padding(horizontal = GlassTokens.Space.S)
             .padding(bottom = GlassTokens.Space.S),

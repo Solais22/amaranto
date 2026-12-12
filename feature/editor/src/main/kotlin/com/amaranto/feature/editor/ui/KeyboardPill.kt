@@ -43,6 +43,7 @@ import com.amaranto.core.designsystem.motion.motionSpring
 import com.amaranto.core.designsystem.theme.LocalGlassPalette
 import com.amaranto.core.designsystem.theme.LocalGlassSettings
 import com.amaranto.core.designsystem.tokens.GlassTokens
+import com.amaranto.core.designsystem.tokens.contentMaxWidth
 import com.amaranto.core.engine.command.CommandArgs
 import com.amaranto.core.engine.command.ToggleState
 import com.amaranto.core.model.style.StyleType
@@ -73,7 +74,7 @@ fun KeyboardPill(host: EditorHost, onMore: () -> Unit, onHideKeyboard: () -> Uni
 
     Column(
         modifier = Modifier
-            .widthIn(max = GlassTokens.Size.MaxContentWidth)
+            .widthIn(max = contentMaxWidth())
             .fillMaxWidth()
             .padding(horizontal = GlassTokens.Space.S)
             .padding(bottom = GlassTokens.Space.Xs),

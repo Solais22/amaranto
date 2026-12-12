@@ -205,6 +205,14 @@ object GlassTokens {
         val SheetHandleHeight = 4.dp
         val SheetDismissDrag = 96.dp
         val MaxContentWidth = 640.dp
+        /** Desde este ancho de pantalla (dp) se usa el diseño de tableta. */
+        val TabletWidth = 600.dp
+        /** Desde este ancho (dp) cabe el panel de navegación fijo junto a la hoja. */
+        val WideWidth = 840.dp
+        /** Ancho máximo del contenido y de las barras en una tableta. */
+        val TabletContentWidth = 840.dp
+        /** Ancho del panel de navegación fijo. */
+        val NavPaneWidth = 300.dp
         val ProfileCircle = 56.dp
         val DialogMaxWidth = 400.dp
         val DialogIcon = 72.dp

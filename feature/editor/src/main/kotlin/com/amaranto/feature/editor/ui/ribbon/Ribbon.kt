@@ -44,6 +44,7 @@ import com.amaranto.core.designsystem.motion.motionSpring
 import com.amaranto.core.designsystem.theme.LocalGlassPalette
 import com.amaranto.core.designsystem.theme.LocalGlassSettings
 import com.amaranto.core.designsystem.tokens.GlassTokens
+import com.amaranto.core.designsystem.tokens.contentMaxWidth
 import com.amaranto.core.engine.insert.selectedPicture
 import com.amaranto.feature.editor.ui.BarButton
 import com.amaranto.feature.editor.ui.EditorHost
@@ -94,7 +95,7 @@ fun Ribbon(
 
     Column(
         modifier = modifier
-            .widthIn(max = GlassTokens.Size.MaxContentWidth)
+            .widthIn(max = contentMaxWidth())
             .fillMaxWidth()
             .padding(bottom = GlassTokens.Space.S),
         verticalArrangement = Arrangement.spacedBy(GlassTokens.Space.Xs),

@@ -122,7 +122,7 @@ Orden propuesto, de mayor a menor importancia para quien escribe en el teléfono
 - [x] Gramática con reglas propias en español, subrayado azul ondulado mientras se escribe y lista en Revisar con botón de aplicar; el tesauro espera a tener un diccionario con licencia compatible (0.49)
 - [x] Modo lectura, modo enfoque y panel de navegación por títulos (0.50)
 - [x] Galería y panel de estilos; estilos de carácter (0.51)
-- [ ] Diseño para tablet: panel de esquema fijo en horizontal y barra más ancha en vertical (0.52)
+- [x] Diseño para tablet: panel de esquema fijo en horizontal y barra más ancha en vertical (0.52)
 - [ ] Página: marca de agua, bordes de página, números de línea, letra capital, guiones y alineación vertical (0.53)
 - [ ] Tablas: fórmulas, texto a tabla y filas que se parten entre páginas (0.54)
 - [ ] Revisión: comparar documentos, restringir edición y comprobador de accesibilidad (0.55)
