@@ -109,7 +109,8 @@ fun GlassScaffold(
                     Box(
                         Modifier.graphicsLayer {
                             val fraction = collapse.value
-                            alpha = 1f - fraction
+                            // Se apaga a mitad de camino: así no convive con la barra que aparece.
+                            alpha = (1f - fraction * HeaderFadeSpeed).coerceAtLeast(0f)
                             scaleX = 1f - fraction * GlassTokens.Fraction.TitleShrink
                             scaleY = 1f - fraction * GlassTokens.Fraction.TitleShrink
                             transformOrigin = TransformOrigin(0f, 0.5f)
@@ -179,7 +180,8 @@ private fun CollapsedBar(
         Box(
             Modifier
                 .matchParentSize()
-                .graphicsLayer { alpha = collapse.value }
+                // El vidrio entra solo en la segunda mitad: antes dejaba un recuadro tenue sobre los botones.
+                .graphicsLayer { alpha = ((collapse.value - BarFadeStart) / (1f - BarFadeStart)).coerceIn(0f, 1f) }
                 .glass(
                     shape = RoundedCornerShape(
                         bottomStart = GlassTokens.Radius.Bar,
@@ -220,3 +222,9 @@ private fun CollapsedBar(
         }
     }
 }
+
+/** El encabezado grande se apaga al doble de ritmo que el desplazamiento. */
+private const val HeaderFadeSpeed = 2f
+
+/** Desde qué punto del desplazamiento empieza a verse el vidrio de la barra superior. */
+private const val BarFadeStart = 0.5f

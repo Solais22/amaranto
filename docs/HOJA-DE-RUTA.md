@@ -130,6 +130,7 @@ Orden propuesto, de mayor a menor importancia para quien escribe en el teléfono
 - [x] Página: letra capital (0.53.4)
 - [x] Tablas: fórmulas y texto a tabla (0.54.0)
 - [x] Color de página propio, contorno en botones elegidos y sombras sin recortar (0.54.1)
-- [ ] Tablas: filas que se parten entre páginas (0.54.2)
+- [x] Inicio: barra superior sin recuadro y sombras de plantillas sin recortar (0.54.2)
+- [ ] Tablas: filas que se parten entre páginas (0.54.3)
 - [ ] Revisión: comparar documentos, restringir edición y comprobador de accesibilidad (0.55)
 - [ ] Referencias: tabla de figuras, citas y bibliografía, índice analítico (0.56)

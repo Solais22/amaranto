@@ -3,6 +3,7 @@ package com.amaranto.feature.home
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
@@ -36,7 +37,12 @@ internal fun TemplateShortcuts(
     onCreate: (TemplateKind) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    LazyRow(modifier = modifier, horizontalArrangement = Arrangement.SpaceBetween) {
+    LazyRow(
+        modifier = modifier,
+        // El margen va dentro para que la sombra de los círculos no se recorte.
+        contentPadding = PaddingValues(horizontal = GlassTokens.Space.Xs, vertical = GlassTokens.Space.S),
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
         items(Shortcuts, key = { it.name }) { template ->
             Column(
                 modifier = Modifier
