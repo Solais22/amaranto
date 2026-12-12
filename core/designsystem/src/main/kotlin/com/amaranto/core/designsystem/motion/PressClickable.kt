@@ -1,5 +1,9 @@
 package com.amaranto.core.designsystem.motion
 
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.interaction.InteractionSource
+import androidx.compose.foundation.indication
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -31,6 +35,8 @@ fun Modifier.pressClickable(
     onLongClickLabel: String? = null,
     onLongClick: (() -> Unit)? = null,
     interactionSource: MutableInteractionSource? = null,
+    /** En falso no se dibuja la onda: la dibuja [shapedRipple] sobre la forma visible del componente. */
+    ripple: Boolean = true,
 ): Modifier {
     val settings = LocalGlassSettings.current
     val haptics = LocalHapticFeedback.current
@@ -48,7 +54,7 @@ fun Modifier.pressClickable(
         }
         .combinedClickable(
             interactionSource = source,
-            indication = if (settings.style == GlassStyle.Material) ripple() else null,
+            indication = if (ripple && settings.style == GlassStyle.Material) ripple() else null,
             enabled = enabled,
             onClickLabel = onClickLabel,
             role = role,
@@ -60,3 +66,17 @@ fun Modifier.pressClickable(
             },
         )
 }
+
+/**
+ * Onda de pulsación del estilo Material recortada a la [shape] visible del componente, para que un
+ * botón ovalado no se ilumine como un rectángulo. Va justo después del fondo (`glass`) y comparte la
+ * [source] con el `pressClickable` que tiene `ripple = false`.
+ */
+@Suppress("ComposableModifierFactory")
+@Composable
+fun Modifier.shapedRipple(source: InteractionSource, shape: Shape): Modifier =
+    if (LocalGlassSettings.current.style == GlassStyle.Material) {
+        this.clip(shape).indication(source, ripple())
+    } else {
+        this
+    }

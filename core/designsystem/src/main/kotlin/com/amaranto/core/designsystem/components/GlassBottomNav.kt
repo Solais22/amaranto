@@ -1,5 +1,7 @@
 package com.amaranto.core.designsystem.components
 
+import com.amaranto.core.designsystem.motion.shapedRipple
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.layout.Arrangement
@@ -153,11 +155,13 @@ private fun NavItem(
         label = "navegacion",
     )
 
+    val source = remember { MutableInteractionSource() }
     Column(
         modifier = modifier
-            .pressClickable(onClick = onClick, role = Role.Tab)
+            .pressClickable(onClick = onClick, role = Role.Tab, interactionSource = source, ripple = false)
             .semantics { this.selected = selected }
-            .height(GlassTokens.Size.NavItemHeight),
+            .height(GlassTokens.Size.NavItemHeight)
+            .shapedRipple(source, RoundedCornerShape(GlassTokens.Radius.Bar)),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {

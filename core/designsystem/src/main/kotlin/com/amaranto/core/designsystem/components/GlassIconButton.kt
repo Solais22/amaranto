@@ -1,5 +1,8 @@
 package com.amaranto.core.designsystem.components
 
+import com.amaranto.core.designsystem.motion.shapedRipple
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -34,9 +37,16 @@ fun GlassIconButton(
 ) {
     val palette = LocalGlassPalette.current
     val hint = rememberHintState()
+    val source = remember { MutableInteractionSource() }
     Box(
         modifier = modifier
-            .pressClickable(onClick = onClick, onLongClickLabel = "Ver el nombre", onLongClick = hint::show)
+            .pressClickable(
+                onClick = onClick,
+                onLongClickLabel = "Ver el nombre",
+                onLongClick = hint::show,
+                interactionSource = source,
+                ripple = false,
+            )
             .semantics { contentDescription = description }
             .size(maxOf(size, GlassTokens.Size.Touch)),
         contentAlignment = Alignment.Center,
@@ -45,7 +55,8 @@ fun GlassIconButton(
         Box(
             modifier = Modifier
                 .size(size)
-                .glass(CircleShape, elevation, tint = if (accented) palette.accent else null),
+                .glass(CircleShape, elevation, tint = if (accented) palette.accent else null)
+                .shapedRipple(source, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             Icon(

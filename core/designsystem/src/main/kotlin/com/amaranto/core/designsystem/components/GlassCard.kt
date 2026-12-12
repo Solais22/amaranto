@@ -1,5 +1,8 @@
 package com.amaranto.core.designsystem.components
 
+import com.amaranto.core.designsystem.motion.shapedRipple
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -29,11 +32,14 @@ fun GlassCard(
     contentPadding: PaddingValues = PaddingValues(GlassTokens.Space.M),
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val source = remember { MutableInteractionSource() }
     val clickable = if (onClick != null) {
         Modifier.pressClickable(
             onClick = onClick,
             onLongClick = onLongClick,
             onLongClickLabel = onLongClickLabel,
+            interactionSource = source,
+            ripple = false,
         )
     } else {
         Modifier
@@ -48,6 +54,7 @@ fun GlassCard(
             .then(clickable)
             .then(described)
             .glass(shape, GlassElevation.Card)
+            .shapedRipple(source, shape)
             .padding(contentPadding),
         content = content,
     )

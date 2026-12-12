@@ -1,5 +1,8 @@
 package com.amaranto.core.designsystem.components
 
+import com.amaranto.core.designsystem.motion.shapedRipple
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -29,16 +32,18 @@ fun GlassButton(
     primary: Boolean = false,
 ) {
     val palette = LocalGlassPalette.current
+    val source = remember { MutableInteractionSource() }
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .pressClickable(onClick = onClick)
+            .pressClickable(onClick = onClick, interactionSource = source, ripple = false)
             .semantics { role = Role.Button }
             .glass(
                 shape = CircleShape,
                 elevation = GlassElevation.Flat,
                 tint = if (primary) palette.accent else null,
             )
+            .shapedRipple(source, CircleShape)
             .heightIn(min = GlassTokens.Size.SearchHeight)
             .padding(horizontal = GlassTokens.Space.M),
         contentAlignment = Alignment.Center,

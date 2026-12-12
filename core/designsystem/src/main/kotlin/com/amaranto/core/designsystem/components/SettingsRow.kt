@@ -1,5 +1,8 @@
 package com.amaranto.core.designsystem.components
 
+import com.amaranto.core.designsystem.motion.shapedRipple
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,11 +38,13 @@ fun SettingsRow(
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalGlassPalette.current
+    val source = remember { MutableInteractionSource() }
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .pressClickable(onClick = onClick)
+            .pressClickable(onClick = onClick, interactionSource = source, ripple = false)
             .glass(shape, GlassElevation.Card)
+            .shapedRipple(source, shape)
             .heightIn(min = GlassTokens.Size.RowMinHeight)
             .padding(horizontal = GlassTokens.Space.M, vertical = GlassTokens.Space.S),
         horizontalArrangement = Arrangement.spacedBy(GlassTokens.Space.M),

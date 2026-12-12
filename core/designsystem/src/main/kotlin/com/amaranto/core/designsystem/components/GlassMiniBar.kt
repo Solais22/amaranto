@@ -1,5 +1,8 @@
 package com.amaranto.core.designsystem.components
 
+import com.amaranto.core.designsystem.motion.shapedRipple
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -30,11 +33,13 @@ fun GlassMiniBar(
     subtitle: String = "Continuar editando",
 ) {
     val palette = LocalGlassPalette.current
+    val source = remember { MutableInteractionSource() }
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .pressClickable(onClick = onClick, onClickLabel = subtitle)
+            .pressClickable(onClick = onClick, onClickLabel = subtitle, interactionSource = source, ripple = false)
             .glass(RoundedCornerShape(GlassTokens.Radius.Bar), GlassElevation.Floating)
+            .shapedRipple(source, RoundedCornerShape(GlassTokens.Radius.Bar))
             .heightIn(min = GlassTokens.Size.MiniBarHeight)
             .padding(horizontal = GlassTokens.Space.M, vertical = GlassTokens.Space.Xs),
         horizontalArrangement = Arrangement.spacedBy(GlassTokens.Space.M),

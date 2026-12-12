@@ -9,7 +9,7 @@ enum class AccentChoice { Red, Orange, Green, Sky, Violet, Purple, Pink }
 
 data class AppearancePreferences(
     val style: StyleChoice = StyleChoice.Glass,
-    val theme: ThemeChoice = ThemeChoice.Dark,
+    val theme: ThemeChoice = ThemeChoice.Light,
     val accent: AccentChoice = AccentChoice.Violet,
     val dynamicColor: Boolean = false,
     val transparencyPercent: Int = 62,

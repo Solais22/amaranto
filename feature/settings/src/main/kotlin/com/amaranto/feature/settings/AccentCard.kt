@@ -1,5 +1,8 @@
 package com.amaranto.feature.settings
 
+import com.amaranto.core.designsystem.motion.shapedRipple
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -70,9 +73,10 @@ private fun Swatch(accent: AccentChoice, selected: Boolean, onClick: () -> Unit)
     } else {
         Modifier
     }
+    val source = remember { MutableInteractionSource() }
     Box(
         modifier = Modifier
-            .pressClickable(onClick = onClick, role = Role.RadioButton)
+            .pressClickable(onClick = onClick, role = Role.RadioButton, interactionSource = source, ripple = false)
             .semantics {
                 contentDescription = accent.glassAccent.label
                 this.selected = selected
@@ -84,7 +88,8 @@ private fun Swatch(accent: AccentChoice, selected: Boolean, onClick: () -> Unit)
             modifier = Modifier
                 .size(GlassTokens.Size.Swatch)
                 .background(color, CircleShape)
-                .then(ring),
+                .then(ring)
+                .shapedRipple(source, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             if (selected) {

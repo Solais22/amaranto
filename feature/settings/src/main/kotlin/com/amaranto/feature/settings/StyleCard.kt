@@ -1,5 +1,8 @@
 package com.amaranto.feature.settings
 
+import com.amaranto.core.designsystem.motion.shapedRipple
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -64,12 +67,14 @@ private fun StyleOption(label: String, badge: String?, selected: Boolean, onClic
     } else {
         Modifier
     }
+    val source = remember { MutableInteractionSource() }
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .pressClickable(onClick = onClick, role = Role.RadioButton)
+            .pressClickable(onClick = onClick, role = Role.RadioButton, interactionSource = source, ripple = false)
             .semantics { this.selected = selected }
             .then(fill)
+            .shapedRipple(source, CircleShape)
             .heightIn(min = GlassTokens.Size.SearchHeight)
             .padding(horizontal = GlassTokens.Space.M),
         horizontalArrangement = Arrangement.spacedBy(GlassTokens.Space.S),

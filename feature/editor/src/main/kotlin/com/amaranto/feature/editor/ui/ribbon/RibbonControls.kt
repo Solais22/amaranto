@@ -1,5 +1,8 @@
 package com.amaranto.feature.editor.ui.ribbon
 
+import com.amaranto.core.designsystem.motion.shapedRipple
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -161,6 +164,7 @@ internal fun RibbonPill(
     val hint = rememberHintState()
     // Solo las píldoras cuyo rótulo no lo dice todo tienen nombre que enseñar.
     val longPress: (() -> Unit)? = if (description != null) hint::show else null
+    val source = remember { MutableInteractionSource() }
     Box(
         modifier = modifier
             .pressClickable(
@@ -169,6 +173,8 @@ internal fun RibbonPill(
                 role = Role.Button,
                 onLongClickLabel = description?.let { "Ver el nombre" },
                 onLongClick = longPress,
+                interactionSource = source,
+                ripple = false,
             )
             .hintWhenDisabled(enabled || description == null, hint)
             .semantics {
@@ -191,6 +197,7 @@ internal fun RibbonPill(
                         GlassTokens.Colors.GlassWhite.copy(alpha = GlassTokens.Alpha.FaintChip)
                     },
                 )
+                .shapedRipple(source, CircleShape)
                 .heightIn(min = GlassTokens.Size.ChipHeight)
                 .padding(horizontal = GlassTokens.Space.M),
             horizontalArrangement = Arrangement.spacedBy(GlassTokens.Space.Xs),
@@ -275,9 +282,16 @@ internal fun Swatch(
 ) {
     val palette = LocalGlassPalette.current
     val hint = rememberHintState()
+    val source = remember { MutableInteractionSource() }
     Box(
         modifier = Modifier
-            .pressClickable(onClick = onClick, onLongClickLabel = "Ver el nombre", onLongClick = hint::show)
+            .pressClickable(
+                onClick = onClick,
+                onLongClickLabel = "Ver el nombre",
+                onLongClick = hint::show,
+                interactionSource = source,
+                ripple = false,
+            )
             .semantics {
                 contentDescription = name
                 this.selected = selected
@@ -295,7 +309,8 @@ internal fun Swatch(
                     shape = CircleShape,
                 )
                 .padding(GlassTokens.Space.Xs)
-                .background(color?.let { Color(it) } ?: Color.Transparent, CircleShape),
+                .background(color?.let { Color(it) } ?: Color.Transparent, CircleShape)
+                .shapedRipple(source, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             if (color == null) {

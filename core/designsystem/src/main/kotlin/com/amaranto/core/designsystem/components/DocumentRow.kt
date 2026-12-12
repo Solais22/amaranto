@@ -1,5 +1,8 @@
 package com.amaranto.core.designsystem.components
 
+import com.amaranto.core.designsystem.motion.shapedRipple
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -53,8 +56,11 @@ fun DocumentRow(
                 onClickLabel = "Abrir",
                 onLongClick = onMenu,
                 onLongClickLabel = "Más opciones",
+                interactionSource = source,
+                ripple = false,
             )
             .glass(RoundedCornerShape(GlassTokens.Radius.Card), GlassElevation.Card)
+            .shapedRipple(source, RoundedCornerShape(GlassTokens.Radius.Card))
             .heightIn(min = GlassTokens.Size.RowMinHeight)
             .padding(horizontal = GlassTokens.Space.M, vertical = GlassTokens.Space.S),
         horizontalArrangement = Arrangement.spacedBy(GlassTokens.Space.S),

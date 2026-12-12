@@ -38,7 +38,9 @@ fun AmarantoTheme(
         dark -> darkColorScheme()
         else -> lightColorScheme()
     }
-    val accent = if (dynamic) baseScheme.primary else settings.accent.color
+    // Con el color dinámico, el acento sale siempre del esquema claro: así es el mismo color en
+    // el modo claro y en el oscuro (el esquema oscuro del sistema daría otro tono).
+    val accent = if (dynamic) dynamicLightColorScheme(context).primary else settings.accent.color
 
     val removed = !LocalInspectionMode.current && rememberSystemAnimationsRemoved()
     val effective = settings.copy(animationsRemoved = removed)

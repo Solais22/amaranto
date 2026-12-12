@@ -1,5 +1,8 @@
 package com.amaranto.core.designsystem.components
 
+import com.amaranto.core.designsystem.motion.shapedRipple
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -38,6 +41,7 @@ fun GlassChip(
 ) {
     val palette = LocalGlassPalette.current
     val settings = LocalGlassSettings.current
+    val source = remember { MutableInteractionSource() }
     val fill by animateColorAsState(
         targetValue = if (selected) {
             palette.accent
@@ -61,7 +65,7 @@ fun GlassChip(
     // La zona táctil mide 48 dp aunque la píldora visible sea más baja.
     Box(
         modifier = modifier
-            .pressClickable(onClick = onClick, role = Role.Tab)
+            .pressClickable(onClick = onClick, role = Role.Tab, interactionSource = source, ripple = false)
             .semantics { this.selected = selected }
             .heightIn(min = GlassTokens.Size.Touch),
         contentAlignment = Alignment.Center,
@@ -70,6 +74,7 @@ fun GlassChip(
             modifier = Modifier
                 .then(glow)
                 .glass(CircleShape, GlassElevation.Flat, tint = fill)
+                .shapedRipple(source, CircleShape)
                 .heightIn(min = GlassTokens.Size.ChipHeight)
                 .padding(horizontal = GlassTokens.Space.M),
             horizontalArrangement = Arrangement.Center,

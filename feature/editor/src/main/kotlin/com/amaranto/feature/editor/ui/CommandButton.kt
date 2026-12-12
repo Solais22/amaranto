@@ -1,5 +1,7 @@
 package com.amaranto.feature.editor.ui
 
+import com.amaranto.core.designsystem.motion.shapedRipple
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -81,6 +83,7 @@ fun BarButton(
         ToggleState.MIXED -> palette.accent.copy(alpha = GlassTokens.Alpha.SelectedGlow)
         ToggleState.OFF, null -> Color.Transparent
     }
+    val source = remember { MutableInteractionSource() }
     Box(
         modifier = modifier
             .pressClickable(
@@ -88,6 +91,8 @@ fun BarButton(
                 enabled = enabled,
                 onLongClickLabel = "Ver el nombre",
                 onLongClick = hint::show,
+                interactionSource = source,
+                ripple = false,
             )
             .hintWhenDisabled(enabled, hint)
             .semantics {
@@ -108,7 +113,8 @@ fun BarButton(
             modifier = Modifier
                 .size(GlassTokens.Size.RoundButtonSmall)
                 .alpha(if (enabled) 1f else GlassTokens.Alpha.Disabled)
-                .background(fill, CircleShape),
+                .background(fill, CircleShape)
+                .shapedRipple(source, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             Icon(

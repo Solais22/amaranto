@@ -12,7 +12,7 @@ enum class GlassThemeMode { System, Light, Dark }
 @Immutable
 data class GlassSettings(
     val style: GlassStyle = GlassStyle.Glass,
-    val themeMode: GlassThemeMode = GlassThemeMode.Dark,
+    val themeMode: GlassThemeMode = GlassThemeMode.Light,
     val accent: GlassAccent = GlassAccent.Violet,
     val dynamicColor: Boolean = false,
     val transparencyPercent: Int = 62,

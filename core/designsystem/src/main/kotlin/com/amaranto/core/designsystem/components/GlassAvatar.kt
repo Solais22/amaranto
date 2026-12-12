@@ -1,5 +1,8 @@
 package com.amaranto.core.designsystem.components
 
+import com.amaranto.core.designsystem.motion.shapedRipple
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -26,13 +29,19 @@ fun GlassAvatar(
     description: String = if (name.isBlank()) "Perfil" else "Perfil de $name",
 ) {
     val background = GlassTokens.Colors.DocPink
-    val clickable = if (onClick != null) Modifier.pressClickable(onClick = onClick) else Modifier
+    val source = remember { MutableInteractionSource() }
+    val clickable = if (onClick != null) {
+        Modifier.pressClickable(onClick = onClick, interactionSource = source, ripple = false)
+    } else {
+        Modifier
+    }
     Box(
         modifier = modifier
             .then(clickable)
             .semantics { contentDescription = description }
             .size(size)
-            .background(background, CircleShape),
+            .background(background, CircleShape)
+            .shapedRipple(source, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
         Text(

@@ -1,5 +1,8 @@
 package com.amaranto.core.designsystem.components
 
+import com.amaranto.core.designsystem.motion.shapedRipple
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,16 +37,18 @@ fun SheetAction(
 ) {
     val palette = LocalGlassPalette.current
     val color = if (selected) palette.onAccent else palette.content
+    val source = remember { MutableInteractionSource() }
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .pressClickable(onClick = onClick)
+            .pressClickable(onClick = onClick, interactionSource = source, ripple = false)
             .semantics { this.selected = selected }
             .glass(
                 shape = CircleShape,
                 elevation = GlassElevation.Flat,
                 tint = if (selected) palette.accent else null,
             )
+            .shapedRipple(source, CircleShape)
             .heightIn(min = GlassTokens.Size.SearchHeight)
             .padding(horizontal = GlassTokens.Space.L),
         horizontalArrangement = Arrangement.spacedBy(GlassTokens.Space.M),
