@@ -123,11 +123,15 @@ def main(apk, signed_apk=None):
         if tab == "Inicio":
             # En esta pantalla quedan más abajo: se desliza el panel. Los botones de solo
             # icono se anuncian con su nombre.
-            adb("shell", "input", "swipe", "540", "2150", "540", "1750", "400")
-            time.sleep(2)
-            show("Inicio desplazado")
+            # La galería de estilos ocupa varias filas: se desliza hasta que aparezcan.
             for name in ("Cambiar a mayúsculas", "Cambiar a minúsculas", "Mayúscula en cada palabra"):
+                for _ in range(8):
+                    if has(name):
+                        break
+                    adb("shell", "input", "swipe", "540", "2150", "540", "1750", "400")
+                    time.sleep(2)
                 find(name)
+            show("Inicio desplazado")
     tap("Diseño")
 
     tap("Hoja del documento")
