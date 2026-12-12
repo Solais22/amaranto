@@ -73,7 +73,7 @@ object DocumentCodec {
 
     /** "AMRD". */
     private const val Magic = 0x414D5244
-    private const val Version = 19
+    private const val Version = 20
 
     /** Desde esta versión el contenido va comprimido: un documento enorme ocupaba cientos de MB. */
     private const val FirstCompressed = 14
@@ -260,6 +260,7 @@ object DocumentCodec {
         }
         writeBoolean(value.lineNumbers)
         enum(value.verticalAlign)
+        writeBoolean(value.hyphenation)
     }
 
     private fun DataInputStream.pageSetup(): PageSetup = PageSetup(
@@ -277,6 +278,7 @@ object DocumentCodec {
         },
         lineNumbers = reading.get() >= 18 && readBoolean(),
         verticalAlign = if (reading.get() >= 19) enum<VerticalAlign>() else VerticalAlign.TOP,
+        hyphenation = reading.get() >= 20 && readBoolean(),
     )
 
     // --- Bloques ---

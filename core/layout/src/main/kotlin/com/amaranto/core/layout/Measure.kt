@@ -50,6 +50,8 @@ data class ParagraphRequest(
     val wrapLines: Int = 0,
     val wrapStart: Float = 0f,
     val wrapEnd: Float = 0f,
+    /** Si el párrafo puede partir palabras con guion al final de la línea. */
+    val hyphenate: Boolean = false,
 ) {
     val text: String get() = runs.joinToString("") { it.text }
 

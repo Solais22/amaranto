@@ -62,6 +62,16 @@ class PageAndDesignCommandsTest {
     }
 
     @Test
+    fun `los guiones se activan y desactivan`() {
+        val editor = editor("hola")
+        assertFalse(editor.setup.hyphenation)
+        assertTrue(editor.execute("pagina.guiones"))
+        assertTrue(editor.setup.hyphenation)
+        assertTrue(editor.execute("pagina.guiones"))
+        assertFalse(editor.setup.hyphenation)
+    }
+
+    @Test
     fun `los numeros de linea se activan y desactivan`() {
         val editor = editor("hola")
         assertFalse(editor.setup.lineNumbers)

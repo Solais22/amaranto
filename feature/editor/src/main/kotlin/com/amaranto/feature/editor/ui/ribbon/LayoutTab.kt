@@ -192,6 +192,13 @@ private fun PageDecorationSection(host: EditorHost) {
                 description = "Texto en diagonal detrás de cada hoja",
             )
             RibbonPill(
+                "Guiones",
+                onClick = { host.run("pagina.guiones") },
+                icon = AmarantoIcons.Document,
+                selected = host.state("pagina.guiones").toggle == ToggleState.ON,
+                description = "Parte las palabras largas con guion al final de la línea",
+            )
+            RibbonPill(
                 "Números de línea",
                 onClick = { host.run("pagina.numerosLinea") },
                 icon = AmarantoIcons.Document,

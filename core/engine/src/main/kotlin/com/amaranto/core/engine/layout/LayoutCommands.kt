@@ -280,6 +280,13 @@ internal fun layoutCommands(): List<Command> = listOf(
     verticalAlign("pagina.verticalCentro", "Contenido centrado en la hoja", VerticalAlign.CENTER),
     verticalAlign("pagina.verticalAbajo", "Contenido abajo", VerticalAlign.BOTTOM),
     command(
+        "pagina.guiones",
+        "Guiones al final de línea",
+        toggle = { state -> if (state.section().pageSetup.hyphenation) ToggleState.ON else ToggleState.OFF },
+    ) { state, _ ->
+        state.updateSection { it.copy(pageSetup = it.pageSetup.copy(hyphenation = !it.pageSetup.hyphenation)) }
+    },
+    command(
         "pagina.numerosLinea",
         "Números de línea",
         toggle = { state -> if (state.section().pageSetup.lineNumbers) ToggleState.ON else ToggleState.OFF },

@@ -557,7 +557,7 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
         label: String?,
     ) {
         var page = pages.last()
-        val plan = RequestBuilder.plan(document, paragraph, page.contentWidth, label)
+        val plan = RequestBuilder.plan(document, paragraph, page.contentWidth, label, hyphenate = page.section.pageSetup.hyphenation)
         if (plan.pageBreakBefore && page.hasContent) page = newPage(pages)
         val minSplit = if (plan.widowControl) MinSplitLines else 1
         if (page.hasContent) page.y += plan.spaceBefore

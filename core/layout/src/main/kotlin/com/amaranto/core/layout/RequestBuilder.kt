@@ -83,6 +83,7 @@ internal object RequestBuilder {
         pageNumber: Int? = null,
         fields: PageFields? = null,
         inCell: Boolean = false,
+        hyphenate: Boolean = false,
     ): ParagraphPlan {
         var direct = paragraph.properties
         // Como el estilo "Tabla con cuadrícula" de Word: dentro de una celda no hay aire extra.
@@ -124,6 +125,7 @@ internal object RequestBuilder {
             tabStops = properties.tabStops
                 .map { LayoutTab(LayoutUnits.fromTwips(it.position) - left, it.align, it.leader) }
                 .filter { it.position > 0f },
+            hyphenate = hyphenate,
         )
 
         val labelPlan = if (level != null && !label.isNullOrEmpty()) {

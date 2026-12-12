@@ -45,6 +45,8 @@ data class PageSetup(
     val lineNumbers: Boolean = false,
     /** Dónde queda el contenido de cada hoja: arriba, centrado o pegado abajo. */
     val verticalAlign: VerticalAlign = VerticalAlign.TOP,
+    /** Parte las palabras largas con guion al final de la línea, según las reglas del español. */
+    val hyphenation: Boolean = false,
 ) {
     val width: Int get() = if (orientation == Orientation.PORTRAIT) size.width else size.height
     val height: Int get() = if (orientation == Orientation.PORTRAIT) size.height else size.width

@@ -113,6 +113,8 @@ class AndroidParagraphMeasurer(
 
     private fun layoutOf(text: SpannableString, paint: TextPaint, request: ParagraphRequest): StaticLayout {
         val width = maxOf(1, request.width.roundToInt())
+        // Las reglas de partir palabras dependen del idioma: aquí, el español.
+        if (request.hyphenate) paint.textLocale = java.util.Locale.forLanguageTag("es")
         val builder = StaticLayout.Builder.obtain(text, 0, text.length, paint, width)
         if (request.wrapLines > 0) {
             // El hueco de la imagen: sangría extra en las primeras líneas; la última cifra se repite.
@@ -124,7 +126,9 @@ class AndroidParagraphMeasurer(
             .setAlignment(alignmentOf(request.alignment))
             .setIncludePad(false)
             .setBreakStrategy(Layout.BREAK_STRATEGY_SIMPLE)
-            .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE)
+            .setHyphenationFrequency(
+                if (request.hyphenate) Layout.HYPHENATION_FREQUENCY_NORMAL else Layout.HYPHENATION_FREQUENCY_NONE,
+            )
             .setJustificationMode(
                 if (request.alignment == Alignment.JUSTIFY) {
                     Layout.JUSTIFICATION_MODE_INTER_WORD
