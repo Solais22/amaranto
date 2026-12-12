@@ -90,6 +90,8 @@ data class ParagraphProperties(
     val pageBreakBefore: Boolean? = null,
     /** Evita una sola línea suelta al principio o al final de una página; null lo deja activo. */
     val widowControl: Boolean? = null,
+    /** Letra capital: la primera letra ocupa este número de líneas (2 a 6); null es sin letra capital. */
+    val dropCap: Int? = null,
 ) {
     fun over(base: ParagraphProperties): ParagraphProperties = ParagraphProperties(
         alignment = alignment ?: base.alignment,
@@ -108,6 +110,7 @@ data class ParagraphProperties(
         keepLinesTogether = keepLinesTogether ?: base.keepLinesTogether,
         pageBreakBefore = pageBreakBefore ?: base.pageBreakBefore,
         widowControl = widowControl ?: base.widowControl,
+        dropCap = dropCap ?: base.dropCap,
     )
 }
 

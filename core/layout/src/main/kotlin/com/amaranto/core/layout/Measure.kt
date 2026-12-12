@@ -52,6 +52,8 @@ data class ParagraphRequest(
     val wrapEnd: Float = 0f,
     /** Si el párrafo puede partir palabras con guion al final de la línea. */
     val hyphenate: Boolean = false,
+    /** Si la primera letra se dibuja grande ocupando este número de líneas; 0 es sin letra capital. */
+    val dropCapLines: Int = 0,
 ) {
     val text: String get() = runs.joinToString("") { it.text }
 

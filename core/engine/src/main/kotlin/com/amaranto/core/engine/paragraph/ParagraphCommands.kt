@@ -53,6 +53,10 @@ private fun alignment(id: String, title: String, shortcut: String, value: Alignm
     state.updateParagraphs { it.copy(properties = it.properties.copy(alignment = value)) }
 }
 
+/** Líneas mínima y máxima que puede ocupar una letra capital. */
+private const val MinDropCapLines = 2
+private const val MaxDropCapLines = 6
+
 private fun measure(
     id: String,
     title: String,
@@ -187,6 +191,9 @@ internal fun paragraphCommands(): List<Command> = tabStopCommands + listOf(
     alignment("parrafo.justificar", "Justificar", "Ctrl+J", Alignment.JUSTIFY),
     command("parrafo.aumentarSangria", "Aumentar sangría o nivel", "Tab") { state, _ -> indent(state, 1) },
     command("parrafo.reducirSangria", "Disminuir sangría o nivel", "Shift+Tab") { state, _ -> indent(state, -1) },
+    measure("parrafo.letraCapital", "Letra capital (líneas; 0 la quita)", 0..MaxDropCapLines, { it.dropCap }) {
+        copy(dropCap = if (it < MinDropCapLines) null else it)
+    },
     measure("parrafo.interlineado", "Interlineado (240 = sencillo)", 120..720, { it.lineSpacing }) {
         copy(lineSpacing = it)
     },

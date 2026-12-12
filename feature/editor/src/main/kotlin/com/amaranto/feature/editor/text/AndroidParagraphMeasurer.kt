@@ -22,6 +22,7 @@ import android.text.style.UnderlineSpan
 import com.amaranto.core.designsystem.R
 import com.amaranto.core.designsystem.tokens.GlassTokens
 import com.amaranto.core.layout.LineMetrics
+import com.amaranto.core.layout.DropCap
 import com.amaranto.core.layout.MeasuredParagraph
 import com.amaranto.core.layout.ParagraphMeasurer
 import com.amaranto.core.layout.ParagraphRequest
@@ -66,16 +67,38 @@ class AndroidParagraphMeasurer(
         val source = request.text
         val justified = request.alignment == Alignment.JUSTIFY
         // El párrafo guarda solo sus líneas; el StaticLayout se reconstruye si hace falta dibujarlo.
-        return AndroidMeasuredParagraph(source, buildLayout(request, source), justified) { buildLayout(request, source) }
+        val dropCap = dropCapOf(request, source)
+        return AndroidMeasuredParagraph(source, buildLayout(request, source), justified, dropCap) { buildLayout(request, source) }
     }
 
-    /** Mide [request] con [StaticLayout]; es la parte cara y la que se reconstruye al dibujar. */
-    private fun buildLayout(request: ParagraphRequest, source: String): StaticLayout {
+    /** Pincel del texto normal del párrafo. */
+    private fun bodyPaint(request: ParagraphRequest): TextPaint {
         val paint = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG or Paint.LINEAR_TEXT_FLAG)
         paint.hinting = Paint.HINTING_OFF
         paint.color = inkColor
         paint.textSize = request.emptyStyle.size
         paint.typeface = typeface(request.emptyStyle)
+        return paint
+    }
+
+    /** La letra capital del párrafo, si lleva: qué letra, con qué pincel y cuánto hueco pide. */
+    private fun dropCapOf(request: ParagraphRequest, source: String): DropCapLetter? {
+        if (request.dropCapLines < 2 || !DropCap.eligible(source)) return null
+        val style = request.runs.firstOrNull()?.style ?: request.emptyStyle
+        val body = bodyPaint(request)
+        val lineHeight = body.fontSpacing * request.lineSpacing
+        val paint = TextPaint(body)
+        paint.typeface = typeface(style)
+        paint.textSize = DropCap.letterSize(style.size, lineHeight, request.dropCapLines)
+        style.color?.let { paint.color = it }
+        val letter = String(Character.toChars(source.codePointAt(0)))
+        val gap = paint.textSize * DropCap.GapRatio
+        return DropCapLetter(letter, paint, paint.measureText(letter) + gap, request.firstLineIndent, request.dropCapLines)
+    }
+
+    /** Mide [request] con [StaticLayout]; es la parte cara y la que se reconstruye al dibujar. */
+    private fun buildLayout(request: ParagraphRequest, source: String): StaticLayout {
+        val paint = bodyPaint(request)
 
         val custom = request.tabStops.isNotEmpty() && source.indexOf('\t') >= 0
         var layout = layoutOf(styledText(request, source, defaultTabs = true), paint, request)
@@ -108,6 +131,10 @@ class AndroidParagraphMeasurer(
             }
         }
         applyParagraphSpans(text, request, defaultTabs)
+        // La letra capital se dibuja aparte: en el texto su sitio queda sin ancho.
+        if (request.dropCapLines >= 2 && DropCap.eligible(source)) {
+            text.setSpan(HiddenSpan(), 0, Character.charCount(source.codePointAt(0)), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
         return text
     }
 
@@ -116,10 +143,14 @@ class AndroidParagraphMeasurer(
         // Las reglas de partir palabras dependen del idioma: aquí, el español.
         if (request.hyphenate) paint.textLocale = java.util.Locale.forLanguageTag("es")
         val builder = StaticLayout.Builder.obtain(text, 0, text.length, paint, width)
-        if (request.wrapLines > 0) {
-            // El hueco de la imagen: sangría extra en las primeras líneas; la última cifra se repite.
-            val left = IntArray(request.wrapLines + 1) { if (it < request.wrapLines) request.wrapStart.roundToInt() else 0 }
-            val right = IntArray(request.wrapLines + 1) { if (it < request.wrapLines) request.wrapEnd.roundToInt() else 0 }
+        val cap = dropCapOf(request, text.toString())
+        val lines = maxOf(request.wrapLines, cap?.lines ?: 0)
+        if (lines > 0) {
+            // El hueco de la imagen y el de la letra capital: sangría extra en las primeras líneas; la última cifra se repite.
+            val left = IntArray(lines + 1) {
+                if (it >= lines) 0 else (if (it < request.wrapLines) request.wrapStart else 0f).roundToInt() + (if (cap != null && it < cap.lines) cap.width.roundToInt() else 0)
+            }
+            val right = IntArray(lines + 1) { if (it < request.wrapLines) request.wrapEnd.roundToInt() else 0 }
             builder.setIndents(left, right)
         }
         return builder
@@ -255,6 +286,26 @@ class AndroidParagraphMeasurer(
     }
 }
 
+/** Una letra capital: lo necesario para dibujarla y el hueco que deja en las primeras líneas. */
+private class DropCapLetter(val letter: String, val paint: TextPaint, val width: Float, val x: Float, val lines: Int)
+
+/** Carácter sin ancho ni dibujo: aparta del texto la letra que se dibuja como capital. */
+private class HiddenSpan : ReplacementSpan() {
+    override fun getSize(paint: Paint, text: CharSequence?, start: Int, end: Int, fm: Paint.FontMetricsInt?): Int = 0
+
+    override fun draw(
+        canvas: Canvas,
+        text: CharSequence?,
+        start: Int,
+        end: Int,
+        x: Float,
+        top: Int,
+        y: Int,
+        bottom: Int,
+        paint: Paint,
+    ) = Unit
+}
+
 /**
  * Sustituye un carácter de tabulación por un hueco de ancho fijo y, si se pide, lo rellena con
  * puntos o con una línea hasta el texto siguiente.
@@ -351,6 +402,7 @@ class AndroidMeasuredParagraph(
     private val source: String,
     firstLayout: StaticLayout,
     private val justified: Boolean,
+    private val dropCap: DropCapLetter?,
     private val rebuild: () -> StaticLayout,
 ) : MeasuredParagraph {
 
@@ -456,6 +508,7 @@ class AndroidMeasuredParagraph(
         val layout = detail().layout
         if (first == 0 && last == layout.lineCount - 1) {
             layout.draw(canvas)
+            drawDropCap(canvas, layout)
             return
         }
         canvas.save()
@@ -467,6 +520,14 @@ class AndroidMeasuredParagraph(
             layout.getLineBottom(last).toFloat(),
         )
         layout.draw(canvas)
+        if (first == 0) drawDropCap(canvas, layout)
         canvas.restore()
+    }
+
+    /** La letra capital apoyada en la línea base de la última línea que ocupa. */
+    private fun drawDropCap(canvas: Canvas, layout: StaticLayout) {
+        val cap = dropCap ?: return
+        val line = minOf(cap.lines, layout.lineCount) - 1
+        canvas.drawText(cap.letter, cap.x, layout.getLineBaseline(line).toFloat(), cap.paint)
     }
 }

@@ -75,6 +75,7 @@ internal fun HomeTab(host: EditorHost) {
     StyleGallery(host)
     LetterCaseSection(host)
     ParagraphFrameSection(host)
+    DropCapSection(host)
     PaginationSection(host)
     LineSpacingSection(host)
     SpacingSection(host)
@@ -118,6 +119,24 @@ private fun PaginationPill(host: EditorHost, command: String, label: String, des
         selected = state.toggle == ToggleState.ON,
         description = description,
     )
+}
+
+/** Letra capital del párrafo donde está el cursor. */
+@Composable
+private fun DropCapSection(host: EditorHost) {
+    val current = host.state("parrafo.letraCapital").value?.toIntOrNull() ?: 0
+    RibbonSection("Letra capital") {
+        RibbonRow {
+            listOf(0 to "Ninguna", 2 to "2 líneas", 3 to "3 líneas", 4 to "4 líneas").forEach { (lines, name) ->
+                RibbonPill(
+                    name,
+                    onClick = { host.run("parrafo.letraCapital", CommandArgs.Number(lines)) },
+                    selected = current == lines,
+                    description = if (lines == 0) "Quitar la letra capital" else "La primera letra del párrafo ocupa $lines líneas",
+                )
+            }
+        }
+    }
 }
 
 /** Sombreado y marco del párrafo donde está el cursor. */

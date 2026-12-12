@@ -56,6 +56,7 @@ class RandomEditingTest {
         "formato.tipoLetra", "imagen.textoAlternativo", "pagina.encabezado", "pagina.pie", "pagina.encabezadoPrimera", "pagina.piePrimera", "pagina.encabezadoPar", "pagina.piePar" -> CommandArgs.Text("x")
         "formato.tamanoLetra" -> CommandArgs.Number(random.nextInt(10, 60))
         "formato.colorLetra", "formato.resaltado", "tabla.sombreadoCelda", "parrafo.sombreado" -> CommandArgs.Color(random.nextInt(3))
+        "parrafo.letraCapital" -> CommandArgs.Number(random.nextInt(0, 7))
         "parrafo.interlineado" -> CommandArgs.Number(random.nextInt(120, 480))
         "parrafo.espacioAntes", "parrafo.espacioDespues", "parrafo.sangriaIzquierda", "parrafo.sangriaDerecha", "parrafo.sangriaPrimeraLinea" ->
             CommandArgs.Number(random.nextInt(0, 500))

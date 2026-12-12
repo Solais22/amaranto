@@ -62,6 +62,17 @@ class PageAndDesignCommandsTest {
     }
 
     @Test
+    fun `la letra capital se pone y se quita`() {
+        val editor = editor("hola")
+        assertTrue(editor.execute("parrafo.letraCapital", CommandArgs.Number(3)))
+        assertEquals(3, editor.state.document.sections[0].blocks.filterIsInstance<com.amaranto.core.model.block.Paragraph>()[0].properties.dropCap)
+        // Una sola línea no es letra capital: equivale a quitarla.
+        assertTrue(editor.execute("parrafo.letraCapital", CommandArgs.Number(1)))
+        assertNull(editor.state.document.sections[0].blocks.filterIsInstance<com.amaranto.core.model.block.Paragraph>()[0].properties.dropCap)
+        kotlin.test.assertFailsWith<IllegalArgumentException> { editor.execute("parrafo.letraCapital", CommandArgs.Number(7)) }
+    }
+
+    @Test
     fun `los guiones se activan y desactivan`() {
         val editor = editor("hola")
         assertFalse(editor.setup.hyphenation)

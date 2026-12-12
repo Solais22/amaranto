@@ -126,6 +126,8 @@ internal object RequestBuilder {
                 .map { LayoutTab(LayoutUnits.fromTwips(it.position) - left, it.align, it.leader) }
                 .filter { it.position > 0f },
             hyphenate = hyphenate,
+            // Dentro de una celda no hay letra capital: el hueco no cabría en columnas estrechas.
+            dropCapLines = if (inCell) 0 else (properties.dropCap ?: 0),
         )
 
         val labelPlan = if (level != null && !label.isNullOrEmpty()) {

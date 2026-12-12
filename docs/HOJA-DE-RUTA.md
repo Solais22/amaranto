@@ -127,7 +127,7 @@ Orden propuesto, de mayor a menor importancia para quien escribe en el teléfono
 - [x] Página: números de línea (0.53.1)
 - [x] Página: alineación vertical (0.53.2)
 - [x] Página: guiones (0.53.3)
-- [ ] Página: letra capital (0.53.4)
+- [x] Página: letra capital (0.53.4)
 - [ ] Tablas: fórmulas, texto a tabla y filas que se parten entre páginas (0.54)
 - [ ] Revisión: comparar documentos, restringir edición y comprobador de accesibilidad (0.55)
 - [ ] Referencias: tabla de figuras, citas y bibliografía, índice analítico (0.56)
