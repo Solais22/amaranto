@@ -10,6 +10,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.toArgb
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.amaranto.app.update.UpdateViewModel
 import com.amaranto.app.word.WordViewModel
@@ -44,6 +45,21 @@ class MainActivity : ComponentActivity() {
                     SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
                 }
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+            }
+
+            // El icono del lanzador sigue al acento; con color dinámico, al más parecido al del sistema.
+            val appearance = state.appearance
+            val context = androidx.compose.ui.platform.LocalContext.current
+            LaunchedEffect(appearance.accent, appearance.dynamicColor, appearance.iconFollowsAccent) {
+                val accent = when {
+                    !appearance.iconFollowsAccent -> com.amaranto.data.preferences.AccentChoice.Violet
+                    appearance.dynamicColor && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S ->
+                        AppIcon.nearest(
+                            androidx.compose.material3.dynamicLightColorScheme(context).primary.toArgb(),
+                        )
+                    else -> appearance.accent
+                }
+                AppIcon.apply(context, accent)
             }
 
             AmarantoTheme(settings) {

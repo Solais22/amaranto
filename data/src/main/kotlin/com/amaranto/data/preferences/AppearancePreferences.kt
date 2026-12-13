@@ -16,4 +16,6 @@ data class AppearancePreferences(
     val animationSpeedPercent: Int = 100,
     val amoled: Boolean = false,
     val bounce: Boolean = true,
+    /** El icono de la app toma el color de acento elegido (o el dinámico del sistema). */
+    val iconFollowsAccent: Boolean = true,
 )

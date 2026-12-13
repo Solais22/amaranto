@@ -120,6 +120,13 @@ private fun ToggleCard(current: AppearancePreferences, viewModel: AppearanceView
         )
         GlassDivider()
         ToggleRow(
+            title = "Icono del color de acento",
+            subtitle = "El icono de la app cambia con el color. Con color dinámico usa el más parecido",
+            checked = current.iconFollowsAccent,
+            onCheckedChange = { value -> viewModel.save { it.copy(iconFollowsAccent = value) } },
+        )
+        GlassDivider()
+        ToggleRow(
             title = "Rebote al desplazar",
             subtitle = if (animationsRemoved) {
                 "Desactivado por «Quitar animaciones» del sistema"

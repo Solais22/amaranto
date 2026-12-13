@@ -20,6 +20,7 @@ internal object PreferencesCodec {
     private val Speed = intPreferencesKey("apariencia.velocidad")
     private val Amoled = booleanPreferencesKey("apariencia.amoled")
     private val Bounce = booleanPreferencesKey("apariencia.rebote")
+    private val IconAccent = booleanPreferencesKey("apariencia.icono_acento")
 
     private val Autocorrect = booleanPreferencesKey("edicion.autocorreccion")
     private val SmartTyping = booleanPreferencesKey("edicion.escrituraInteligente")
@@ -43,6 +44,7 @@ internal object PreferencesCodec {
                 .coerceIn(50, 150),
             amoled = preferences[Amoled] ?: defaults.amoled,
             bounce = preferences[Bounce] ?: defaults.bounce,
+            iconFollowsAccent = preferences[IconAccent] ?: defaults.iconFollowsAccent,
         )
     }
 
@@ -55,6 +57,7 @@ internal object PreferencesCodec {
         target[Speed] = value.animationSpeedPercent
         target[Amoled] = value.amoled
         target[Bounce] = value.bounce
+        target[IconAccent] = value.iconFollowsAccent
     }
 
     fun readEditing(preferences: Preferences): EditingPreferences {

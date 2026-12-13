@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hoja de papel con la franja en el acento Green; dentro de la zona segura del icono adaptable. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="@color/amaranto_hoja"
+        android:pathData="M40,30h28a5,5 0,0 1,5 5v38a5,5 0,0 1,-5 5h-28a5,5 0,0 1,-5 -5v-38a5,5 0,0 1,5 -5z" />
+    <path
+        android:fillColor="@color/icono_green_acento"
+        android:pathData="M42,40h18a2,2 0,0 1,0 4h-18a2,2 0,0 1,0 -4z" />
+    <path
+        android:fillColor="@color/icono_green_fondo"
+        android:pathData="M42,51h24a1.5,1.5 0,0 1,0 3h-24a1.5,1.5 0,0 1,0 -3zM42,59h19a1.5,1.5 0,0 1,0 3h-19a1.5,1.5 0,0 1,0 -3zM42,67h22a1.5,1.5 0,0 1,0 3h-22a1.5,1.5 0,0 1,0 -3z" />
+</vector>
