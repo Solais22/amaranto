@@ -1,0 +1,31 @@
+name: Error
+description: Algo no funciona como debería
+labels: ["error"]
+body:
+  - type: textarea
+    id: que
+    attributes:
+      label: Qué pasó
+      description: Cuenta qué esperabas y qué ocurrió. Si puedes, adjunta una captura o un video.
+    validations:
+      required: true
+  - type: textarea
+    id: pasos
+    attributes:
+      label: Cómo repetirlo
+      placeholder: "1. Abro un documento…\n2. Toco…\n3. Ocurre…"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versión de Amaranto
+      description: Ajustes › Acerca de
+      placeholder: "0.56.0"
+    validations:
+      required: true
+  - type: input
+    id: android
+    attributes:
+      label: Teléfono y versión de Android
+      placeholder: "Pixel 7, Android 15"

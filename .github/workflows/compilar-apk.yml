@@ -206,6 +206,9 @@ jobs:
           fi
           # Las imágenes de las notas necesitan la dirección completa del repositorio.
           sed "s|{{REPO}}|$GITHUB_REPOSITORY|g" "docs/versiones/$VERSION.md" > notas.md
+          # La huella permite comprobar que el APK descargado es el publicado.
+          huella="$(sha256sum "firmado/Amaranto-$VERSION.apk" | cut -d' ' -f1)"
+          printf '\n\n## 🔐 Verificación\n\nSHA-256 de `Amaranto-%s.apk`:\n\n```\n%s\n```\n' "$VERSION" "$huella" >> notas.md
           titulo="$(sed -n 's/^<!-- titulo: \(.*\) -->$/\1/p' notas.md)"
           gh release create "v$VERSION" "firmado/Amaranto-$VERSION.apk" --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" --title "${titulo:-Amaranto $VERSION}" --notes-file notas.md

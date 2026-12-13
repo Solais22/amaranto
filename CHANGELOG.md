@@ -1,0 +1,455 @@
+# Historial de cambios
+
+Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
+Cada versión está en [Releases](../../releases) con su APK firmado.
+
+## 0.56.0 · Índice de figuras y de tablas
+
+- Nuevo «Índice de figuras» y «Índice de tablas» en Insertar › Referencias: listan las leyendas con su número de página, punteado hasta el margen.
+- Cada entrada es un enlace a su leyenda.
+- Si ya existe, volver a pulsar el botón lo regenera en su sitio, sin duplicarlo.
+
+## 0.55.3 · Difuminados y esquinas corregidos
+
+- El difuminado del óvalo seleccionado en los filtros de Plantillas ya no se corta en el borde izquierdo.
+- La barra superior recupera sus esquinas inferiores redondeadas a ambos lados.
+
+## 0.55.2 · Comparar documentos
+
+- **Comparar documentos.** En «Revisar» → «Comparar documentos» eliges otro archivo (Word, ODT, RTF, HTML o texto) y las diferencias de texto con el que tienes abierto aparecen como cambios controlados: las palabras nuevas, las quitadas y los párrafos añadidos o eliminados. Los aceptas o rechazas como cualquier cambio: si aceptas todo, tu texto queda igual al del otro archivo.
+- El archivo con el que comparas no se guarda en tu biblioteca ni se modifica.
+- Se puede deshacer la comparación.
+
+## 0.55.1 · Restringir edición y pulsaciones más limpias
+
+- **Restringir edición.** En «Revisar» → «Restringir edición» puedes proteger el documento: se puede leer, buscar y exportar, pero no cambiar. La contraseña es opcional. La protección se guarda con el documento.
+- **Pulsación con la forma del botón.** En el estilo Material, al mantener pulsado «Ver todo», los menús, los estilos, el esquema y los círculos de plantillas, la onda ya no ilumina un rectángulo.
+- **Sombras sin recortar** en los extremos de la fila de plantillas.
+- **Barra superior sin punta** al desplazar: sus esquinas redondeadas ya no asoman en el borde de la pantalla.
+
+## 0.55.0 · Comprobador de accesibilidad
+
+- **Comprobador de accesibilidad.** En «Revisar» → «Accesibilidad» busca lo que dificulta leer el documento con lector de pantalla o con poca vista: imágenes sin texto alternativo, tablas sin fila de encabezado, títulos que se saltan de nivel, documentos largos sin títulos, párrafos vacíos usados como espacio, texto con poco contraste, letra menor de 9 pt, enlaces que dicen «aquí» y celdas combinadas.
+- Cada aviso explica cómo arreglarlo y tiene un botón «Ir allí» que lleva al lugar.
+
+## 0.54.4 · Icono del color de acento
+
+- **El icono de la app cambia con tu color.** Hay un icono por cada color de acento (rojo, naranja, verde, celeste, violeta, púrpura y rosa). Al elegir el color en Apariencia, el icono del lanzador lo sigue.
+- **Con color dinámico**, se usa el icono del color más parecido al del sistema en ese momento; se actualiza al abrir la app.
+- **Interruptor «Icono del color de acento»** en Apariencia para apagarlo (queda el icono violeta de siempre).
+
+## 0.54.3 · Filas de tabla que se parten entre páginas
+
+- **Filas que se parten entre páginas.** Si una fila de tabla no cabe en lo que queda de la hoja, ya no salta entera a la siguiente: se corta entre líneas de texto y sigue arriba en la página de al lado. Una fila más alta que una hoja ya no se sale por abajo.
+- Las filas de encabezado se siguen repitiendo en cada página.
+
+## 0.54.2 · Barra superior y plantillas más limpias
+
+- **Sin recuadro al subir.** Al desplazar la pantalla, la barra de arriba ya no deja un recuadro tenue detrás del botón de menú: el vidrio entra en la segunda mitad del desplazamiento y el encabezado grande se apaga antes.
+- **Plantillas sin sombras cortadas.** Los círculos de «Plantillas» ya no pierden la sombra por los bordes.
+
+## 0.54.1 · Color de página propio y botones más claros
+
+- **Color de página propio.** En «Diseño» ahora puedes crear tu color con «+» y volver a usar los que ya elegiste, igual que en letra, resaltado y celdas.
+- **Contorno en los botones de la cinta.** El botón elegido lleva un borde claro sobre el relleno y los demás uno tenue, así la elección se ve sin depender solo del color.
+- **Sombras sin recortar.** Las sombras de las píldoras de la cinta, de las pestañas y de los filtros de la biblioteca ya no se cortan por arriba, abajo ni en los bordes.
+
+## 0.54.0 · Fórmulas y texto a tabla
+
+- **Fórmulas de celda.** En la pestaña «Tabla», botones para sumar, promediar, sacar el máximo, el mínimo o contar las celdas de arriba o de la izquierda. El resultado se escribe en la celda del cursor.
+- **Texto a tabla.** Selecciona párrafos y conviértelos en tabla: cada línea es una fila y el tabulador, el punto y coma o la coma parten las columnas.
+- **Tabla a texto.** Lo contrario: la tabla vuelve a ser párrafos separados por el carácter que elijas.
+
+## 0.53.5 · Tema claro por defecto y pulsación redondeada
+
+- **Tema claro por defecto.** Quien no haya elegido tema empieza en claro; quien ya eligió uno lo conserva.
+- **Mismo color de acento en claro y oscuro.** Con «Color dinámico» activo, el acento salía en un tono distinto en cada modo (café en claro, durazno en oscuro). Ahora es el mismo en los dos.
+- **La onda de pulsación sigue la forma del botón.** En el estilo Material, al pulsar una píldora, un botón redondo o una tarjeta, la onda salía como rectángulo; ahora se recorta a la forma visible. Corregido en botones, píldoras de la cinta, selectores de tema y estilo, colores de acento, muestras de color, tarjetas de documentos y barra inferior.
+
+## 0.53.4 · Letra capital
+
+- **Letra capital.** En la pestaña Inicio, sección «Letra capital»: la primera letra del párrafo se dibuja grande y ocupa 2, 3 o 4 líneas, con el texto rodeándola. «Ninguna» la quita. También sale en el PDF.
+
+## 0.53.3 · Guiones al final de línea
+
+- **Guiones.** En Diseño de página → Marca y borde: parte las palabras largas con guion al final de la línea, con las reglas del español, para que el texto justificado no quede con huecos grandes entre palabras. Se aplica a todo el texto de la sección.
+
+## 0.53.2 · Alineación vertical de la página
+
+- **Alineación vertical de la hoja.** En Diseño de página → Marca y borde: deja el contenido arriba (como siempre), centrado entre los márgenes o pegado abajo. Útil para portadas y carteles. Viaja a Word y vuelve.
+
+## 0.53.1 · Números de línea
+
+- **Números de línea.** En Diseño de página → Marca y borde: numera las líneas del texto en el margen izquierdo, empezando en 1 en cada hoja. Viaja a Word y vuelve.
+
+## 0.53.0 · Marca de agua y borde de página
+
+- **Marca de agua.** En Diseño de página → Marca y borde: escribe un texto (o elige BORRADOR, CONFIDENCIAL o COPIA) y aparece en diagonal, apenas visible, detrás del contenido de todas las hojas de la sección. También puedes quitarla.
+- **Borde de página** con tres grosores (fino, medio y grueso) o sin borde. Viaja a Word y vuelve.
+
+## 0.52.0 · Diseño para tableta
+
+- **Panel de navegación fijo.** En pantallas anchas (una tableta en horizontal) los títulos del documento quedan siempre a la vista junto a la hoja: la sección donde estás aparece marcada, se ve el tiempo de lectura y al pulsar un título saltas a él. Se actualiza mientras escribes.
+- **Barras más anchas en tableta.** La cinta de herramientas, la barra superior, la búsqueda y la píldora del teclado aprovechan el ancho extra en vez de quedarse del tamaño de un móvil.
+- En el móvil todo queda como estaba.
+- **Auditoría de originalidad** (`docs/AUDITORIA-ORIGINALIDAD.md`): qué es nuestro, qué viene de terceros y con qué licencia. Se añadieron a los avisos de terceros las letras Carlito, Arimo e Inter, que ya se distribuían con su licencia pero no figuraban en esa lista.
+
+## 0.51.0 · Galería y panel de estilos
+
+- **Galería de estilos** en Inicio: cada estilo se ve con su propio aspecto (negrita, cursiva, color, tamaño, tipo de letra y resaltado) sobre un trozo de hoja. Los de párrafo van arriba y los de carácter debajo; el que está bajo el cursor aparece marcado.
+- **Estilos de carácter.** Aplícalos a una palabra o a una selección sin tocar el estilo del párrafo: Énfasis, Énfasis fuerte, Código, Texto tenue y Marca. **Quitar estilo de carácter** los deja como estaban.
+- **Más estilos de párrafo:** Cita, Cita destacada, Sin espacio y Bloque de código. Se añaden a tu documento la primera vez que los usas.
+- **Panel de estilos** (Inicio → Panel de estilos): crea un estilo de párrafo desde el párrafo donde estás, o un estilo de carácter desde el formato de la selección, escribiendo solo su nombre. También puedes **actualizar un estilo** con el formato que tienes ahora y todos los textos que lo usan cambian a la vez.
+- Los estilos de carácter viajan a Word y vuelven.
+
+## 0.50.0 · Lectura, enfoque y navegación
+
+- **Modo lectura.** Se esconden la cinta y el teclado y el documento queda protegido: no se puede escribir, borrar, pegar ni deshacer por error. Sigues pudiendo copiar y seleccionar. Una barra flotante te deja saltar al título anterior o siguiente, abrir la navegación y salir.
+- **Modo enfoque.** Se esconden las barras y se atenúa todo menos el párrafo donde escribes. Un botón arriba a la derecha te saca del modo; el botón Atrás también.
+- Los dos modos están en **Vista → Modos** y en el menú de opciones del documento.
+- **Panel de navegación:** ahora marca la sección donde está el cursor y dice cuánto tarda en leerse el documento.
+
+## 0.49.0 · Gramática en vivo
+
+- **Gramática en español mientras escribes.** Las dudas se subrayan en azul, con una línea ondulada, unos instantes después de que dejes de teclear. La revisión se hace aparte, sin frenar la escritura.
+- Reglas propias: palabras repetidas, espacios de más o que faltan, signos ¿ ¡ y paréntesis sin pareja, minúscula tras punto, «de el» y «a el» (que se contraen) y expresiones como «a pesar que» o «haber si».
+- **Revisar → Gramática** lista cada duda con su explicación. **Aplicar** pone la corrección, **Ir al texto** te lleva a ella y **Omitir** la oculta en esta sesión.
+- Si cambias un párrafo, sus subrayados desaparecen hasta la siguiente revisión, así nunca quedan marcas en el lugar equivocado.
+
+## 0.48.6 · El índice lleva al título
+
+- Cada entrada del índice ahora es un **enlace al título** que le corresponde. Pon el cursor en la entrada y toca **Abrir enlace** (Insertar → Enlace): el cursor salta al título.
+- Al insertar o actualizar el índice, Amaranto pone un marcador oculto en cada título. No aparecen en tu lista de marcadores y se conservan al actualizar.
+- Los enlaces del índice viajan a Word y vuelven: se guardan como enlaces internos de Word y los índices de Word cuyos enlaces usan marcadores `_Toc…` también se abren con su navegación.
+- Los marcadores que tú pones ya no pueden empezar por «_»: ese prefijo queda para los del programa.
+
+## 0.48.5 · Páginas como imagen
+
+- Nuevo **Guardar esta página como imagen (.png)** en Opciones: guarda la página que estás viendo, tal como se ve, con 150 puntos por pulgada.
+- Nuevo **Guardar todas las páginas como imágenes (.zip)**: un ZIP con una imagen PNG por página, numeradas en orden (`pagina-01.png`, `pagina-02.png`…).
+- Las imágenes usan el mismo dibujo que el PDF: texto, tablas, bordes, sombreados, imágenes y color de página.
+
+## 0.48.4 · Documentos OpenDocument (.odt)
+
+- Ahora puedes **abrir archivos .odt** (LibreOffice, OpenOffice y otros): Amaranto los lee con su propio lector y conserva párrafos, títulos, alineación, sangrías, espacios, negrita, cursiva, subrayado, tachado, superíndice, subíndice, fuente, tamaño, color, resaltado, enlaces, notas al pie, listas de varios niveles, tablas con celdas combinadas, imágenes PNG, JPEG y GIF, saltos de página y el tamaño y los márgenes de la hoja.
+- Nuevo **Guardar como OpenDocument (.odt)** en Opciones: el documento se abre en LibreOffice y en otros procesadores de texto.
+- Un archivo que no es un documento de texto de OpenDocument se rechaza con un aviso claro, y las imágenes con rutas fuera del archivo se ignoran.
+
+## 0.48.3 · Imágenes y celdas combinadas en .html y .rtf
+
+- **Imágenes en .html**: las imágenes PNG, JPEG y GIF incrustadas en la página se abren en el documento, y al guardar como página web viajan dentro del archivo.
+- **Imágenes en .rtf**: se abren las PNG y JPEG (también las que guarda Word) y se guardan al exportar.
+- **Celdas combinadas hacia abajo** (y hacia la derecha en .rtf): las tablas de .html y .rtf conservan sus celdas combinadas al abrir y al guardar.
+- **Listas anidadas en .html**: una lista numerada dentro de una de viñetas ahora se numera 1., 2., 3. en vez de usar letras.
+
+## 0.48.2 · Texto enriquecido (.rtf)
+
+- Ahora puedes **abrir archivos .rtf**: Amaranto los lee con su propio lector y conserva acentos y símbolos, títulos, alineación, negrita, cursiva, subrayado, tachado, superíndice, subíndice, fuente, tamaño, color, resaltado, enlaces, listas, tablas y saltos de página.
+- Nuevo **Guardar como texto enriquecido (.rtf)** en Opciones: el archivo se abre en otros procesadores de texto.
+- Un archivo roto o que no es RTF no hace fallar la apertura: se rescata el texto.
+
+## 0.48.1 · Formatos de lista propios
+
+- **Formato propio de lista**: en «Formato de la lista» escribes el texto que quieras («Artículo %n:», «(%n)», «Parte %n») y eliges el contador: 1, a, A, i o I.
+- **Solo en los párrafos elegidos**: un interruptor en la misma hoja hace que el cambio afecte únicamente a los párrafos seleccionados. Pasan a una copia de la lista que cuenta aparte y el resto de la lista queda igual.
+
+## 0.48.0 · Páginas web
+
+- Ahora puedes **abrir archivos .html**: Amaranto los lee con su propio lector y conserva títulos, párrafos, negrita, cursiva, subrayado, color, tamaño, enlaces, listas anidadas, tablas y saltos de página.
+- Nuevo **Guardar como página web (.html)** en Opciones: el documento sale como una página que se abre en cualquier navegador.
+- El lector no se rompe con páginas mal escritas y nunca ejecuta nada: ignora scripts y estilos, y solo guarda enlaces web, de correo o de teléfono.
+
+## 0.47.0 · Listas multinivel
+
+- Nuevo botón **Lista de esquema**: numera 1., 1.1., 1.1.1. y baja o sube de nivel con los botones de sangría.
+- Nuevo botón **Formato de la lista**: elige 1., 1), a), A., i., I. o una viñeta (•, –, ✓, ➤) para el nivel donde está el cursor, sin tocar los demás.
+- Nuevo botón **Empezar la numeración en…**: escribe el número desde el que sigue contando la lista.
+
+## 0.46.0 · Campos del pie
+
+- Nuevo botón **Página X de Y** en Insertar: el pie dice «Página 3 de 12» y se mantiene al día al escribir.
+- Nuevo botón **Fecha de hoy**: el pie muestra la fecha del día («9 de diciembre de 2026») y cambia sola cada día.
+- Al cambiar el texto del pie, la página, el total y la fecha se conservan.
+- Los dos campos viajan a Word y vuelven: se guardan como campos de Word (total de páginas y fecha) y se abren como campos de Amaranto.
+
+## 0.45.1 · Cuadros de texto de Word
+
+- Los **cuadros de texto** de Word ya se abren como cuadros de texto de Amaranto, con su texto dentro, su relleno, el color y el grosor de su borde y su ancho.
+- Si el cuadro estaba solo en su párrafo, ya no queda un párrafo vacío antes de él.
+- Se pueden editar igual que los cuadros que insertas desde Amaranto.
+
+## 0.45.0 · Notas y marcadores en Word
+
+- Las **notas al pie** de un archivo de Word ya se abren como notas al pie de Amaranto, con su texto y sus números, y salen al fondo de la página.
+- Al guardar en Word, tus notas al pie viajan como notas al pie de Word.
+- Los **marcadores** también se abren y se guardan en Word. Word no admite espacios en el nombre: «Mi marcador» queda como «Mi_marcador».
+- Los archivos con **columnas** ya no avisan de pérdida cuando las columnas son iguales (hasta tres): se abren y se guardan en columnas.
+- El aviso de lo que no se pudo abrir ahora solo menciona lo que de verdad se pierde: columnas de distinto ancho o más de tres, notas al final y notas dentro de tablas.
+
+## 0.44.0 · Marcadores
+
+- Nuevo botón **Marcador** en Insertar: seleccionas un texto, le pones nombre y queda marcado.
+- Desde la misma ventana puedes **ir a un marcador**, **quitarlo** o **citar su página** en el texto («página 4»).
+- Si escribes antes del texto marcado, el marcador lo sigue; si repites un nombre, el marcador se mueve al nuevo texto.
+- Los marcadores se guardan con el documento.
+
+## 0.43.0 · Índice con páginas
+
+- El **Índice** ahora muestra el número de página de cada título, con puntos de relleno hasta el margen derecho.
+- Los números cuentan con el espacio que ocupa el propio índice, así que coinciden con las páginas reales del documento.
+- **Actualizar índice** vuelve a calcular los títulos y sus páginas después de cambiar el texto.
+- Las entradas llevan su tabulador con puntos, así que el PDF y el Word las conservan con ese aspecto.
+
+## 0.42.0 · Notas al pie
+
+- Nueva opción **Nota al pie** en Insertar: escribes el texto y se pone un número pequeño en el cursor.
+- La nota aparece al pie de la misma página donde está su número, bajo una línea separadora, con letra de 9 pt.
+- Si el párrafo cae en otra página, la nota se va con él; si no queda sitio, el texto pasa a la página siguiente.
+- Las notas se numeran solas, 1, 2, 3…, según su orden en el texto, y salen también en el PDF.
+- Se pueden deshacer y rehacer como cualquier otra edición.
+
+## 0.41.0 · Nombres propios
+
+- Todos los comandos del editor (158) tienen ahora un nombre interno propio, en español, y ya no comparten el vocabulario de ningún otro proyecto.
+- En Acerca de, el crédito a WordCraft dice con exactitud lo que es: una referencia de qué funciones existen; el código y los nombres son nuestros.
+- No cambia nada de lo que ves ni de cómo se usa la app: botones, atajos y documentos funcionan igual.
+
+## 0.40.0 · Figuras nítidas en Word
+
+- Al guardar como Word, cada figura (rectángulo, óvalo, triángulo, línea, flecha…) se dibuja con las proporciones que tiene en ese momento: ya no sale estirada ni con el contorno deformado o más grueso de un lado.
+- Si copiaste una figura y la pusiste con tamaños distintos, cada tamaño se guarda con su propio dibujo.
+- Esto también vale para las figuras que están dentro de una tabla.
+
+## 0.39.0 · Word muy grandes (sexta parte)
+
+- Escribir en un documento enorme ya no vuelve a repartir todo el texto: solo se rehace la zona que tocas. En una prueba de 100 mil párrafos, repartir de nuevo tras una letra pasó de varios cientos de milisegundos a poco más de uno.
+- Las páginas anteriores a tu cambio se reutilizan tal cual, y también las siguientes en cuanto una página nueva empieza igual que una de antes.
+- El resultado es idéntico al de repartir todo el documento: se comprobó con miles de ediciones al azar (texto, párrafos nuevos o borrados, imágenes, tablas, saltos de página, varias secciones y pies de página).
+- Si cambias algo que afecta a todo (estilos, listas numeradas, formato de la hoja), se reparte entero como antes, y cada cierto tiempo también, para que la memoria no crezca.
+
+## 0.38.0 · Word muy grandes (quinta parte)
+
+- Un documento con muchas imágenes se abre al momento: ya no se leen ni se decodifican todas al abrirlo, solo las que aparecen en pantalla.
+- Mientras una imagen se prepara se ve un hueco y se pinta sola en cuanto está lista.
+- Las imágenes ocupan como mucho 64 MB de memoria: las que llevas rato sin ver se sueltan y se vuelven a leer del documento al volver a ellas.
+- Al exportar a PDF se leen las imágenes de una en una, sin cargarlas todas a la vez.
+
+## 0.37.1 · Novedades legibles
+
+- La pantalla de Novedades muestra cada punto completo, sin cortar el texto con «…» ni quedarse en la primera frase.
+- Caben hasta 40 puntos por versión en lugar de 12.
+- El aviso de actualización sigue mostrando un resumen corto.
+
+## 0.37.0 · Word muy grandes (cuarta parte)
+
+- Las tablas muy grandes se maquetan solo en lo que se ve: en una prueba de 100 mil filas (500 mil celdas) volver a maquetar pasó de unos 2 s a unos 40–70 ms.
+- Amaranto recuerda la altura de cada fila de tabla mientras no cambies su contenido ni su estilo, así que escribir en un documento con una tabla enorme ya no vuelve a medir todas sus celdas.
+- Buscar dónde está el cursor o un bloque ya no recorre todo el documento: va directo a las páginas implicadas.
+- Los documentos sin listas numeradas se saltan por completo el cálculo de numeración.
+
+## 0.36.0 · Word muy grandes (tercera parte)
+
+- Un documento con muchas tablas ocupa mucha menos memoria: en una prueba de 260 mil párrafos pasó de 182 MB a 62 MB, casi dos tercios menos.
+- El ahorro viene de guardar una sola vez los formatos, bordes y propiedades que son iguales en miles de celdas, en lugar de repetirlos en cada una. El contenido y el aspecto del documento no cambian.
+- Pasa igual al importar un Word que al abrir un documento ya guardado en Amaranto.
+- Cada párrafo reserva menos objetos internos, lo que también acelera abrir documentos grandes.
+
+## 0.35.0 · Word muy grandes (segunda parte)
+
+- Un documento grande se muestra en cuanto están listas sus primeras páginas, sin esperar a repartir todo el documento; el resto se calcula detrás y el número total de páginas se completa solo.
+- La maquetación ocupa mucho menos memoria: de cada párrafo medido solo se guardan las líneas, y lo que pesa se vuelve a calcular únicamente al dibujar o mover el cursor en esa zona.
+- Mientras solo está maquetado el principio, Amaranto no guarda un número de páginas incorrecto en la ficha del documento.
+
+## 0.34.1 · Figuras libres y lista fluida
+
+- Las figuras se redimensionan libres desde las esquinas: puedes hacerlas más anchas, más altas o más pequeñas por separado, con el punto opuesto quieto.
+- La figura cambia de tamaño en vivo mientras arrastras, en lugar de mostrar un recuadro aparte y saltar al soltar.
+- El contorno de las figuras se dibuja nítido al tamaño que tengan: ya no se estira, no se ve pixelado y el grosor se mantiene al alargarlas. También sale así en el PDF.
+- Las esquinas de un rectángulo redondeado ya no se ovalan al estirarlo.
+- Al agrandar una foto desde la esquina, el tamaño sigue al dedo de forma continua, sin saltos bruscos.
+- La lista de Mis documentos ya no hace aparecer cada fila con un fundido escalonado: al volver a la pestaña o al bajar deprisa, los documentos se ven al instante en vez de dejar la pantalla vacía.
+
+## 0.34.0 · Word muy grandes (primera parte)
+
+- Los Word muy grandes ya no se rechazan por tener «demasiado contenido»: Amaranto los lee por partes, párrafo a párrafo y tabla a tabla, como hace Word, en vez de cargar todo el archivo de golpe.
+- Ya no hay tope de cuántas tablas, filas o celdas puede tener un documento. Solo se rechaza un bloque suelto absurdamente complejo.
+- El cuerpo del documento puede pesar hasta 400 MB al abrirse (antes 40 MB), y el archivo hasta 100 MB (antes 60 MB).
+- Los documentos se guardan comprimidos en el teléfono: uno de decenas de miles de filas pasa de cientos de MB a unos pocos. Los que ya tenías se siguen abriendo.
+- Se quita de Amaranto la conexión con Nwish (la hoja «Convertir con Nwish» al abrir un PDF). Amaranto vuelve a ocuparse solo de Word; la conexión se retomará cuando Nwish esté más madura.
+- Amaranto pide al teléfono más memoria para trabajar con documentos grandes.
+
+## 0.33.0 · PDF a Word con Nwish
+
+- Ahora puedes elegir un PDF en «Abrir un archivo», o abrirlo con Amaranto desde otra app. Aparece una hoja: «Convertir con Nwish».
+- Nwish es la app que convierte PDF a Word en tu teléfono, sin internet. Al terminar, el Word se abre aquí como cualquier otro documento.
+- Si Nwish no está instalada, la hoja te lo dice y el botón «Abrir repositorio de Nwish» lleva a su página de descargas.
+- Si la versión de Nwish es muy vieja, o está firmada con otra clave y Android no deja llamarla, la hoja explica qué hacer.
+- Si Nwish no acepta encargos, el aviso indica dónde activarlos: Ajustes de Nwish › «Encargos de Amaranto».
+- Amaranto ya puede leer los Word que le entrega Nwish: antes Android no dejaba ver su carpeta y fallaba con «No se pudo leer el archivo».
+- Cuando un Word es demasiado grande para abrirlo, el aviso dice qué parte lo causa (por ejemplo, una imagen) y cuánto es el máximo.
+- Cancelar la conversión en Nwish te devuelve a Amaranto sin avisos.
+
+## 0.32.0 · Control de saltos de página
+
+- Sección «Saltos de página» en Inicio, con cuatro interruptores para el párrafo donde estás:
+  - «Con el siguiente»: el párrafo no se queda solo al pie de una hoja.
+  - «Líneas juntas»: un párrafo que cabe en una hoja no se parte entre dos.
+  - «Salto antes»: el párrafo empieza siempre en una hoja nueva.
+  - «Viudas y huérfanas»: evita una sola línea suelta al principio o al final de la hoja; viene activo y se puede apagar.
+- Los títulos siguen manteniéndose con el siguiente por defecto, y ahora puedes quitarlo.
+- Todo se guarda en Amaranto y se exporta a Word; al abrir un .docx se leen estas cuatro opciones.
+
+## 0.31.0 · Encabezados por página
+
+- Primera página distinta: la portada puede llevar su propio encabezado y pie, o ninguno.
+- Páginas pares e impares distintas: encabezado y pie propios para cada lado, como en un libro.
+- Todo se edita desde «Encabezado y pie», con interruptores para cada variante.
+- Se guardan en Amaranto y se exportan a Word; al abrir un .docx con estas variantes ya no se pierden.
+- Cada sección empieza de nuevo su «primera página».
+
+## 0.30.0 · Escritura inteligente
+
+- Escritura inteligente, como en Word: las comillas rectas se vuelven curvas (“así”, ‘así’) y el apóstrofo queda en su sitio.
+- Dos guiones seguidos pasan a una raya (—), tres puntos a puntos suspensivos (…), «(c)» a © y «(r)» a ®, y «->» a una flecha (→).
+- Se activa o se apaga en Ajustes › Escritura, en «Escritura inteligente». Viene activada.
+
+## 0.29.0 · Marco y fondo de párrafo
+
+- Sombreado de párrafo con la paleta y tus colores propios.
+- Marco alrededor del párrafo: fino, grueso, doble o de rayas, y «Sin marco» para quitarlo.
+- «Todo en mayúsculas» como formato: el texto se ve en mayúsculas pero las letras escritas no cambian, y se puede quitar después.
+- Todo se guarda en Amaranto y se exporta a Word; al abrir un .docx se leen el marco, el sombreado y las mayúsculas.
+
+## 0.28.0 · Giro libre y capas
+
+- Giro libre de figuras e imágenes de 15° en 15°, con el ángulo a la vista y un botón «Sin giro». Antes solo giraban un cuarto de vuelta.
+- Capas finas: «Subir una capa» y «Bajar una capa» ordenan los objetos sueltos que se solapan, dentro de los que van delante y de los que van detrás del texto.
+- La capa y el giro se guardan en Amaranto y se exportan a Word.
+
+## 0.27.0 · Tablas con texto alrededor
+
+- «Texto alrededor» en la pestaña «Tabla»: la tabla se coloca a la izquierda o a la derecha y el texto fluye a su lado, como con las imágenes.
+- El texto se reacomoda al cambiar el ancho de la tabla o su posición.
+- Se guarda en Amaranto y se exporta a Word como tabla flotante; al abrir un .docx con tablas flotantes se respeta el lado.
+- Una tabla que ocupa casi todo el ancho de la columna o está centrada no flota; sigue como tabla normal.
+
+## 0.26.0 · Tablas completas
+
+- Alineación horizontal del texto de las celdas (izquierda, centro, derecha) desde la pestaña «Tabla», junto a la alineación vertical.
+- Tamaño de celda: botones para subir y bajar el alto de la fila y el ancho de la columna de dos en dos milímetros, con el valor en centímetros. El alto «Auto» se ajusta al contenido.
+- Borrar el contenido de las celdas seleccionadas sin quitar la tabla.
+
+## 0.25.0 · Estilos de tabla
+
+- Galería de estilos de tabla, como en Word: tres familias (con cuadrícula, de lista y sin líneas) en siete colores, con una muestra de cada una. Un toque cambia toda la tabla.
+- Opciones de estilo en la pestaña «Tabla»: encabezado, totales, primera y última columna, filas alternas y columnas alternas.
+- La tabla recuerda su estilo: al cambiar una opción o el color se conserva el resto.
+- Cambiar de estilo reemplaza el color que hubieras puesto a mano en las celdas.
+
+## 0.24.1 · La pestaña Tabla a la vista
+
+
+
+## 0.24.0 · Pestaña Tabla
+
+- Pestaña «Tabla»: aparece sola cuando el cursor está dentro de una tabla y reúne todo lo editable: filas y columnas, combinar y dividir, tamaño, estilo, bordes, alineación, posición, orden y ordenar.
+- Color por partes: «Celda», «Fila», «Columna» o «Tabla» seleccionan esa parte y abren la paleta, donde también puedes crear un color propio con la rueda y guardarlo en «Mis colores».
+- Al tocar una tabla con las herramientas abiertas, se pasa sola a la pestaña «Tabla».
+
+## 0.23.1 · Las fotos se redimensionan
+
+
+
+## 0.23.0 · Figuras a tu medida
+
+- Pestaña «Figura»: aparece sola al seleccionar una figura o imagen y reúne forma, contorno, relleno, grosor, tamaño, orden, ajuste del texto, posición, brillo, contraste, estilo de color y giro.
+- Cambiar la forma de una figura ya puesta (rectángulo, óvalo, flecha…) sin borrarla.
+- Ancho y alto por separado, de 10 % en 10 %.
+- Traer al frente y enviar atrás desde la pestaña.
+- Selector de color con rueda, brillo, deslizadores de rojo, verde y azul, código hexadecimal y comparación «antes y ahora».
+- «Mis colores»: toca uno para usarlo en el editor y quita los que no quieras uno por uno.
+- Aviso de licencias de terceros (`THIRD-PARTY-NOTICES.md`).
+
+## 0.22.1 · Marco de las figuras completo
+
+
+
+## 0.22.0 · Objetos que se tocan y se mueven
+
+
+
+## 0.21.0 · Registro de actividad
+
+
+
+## 0.20.0 · Brillo, contraste y posición de imágenes
+
+
+
+## 0.19.0 · Texto alrededor de las imágenes
+
+
+
+## 0.18.0 · Colores propios, formas editables e iconos
+
+
+
+## 0.17.0 · Formato de cuadros y formas
+
+
+
+## 0.16.0 · Columnas, tabuladores y objetos
+
+
+
+## 0.15.0 · Secciones y enlaces
+
+
+
+## 0.14.0 · Índice, leyendas y ortografía
+
+
+
+## 0.13.0 · Revisión: cambios y comentarios
+
+
+
+## 0.12.0 · Paginación y alineación de imágenes
+
+
+
+## 0.11.0 · Novedades dentro de la app
+
+
+
+## 0.10.0 · Avisos de actualización
+
+
+
+## 0.9.0 · Plantillas y texto
+
+
+
+## 0.8.0 · Imágenes con asas
+
+
+
+## 0.7.0 · Imágenes
+
+
+
+## 0.6.0 · PDF
+
+
+
+## 0.5.0 · Tablas con buen aspecto
+
+
+
+## 0.4.0 · Tablas que cambian de forma
+
+
+
+## 0.3.0 · Word y firma fija
+
+

@@ -4,6 +4,7 @@
 
 <p align="center">
   <a href="../../releases/latest"><img src="docs/portada/boton-descargar.svg" alt="Descargar el APK" height="36"></a>
+  <a href="../../actions/workflows/compilar-apk.yml"><img src="https://github.com/Solais22/amaranto/actions/workflows/compilar-apk.yml/badge.svg" alt="Estado de la compilación" height="36"></a>
   <img src="docs/portada/etiqueta-android.svg" alt="Android 8.0 o posterior" height="36">
   <img src="docs/portada/etiqueta-kotlin.svg" alt="Kotlin y Jetpack Compose" height="36">
   <img src="docs/portada/etiqueta-idioma.svg" alt="En español" height="36">
@@ -102,8 +103,20 @@ Vidrio o Material, claro u oscuro, color de acento, transparencia, velocidad y r
 </td>
 <td valign="top">
 <img src="docs/portada/icono-privacidad.svg" alt="" width="44"><br>
-<b>Sin conexión</b><br>
-La app no usa internet: no hay cuentas ni anuncios.
+<b>Privada</b><br>
+Tus documentos se quedan en el teléfono. Sin cuentas ni anuncios; solo consulta si hay versión nueva.
+</td>
+</tr>
+<tr>
+<td valign="top">
+<img src="docs/portada/icono-buscar.svg" alt="" width="44"><br>
+<b>Revisión</b><br>
+Ortografía y gramática en español, comentarios, control de cambios, comparar documentos, comprobador de accesibilidad y restricción de edición.
+</td>
+<td valign="top">
+<img src="docs/portada/icono-tabla.svg" alt="" width="44"><br>
+<b>Referencias y tablas avanzadas</b><br>
+Índice, índice de figuras y de tablas, leyendas, notas, marcadores; fórmulas en tablas, texto a tabla y filas que se parten entre páginas.
 </td>
 </tr>
 </table>
@@ -112,9 +125,11 @@ La app no usa internet: no hay cuentas ni anuncios.
 
 | Orden | Entrega |
 |:---:|---|
-| 1 | **Imágenes 3:** alinearlas, moverlas y texto alrededor |
-| 2 | **Revisión y referencias:** ortografía, comentarios, control de cambios e índices |
-| 3 | **Rediseño visual:** color guinda y tema claro |
+| 1 | **Referencias:** citas y bibliografía, índice analítico |
+| 2 | **Más formatos y objetos:** formas, tablas anidadas y ecuaciones de Word |
+| 3 | **Correspondencia:** combinar correo, sobres y etiquetas |
+
+El detalle está en la [hoja de ruta](docs/HOJA-DE-RUTA.md) y lo ya hecho en el [historial de cambios](CHANGELOG.md).
 
 ## Instalar
 
@@ -128,7 +143,7 @@ La app no usa internet: no hay cuentas ni anuncios.
 No. Es un proyecto independiente, sin relación con Microsoft. Word es una marca de Microsoft.
 
 **¿Mi archivo de Word se verá igual?**
-No siempre. El texto y gran parte del formato se conservan; las notas al pie, las formas y otros
+No siempre. El texto y gran parte del formato se conservan; las formas, las ecuaciones y otros
 elementos todavía no. Al abrirlo, la app dice cuáles. Trabaja sobre una copia y el original no cambia.
 
 **¿Dónde se guardan mis documentos?**
@@ -151,7 +166,10 @@ Todavía no. Primero va Android.
 ## Desarrollo
 
 Escrito en Kotlin con Jetpack Compose. La estructura, la compilación, la firma y las pruebas están
-en [docs/DESARROLLO.md](docs/DESARROLLO.md).
+en [docs/DESARROLLO.md](docs/DESARROLLO.md). Para colaborar, lee [CONTRIBUTING.md](CONTRIBUTING.md) y
+el [código de conducta](CODE_OF_CONDUCT.md). Para avisar de una vulnerabilidad, [SECURITY.md](SECURITY.md).
+
+Cada versión trae la huella SHA-256 de su APK en las notas, para comprobar la descarga.
 
 ## Créditos
 

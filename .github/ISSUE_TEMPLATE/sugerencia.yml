@@ -1,0 +1,15 @@
+name: Sugerencia
+description: Una función o mejora que te gustaría ver
+labels: ["sugerencia"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Qué te gustaría
+    validations:
+      required: true
+  - type: textarea
+    id: motivo
+    attributes:
+      label: Para qué lo necesitas
+      description: Cuéntanos la situación, no solo la función.

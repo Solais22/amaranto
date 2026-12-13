@@ -245,15 +245,15 @@ Comprobado:
 - El guardado se confirmó en el teléfono.
 
 Sin comprobar en un teléfono: Word, lupa, rebote del zoom, fluidez con documentos largos y
-TalkBack. Las revisiones están en [REVISION-ETAPA-2.4.md](../REVISION-ETAPA-2.4.md),
-[REVISION-ETAPA-2.3.md](../REVISION-ETAPA-2.3.md) y
-[REVISION-ETAPA-2.2.md](../REVISION-ETAPA-2.2.md). Los errores corregidos después y el reparto de
-las funciones pendientes están en [CAMBIOS-PDF-UI.md](../CAMBIOS-PDF-UI.md).
+TalkBack. Las revisiones están en [REVISION-ETAPA-2.4.md](historial/REVISION-ETAPA-2.4.md),
+[REVISION-ETAPA-2.3.md](historial/REVISION-ETAPA-2.3.md) y
+[REVISION-ETAPA-2.2.md](historial/REVISION-ETAPA-2.2.md). Los errores corregidos después y el reparto de
+las funciones pendientes están en [CAMBIOS-PDF-UI.md](historial/CAMBIOS-PDF-UI.md).
 
 ## Limitaciones actuales
 
 - El PDF se guarda, comparte e imprime desde el editor; desde la biblioteca todavía no.
-- De un archivo de Word no se conserva todo; ver [REVISION-ETAPA-2.4.md](../REVISION-ETAPA-2.4.md).
+- De un archivo de Word no se conserva todo; ver [REVISION-ETAPA-2.4.md](historial/REVISION-ETAPA-2.4.md).
 - Desinstalar la app borra los documentos. Pasar de un APK de pruebas anterior a la versión 0.3.0
   obliga a desinstalar una última vez; desde la firma fija, las actualizaciones los conservan.
 - Los documentos nuevos creados desde una plantilla empiezan en blanco.
