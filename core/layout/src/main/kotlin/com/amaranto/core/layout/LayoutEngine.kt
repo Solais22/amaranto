@@ -792,8 +792,54 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
             (image.align == Alignment.START || image.align == Alignment.END) &&
             width <= page.contentWidth * MaxFloatShare
 
-    /** Contenido de una celda, con posiciones relativas a la parte superior de la fila. */
-    private class CellContent(val height: Float, val place: (top: Float, into: MutableList<Fragment>) -> Unit)
+    /**
+     * Un trozo de contenido de celda: un párrafo (con sus líneas) o una imagen (una sola «línea»).
+     * [lines] son (arriba, abajo) de cada línea respecto a la parte superior de la fila y
+     * [draw] escribe las líneas [first]..[last] con la primera en [y].
+     */
+    private class Piece(
+        val lines: List<Pair<Float, Float>>,
+        val draw: (y: Float, first: Int, last: Int, into: MutableList<Fragment>) -> Unit,
+    )
+
+    /**
+     * Contenido de una celda, con posiciones relativas a la parte superior de la fila. Solo se
+     * ve la ventana [from]..[to]: las líneas cuyo borde inferior cae dentro. Así una fila se
+     * parte entre páginas por líneas de texto, y la ventana completa es la fila entera.
+     */
+    private class CellContent(
+        val pieces: List<Piece>,
+        /** Alto de todo el contenido, con el espacio tras el último párrafo. */
+        val total: Float,
+        val from: Float = 0f,
+        val to: Float = Float.MAX_VALUE,
+    ) {
+        private fun visible(bottom: Float) = bottom > from + Tolerance && bottom <= to + Tolerance
+
+        /** Lo que mide el contenido visible, contado desde el inicio de la ventana. */
+        val height: Float = if (to == Float.MAX_VALUE) {
+            maxOf(0f, total - from)
+        } else {
+            val bottom = pieces.maxOfOrNull { piece ->
+                piece.lines.filter { visible(it.second) }.maxOfOrNull { it.second } ?: 0f
+            } ?: 0f
+            maxOf(0f, bottom - from)
+        }
+
+        /** El borde inferior más bajo de la fila entera, sin ventana. */
+        val fullBottom: Float get() = pieces.maxOfOrNull { piece -> piece.lines.maxOfOrNull { it.second } ?: 0f } ?: 0f
+
+        fun window(from: Float, to: Float) = CellContent(pieces, total, from, to)
+
+        fun place(top: Float, into: MutableList<Fragment>) {
+            for (piece in pieces) {
+                val indices = piece.lines.indices.filter { visible(piece.lines[it].second) }
+                if (indices.isEmpty()) continue
+                val first = indices.first()
+                piece.draw(top + maxOf(0f, piece.lines[first].first - from), first, indices.last(), into)
+            }
+        }
+    }
 
     private fun layoutCell(
         document: Document,
@@ -807,10 +853,10 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
         measureWith: (ParagraphRequest) -> MeasuredParagraph,
     ): CellContent {
         val source = table.cell(row, cell)
-        if (source.verticalMerge == VerticalMerge.CONTINUE) return CellContent(0f) { _, _ -> }
+        if (source.verticalMerge == VerticalMerge.CONTINUE) return CellContent(emptyList(), 0f)
         val inner = maxOf(1f, width - 2 * CellPadding)
         val innerLeft = left + CellPadding
-        val items = ArrayList<(Float, MutableList<Fragment>) -> Unit>()
+        val pieces = ArrayList<Piece>()
         var height = 0f
         source.blocks.forEachIndexed { index, block ->
             val position = DocPosition(blockIndex, 0, CellAddress(row, cell, index))
@@ -820,42 +866,47 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
                     val result = measureWith(plan.request)
                     height += plan.spaceBefore
                     val offset = height
-                    items.add { top, into ->
-                        val y = top + offset
-                        plan.label?.let { into.add(labelFragment(it, result, position, innerLeft, y)) }
-                        val x = innerLeft + plan.left
-                        into.add(
-                            TextFragment(
-                                position = position,
-                                text = block.text,
-                                measured = result,
-                                firstLine = 0,
-                                lastLine = result.lines.lastIndex,
-                                x = x,
-                                paragraphTop = y,
-                                bounds = LayoutRect(x, y, x + plan.request.width, y + result.height),
-                                shading = plan.shading,
-                                border = plan.border,
-                            ),
-                        )
-                    }
+                    val x = innerLeft + plan.left
+                    pieces.add(
+                        Piece(result.lines.map { offset + it.top to offset + it.bottom }) { y, first, last, into ->
+                            val paragraphTop = y - result.lines[first].top
+                            if (first == 0) {
+                                plan.label?.let { into.add(labelFragment(it, result, position, innerLeft, paragraphTop)) }
+                            }
+                            into.add(
+                                TextFragment(
+                                    position = position,
+                                    text = block.text,
+                                    measured = result,
+                                    firstLine = first,
+                                    lastLine = last,
+                                    x = x,
+                                    paragraphTop = paragraphTop,
+                                    bounds = LayoutRect(x, y, x + plan.request.width, y + result.lines[last].bottom - result.lines[first].top),
+                                    shading = plan.shading,
+                                    border = plan.border,
+                                ),
+                            )
+                        },
+                    )
                     height += result.height + plan.spaceAfter
                 }
                 is Image -> {
                     val (w, h) = fit(block, inner, Float.MAX_VALUE)
                     val offset = height
-                    items.add { top, into ->
-                        val y = top + offset
-                        val x = innerLeft + alignedOffset(block, inner, w)
-                        into.add(ImageFragment(position, block, LayoutRect(x, y, x + w, y + h)))
-                    }
+                    pieces.add(
+                        Piece(listOf(offset to offset + h)) { y, _, _, into ->
+                            val x = innerLeft + alignedOffset(block, inner, w)
+                            into.add(ImageFragment(position, block, LayoutRect(x, y, x + w, y + h)))
+                        },
+                    )
                     height += h
                 }
                 // Las celdas no admiten tablas ni saltos de página.
                 is Table, is PageBreak -> Unit
             }
         }
-        return CellContent(height) { top, into -> items.forEach { it(top, into) } }
+        return CellContent(pieces, height)
     }
 
     /** Altura de una fila ya calculada, válida mientras no cambien la fila, las columnas ni los estilos. */
@@ -865,7 +916,29 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
     private class Chunk(val atIndex: Int, val block: Int, val build: () -> List<Fragment>)
 
     /** Lo que ocupa una fila: dónde cae cada celda, su contenido y la altura de la fila. */
-    private class RowPlan(val columns: List<Pair<Float, Float>>, val contents: List<CellContent>, val height: Float)
+    private class RowPlan(val columns: List<Pair<Float, Float>>, val contents: List<CellContent>, val height: Float) {
+        /** La parte de la fila entre [from] y [to] (alturas de la fila entera); sin tope, hasta el final. */
+        fun window(from: Float, to: Float): RowPlan {
+            val part = contents.map { it.window(from, to) }
+            val size = if (to == Float.MAX_VALUE) maxOf(part.maxOf { it.height }, MinRowHeight) else to - from
+            return RowPlan(columns, part, size)
+        }
+    }
+
+    /**
+     * Dónde partir la fila [plan] a partir de [from] si solo caben [avail] unidades: el borde
+     * inferior más bajo de una línea que entra, o null si ninguna entra o no queda nada para después.
+     */
+    private fun cutFor(plan: RowPlan, from: Float, avail: Float): Float? {
+        val limit = from + avail + Tolerance
+        var cut = 0f
+        var rest = false
+        for (content in plan.contents) for (piece in content.pieces) for (line in piece.lines) {
+            if (line.second <= from + Tolerance) continue
+            if (line.second <= limit) cut = maxOf(cut, line.second) else rest = true
+        }
+        return cut.takeIf { rest && it > from + Tolerance }
+    }
 
     /** Cómo planificar una fila ([row], borde izquierdo, quién mide) y cómo escribir sus fragmentos. */
     private class TableTools(
@@ -873,7 +946,7 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
         val emit: (row: Int, plan: RowPlan, left: Float, top: Float, into: MutableList<Fragment>) -> Unit,
     )
 
-    /** Las filas no se parten entre páginas; una más alta que la página sobresale por abajo. */
+    /** Una fila que no cabe se parte entre páginas por líneas de texto (salvo con celdas combinadas en vertical). */
     private fun placeTable(
         pages: MutableList<PageBuilder>,
         document: Document,
@@ -952,9 +1025,12 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
             placeTableLazily(pages, table, blockIndex, edges, headerRows, document.styles, TableTools(::plan, ::emit))
             return
         }
+        val splittable = canSplitRows(table)
         table.rows.indices.forEach { r ->
-            val current = plan(r, page.contentLeft, ::measure)
-            if (page.y + current.height > page.limit + Tolerance && page.hasContent) {
+            val full = plan(r, page.contentLeft, ::measure)
+            var from = 0f
+            var moved = false
+            fun nextPage() {
                 page = newPage(pages)
                 if (headerRows in 1..r) {
                     val repeated = (0 until headerRows).map { plan(it, page.contentLeft, ::measure) }
@@ -964,9 +1040,35 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
                     }
                 }
             }
-            emit(r, current, page)
+            while (true) {
+                val part = if (from == 0f) full else full.window(from, Float.MAX_VALUE)
+                if (page.y + part.height <= page.limit + Tolerance) {
+                    emit(r, part, page)
+                    break
+                }
+                val cut = if (splittable && !table.rows[r].isHeader) cutFor(full, from, page.limit - page.y) else null
+                if (cut != null) {
+                    emit(r, full.window(from, cut), page)
+                    nextPage()
+                    from = cut
+                    moved = true
+                    continue
+                }
+                if (page.hasContent && !moved) {
+                    nextPage()
+                    moved = true
+                    continue
+                }
+                // No cabe ni en una hoja nueva y no se puede partir: sobresale por abajo.
+                emit(r, part, page)
+                break
+            }
         }
     }
+
+    /** Las filas solo se parten si ninguna celda se combina en vertical con otra fila. */
+    private fun canSplitRows(table: Table): Boolean =
+        table.rows.none { row -> row.cells.any { it.verticalMerge != VerticalMerge.NONE } }
 
     /**
      * Reparte las filas de una tabla usando solo sus alturas (que se recuerdan de una pasada a otra)
@@ -1008,34 +1110,75 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
             return entry.height
         }
 
-        class Run(val page: PageBuilder, val first: Int, val top: Float, val atIndex: Int, val headers: Int) {
-            var end = first
+        /** Un trozo de fila (la fila entera si [to] no tiene tope) y la página donde cae. */
+        class Seg(val row: Int, val from: Float, val to: Float)
+        class Run(val page: PageBuilder, val top: Float, val atIndex: Int, val headers: Int) {
+            val segs = ArrayList<Seg>()
         }
         val runs = ArrayList<Run>()
         var run: Run? = null
-        for (r in table.rows.indices) {
-            val height = heightOf(r)
-            var headers = 0
-            if (page.y + height > page.limit + Tolerance && page.hasContent) {
-                page = newPage(pages)
-                run = null
-                if (headerRows in 1..r) {
-                    val repeated = (0 until headerRows).sumOf { heightOf(it).toDouble() }
-                    // Si el encabezado casi llena la página, repetirlo dejaría sin sitio a los datos.
-                    if (repeated < (page.limit - page.y) / 2) headers = headerRows
-                }
+        var pendingHeaders = 0
+        val splittable = canSplitRows(table)
+
+        fun nextPage(r: Int) {
+            page = newPage(pages)
+            run = null
+            pendingHeaders = 0
+            if (headerRows in 1..r) {
+                val repeated = (0 until headerRows).sumOf { heightOf(it).toDouble() }
+                // Si el encabezado casi llena la página, repetirlo dejaría sin sitio a los datos.
+                if (repeated < (page.limit - page.y) / 2) pendingHeaders = headerRows
             }
+        }
+
+        fun put(r: Int, from: Float, to: Float, height: Float) {
             var current = run
             if (current == null || current.page !== page) {
-                current = Run(page, r, page.y, page.fragments.size, headers)
+                current = Run(page, page.y, page.fragments.size, pendingHeaders)
                 runs.add(current)
                 run = current
-                for (h in 0 until headers) page.y += heightOf(h)
-                if (headers > 0) page.hasContent = true
+                for (h in 0 until pendingHeaders) page.y += heightOf(h)
+                if (pendingHeaders > 0) page.hasContent = true
+                pendingHeaders = 0
             }
             page.y += height
             page.hasContent = true
-            current.end = r + 1
+            current.segs.add(Seg(r, from, to))
+        }
+
+        for (r in table.rows.indices) {
+            val height = heightOf(r)
+            if (page.y + height <= page.limit + Tolerance) {
+                put(r, 0f, Float.MAX_VALUE, height)
+                continue
+            }
+            // La fila no cabe: se parte por líneas (hay que medirla) o pasa entera a la página siguiente.
+            val full = if (splittable && !table.rows[r].isHeader) tools.plan(r, page.contentLeft, ::measure) else null
+            var from = 0f
+            var moved = false
+            while (true) {
+                val rest = if (from == 0f) height else full!!.window(from, Float.MAX_VALUE).height
+                if (page.y + rest <= page.limit + Tolerance) {
+                    put(r, from, Float.MAX_VALUE, rest)
+                    break
+                }
+                val cut = if (full != null) cutFor(full, from, page.limit - page.y) else null
+                if (cut != null) {
+                    put(r, from, cut, cut - from)
+                    nextPage(r)
+                    from = cut
+                    moved = true
+                    continue
+                }
+                if (page.hasContent && !moved) {
+                    nextPage(r)
+                    moved = true
+                    continue
+                }
+                // No cabe ni en una hoja nueva y no se puede partir: sobresale por abajo.
+                put(r, from, Float.MAX_VALUE, rest)
+                break
+            }
         }
         for (done in runs) {
             val left = done.page.contentLeft
@@ -1043,9 +1186,15 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
                 Chunk(done.atIndex, blockIndex) {
                     val out = ArrayList<Fragment>()
                     var y = done.top
-                    for (r in (0 until done.headers) + (done.first until done.end)) {
-                        val laid = tools.plan(r, left, laterMeasure)
-                        tools.emit(r, laid, left, y, out)
+                    for (h in 0 until done.headers) {
+                        val laid = tools.plan(h, left, laterMeasure)
+                        tools.emit(h, laid, left, y, out)
+                        y += laid.height
+                    }
+                    for (seg in done.segs) {
+                        val whole = tools.plan(seg.row, left, laterMeasure)
+                        val laid = if (seg.from == 0f && seg.to == Float.MAX_VALUE) whole else whole.window(seg.from, seg.to)
+                        tools.emit(seg.row, laid, left, y, out)
                         y += laid.height
                     }
                     out
