@@ -1,5 +1,6 @@
 package com.amaranto.feature.editor.ui
 
+import com.amaranto.core.designsystem.motion.shapedPressClickable
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -320,7 +321,8 @@ private fun ZoomIndicator(viewport: ViewportState, modifier: Modifier = Modifier
         val percent by remember(viewport) { derivedStateOf { viewport.zoomPercent } }
         Box(
             modifier = Modifier
-                .pressClickable(
+                .shapedPressClickable(
+                    CircleShape,
                     onClick = viewport::toggleZoom,
                     onClickLabel = "Alternar entre la página completa y el texto a todo el ancho",
                 )

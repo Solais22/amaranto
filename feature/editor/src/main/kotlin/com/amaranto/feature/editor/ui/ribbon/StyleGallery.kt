@@ -1,5 +1,6 @@
 package com.amaranto.feature.editor.ui.ribbon
 
+import com.amaranto.core.designsystem.motion.shapedPressClickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -134,7 +135,7 @@ private fun StyleChip(style: Style, format: CharFormat, selected: Boolean, onCli
     Box(
         modifier = Modifier
             .sizeIn(minWidth = GlassTokens.Size.Touch, minHeight = GlassTokens.Size.Touch)
-            .pressClickable(onClick = onClick)
+            .shapedPressClickable(CircleShape, onClick = onClick)
             .semantics {
                 role = Role.Button
                 this.selected = selected

@@ -73,7 +73,7 @@ object DocumentCodec {
 
     /** "AMRD". */
     private const val Magic = 0x414D5244
-    private const val Version = 21
+    private const val Version = 22
 
     /** Desde esta versión el contenido va comprimido: un documento enorme ocupaba cientos de MB. */
     private const val FirstCompressed = 14
@@ -206,6 +206,10 @@ object DocumentCodec {
             writeInt(it.key)
             comment(it.value)
         }
+        optional(value.protection) { protection ->
+            textOrNull(protection.salt)
+            textOrNull(protection.hash)
+        }
     }
 
     private fun DataInputStream.document(): Document = Document(
@@ -213,6 +217,11 @@ object DocumentCodec {
         styles = styleSheet(),
         numbering = numbering(),
         comments = list { readInt() to comment() }.toMap(),
+        protection = if (reading.get() >= 22) {
+            optional { com.amaranto.core.model.review.EditProtection(textOrNull(), textOrNull()) }
+        } else {
+            null
+        },
     )
 
     private fun DataOutputStream.section(value: Section) {

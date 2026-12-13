@@ -89,7 +89,7 @@ fun DrawScope.drawDocument(context: CanvasContext, layout: DocumentLayout, accen
     drawTableControls(context, accent)
     drawImageControls(context, accent)
 
-    if (selection.isCollapsed && caretOn && !session.editor.readOnly) {
+    if (selection.isCollapsed && caretOn && !session.editor.cannotEdit) {
         context.caretOnScreen(selection.focus)?.let { (top, bottom) ->
             drawLine(accent, top, bottom, strokeWidth = GlassTokens.Editor.CaretWidth.toPx())
         }

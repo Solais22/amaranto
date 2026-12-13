@@ -89,7 +89,7 @@ class InputController(
 
     fun showKeyboard() {
         // En modo lectura no hay nada que escribir.
-        if (session.editor.readOnly) return
+        if (session.editor.cannotEdit) return
         keyboardRequested = true
         val target = view
         if (target == null) {

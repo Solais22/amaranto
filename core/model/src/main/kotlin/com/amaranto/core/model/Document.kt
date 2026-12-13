@@ -20,6 +20,8 @@ data class Document(
     val styles: StyleSheet = StyleSheet.builtIn(),
     val numbering: Numbering = Numbering(),
     val comments: Map<Int, Comment> = emptyMap(),
+    /** Si no es null, el documento está protegido contra cambios. */
+    val protection: com.amaranto.core.model.review.EditProtection? = null,
 ) {
     init {
         require(sections.isNotEmpty()) { "El documento necesita al menos una sección" }

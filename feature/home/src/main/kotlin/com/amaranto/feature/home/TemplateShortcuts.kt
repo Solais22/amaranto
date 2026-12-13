@@ -1,5 +1,8 @@
 package com.amaranto.feature.home
 
+import com.amaranto.core.designsystem.motion.shapedRipple
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,16 +43,20 @@ internal fun TemplateShortcuts(
     LazyRow(
         modifier = modifier,
         // El margen va dentro para que la sombra de los círculos no se recorte.
-        contentPadding = PaddingValues(horizontal = GlassTokens.Space.Xs, vertical = GlassTokens.Space.S),
+        contentPadding = PaddingValues(horizontal = GlassTokens.Shadow.Spread, vertical = GlassTokens.Space.S),
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         items(Shortcuts, key = { it.name }) { template ->
+            val source = remember { MutableInteractionSource() }
             Column(
                 modifier = Modifier
                     .width(GlassTokens.Size.TemplateItemWidth)
                     .pressClickable(
                         onClick = { onCreate(template) },
                         onClickLabel = "Crear: ${template.title}",
+                        interactionSource = source,
+                        // La onda del estilo Material se dibuja solo sobre el círculo, no sobre el rectángulo.
+                        showRipple = false,
                     ),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(GlassTokens.Space.S),
@@ -57,7 +64,8 @@ internal fun TemplateShortcuts(
                 Box(
                     modifier = Modifier
                         .size(GlassTokens.Size.TemplateCircle)
-                        .glass(CircleShape, GlassElevation.Card),
+                        .glass(CircleShape, GlassElevation.Card)
+                        .shapedRipple(source, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(

@@ -1,5 +1,6 @@
 package com.amaranto.feature.editor.ui.ribbon
 
+import com.amaranto.core.designsystem.motion.shapedPressClickable
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -92,7 +93,7 @@ private fun LookThumbnail(
     val hairline = GlassTokens.Stroke.Hairline
     Canvas(
         modifier = Modifier
-            .pressClickable(onClick = onClick)
+            .shapedPressClickable(RoundedCornerShape(GlassTokens.Space.Xs), onClick = onClick)
             .semantics {
                 contentDescription = name
                 selected = chosen

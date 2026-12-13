@@ -80,3 +80,21 @@ fun Modifier.shapedRipple(source: InteractionSource, shape: Shape): Modifier =
     } else {
         this
     }
+
+/**
+ * Como [pressClickable], pero en el estilo Material la onda se recorta a [shape] (la forma visible del
+ * componente) en lugar de iluminar un rectángulo. En el estilo Glass solo escala y vibra.
+ */
+@Suppress("ComposableModifierFactory")
+@Composable
+fun Modifier.shapedPressClickable(
+    shape: Shape,
+    onClick: () -> Unit,
+    onClickLabel: String? = null,
+    role: Role = Role.Button,
+): Modifier {
+    val source = remember { MutableInteractionSource() }
+    return this
+        .pressClickable(onClick = onClick, role = role, onClickLabel = onClickLabel, interactionSource = source, showRipple = false)
+        .shapedRipple(source, shape)
+}

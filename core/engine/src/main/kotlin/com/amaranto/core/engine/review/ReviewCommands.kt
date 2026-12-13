@@ -9,6 +9,7 @@ import com.amaranto.core.engine.command.expect
 import com.amaranto.core.engine.command.ToggleState
 import com.amaranto.core.model.review.Comment
 import com.amaranto.core.model.review.CommentReply
+import com.amaranto.core.model.review.EditProtection
 import com.amaranto.core.model.review.addComment
 import com.amaranto.core.model.review.hasRevisions
 import com.amaranto.core.model.review.nextCommentId
@@ -23,6 +24,30 @@ private fun reviewCommand(id: String, title: String, run: (EditorState, CommandA
     command(id, title, enabled = { it.document.hasRevisions() }, execute = run)
 
 internal fun reviewCommands(): List<Command> = listOf(
+    command(
+        "revision.proteger",
+        "Proteger contra cambios",
+        enabled = { it.document.protection == null },
+    ) { state, args ->
+        val password = args.expect<CommandArgs.Text>().value
+        CommandResult(
+            state.copy(document = state.document.copy(protection = EditProtection.create(password))),
+            recordsHistory = false,
+        )
+    },
+    command(
+        "revision.quitarProteccion",
+        "Quitar la protección",
+        enabled = { it.document.protection != null },
+    ) { state, args ->
+        val protection = state.document.protection
+        // Una contraseña equivocada no quita nada.
+        if (protection == null || !protection.accepts(args.expect<CommandArgs.Text>().value)) {
+            null
+        } else {
+            CommandResult(state.copy(document = state.document.copy(protection = null)), recordsHistory = false)
+        }
+    },
     command(
         "revision.controlCambios",
         "Control de cambios",

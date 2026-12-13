@@ -1,5 +1,6 @@
 package com.amaranto.feature.editor.ui
 
+import com.amaranto.core.designsystem.motion.shapedPressClickable
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -178,7 +179,7 @@ private fun MenuRow(
             .padding(horizontal = GlassTokens.Space.Xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (session.editor.readOnly) {
+        if (session.editor.cannotEdit) {
             if (hasSelection) MenuItem("Copiar", close { session.copy(clipboard) })
             MenuItem("Todo", keep("seleccion.todo"), description = "Seleccionar todo")
         } else if (hasSelection) {
@@ -270,7 +271,7 @@ private fun ObjectMenuRow(context: CanvasContext, image: Image, onObjectFormat: 
 private fun MenuItem(label: String, onClick: () -> Unit, icon: ImageVector? = null, description: String? = null) {
     Box(
         modifier = Modifier
-            .pressClickable(onClick = onClick)
+            .shapedPressClickable(CircleShape, onClick = onClick)
             .semantics { if (description != null) contentDescription = description }
             .heightIn(min = GlassTokens.Size.Touch)
             .padding(horizontal = GlassTokens.Space.M),

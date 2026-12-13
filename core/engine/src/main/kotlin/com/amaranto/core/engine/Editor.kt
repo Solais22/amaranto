@@ -32,6 +32,12 @@ class Editor(
      */
     var readOnly: Boolean = false
 
+    /** Si el documento tiene protección contra cambios. */
+    val locked: Boolean get() = state.document.protection != null
+
+    /** Si ahora mismo no se puede escribir: modo lectura o documento protegido. */
+    val cannotEdit: Boolean get() = readOnly || locked
+
     /** Nombre con el que se firman los cambios y comentarios nuevos. */
     fun setReviewer(name: String) {
         if (name.isNotBlank()) state = state.copy(reviewer = name.trim())
@@ -48,7 +54,10 @@ class Editor(
         if (!command.isEnabled(before)) return false
         val tracked = if (before.trackChanges && id in TrackedEditing.Ids) TrackedEditing.run(id, args, before) else null
         val result = tracked ?: command.execute(before, args) ?: return false
-        if (readOnly && (result.state.document !== before.document || result.followUp != null)) return false
+        // Proteger y quitar la protección son lo único que cambia un documento protegido.
+        val changesText = result.state.document !== before.document || result.followUp != null
+        if (readOnly && changesText) return false
+        if (before.document.protection != null && changesText && id !in ProtectionIds) return false
         if (result.followUp == null && result.state == before) return false
         if (!result.recordsHistory) {
             state = result.state
@@ -107,3 +116,6 @@ class Editor(
         )
     }
 }
+
+/** Los únicos comandos que pueden cambiar un documento protegido. */
+private val ProtectionIds = setOf("revision.proteger", "revision.quitarProteccion")

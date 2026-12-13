@@ -48,6 +48,7 @@ internal fun ReviewTab(host: EditorHost) {
     SpellingSection(host)
     GrammarSection(host, document)
     AccessibilitySection(host, document)
+    ProtectionSection(host, document)
     TrackingSection(host)
     ChangesSection(host, document)
     CommentsSection(host, document)
@@ -294,6 +295,63 @@ private fun GrammarSection(host: EditorHost, document: Document) {
                         if (paragraph != null) marks.ignore(GrammarSpans.ignoreKey(paragraph.text, item.issue))
                     },
                     icon = AmarantoIcons.Skip,
+                )
+            }
+        }
+    }
+}
+
+/** Impide cambios en el documento, con o sin contraseña. Es una protección de uso, no un cifrado. */
+@Composable
+private fun ProtectionSection(host: EditorHost, document: Document) {
+    val protection = document.protection
+    val password = androidx.compose.foundation.text.input.rememberTextFieldState()
+    RibbonSection("Restringir edición") {
+        if (protection == null) {
+            NoteLine("El documento se puede leer pero no cambiar. La contraseña es opcional.")
+            com.amaranto.core.designsystem.components.GlassTextField(
+                state = password,
+                placeholder = "Contraseña (opcional)",
+                keyboardType = androidx.compose.ui.text.input.KeyboardType.Password,
+            )
+            RibbonRow {
+                RibbonPill(
+                    label = "Proteger documento",
+                    onClick = {
+                        host.run("revision.proteger", CommandArgs.Text(password.text.toString()))
+                        password.edit { replace(0, length, "") }
+                    },
+                    icon = AmarantoIcons.Check,
+                    description = "Impide cambiar el documento hasta que se quite la protección",
+                )
+            }
+        } else {
+            NoteLine(
+                if (protection.needsPassword) {
+                    "Documento protegido: escribe la contraseña para poder editarlo."
+                } else {
+                    "Documento protegido: se puede leer pero no cambiar."
+                },
+            )
+            if (protection.needsPassword) {
+                com.amaranto.core.designsystem.components.GlassTextField(
+                    state = password,
+                    placeholder = "Contraseña",
+                    keyboardType = androidx.compose.ui.text.input.KeyboardType.Password,
+                )
+            }
+            RibbonRow {
+                RibbonPill(
+                    label = "Quitar protección",
+                    onClick = {
+                        if (host.run("revision.quitarProteccion", CommandArgs.Text(password.text.toString()))) {
+                            password.edit { replace(0, length, "") }
+                        } else {
+                            host.ui.notify("La contraseña no es correcta")
+                        }
+                    },
+                    icon = AmarantoIcons.Check,
+                    description = "Vuelve a permitir los cambios",
                 )
             }
         }

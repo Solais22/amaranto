@@ -1,5 +1,6 @@
 package com.amaranto.feature.editor.ui
 
+import com.amaranto.core.designsystem.motion.shapedPressClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -73,7 +74,7 @@ fun NavigationPane(host: EditorHost, modifier: Modifier = Modifier) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = GlassTokens.Size.Touch)
-                        .pressClickable(onClick = { host.goTo(heading) })
+                        .shapedPressClickable(RoundedCornerShape(GlassTokens.Radius.GroupInner), onClick = { host.goTo(heading) })
                         .semantics { selected = chosen }
                         .glass(
                             shape = RoundedCornerShape(GlassTokens.Radius.GroupInner),

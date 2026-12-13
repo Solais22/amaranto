@@ -1,5 +1,7 @@
 package com.amaranto.feature.library
 
+import androidx.compose.foundation.shape.CircleShape
+import com.amaranto.core.designsystem.motion.shapedPressClickable
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -48,7 +50,7 @@ internal fun UndoBar(visible: Boolean, onUndo: () -> Unit, modifier: Modifier = 
             )
             Box(
                 modifier = Modifier
-                    .pressClickable(onClick = onUndo)
+                    .shapedPressClickable(CircleShape, onClick = onUndo)
                     .heightIn(min = GlassTokens.Size.Touch)
                     .padding(horizontal = GlassTokens.Space.M),
                 contentAlignment = Alignment.Center,

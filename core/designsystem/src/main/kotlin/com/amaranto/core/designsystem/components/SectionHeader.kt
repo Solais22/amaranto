@@ -1,5 +1,7 @@
 package com.amaranto.core.designsystem.components
 
+import androidx.compose.foundation.shape.CircleShape
+import com.amaranto.core.designsystem.motion.shapedPressClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -38,7 +40,7 @@ fun SectionHeader(
         if (actionLabel != null) {
             Box(
                 modifier = Modifier
-                    .pressClickable(onClick = onAction, onClickLabel = "$actionLabel: $title")
+                    .shapedPressClickable(CircleShape, onClick = onAction, onClickLabel = "$actionLabel: $title")
                     .heightIn(min = GlassTokens.Size.Touch)
                     .padding(start = GlassTokens.Space.M),
                 contentAlignment = Alignment.Center,

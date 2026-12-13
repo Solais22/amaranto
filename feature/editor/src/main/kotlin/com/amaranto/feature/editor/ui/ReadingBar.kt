@@ -1,5 +1,6 @@
 package com.amaranto.feature.editor.ui
 
+import com.amaranto.core.designsystem.motion.shapedPressClickable
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -121,7 +122,7 @@ private fun ModeItem(label: String, icon: ImageVector, description: String, onCl
     val palette = LocalGlassPalette.current
     Box(
         modifier = Modifier
-            .pressClickable(onClick = onClick)
+            .shapedPressClickable(CircleShape, onClick = onClick)
             .semantics { contentDescription = description }
             .heightIn(min = GlassTokens.Size.Touch)
             .padding(horizontal = GlassTokens.Space.M),
