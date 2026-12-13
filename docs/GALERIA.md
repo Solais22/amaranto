@@ -58,13 +58,13 @@ leyendas, cita con bibliografía, un cambio controlado y un comentario. Puedes a
 
 <table>
 <tr>
-<td width="25%"><img src="capturas/pestana-inicio.png" alt="Pestaña Inicio con el formato de letra"></td>
+<td width="25%"><img src="capturas/tabla.png" alt="Tabla con sus puntos de arrastre"></td>
 <td width="25%"><img src="capturas/pestana-inicio.png" alt="Pestaña Inicio"></td>
 <td width="25%"><img src="capturas/pestana-insertar.png" alt="Pestaña Insertar con la cuadrícula de tabla"></td>
 <td width="25%"><img src="capturas/pestana-referencias.png" alt="Pestaña Insertar con las referencias"></td>
 </tr>
 <tr>
-<td align="center">Editor</td>
+<td align="center">Tabla</td>
 <td align="center">Formato</td>
 <td align="center">Insertar</td>
 <td align="center">Referencias</td>
