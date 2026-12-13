@@ -1,6 +1,6 @@
 # Qué hace Amaranto y qué falta
 
-Última revisión: versión 0.56.1. Este cuadro sale de la [hoja de ruta](HOJA-DE-RUTA.md); si algo no
+Última revisión: versión 0.56.2. Este cuadro sale de la [hoja de ruta](HOJA-DE-RUTA.md); si algo no
 coincide, manda la hoja de ruta.
 
 ✅ funciona · 🟡 funciona con límites · 🔲 todavía no
