@@ -181,14 +181,6 @@ private fun CollapsedBar(
         Box(
             Modifier
                 .matchParentSize()
-                // Más ancha que la pantalla por los dos lados: las esquinas redondeadas quedan fuera
-                // y no dejan una punta en el borde al desplazar.
-                .layout { measurable, constraints ->
-                    val extra = GlassTokens.Radius.Bar.roundToPx()
-                    val width = constraints.maxWidth + 2 * extra
-                    val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
-                    layout(constraints.maxWidth, placeable.height) { placeable.place(-extra, 0) }
-                }
                 // El vidrio entra solo en la segunda mitad: antes dejaba un recuadro tenue sobre los botones.
                 .graphicsLayer { alpha = ((collapse.value - BarFadeStart) / (1f - BarFadeStart)).coerceIn(0f, 1f) }
                 .glass(

@@ -1,6 +1,7 @@
 package com.amaranto.feature.templates
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -80,7 +81,11 @@ fun TemplatesScreen(
             }
         }
         item(key = "categorias") {
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(GlassTokens.Space.S)) {
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(GlassTokens.Space.S),
+                // Margen interior para que el difuminado del óvalo seleccionado no se corte en los bordes.
+                contentPadding = PaddingValues(horizontal = GlassTokens.Shadow.Spread, vertical = GlassTokens.Space.S),
+            ) {
                 item(key = "todas") {
                     GlassChip(
                         label = "Todas",
