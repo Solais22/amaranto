@@ -138,4 +138,5 @@ Orden propuesto, de mayor a menor importancia para quien escribe en el teléfono
 - [x] Revisión: comparar documentos (0.55.2)
 - [x] Diseño: difuminado de los filtros de plantillas sin cortes y esquinas de la barra superior restauradas (0.55.3)
 - [x] Referencias: índice de figuras y de tablas (0.56.0)
-- [ ] Referencias: citas y bibliografía, índice analítico (0.56.1+)
+- [x] Referencias: citas y bibliografía (0.56.1)
+- [ ] Referencias: índice analítico (0.56.2)

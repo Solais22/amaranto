@@ -3,6 +3,13 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.56.1 · Citas y bibliografía
+
+- Nuevo botón «Citas y bibliografía» en Insertar › Referencias.
+- Añade fuentes con autor, título, año y editorial: entran en una lista «Bibliografía» al final del documento, con sangría francesa y ordenada por autor.
+- Cita una fuente en el cursor: se escribe «(Apellido, año)» y es un enlace que lleva a la fuente.
+- Quita una fuente de la lista; si era la última, desaparece también el título.
+
 ## 0.56.0 · Índice de figuras y de tablas
 
 - Nuevo «Índice de figuras» y «Índice de tablas» en Insertar › Referencias: listan las leyendas con su número de página, punteado hasta el margen.

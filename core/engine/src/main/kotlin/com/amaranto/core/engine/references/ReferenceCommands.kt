@@ -13,6 +13,7 @@ import com.amaranto.core.model.style.VerticalPosition
 import com.amaranto.core.model.block.Paragraph
 import com.amaranto.core.model.block.Table
 import com.amaranto.core.model.position.DocPosition
+import com.amaranto.core.model.references.Bibliography
 import com.amaranto.core.model.references.Bookmarks
 import com.amaranto.core.model.references.Footnotes
 import com.amaranto.core.model.references.References
@@ -93,6 +94,38 @@ internal fun referenceCommands(): List<Command> = listOf(
         val format = base.caretFormat()
         val inserted = base.document.insertText(base.selection.start, "página $page", format?.format ?: CharFormat(), format?.styleId)
         CommandResult(base.copy(document = inserted.document, selection = Selection(inserted.position), typingFormat = null))
+    },
+    // El texto va como «autor<TAB>título<TAB>año<TAB>editorial»; el año y la editorial pueden ir vacíos.
+    command("referencias.agregarFuente", "Añadir fuente") { state, args ->
+        val parts = args.expect<CommandArgs.Text>().value.split('\t')
+        if (parts.size != 4) return@command null
+        val source = Bibliography.Source(parts[0], parts[1], parts[2], parts[3])
+        val (document, _) = Bibliography.add(state.document, source) ?: return@command null
+        CommandResult(state.copy(document = document))
+    },
+    command("referencias.quitarFuente", "Quitar fuente", enabled = { Bibliography.entries(it.document).isNotEmpty() }) { state, args ->
+        val name = args.expect<CommandArgs.Text>().value
+        Bibliography.remove(state.document, name)?.let { CommandResult(state.copy(document = it, selection = Selection(DocPosition(0, 0)))) }
+    },
+    // Pone «(Apellido, año)» en el cursor, enlazado a la fuente.
+    command(
+        "referencias.citarFuente",
+        "Citar fuente",
+        enabled = { Bibliography.entries(it.document).isNotEmpty() && it.selection.start.cell == null && it.selection.end.cell == null },
+    ) { state, args ->
+        val name = args.expect<CommandArgs.Text>().value
+        val citation = Bibliography.citationRun(state.document, name) ?: return@command null
+        val base = state.deleteSelection()
+        val start = base.selection.start
+        val format = base.caretFormat()
+        val inserted = base.document.insertText(start, citation.text, format?.format ?: CharFormat(), format?.styleId)
+        val paragraph = inserted.document.block(start.blockIndex) as? Paragraph ?: return@command null
+        val linked = paragraph.mapRuns(start.offset, start.offset + citation.length) { run ->
+            run.copy(annotations = run.annotations.copy(link = citation.annotations.link))
+        }
+        CommandResult(
+            base.copy(document = inserted.document.replaceBlock(start.blockIndex, linked), selection = Selection(inserted.position), typingFormat = null),
+        )
     },
     command("referencias.leyenda", "Insertar leyenda") { state, args ->
         val label = args.expect<CommandArgs.Text>().value

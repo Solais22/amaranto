@@ -118,6 +118,12 @@ internal fun InsertTab(host: EditorHost) {
                 description = "Listar las leyendas «Figura N» con su página, o regenerar la lista que ya existe",
             )
             RibbonPill(
+                "Citas y bibliografía",
+                icon = AmarantoIcons.EndNote,
+                onClick = { host.ui.dialog = EditorDialog.SOURCES },
+                description = "Añadir fuentes, citarlas en el texto con enlace y mantener la bibliografía ordenada",
+            )
+            RibbonPill(
                 "Índice de tablas",
                 icon = AmarantoIcons.Toc,
                 onClick = {

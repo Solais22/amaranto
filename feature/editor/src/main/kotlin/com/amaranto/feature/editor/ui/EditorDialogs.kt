@@ -45,6 +45,7 @@ import com.amaranto.core.engine.paragraph.ListFormats
 import com.amaranto.core.model.Outline
 import com.amaranto.core.model.ReadingTime
 import com.amaranto.core.model.TextStatistics
+import com.amaranto.core.model.references.Bibliography
 import com.amaranto.core.model.references.Bookmarks
 import com.amaranto.core.model.page.Margins
 import com.amaranto.core.model.page.Measures
@@ -410,6 +411,51 @@ fun BookmarksSheet(host: EditorHost) {
                 },
             )
             SheetAction(AmarantoIcons.Trash, "Quitar marcador", onClick = { host.run("referencias.quitarMarcador", CommandArgs.Text(mark.name)) })
+        }
+    }
+}
+
+/** Fuentes: añadir una a la bibliografía, citarla en el texto o quitarla. */
+@Composable
+fun SourcesSheet(host: EditorHost) {
+    val ui = host.ui
+    val dismiss = { ui.dialog = null }
+    GlassSheet(
+        visible = ui.dialog == EditorDialog.SOURCES,
+        title = "Citas y bibliografía",
+        onDismiss = dismiss,
+    ) {
+        val author = remember { TextFieldState() }
+        val title = remember { TextFieldState() }
+        val year = remember { TextFieldState() }
+        val publisher = remember { TextFieldState() }
+        var message by remember { mutableStateOf<String?>(null) }
+        // Se vuelve a leer la lista cada vez que cambia el documento.
+        val sources = Bibliography.entries(host.session.state.document)
+        fun add() {
+            val value = listOf(author, title, year, publisher).joinToString("\t") { it.text.toString() }
+            if (host.run("referencias.agregarFuente", CommandArgs.Text(value))) {
+                listOf(author, title, year, publisher).forEach { it.edit { replace(0, length, "") } }
+                message = null
+            } else {
+                message = "Escribe el autor y el título. Si la fuente ya está en la lista, no se repite."
+            }
+        }
+        SheetNote("Escribe el autor como «Apellido, N.». La fuente entra en la lista «Bibliografía» al final del documento, ordenada por autor.")
+        GlassTextField(author, "Autor (Apellido, N.)")
+        GlassTextField(title, "Título")
+        GlassTextField(year, "Año (opcional)", keyboardType = KeyboardType.Number)
+        GlassTextField(publisher, "Editorial (opcional)", onImeAction = ::add)
+        message?.let { SheetNote(it) }
+        SheetAction(AmarantoIcons.Check, "Añadir a la bibliografía", ::add)
+        sources.forEach { source ->
+            SheetNote(source.text)
+            SheetAction(
+                AmarantoIcons.Logs,
+                "Citar ${source.citation} en el texto",
+                onClick = { if (host.run("referencias.citarFuente", CommandArgs.Text(source.name))) dismiss() },
+            )
+            SheetAction(AmarantoIcons.Trash, "Quitar fuente", onClick = { host.run("referencias.quitarFuente", CommandArgs.Text(source.name)) })
         }
     }
 }
