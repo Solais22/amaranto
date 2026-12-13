@@ -3,6 +3,12 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.56.2 · Índice sin saltos y documento de demostración
+
+- El número de página de cada entrada del índice ya no cae a otra línea cuando coincide con el margen derecho.
+- El título «Bibliografía» (y los de los índices y las notas) se queda junto a su primera entrada, sin quedar solo al final de una página.
+- Nuevo documento de ejemplo en el repositorio, `docs/demo/Informe-de-demostracion.docx`, hecho con el propio motor: índice, tabla con fórmulas, leyendas, citas, bibliografía, comentario y cambio controlado.
+
 ## 0.56.1 · Citas y bibliografía
 
 - Nuevo botón «Citas y bibliografía» en Insertar › Referencias.

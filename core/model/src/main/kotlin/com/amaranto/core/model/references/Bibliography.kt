@@ -70,7 +70,7 @@ object Bibliography {
             Style(
                 id = TITLE_STYLE, name = "Título de la bibliografía", basedOn = StyleSheet.NORMAL, nextStyleId = ENTRY_STYLE,
                 charFormat = CharFormat(bold = true, fontSizeHalfPoints = 32, color = 0xFF2F4F9E.toInt()),
-                paragraphProperties = ParagraphProperties(spaceBefore = 240, spaceAfter = 120),
+                paragraphProperties = ParagraphProperties(spaceBefore = 240, spaceAfter = 120, keepWithNext = true),
             ),
         )
         ensure(

@@ -45,7 +45,7 @@ object References {
             Style(
                 id = TOC_TITLE, name = "Título del índice", basedOn = StyleSheet.NORMAL, nextStyleId = StyleSheet.NORMAL,
                 charFormat = CharFormat(bold = true, fontSizeHalfPoints = 32, color = 0xFF2F4F9E.toInt()),
-                paragraphProperties = ParagraphProperties(spaceAfter = 120),
+                paragraphProperties = ParagraphProperties(spaceAfter = 120, keepWithNext = true),
             ),
         )
         for (level in 0 until TOC_LEVELS) {
@@ -62,7 +62,7 @@ object References {
             Style(
                 id = FIGURES_TITLE, name = "Título del índice de figuras", basedOn = StyleSheet.NORMAL, nextStyleId = StyleSheet.NORMAL,
                 charFormat = CharFormat(bold = true, fontSizeHalfPoints = 32, color = 0xFF2F4F9E.toInt()),
-                paragraphProperties = ParagraphProperties(spaceAfter = 120),
+                paragraphProperties = ParagraphProperties(spaceAfter = 120, keepWithNext = true),
             ),
         )
         ensure(
@@ -82,7 +82,7 @@ object References {
             Style(
                 id = NOTES_TITLE, name = "Título de notas", basedOn = StyleSheet.NORMAL, nextStyleId = NOTE,
                 charFormat = CharFormat(bold = true, fontSizeHalfPoints = 24),
-                paragraphProperties = ParagraphProperties(spaceBefore = 360, spaceAfter = 80),
+                paragraphProperties = ParagraphProperties(spaceBefore = 360, spaceAfter = 80, keepWithNext = true),
             ),
         )
         ensure(

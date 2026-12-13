@@ -85,4 +85,12 @@ class BibliographyTest {
         assertNull(Bibliography.entries(editor.document).firstOrNull())
         assertNotNull(editor.document)
     }
+
+    @Test
+    fun `los titulos de listas se quedan con su primera entrada`() {
+        val editor = editor("Texto")
+        fuente(editor, "Ruiz, M.", "Obra", "2019")
+        val estilos = editor.document.styles
+        assertEquals(true, estilos["BibliographyHeading"]?.paragraphProperties?.keepWithNext)
+    }
 }

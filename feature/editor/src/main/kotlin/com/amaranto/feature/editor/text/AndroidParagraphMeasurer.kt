@@ -33,6 +33,7 @@ import com.amaranto.core.model.style.TabLeader
 import com.amaranto.core.model.style.VerticalPosition
 import java.lang.ref.SoftReference
 import kotlin.math.abs
+import kotlin.math.floor
 import kotlin.math.roundToInt
 
 /** Marca invisible que da altura a un párrafo sin texto. */
@@ -199,7 +200,9 @@ class AndroidParagraphMeasurer(
                     TabAlign.CENTER -> stop.position - x - segment / 2
                     TabAlign.RIGHT -> stop.position - x - segment
                 }
-                val width = maxOf(1f, room).roundToInt()
+                // Se redondea hacia abajo: redondear hacia arriba pasaba el margen por menos de un píxel y el
+                // número de página caía a otra línea.
+                val width = floor(maxOf(1f, room)).toInt()
                 plans.add(TabPlan(index, width, stop.leader))
                 shift += width - naturalWidth
             } else {
