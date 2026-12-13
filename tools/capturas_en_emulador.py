@@ -12,7 +12,7 @@ import time
 
 # Se reutilizan las funciones de adb y de lectura de pantalla de la prueba de humo.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from probar_en_emulador import adb, find, has, screen, show, start, tap, PACKAGE  # noqa: E402
+from probar_en_emulador import DOWNLOADS, adb, find, has, pick_file, screen, show, start, tap, PACKAGE  # noqa: E402
 
 salida = ""
 
@@ -148,6 +148,40 @@ def main(apk, folder):
         shot("biblioteca")
 
     step("biblioteca", biblioteca)
+
+    def demostracion():
+        # Un documento de ejemplo hecho con el propio motor (tools/generar_demo.sh).
+        nombre = "Informe-de-demostracion.docx"
+        local = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs", "demo", nombre)
+        adb("push", local, f"{DOWNLOADS}/{nombre}")
+        adb("shell", "content", "call", "--uri", "content://media", "--method", "scan_volume",
+            "--arg", "external_primary", check=False)
+        tap_containing("Inicio", last=True)
+        tap("Menú")
+        tap("Abrir un archivo de Word")
+        pick_file(nombre)
+        if has("Entendido"):
+            tap("Entendido")
+        find("Guardado")
+        shot("demo-pagina")
+        # Con números de página en el índice.
+        tap("Insertar")
+        _, _, _, tab_bottom = find("Insertar")
+        for _ in range(8):
+            if has("Actualizar índice"):
+                break
+            adb("shell", "input", "swipe", "540", str(tab_bottom + 450), "540", str(tab_bottom + 150), "300")
+            time.sleep(1)
+        tap("Actualizar índice")
+        adb("shell", "input", "keyevent", "BACK")
+        time.sleep(2)
+        shot("demo-indice")
+        adb("shell", "input", "swipe", "540", "1500", "540", "500", "400")
+        shot("demo-pagina-2")
+        adb("shell", "input", "keyevent", "BACK")
+        time.sleep(3)
+
+    step("documento de demostración", demostracion)
 
     def ajustes():
         tap_containing("Ajustes", last=True)
