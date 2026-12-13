@@ -1,6 +1,6 @@
 # Qué hace Amaranto y qué falta
 
-Última revisión: versión 0.56.2. Este cuadro sale de la [hoja de ruta](HOJA-DE-RUTA.md); si algo no
+Última revisión: versión 0.56.3. Este cuadro sale de la [hoja de ruta](HOJA-DE-RUTA.md); si algo no
 coincide, manda la hoja de ruta.
 
 ✅ funciona · 🟡 funciona con límites · 🔲 todavía no
@@ -67,7 +67,7 @@ coincide, manda la hoja de ruta.
 | ✅ | Citas y bibliografía en estilo autor-año |
 | 🟡 | Tocar una entrada del índice en la hoja para saltar al título |
 | 🔲 | Referencias cruzadas |
-| 🔲 | Índice analítico |
+| ✅ | Índice analítico: marcar términos, orden alfabético y páginas |
 
 ## Revisión
 

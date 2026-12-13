@@ -134,7 +134,7 @@ class RandomEditingTest {
     private val excluded = setOf(
         "seleccion.fijar", "edicion.deshacer", "edicion.rehacer", "estilo.crear", "estilo.actualizar", "imagen.recortar", "imagen.ajusteTexto",
         "tabla.bordes", "pagina.configurarPagina", "revision.aceptar", "revision.rechazar", "revision.responderComentario",
-        "revision.resolverComentario", "revision.borrarComentario", "revision.proteger", "revision.quitarProteccion", "revision.comparar", "referencias.agregarFuente", "referencias.quitarFuente", "referencias.citarFuente",
+        "revision.resolverComentario", "revision.borrarComentario", "revision.proteger", "revision.quitarProteccion", "revision.comparar", "referencias.agregarFuente", "referencias.quitarFuente", "referencias.citarFuente", "referencias.marcarEntrada",
     )
 
     @Test

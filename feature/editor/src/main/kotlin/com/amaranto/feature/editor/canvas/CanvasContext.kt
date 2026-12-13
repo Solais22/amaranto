@@ -27,6 +27,7 @@ import com.amaranto.core.layout.LayoutEngine
 import com.amaranto.core.layout.LayoutUnits
 import com.amaranto.core.model.Outline
 import com.amaranto.core.model.references.References
+import com.amaranto.core.model.references.SubjectIndex
 import com.amaranto.feature.editor.input.InputController
 import com.amaranto.feature.editor.media.ImageStore
 import kotlin.math.abs
@@ -165,6 +166,24 @@ class CanvasContext(
             val laidOut = LayoutEngine(measurer).layout(draft)
             pages = References.captionBlocks(draft, label).mapIndexed { index, block ->
                 (laidOut.pageOfBlock(block) ?: pages.getOrElse(index) { 0 }) + 1
+            }
+        }
+        return pages
+    }
+
+    /**
+     * La página de cada marca del índice analítico (en el orden de [SubjectIndex.marks]) tal como
+     * quedará el documento con su índice puesto. Se pagina un borrador dos veces, como [tocPages].
+     */
+    fun subjectPages(): List<Int> {
+        val document = session.state.document
+        val after = session.state.selection.end.blockIndex
+        var pages = List(SubjectIndex.marks(document).size) { 1 }
+        repeat(2) {
+            val draft = SubjectIndex.insert(document, after, pages).first
+            val laidOut = LayoutEngine(measurer).layout(draft)
+            pages = SubjectIndex.marks(draft).mapIndexed { index, mark ->
+                (laidOut.pageOfBlock(mark.block) ?: pages.getOrElse(index) { 0 }) + 1
             }
         }
         return pages

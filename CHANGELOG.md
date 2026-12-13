@@ -3,6 +3,13 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.56.3 · Índice analítico
+
+- Nuevo **índice analítico** en Insertar › Referencias: selecciona un término y pulsa «Marcar entrada».
+- «Índice analítico» lista los términos marcados en orden alfabético (sin distinguir mayúsculas ni acentos), con todas las páginas donde aparecen; cada entrada enlaza a su primera aparición.
+- «Quitar entrada» deshace la marca del término donde está el cursor.
+- Volver a pulsar «Índice analítico» lo regenera en su sitio, sin duplicarlo.
+
 ## 0.56.2 · Índice sin saltos y documento de demostración
 
 - El número de página de cada entrada del índice ya no cae a otra línea cuando coincide con el margen derecho.

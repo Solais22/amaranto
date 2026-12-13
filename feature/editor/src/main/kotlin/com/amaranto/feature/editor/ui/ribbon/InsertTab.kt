@@ -117,6 +117,30 @@ internal fun InsertTab(host: EditorHost) {
                 enabled = figures.enabled,
                 description = "Listar las leyendas «Figura N» con su página, o regenerar la lista que ya existe",
             )
+            val mark = host.state("referencias.marcarEntrada")
+            RibbonPill(
+                "Marcar entrada",
+                icon = AmarantoIcons.Logs,
+                onClick = { host.run("referencias.marcarEntrada") },
+                enabled = mark.enabled,
+                description = "Selecciona un término y márcalo para el índice analítico",
+            )
+            val unmark = host.state("referencias.quitarEntrada")
+            RibbonPill(
+                "Quitar entrada",
+                icon = AmarantoIcons.Trash,
+                onClick = { host.run("referencias.quitarEntrada") },
+                enabled = unmark.enabled,
+                description = "Quitar la marca del término donde está el cursor",
+            )
+            val subject = host.state("referencias.insertarIndiceAnalitico")
+            RibbonPill(
+                "Índice analítico",
+                icon = AmarantoIcons.Toc,
+                onClick = { host.run("referencias.insertarIndiceAnalitico", CommandArgs.PageList(host.context.subjectPages())) },
+                enabled = subject.enabled,
+                description = "Listar en orden alfabético los términos marcados con sus páginas, o regenerar la lista",
+            )
             RibbonPill(
                 "Citas y bibliografía",
                 icon = AmarantoIcons.EndNote,
