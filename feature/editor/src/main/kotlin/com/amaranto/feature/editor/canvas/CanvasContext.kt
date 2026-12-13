@@ -152,6 +152,24 @@ class CanvasContext(
         return pages
     }
 
+    /**
+     * La página de cada leyenda de [label] tal como quedará el documento con su índice puesto. Igual
+     * que [tocPages]: se pagina un borrador dos veces porque el índice mueve lo que le sigue.
+     */
+    fun figuresPages(label: String): List<Int> {
+        val document = session.state.document
+        val after = session.state.selection.end.blockIndex
+        var pages = List(References.figuresCount(document, label)) { 1 }
+        repeat(2) {
+            val draft = References.insertFigures(document, after, label, pages).first
+            val laidOut = LayoutEngine(measurer).layout(draft)
+            pages = References.captionBlocks(draft, label).mapIndexed { index, block ->
+                (laidOut.pageOfBlock(block) ?: pages.getOrElse(index) { 0 }) + 1
+            }
+        }
+        return pages
+    }
+
     /** La tabla donde está el cursor, medida sobre la paginación actual. */
     fun activeTable(): TableGeometry? {
         val current = layout() ?: return null

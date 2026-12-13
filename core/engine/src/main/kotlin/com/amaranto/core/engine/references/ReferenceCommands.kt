@@ -28,6 +28,18 @@ internal fun referenceCommands(): List<Command> = listOf(
     command("referencias.actualizarIndice", "Actualizar índice", enabled = { it.hasToc() }) { state, args ->
         References.updateToc(state.document, (args as? CommandArgs.PageList)?.pages)?.let { CommandResult(state.copy(document = it, typingFormat = null)) }
     },
+    command("referencias.insertarIndiceFiguras", "Índice de figuras") { state, args ->
+        val figures = args as? CommandArgs.Figures
+        val label = figures?.label ?: "Figura"
+        if (label !in References.CaptionLabels) return@command null
+        val (document, at) = References.insertFigures(state.document, state.selection.end.blockIndex, label, figures?.pages)
+        CommandResult(state.copy(document = document, selection = Selection(DocPosition(at, 0)), typingFormat = null))
+    },
+    command("referencias.actualizarIndiceFiguras", "Actualizar índice de figuras") { state, args ->
+        val figures = args as? CommandArgs.Figures
+        val label = figures?.label ?: "Figura"
+        References.updateFigures(state.document, label, figures?.pages)?.let { CommandResult(state.copy(document = it, typingFormat = null)) }
+    },
     command("referencias.notaAlFinal", "Insertar nota al final") { state, args ->
         val text = args.expect<CommandArgs.Text>().value.trim()
         if (text.isEmpty()) return@command null

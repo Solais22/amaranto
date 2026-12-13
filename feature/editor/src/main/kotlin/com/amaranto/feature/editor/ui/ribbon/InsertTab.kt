@@ -106,6 +106,27 @@ internal fun InsertTab(host: EditorHost) {
                 description = "Añadir «Tabla N» sobre la tabla actual",
             )
         }
+        RibbonRow {
+            val figures = host.state("referencias.insertarIndiceFiguras")
+            RibbonPill(
+                "Índice de figuras",
+                icon = AmarantoIcons.Toc,
+                onClick = {
+                    host.run("referencias.insertarIndiceFiguras", CommandArgs.Figures("Figura", host.context.figuresPages("Figura")))
+                },
+                enabled = figures.enabled,
+                description = "Listar las leyendas «Figura N» con su página, o regenerar la lista que ya existe",
+            )
+            RibbonPill(
+                "Índice de tablas",
+                icon = AmarantoIcons.Toc,
+                onClick = {
+                    host.run("referencias.insertarIndiceFiguras", CommandArgs.Figures("Tabla", host.context.figuresPages("Tabla")))
+                },
+                enabled = figures.enabled,
+                description = "Listar las leyendas «Tabla N» con su página, o regenerar la lista que ya existe",
+            )
+        }
     }
     ShapesSection(host)
     TextBoxFormatSection(host)

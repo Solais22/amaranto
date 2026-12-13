@@ -20,6 +20,8 @@ object References {
     const val TOC_TITLE = "TOCHeading"
     const val CAPTION = "Caption"
     const val TOC_LEVELS = 3
+    const val FIGURES_TITLE = "FiguresHeading"
+    const val FIGURES = "TableofFigures"
     const val NOTES_TITLE = "NoteHeading"
     const val NOTE = "Note"
 
@@ -56,6 +58,19 @@ object References {
                 ),
             )
         }
+        ensure(
+            Style(
+                id = FIGURES_TITLE, name = "Título del índice de figuras", basedOn = StyleSheet.NORMAL, nextStyleId = StyleSheet.NORMAL,
+                charFormat = CharFormat(bold = true, fontSizeHalfPoints = 32, color = 0xFF2F4F9E.toInt()),
+                paragraphProperties = ParagraphProperties(spaceAfter = 120),
+            ),
+        )
+        ensure(
+            Style(
+                id = FIGURES, name = "Índice de figuras", basedOn = StyleSheet.NORMAL, nextStyleId = StyleSheet.NORMAL,
+                paragraphProperties = ParagraphProperties(spaceAfter = 60),
+            ),
+        )
         ensure(
             Style(
                 id = CAPTION, name = "Leyenda", basedOn = StyleSheet.NORMAL, nextStyleId = StyleSheet.NORMAL,
@@ -131,12 +146,15 @@ object References {
      * Pone un marcador oculto sobre cada título del índice que aún no tenga uno, para que las
      * entradas del índice puedan llevar a él.
      */
-    private fun withHeadingAnchors(document: Document): Document {
+    private fun withHeadingAnchors(document: Document): Document =
+        withAnchors(document, Outline.of(document).filter { it.level < TOC_LEVELS }.map { it.position.blockIndex })
+
+    /** Pone un marcador oculto sobre cada uno de los bloques [blocks] que aún no tenga uno. */
+    private fun withAnchors(document: Document, blocks: List<Int>): Document {
         var result = document
         val used = Bookmarks.list(document, includeHidden = true).mapTo(HashSet()) { it.name }
         var next = 1
-        for (heading in Outline.of(document).filter { it.level < TOC_LEVELS }) {
-            val index = heading.position.blockIndex
+        for (index in blocks) {
             val paragraph = result.block(index) as? Paragraph ?: continue
             if (paragraph.runs.any { it.annotations.bookmark != null }) continue
             var name: String
@@ -219,6 +237,80 @@ object References {
         )
         val inserted = base.replaceBlocks(at, at, listOf(caption))
         return renumberCaptions(inserted) to at
+    }
+
+    /** Título del índice de las leyendas de [label]. */
+    fun figuresTitle(label: String): String = when (label) {
+        "Tabla" -> "Índice de tablas"
+        "Ilustración" -> "Índice de ilustraciones"
+        else -> "Índice de figuras"
+    }
+
+    /** Los bloques de las leyendas de [label], en orden. */
+    fun captionBlocks(document: Document, label: String): List<Int> =
+        document.blocks.indices.filter { (document.block(it) as? Paragraph)?.let(::captionLabel) == label }
+
+    private fun isFiguresTitle(block: Block, label: String): Boolean =
+        block is Paragraph && block.styleId == FIGURES_TITLE && block.text == figuresTitle(label)
+
+    /** Rango de bloques del índice de [label], o null si no hay. */
+    fun figuresRange(document: Document, label: String): IntRange? {
+        val first = document.blocks.indexOfFirst { isFiguresTitle(it, label) }
+        if (first < 0) return null
+        var end = first + 1
+        while (end < document.blocks.size && (document.blocks[end] as? Paragraph)?.styleId == FIGURES) end++
+        return first until end
+    }
+
+    /** Párrafos del índice de [label]: título y una entrada por leyenda, con su página si se conoce. */
+    fun figuresParagraphs(document: Document, label: String, pages: List<Int>? = null, width: Int = 0): List<Paragraph> {
+        val blocks = captionBlocks(document, label)
+        val result = ArrayList<Paragraph>(blocks.size + 1)
+        result.add(Paragraph(listOf(Run(figuresTitle(label))), styleId = FIGURES_TITLE))
+        if (blocks.isEmpty()) {
+            result.add(Paragraph(listOf(Run("Aún no hay leyendas de ${label.lowercase()}. Añade una y actualiza el índice.")), styleId = FIGURES))
+        }
+        val numbered = pages != null && width > 0
+        val stops = if (numbered) listOf(TabStop(width.coerceIn(1, TabStop.MaxPosition), TabAlign.RIGHT, TabLeader.DOTS)) else emptyList()
+        blocks.forEachIndexed { index, block ->
+            val caption = document.block(block) as Paragraph
+            val number = pages?.getOrNull(index)
+            val text = if (numbered && number != null) "${caption.text}\t$number" else caption.text
+            result.add(
+                Paragraph(
+                    listOf(Run(text, annotations = anchor(document, block))),
+                    styleId = FIGURES,
+                    properties = ParagraphProperties(tabStops = stops),
+                ),
+            )
+        }
+        return result
+    }
+
+    /** Cuántas leyendas de [label] hay: cuántos números de página hacen falta. */
+    fun figuresCount(document: Document, label: String): Int = captionBlocks(document, label).size
+
+    /**
+     * Inserta el índice de [label] tras el bloque [afterBlock] o, si ya existe, lo regenera en su
+     * sitio. Devuelve el documento y el bloque del título del índice.
+     */
+    fun insertFigures(document: Document, afterBlock: Int, label: String, pages: List<Int>? = null): Pair<Document, Int> {
+        val styled = withStyles(document)
+        val base = withAnchors(styled, captionBlocks(styled, label))
+        val existing = figuresRange(base, label)
+        val at = existing?.first ?: (afterBlock + 1).coerceIn(0, base.blockCount)
+        val paragraphs = figuresParagraphs(base, label, pages, textWidth(base, at))
+        return if (existing != null) {
+            base.replaceBlocks(existing.first, existing.last + 1, paragraphs) to existing.first
+        } else {
+            base.replaceBlocks(at, at, paragraphs) to at
+        }
+    }
+
+    /** Regenera el índice de [label] existente. Devuelve null si el documento no tiene. */
+    fun updateFigures(document: Document, label: String, pages: List<Int>? = null): Document? {
+        if (figuresRange(document, label) == null) return null
+        return insertFigures(document, 0, label, pages).first
     }
 
     /** Cuántas notas al final tiene el documento. */
