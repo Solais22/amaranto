@@ -58,31 +58,31 @@ Las fases van ordenadas por dependencia técnica. Cada versión cierra un bloque
 
 ## Fase D · Página y documento (0.20)
 - [x] Primera página distinta y encabezados par e impar (0.31)
-- [ ] Marca de agua, bordes de página, números de línea
-- [ ] Letra capital y guiones automáticos
-- [ ] Filas de tabla que se parten entre páginas
-- [ ] Fórmulas de tabla y texto a tabla
+- [x] Marca de agua, bordes de página, números de línea
+- [x] Letra capital y guiones automáticos
+- [x] Filas de tabla que se parten entre páginas
+- [x] Fórmulas de tabla y texto a tabla
 
 ## Fase E · Referencias (0.21)
-- [ ] Notas al pie reales con renumeración automática
+- [x] Notas al pie reales con renumeración automática
 - [ ] Referencias cruzadas
-- [ ] Números de página en el índice
-- [ ] Tabla de figuras
-- [ ] Citas y bibliografía
+- [x] Números de página en el índice
+- [x] Tabla de figuras
+- [x] Citas y bibliografía
 - [ ] Índice analítico
 
 ## Fase F · Revisión (0.22)
 - [x] Gramática con reglas propias en español (0.49)
 - [ ] Tesauro (espera a un diccionario con licencia compatible)
 - [x] Subrayado de errores de gramática mientras se escribe (0.49); el de ortografía sigue en «Revisar ortografía»
-- [ ] Comparar documentos
-- [ ] Restringir edición
-- [ ] Comprobador de accesibilidad
+- [x] Comparar documentos
+- [x] Restringir edición
+- [x] Comprobador de accesibilidad
 
 ## Fase G · Archivos (0.23)
-- [ ] Importar y exportar .odt, .rtf y .html
+- [x] Importar y exportar .odt, .rtf y .html
 - [ ] Leer .doc antiguo
-- [ ] Exportar páginas como imagen
+- [x] Exportar páginas como imagen
 - [ ] PDF a Word con la app Nwish: la conexión se probó en 0.33 y se quitó en 0.34; se retoma cuando Nwish esté más madura (el OCR, también después)
 - [x] Word muy grandes, primera parte: lectura por partes y guardado comprimido (0.34)
 - [x] Figuras con tamaño libre y contorno nítido, y lista de documentos sin esperas (0.34.1)

@@ -1,0 +1,115 @@
+# Qué hace Amaranto y qué falta
+
+Última revisión: versión 0.56.1. Este cuadro sale de la [hoja de ruta](HOJA-DE-RUTA.md); si algo no
+coincide, manda la hoja de ruta.
+
+✅ funciona · 🟡 funciona con límites · 🔲 todavía no
+
+## Escribir y dar formato
+
+| | Función |
+|:---:|---|
+| ✅ | Escribir en hojas reales, selección con asas, portapapeles, deshacer y rehacer |
+| ✅ | Buscar y reemplazar; conteo de palabras, caracteres, párrafos y páginas |
+| ✅ | Letra: fuente, tamaño, color, resaltado, tachado, sub y superíndice, mayúsculas, copiar formato |
+| ✅ | Párrafo: alineación, sangrías, interlineado, espaciado, tabuladores con relleno, viudas y huérfanas |
+| ✅ | Bordes y sombreado de párrafo, letra capital y guiones |
+| ✅ | Listas con viñetas, números y letras; multinivel con formato propio |
+| ✅ | Estilos con galería, vista previa y estilos de carácter |
+| ✅ | Comillas inteligentes, rayas y puntos suspensivos al escribir |
+| 🔲 | Versalitas y espaciado entre caracteres |
+| 🔲 | Autocorrección de palabras |
+| 🔲 | Conjuntos de estilos y temas |
+
+## Tablas
+
+| | Función |
+|:---:|---|
+| ✅ | Insertar, agregar y quitar filas y columnas, combinar celdas, ordenar |
+| ✅ | Bordes, estilos, color por celda, fila o columna, alineación de celda |
+| ✅ | Cambiar el tamaño arrastrando con el dedo; encabezado repetido en cada página |
+| ✅ | Texto alrededor de la tabla |
+| ✅ | Fórmulas (`=SUMA(ARRIBA)`, promedio, máximo, mínimo, contar) y conversión entre texto y tabla |
+| 🟡 | Filas que se parten entre páginas (no si la tabla tiene combinaciones verticales) |
+| 🔲 | Giro del texto, márgenes internos, texto alternativo y esquinas redondeadas |
+| 🔲 | Tablas dentro de tablas |
+| 🔲 | Arrastrar tablas a cualquier punto con reacomodo en vivo |
+
+## Imágenes y objetos
+
+| | Función |
+|:---:|---|
+| ✅ | Insertar desde la galería o pegar; tamaño, recorte, giro libre, brillo y contraste |
+| ✅ | Ajuste del texto alrededor, mover con el dedo, capas y alinear |
+| ✅ | Cuadros de texto y formas básicas con contorno, relleno, transparencia y grosor |
+| ✅ | Editor de colores propios y «Mis colores» |
+| 🔲 | Agrupar y desagrupar, panel de selección |
+| 🔲 | Más formas y degradados |
+
+## Página y documento
+
+| | Función |
+|:---:|---|
+| ✅ | Tamaño, orientación, márgenes, columnas, saltos de página y de sección |
+| ✅ | Color de página, marca de agua, bordes de página |
+| ✅ | Encabezado y pie, primera página distinta, pares e impares, número de página y total |
+| ✅ | Números de línea y alineación vertical |
+| 🔲 | Reglas y cuadrícula |
+
+## Referencias
+
+| | Función |
+|:---:|---|
+| ✅ | Índice con puntos y número de página; cada entrada es un enlace al título |
+| ✅ | Leyendas de figura y de tabla, con índice de figuras y de tablas |
+| ✅ | Notas al pie reales (al fondo de la página) y notas al final |
+| ✅ | Marcadores y cita de su página |
+| ✅ | Citas y bibliografía en estilo autor-año |
+| 🟡 | Tocar una entrada del índice en la hoja para saltar al título |
+| 🔲 | Referencias cruzadas |
+| 🔲 | Índice analítico |
+
+## Revisión
+
+| | Función |
+|:---:|---|
+| ✅ | Ortografía y gramática en español (reglas propias), con subrayado mientras escribes |
+| ✅ | Comentarios con respuestas y control de cambios |
+| ✅ | Comparar con otro archivo |
+| ✅ | Comprobador de accesibilidad |
+| ✅ | Restringir la edición con contraseña |
+| 🔲 | Tesauro (espera un diccionario con licencia compatible) |
+
+## Archivos
+
+| | Función |
+|:---:|---|
+| ✅ | Abrir y guardar Word (`.docx`), también con «Abrir con» desde otras apps |
+| ✅ | Importar y exportar `.odt`, `.rtf` y `.html`; exportar a PDF, texto y Markdown |
+| ✅ | Exportar las páginas como imagen |
+| ✅ | Documentos muy grandes: lectura por partes y tablas enormes que se maquetan solo en lo visible |
+| 🟡 | Word conserva el texto y gran parte del formato; la app avisa de lo que no conserva |
+| 🔲 | Formas, tablas anidadas y ecuaciones de Word al abrir |
+| 🔲 | Marca de agua, guiones y letra capital al guardar en Word |
+| 🔲 | Leer `.doc` antiguo |
+| 🔲 | PDF a Word y reconocimiento de texto (OCR) |
+
+## Aplicación
+
+| | Función |
+|:---:|---|
+| ✅ | Estilo Vidrio o Material, claro u oscuro, color de acento y color dinámico |
+| ✅ | Icono de la app según el color de acento |
+| ✅ | Biblioteca con favoritos y papelera, plantillas, guardado automático |
+| ✅ | Modo lectura, modo enfoque y panel de títulos; diseño para tableta |
+| ✅ | Actualizaciones desde GitHub, registro de actividad y copia de seguridad |
+| 🔲 | Más idiomas de interfaz (hoy solo español) |
+| 🔲 | Rediseño visual con color guinda |
+| 🔲 | Combinar correspondencia, sobres y etiquetas |
+| 🔲 | Versión de escritorio |
+
+## Qué está comprobado
+
+- La lógica del documento (`core/`) tiene más de 650 pruebas automáticas que corren en cada compilación.
+- La app se recorre en un emulador en GitHub Actions, y de ahí salen las [capturas](GALERIA.md).
+- Falta probarla de forma sistemática en teléfonos reales y abrir los `.docx` guardados con Microsoft Word.

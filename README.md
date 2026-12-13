@@ -17,44 +17,14 @@ Está en desarrollo: ya sirve para escribir y dar formato, y todavía le faltan 
 
 ## Así se ve
 
-<table>
-<tr>
-<td width="25%" align="center"><img src="docs/capturas/inicio.png" alt="Pantalla de inicio con las plantillas"></td>
-<td width="25%" align="center"><img src="docs/capturas/plantillas.png" alt="Catálogo de plantillas"></td>
-<td width="25%" align="center"><img src="docs/capturas/biblioteca.png" alt="Biblioteca «Mis documentos»"></td>
-<td width="25%" align="center"><img src="docs/capturas/editor.png" alt="Editor con un informe de plantilla"></td>
-</tr>
-<tr>
-<td align="center"><b>Inicio</b></td>
-<td align="center"><b>Plantillas</b></td>
-<td align="center"><b>Biblioteca</b></td>
-<td align="center"><b>Editor</b></td>
-</tr>
-<tr>
-<td width="25%" align="center"><img src="docs/capturas/pestana-inicio.png" alt="Pestaña Inicio con formato de letra y párrafo"></td>
-<td width="25%" align="center"><img src="docs/capturas/pestana-insertar.png" alt="Pestaña Insertar con la cuadrícula de tabla"></td>
-<td width="25%" align="center"><img src="docs/capturas/pestana-diseno.png" alt="Pestaña Diseño con juegos de estilos y color de página"></td>
-<td width="25%" align="center"><img src="docs/capturas/pestana-revision.png" alt="Pestaña Revisar con ortografía, control de cambios y comentarios"></td>
-</tr>
-<tr>
-<td align="center"><b>Formato</b></td>
-<td align="center"><b>Insertar</b></td>
-<td align="center"><b>Diseño</b></td>
-<td align="center"><b>Revisar</b></td>
-</tr>
-<tr>
-<td width="25%" align="center"><img src="docs/capturas/pestana-referencias.png" alt="Pestaña Insertar con índice, leyendas e índices de figuras y de tablas"></td>
-<td width="25%" align="center"><img src="docs/capturas/pestana-disposicion.png" alt="Pestaña Disposición con márgenes, orientación y columnas"></td>
-<td width="25%" align="center"><img src="docs/capturas/inicio-oscuro.png" alt="Pantalla de inicio en modo oscuro"></td>
-<td width="25%" align="center"><img src="docs/capturas/pestana-diseno-oscuro.png" alt="Pestaña Diseño en modo oscuro"></td>
-</tr>
-<tr>
-<td align="center"><b>Referencias</b></td>
-<td align="center"><b>Disposición</b></td>
-<td align="center"><b>Modo oscuro</b></td>
-<td align="center"><b>Diseño oscuro</b></td>
-</tr>
-</table>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/capturas/portada-oscuro.png">
+    <img src="docs/capturas/portada-claro.png" alt="Amaranto: inicio, plantillas, biblioteca y editor" width="100%">
+  </picture>
+</p>
+
+<p align="center"><a href="docs/GALERIA.md"><b>Ver la galería completa</b></a>: cada pestaña de la cinta, el modo claro y el oscuro, y Ajustes.</p>
 
 ## Lo que ya hace
 
@@ -133,6 +103,20 @@ Ortografía y gramática en español, comentarios, control de cambios, comparar 
 </tr>
 </table>
 
+## Estado
+
+Lo que funciona, lo que funciona con límites y lo que todavía no está en [docs/FUNCIONES.md](docs/FUNCIONES.md). El resumen:
+
+| | Funciona | Falta |
+|---|---|---|
+| **Texto** | formato, estilos, listas multinivel, letra capital | versalitas, autocorrección |
+| **Tablas** | fórmulas, filas que se parten, texto a tabla | tablas anidadas, esquinas redondeadas |
+| **Página** | marca de agua, bordes, columnas, números de línea | reglas y cuadrícula |
+| **Referencias** | índices, notas al pie, bibliografía | referencias cruzadas, índice analítico |
+| **Revisión** | ortografía, gramática, cambios, comparar, accesibilidad | tesauro |
+| **Archivos** | docx, odt, rtf, html, PDF, Markdown | `.doc` antiguo, PDF a Word |
+| **App** | Vidrio o Material, claro u oscuro, tableta | más idiomas, versión de escritorio |
+
 ## Lo que viene
 
 | Orden | Entrega |
@@ -151,29 +135,53 @@ El detalle está en la [hoja de ruta](docs/HOJA-DE-RUTA.md) y lo ya hecho en el 
 
 ## Preguntas frecuentes
 
-**¿Es Microsoft Word?**
+<details>
+<summary><b>¿Es Microsoft Word?</b></summary>
+
 No. Es un proyecto independiente, sin relación con Microsoft. Word es una marca de Microsoft.
 
-**¿Mi archivo de Word se verá igual?**
+</details>
+
+<details>
+<summary><b>¿Mi archivo de Word se verá igual?</b></summary>
+
 No siempre. El texto y gran parte del formato se conservan; las formas, las ecuaciones y otros
 elementos todavía no. Al abrirlo, la app dice cuáles. Trabaja sobre una copia y el original no cambia.
 
-**¿Dónde se guardan mis documentos?**
+</details>
+
+<details>
+<summary><b>¿Dónde se guardan mis documentos?</b></summary>
+
 Dentro de la app, en tu teléfono. Si la desinstalas se borran: guarda antes una copia como Word.
 
-**Tengo una versión de prueba anterior y no deja actualizar.**
+</details>
+
+<details>
+<summary><b>Tengo una versión de prueba anterior y no deja actualizar.</b></summary>
+
 Se firmaba con otra clave. Guarda tus documentos como Word, desinstálala e instala la nueva. Solo
 pasa esa vez.
 
-**¿Puedo hacer mi propia versión?**
+</details>
+
+<details>
+<summary><b>¿Puedo hacer mi propia versión?</b></summary>
+
 Sí. Puedes usar, modificar y distribuir Amaranto, también con cambios propios, según la
 [licencia Apache 2.0](LICENSE). Al distribuirlo, incluye la licencia, conserva los avisos de autoría
 y de [NOTICE](NOTICE), e indica qué archivos cambiaste. La licencia no permite usar el nombre
 Amaranto como marca propia. Firma tu versión con tu propia clave y cambia su identificador
 (`applicationId`) para que no se confunda con esta.
 
-**¿Hay versión para computadora?**
+</details>
+
+<details>
+<summary><b>¿Hay versión para computadora?</b></summary>
+
 Todavía no. Primero va Android.
+
+</details>
 
 ## Desarrollo
 
@@ -182,6 +190,14 @@ en [docs/DESARROLLO.md](docs/DESARROLLO.md). Para colaborar, lee [CONTRIBUTING.m
 el [código de conducta](CODE_OF_CONDUCT.md). Para avisar de una vulnerabilidad, [SECURITY.md](SECURITY.md).
 
 Cada versión trae la huella SHA-256 de su APK en las notas, para comprobar la descarga.
+
+## Colaboradores
+
+Gracias a quienes han aportado a Amaranto.
+
+<a href="https://github.com/Solais22/amaranto/graphs/contributors"><img src="https://contrib.rocks/image?repo=Solais22/amaranto" alt="Colaboradores de Amaranto"></a>
+
+Si quieres ayudar con código, pruebas, ideas o errores encontrados, lee [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Créditos
 
@@ -196,3 +212,15 @@ Cada versión trae la huella SHA-256 de su APK en las notas, para comprobar la d
 Copyright 2026 Solais22 y colaboradores de Amaranto. Código abierto con la
 [licencia Apache 2.0](LICENSE). Quien proponga cambios para este proyecto los entrega bajo la misma
 licencia, salvo que indique otra cosa.
+
+## Aviso
+
+- Amaranto es un proyecto independiente: no tiene relación con Microsoft ni con otros editores.
+  Word es una marca de Microsoft.
+- Es gratuito. Si alguien te lo cobra, no es la distribución oficial: descárgalo solo de
+  [Releases](../../releases).
+- Se ofrece tal cual, sin garantía. Guarda copias de tus documentos importantes.
+- Para avisar de un problema de seguridad, usa [SECURITY.md](SECURITY.md).
+
+> [!TIP]
+> Si Amaranto te sirve, deja una estrella al repositorio: ayuda a que más gente lo encuentre.
