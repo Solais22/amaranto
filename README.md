@@ -42,6 +42,18 @@ Está en desarrollo: ya sirve para escribir y dar formato, y todavía le faltan 
 <td align="center"><b>Diseño</b></td>
 <td align="center"><b>Revisar</b></td>
 </tr>
+<tr>
+<td width="25%" align="center"><img src="docs/capturas/pestana-referencias.png" alt="Pestaña Insertar con índice, leyendas e índices de figuras y de tablas"></td>
+<td width="25%" align="center"><img src="docs/capturas/pestana-disposicion.png" alt="Pestaña Disposición con márgenes, orientación y columnas"></td>
+<td width="25%" align="center"><img src="docs/capturas/inicio-oscuro.png" alt="Pantalla de inicio en modo oscuro"></td>
+<td width="25%" align="center"><img src="docs/capturas/pestana-diseno-oscuro.png" alt="Pestaña Diseño en modo oscuro"></td>
+</tr>
+<tr>
+<td align="center"><b>Referencias</b></td>
+<td align="center"><b>Disposición</b></td>
+<td align="center"><b>Modo oscuro</b></td>
+<td align="center"><b>Diseño oscuro</b></td>
+</tr>
 </table>
 
 ## Lo que ya hace
