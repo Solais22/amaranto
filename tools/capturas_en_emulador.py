@@ -94,6 +94,25 @@ def main(apk, folder):
             shot("pestana-" + tab.lower().replace("ñ", "n").replace("ó", "o"))
         step(f"pestaña {tab}", pestaña)
 
+    def disposicion():
+        tap("Disposición")
+        shot("pestana-disposicion")
+
+    step("pestaña Disposición", disposicion)
+
+    def referencias():
+        # Las referencias están al final de «Insertar»: se desliza el panel hasta verlas.
+        tap("Insertar")
+        _, _, _, tab_bottom = find("Insertar")
+        for _ in range(8):
+            if has("Índice de figuras"):
+                break
+            adb("shell", "input", "swipe", "540", str(tab_bottom + 700), "540", str(tab_bottom + 250), "300")
+            time.sleep(1)
+        shot("pestana-referencias")
+
+    step("referencias", referencias)
+
     def tabla():
         # Se toca una celda de la tabla de «Resultados» para que se vean sus puntos de arrastre.
         left, top, right, bottom = find("Hoja del documento")
@@ -127,6 +146,24 @@ def main(apk, folder):
         shot("biblioteca")
 
     step("biblioteca", biblioteca)
+
+    def oscuro():
+        # Mismo recorrido corto en modo oscuro.
+        adb("shell", "cmd", "uimode", "night", "yes")
+        time.sleep(3)
+        shot("biblioteca-oscuro")
+        tap_containing("Inicio", last=True)
+        shot("inicio-oscuro")
+        tap_containing("Informe")
+        time.sleep(4)
+        find("Guardado")
+        shot("editor-oscuro")
+        for tab in ("Insertar", "Diseño"):
+            tap(tab)
+            shot("pestana-" + tab.lower().replace("ñ", "n") + "-oscuro")
+
+    step("modo oscuro", oscuro)
+    adb("shell", "cmd", "uimode", "night", "no", check=False)
     print("Capturas hechas:", sorted(os.listdir(folder)))
 
 
