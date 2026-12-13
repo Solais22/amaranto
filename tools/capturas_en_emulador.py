@@ -133,6 +133,8 @@ def main(apk, folder):
         time.sleep(2)
         tap("Revisar")
         shot("pestana-revision")
+        tap("Vista")
+        shot("pestana-vista")
 
     step("pestaña Revisar", revision)
 
@@ -147,16 +149,26 @@ def main(apk, folder):
 
     step("biblioteca", biblioteca)
 
+    def ajustes():
+        tap_containing("Ajustes", last=True)
+        shot("ajustes")
+        tap_containing("Apariencia")
+        time.sleep(3)
+        shot("apariencia")
+
+    step("ajustes", ajustes)
+
     def oscuro():
         # El tema se elige en Ajustes › Apariencia; el modo del sistema no lo cambia.
-        tap_containing("Ajustes", last=True)
-        tap_containing("Apariencia")
         tap_containing("Oscuro")
+        time.sleep(3)
         shot("apariencia-oscuro")
         adb("shell", "input", "keyevent", "BACK")
         time.sleep(2)
         tap_containing("Biblioteca", last=True)
         shot("biblioteca-oscuro")
+        tap_containing("Plantillas", last=True)
+        shot("plantillas-oscuro")
         tap_containing("Inicio", last=True)
         shot("inicio-oscuro")
         tap_containing("Informe")
