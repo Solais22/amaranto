@@ -107,7 +107,7 @@ def main(apk, folder):
         for _ in range(8):
             if has("Índice de figuras"):
                 break
-            adb("shell", "input", "swipe", "540", str(tab_bottom + 700), "540", str(tab_bottom + 250), "300")
+            adb("shell", "input", "swipe", "540", str(tab_bottom + 450), "540", str(tab_bottom + 150), "300")
             time.sleep(1)
         shot("pestana-referencias")
 
@@ -148,9 +148,14 @@ def main(apk, folder):
     step("biblioteca", biblioteca)
 
     def oscuro():
-        # Mismo recorrido corto en modo oscuro.
-        adb("shell", "cmd", "uimode", "night", "yes")
-        time.sleep(3)
+        # El tema se elige en Ajustes › Apariencia; el modo del sistema no lo cambia.
+        tap_containing("Ajustes", last=True)
+        tap_containing("Apariencia")
+        tap_containing("Oscuro")
+        shot("apariencia-oscuro")
+        adb("shell", "input", "keyevent", "BACK")
+        time.sleep(2)
+        tap_containing("Biblioteca", last=True)
         shot("biblioteca-oscuro")
         tap_containing("Inicio", last=True)
         shot("inicio-oscuro")
@@ -163,7 +168,6 @@ def main(apk, folder):
             shot("pestana-" + tab.lower().replace("ñ", "n") + "-oscuro")
 
     step("modo oscuro", oscuro)
-    adb("shell", "cmd", "uimode", "night", "no", check=False)
     print("Capturas hechas:", sorted(os.listdir(folder)))
 
 
