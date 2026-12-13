@@ -47,6 +47,7 @@ internal fun ReviewTab(host: EditorHost) {
 
     SpellingSection(host)
     GrammarSection(host, document)
+    AccessibilitySection(host, document)
     TrackingSection(host)
     ChangesSection(host, document)
     CommentsSection(host, document)
@@ -294,6 +295,42 @@ private fun GrammarSection(host: EditorHost, document: Document) {
                     },
                     icon = AmarantoIcons.Skip,
                 )
+            }
+        }
+    }
+}
+
+/** Revisa que el documento se pueda leer con lector de pantalla y con poca vista. */
+@Composable
+private fun AccessibilitySection(host: EditorHost, document: Document) {
+    var found by remember { mutableStateOf<List<com.amaranto.core.model.review.AccessibilityIssue>?>(null) }
+
+    fun goTo(issue: com.amaranto.core.model.review.AccessibilityIssue) {
+        host.run("seleccion.fijar", CommandArgs.Select(Selection(issue.position, issue.position)))
+    }
+
+    RibbonSection("Accesibilidad") {
+        RibbonRow {
+            RibbonPill(
+                label = "Revisar accesibilidad",
+                onClick = { found = com.amaranto.core.model.review.AccessibilityChecker.check(document) },
+                description = "Busca imágenes sin descripción, tablas sin encabezado, títulos mal ordenados y texto difícil de leer",
+                icon = AmarantoIcons.SpellCheck,
+            )
+        }
+        val list = found ?: return@RibbonSection
+        if (list.isEmpty()) NoteLine("No se encontraron problemas de accesibilidad.")
+        if (list.size > MaxShown) NoteLine("Se muestran $MaxShown de ${list.size}. Corrige y vuelve a revisar.")
+        list.take(MaxShown).forEach { issue ->
+            val label = when (issue.severity) {
+                com.amaranto.core.model.review.AccessibilitySeverity.ERROR -> "Error"
+                com.amaranto.core.model.review.AccessibilitySeverity.WARNING -> "Aviso"
+                com.amaranto.core.model.review.AccessibilitySeverity.TIP -> "Consejo"
+            }
+            NoteLine("$label · ${issue.message}")
+            NoteLine(issue.fix)
+            RibbonRow {
+                RibbonPill("Ir allí", onClick = { goTo(issue) })
             }
         }
     }

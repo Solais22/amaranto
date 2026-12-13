@@ -133,5 +133,6 @@ Orden propuesto, de mayor a menor importancia para quien escribe en el teléfono
 - [x] Inicio: barra superior sin recuadro y sombras de plantillas sin recortar (0.54.2)
 - [x] Tablas: filas que se parten entre páginas (0.54.3)
 - [x] Icono de la app según el color de acento (0.54.4)
-- [ ] Revisión: comparar documentos, restringir edición y comprobador de accesibilidad (0.55)
+- [x] Revisión: comprobador de accesibilidad (0.55.0)
+- [ ] Revisión: restringir edición (0.55.1) y comparar documentos (0.55.2)
 - [ ] Referencias: tabla de figuras, citas y bibliografía, índice analítico (0.56)
