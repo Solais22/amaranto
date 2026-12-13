@@ -28,6 +28,9 @@ class EditorUiState {
     /** Abre la galería para elegir una imagen; la pantalla lo conecta con el selector. */
     var pickImage: () -> Unit = {}
 
+    /** Abre el selector de archivos para elegir con qué documento comparar; la pantalla lo conecta. */
+    var pickCompare: () -> Unit = {}
+
     /** Inserta la imagen copiada en el portapapeles del sistema. */
     var pasteImage: () -> Unit = {}
 

@@ -31,6 +31,9 @@ sealed interface CommandArgs {
     data class Select(val selection: Selection) : CommandArgs
     data class Replace(val range: DocRange, val text: String) : CommandArgs
     data class Fragment(val blocks: List<Block>) : CommandArgs
+
+    /** El documento con el que se compara el abierto. */
+    data class Compare(val other: com.amaranto.core.model.Document) : CommandArgs
     data class Find(
         val query: String,
         val replacement: String = "",

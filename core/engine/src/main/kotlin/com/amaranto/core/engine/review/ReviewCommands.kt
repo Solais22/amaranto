@@ -9,6 +9,7 @@ import com.amaranto.core.engine.command.expect
 import com.amaranto.core.engine.command.ToggleState
 import com.amaranto.core.model.review.Comment
 import com.amaranto.core.model.review.CommentReply
+import com.amaranto.core.model.review.DocumentComparison
 import com.amaranto.core.model.review.EditProtection
 import com.amaranto.core.model.review.addComment
 import com.amaranto.core.model.review.hasRevisions
@@ -24,6 +25,16 @@ private fun reviewCommand(id: String, title: String, run: (EditorState, CommandA
     command(id, title, enabled = { it.document.hasRevisions() }, execute = run)
 
 internal fun reviewCommands(): List<Command> = listOf(
+    command("revision.comparar", "Comparar con otro documento") { state, args ->
+        val result = DocumentComparison.compare(
+            state.document,
+            args.expect<CommandArgs.Compare>().other,
+            state.reviewer,
+            System.currentTimeMillis(),
+        )
+        // Sin diferencias no hay nada que cambiar: el comando no hace nada.
+        if (result.hasChanges) CommandResult(state.copy(document = result.document, typingFormat = null)) else null
+    },
     command(
         "revision.proteger",
         "Proteger contra cambios",

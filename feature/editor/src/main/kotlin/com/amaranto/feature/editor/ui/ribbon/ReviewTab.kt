@@ -48,6 +48,7 @@ internal fun ReviewTab(host: EditorHost) {
     SpellingSection(host)
     GrammarSection(host, document)
     AccessibilitySection(host, document)
+    CompareSection(host)
     ProtectionSection(host, document)
     TrackingSection(host)
     ChangesSection(host, document)
@@ -297,6 +298,22 @@ private fun GrammarSection(host: EditorHost, document: Document) {
                     icon = AmarantoIcons.Skip,
                 )
             }
+        }
+    }
+}
+
+/** Compara este documento con otro archivo y marca las diferencias como cambios controlados. */
+@Composable
+private fun CompareSection(host: EditorHost) {
+    RibbonSection("Comparar documentos") {
+        NoteLine("Elige otro archivo: sus diferencias de texto aparecen como cambios que puedes aceptar o rechazar.")
+        RibbonRow {
+            RibbonPill(
+                label = "Comparar con un archivo",
+                onClick = host.ui.pickCompare,
+                icon = AmarantoIcons.Document,
+                description = "Marca como cambios las diferencias de texto con otro documento",
+            )
         }
     }
 }

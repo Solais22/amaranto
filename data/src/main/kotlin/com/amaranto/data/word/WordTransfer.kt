@@ -122,6 +122,41 @@ class WordTransfer @Inject constructor(
     }
 
     /**
+     * Lee el archivo solo para compararlo: no se guarda en la biblioteca ni se toca el original.
+     *
+     * @throws WordTransferException si no se puede leer o no es un formato conocido.
+     */
+    suspend fun readForComparison(uri: Uri): Document = withContext(Dispatchers.IO) {
+        if (uri.scheme != ContentResolver.SCHEME_CONTENT) {
+            throw WordTransferException("Ese archivo no se puede abrir desde aquí")
+        }
+        val bytes = try {
+            resolver.openInputStream(uri)?.use(::readLimited)
+        } catch (error: WordTransferException) {
+            throw error
+        } catch (error: IOException) {
+            throw WordTransferException(Unreadable, error)
+        } catch (error: SecurityException) {
+            throw WordTransferException(Unreadable, error)
+        } ?: throw WordTransferException(Unreadable)
+        val name = displayName(uri)
+        val type = resolver.getType(uri)
+        try {
+            when {
+                WordNames.isRtf(name) || type in RtfMimeTypes || Rtf.looksLikeRtf(bytes) ->
+                    Rtf.read(String(bytes, Charsets.ISO_8859_1)).document
+                WordNames.isHtml(name) || type == Html.MimeType -> Html.read(String(bytes, Charsets.UTF_8)).document
+                WordNames.isText(name) || type?.startsWith("text/") == true ->
+                    PlainText.import(String(bytes, Charsets.UTF_8), WordNames.isMarkdown(name))
+                WordNames.isOdt(name) || type == OdtWriter.MimeType -> OdtReader.read(bytes).document
+                else -> DocxReader.read(bytes).document
+            }
+        } catch (error: DocxException) {
+            throw WordTransferException(error.message.orEmpty(), error)
+        }
+    }
+
+    /**
      * Escribe [content], el contenido del documento [documentId], en el archivo elegido.
      *
      * @throws WordTransferException si no se puede escribir.

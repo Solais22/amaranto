@@ -238,7 +238,17 @@ fun EditorScreen(
     val imagePicker = rememberLauncherForActivityResult(
         ActivityResultContracts.PickVisualMedia(),
     ) { uri -> uri?.let(viewModel::insertImage) }
+    val comparePicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri -> uri?.let(viewModel::compareWith) }
     SideEffect {
+        ui.pickCompare = {
+            try {
+                comparePicker.launch(arrayOf("*/*"))
+            } catch (_: ActivityNotFoundException) {
+                ui.notify("Este teléfono no tiene un selector de archivos")
+            }
+        }
         ui.insertShape = viewModel::insertShape
         ui.restyleShape = viewModel::restyleShape
         ui.pasteImage = viewModel::pasteClipboardImage

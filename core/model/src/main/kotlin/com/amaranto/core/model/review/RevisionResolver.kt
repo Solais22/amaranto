@@ -99,7 +99,8 @@ private class Resolver(private val accept: Boolean, private val ids: Set<Int>?) 
                     val next = result.firstOrNull()
                     when {
                         removeBreak && next is Paragraph -> result[0] = paragraph.merge(next)
-                        removeBreak && paragraph.length == 0 && next != null -> Unit
+                        // Un párrafo que desaparece y se queda vacío se va, también si es el último.
+                        removeBreak && paragraph.length == 0 -> Unit
                         else -> result.addFirst(paragraph)
                     }
                 }
@@ -109,6 +110,8 @@ private class Resolver(private val accept: Boolean, private val ids: Set<Int>?) 
                 else -> result.addFirst(block)
             }
         }
+        // Un documento nunca se queda sin párrafos.
+        if (result.isEmpty() && blocks.isNotEmpty()) result.add(Paragraph())
         return result.toList()
     }
 

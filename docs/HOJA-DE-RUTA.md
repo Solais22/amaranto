@@ -135,5 +135,5 @@ Orden propuesto, de mayor a menor importancia para quien escribe en el teléfono
 - [x] Icono de la app según el color de acento (0.54.4)
 - [x] Revisión: comprobador de accesibilidad (0.55.0)
 - [x] Revisión: restringir edición, y contornos y sombras de Inicio corregidos (0.55.1)
-- [ ] Revisión: comparar documentos (0.55.2)
+- [x] Revisión: comparar documentos (0.55.2)
 - [ ] Referencias: tabla de figuras, citas y bibliografía, índice analítico (0.56)

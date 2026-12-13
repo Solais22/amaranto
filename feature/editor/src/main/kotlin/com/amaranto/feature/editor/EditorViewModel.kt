@@ -1,5 +1,6 @@
 package com.amaranto.feature.editor
 
+import com.amaranto.data.word.WordTransferException
 import android.content.Context
 import android.net.Uri
 import androidx.compose.runtime.getValue
@@ -283,6 +284,28 @@ class EditorViewModel @Inject constructor(
 
     /** Las imágenes del documento abierto, listas para dibujar. */
     val images = ImageStore(viewModelScope) { documents.mediaItem(documentId, it) }
+
+    /**
+     * Compara el documento abierto con el archivo elegido y deja las diferencias como cambios
+     * controlados que se pueden aceptar o rechazar. El archivo no se guarda ni se modifica.
+     */
+    fun compareWith(uri: Uri) {
+        viewModelScope.launch {
+            val notice = try {
+                val other = word.readForComparison(uri)
+                when {
+                    loadState != LoadState.READY -> "El documento todavía se está preparando"
+                    session.execute("revision.comparar", CommandArgs.Compare(other)) ->
+                        "Diferencias marcadas como cambios: revísalas y acepta o rechaza"
+                    session.editor.locked -> "El documento está protegido"
+                    else -> "Los dos documentos tienen el mismo texto"
+                }
+            } catch (error: WordTransferException) {
+                error.message ?: "No se pudo leer el archivo para comparar"
+            }
+            exportNotice = notice
+        }
+    }
 
     /**
      * Inserta la imagen del archivo [uri] en el cursor. La imagen se guarda con el documento
