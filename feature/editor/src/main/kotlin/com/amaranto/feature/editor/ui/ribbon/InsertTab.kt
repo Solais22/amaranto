@@ -297,7 +297,7 @@ private fun TextToTableSection(host: EditorHost) {
 private fun TableSection(host: EditorHost) {
     val ribbon = host.ui.ribbon
     val state = host.state("insertar.tabla")
-    RibbonSection("Tabla · ${ribbon.tableColumns} × ${ribbon.tableRows}") {
+    RibbonSection("Tabla") {
         TableGrid(ribbon)
         // El botón va junto a la cuadrícula para que se vea sin desplazar el panel.
         RibbonRow {

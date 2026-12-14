@@ -424,6 +424,7 @@ def table_tour():
     tap("En blanco")
     time.sleep(3)
     tap("Insertar")
+    tap("Tabla")
     tap("Insertar tabla")
     alive("al insertar una tabla")
     show("Tabla recién insertada")
