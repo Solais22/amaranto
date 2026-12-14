@@ -2,7 +2,10 @@ package com.amaranto.feature.editor.ui.ribbon
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -185,6 +188,27 @@ private fun NoteLine(text: String) {
     )
 }
 
+/**
+ * Línea con una palabra dudosa: al tocarla, la palabra queda seleccionada en la hoja para verla en
+ * su sitio. La que está elegida se resalta con el color de acento.
+ */
+@Composable
+private fun WordLine(text: String, chosen: Boolean, onClick: () -> Unit) {
+    val palette = LocalGlassPalette.current
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = if (chosen) palette.accent else palette.content,
+        fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = GlassTokens.Size.Touch)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+            .padding(horizontal = GlassTokens.Space.S, vertical = GlassTokens.Space.Xxs)
+            .wrapContentHeight(androidx.compose.ui.Alignment.CenterVertically),
+    )
+}
+
 @Composable
 private fun SpellingSection(host: EditorHost) {
     val context = LocalContext.current
@@ -194,6 +218,13 @@ private fun SpellingSection(host: EditorHost) {
     var unavailable by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     val ignored = remember { mutableStateListOf<String>() }
+    var chosen by remember { mutableStateOf<SpellIssue?>(null) }
+
+    fun select(issue: SpellIssue) {
+        chosen = issue
+        val range = Selection(DocPosition(issue.block, issue.start), DocPosition(issue.block, issue.end))
+        host.run("seleccion.fijar", CommandArgs.Select(range))
+    }
 
     fun review() {
         busy = true
@@ -205,9 +236,9 @@ private fun SpellingSection(host: EditorHost) {
     }
 
     fun replace(issue: SpellIssue, text: String) {
-        val range = Selection(DocPosition(issue.block, issue.start), DocPosition(issue.block, issue.end))
-        host.run("seleccion.fijar", CommandArgs.Select(range))
+        select(issue)
         host.run("edicion.escribirTexto", CommandArgs.Text(text))
+        chosen = null
         review()
     }
 
@@ -229,7 +260,7 @@ private fun SpellingSection(host: EditorHost) {
             if (found.isEmpty()) NoteLine("No se encontraron errores.")
             if (found.size > MaxShown) NoteLine("Se muestran ${MaxShown} de ${found.size}. Corrige y vuelve a revisar.")
             found.take(MaxShown).forEach { issue ->
-                NoteLine("«${issue.word}» · párrafo ${issue.block + 1}")
+                WordLine("«${issue.word}» · párrafo ${issue.block + 1}", chosen == issue) { select(issue) }
                 RibbonRow {
                     issue.suggestions.take(3).forEach { suggestion ->
                         RibbonPill(suggestion, onClick = { replace(issue, suggestion) })
@@ -256,7 +287,10 @@ private fun GrammarSection(host: EditorHost, document: Document) {
     val marks = host.context.grammar
     val found = remember(document, marks.byBlock, marks.ignored) { marks.all(document) }
 
+    var chosen by remember { mutableStateOf<GrammarFound?>(null) }
+
     fun select(item: GrammarFound) {
+        chosen = item
         val range = Selection(DocPosition(item.block, item.issue.start), DocPosition(item.block, item.issue.end))
         host.run("seleccion.fijar", CommandArgs.Select(range))
     }
@@ -281,7 +315,7 @@ private fun GrammarSection(host: EditorHost, document: Document) {
         if (found.size > MaxShown) NoteLine("Se muestran $MaxShown de ${found.size}. Corrige y vuelve a revisar.")
         found.take(MaxShown).forEach { item ->
             val quote = item.span.ifBlank { "…" }
-            NoteLine("«$quote» · párrafo ${item.block + 1}")
+            WordLine("«$quote» · párrafo ${item.block + 1}", chosen == item) { select(item) }
             NoteLine(item.issue.message)
             RibbonRow {
                 val suggestion = item.issue.suggestion

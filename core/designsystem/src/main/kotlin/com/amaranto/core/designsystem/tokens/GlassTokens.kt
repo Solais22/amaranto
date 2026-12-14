@@ -243,6 +243,8 @@ object GlassTokens {
     object Editor {
         /** Alto del panel de herramientas en un teléfono en vertical: unas cuatro filas. */
         val RibbonMaxHeight = 232.dp
+        /** Cuánto hay que deslizar la cinta para abrirla o recogerla. */
+        val RibbonSwipe = 36.dp
         /** Alto máximo de la bandeja que se despliega sobre la píldora del teclado. */
         val TrayMaxHeight = 160.dp
         /** Lado de cada casilla de la cuadrícula de tabla y su esquina. */

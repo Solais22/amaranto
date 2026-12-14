@@ -6,6 +6,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -29,11 +30,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.min
 import com.amaranto.core.designsystem.components.GlassChip
 import com.amaranto.core.designsystem.glass.GlassElevation
@@ -93,10 +100,51 @@ fun Ribbon(
         min(GlassTokens.Editor.RibbonMaxHeight, (window.height * GlassTokens.Fraction.RibbonMaxHeight).toDp())
     }
 
+    // Deslizar hacia abajo recoge las herramientas; hacia arriba abre la pestaña elegida (Inicio si no hay).
+    val swipe = with(LocalDensity.current) { GlassTokens.Editor.RibbonSwipe.toPx() }
+    val leftover = remember(ribbon, swipe) {
+        object : NestedScrollConnection {
+            var pulled = 0f
+
+            // Lo que el panel no pudo desplazar (ya está arriba del todo) cuenta como deslizamiento de la cinta.
+            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                if (source == NestedScrollSource.UserInput && ribbon.expanded && available.y > 0f) {
+                    pulled += available.y
+                    if (pulled >= swipe) {
+                        pulled = 0f
+                        ribbon.collapse()
+                    }
+                }
+                return Offset.Zero
+            }
+
+            override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
+                pulled = 0f
+                return Velocity.Zero
+            }
+        }
+    }
     Column(
         modifier = modifier
             .widthIn(max = contentMaxWidth())
             .fillMaxWidth()
+            .nestedScroll(leftover)
+            .pointerInput(ribbon, swipe) {
+                var total = 0f
+                detectVerticalDragGestures(
+                    onDragStart = { total = 0f },
+                    onDragCancel = { total = 0f },
+                    onDragEnd = {
+                        if (total >= swipe && ribbon.expanded) {
+                            ribbon.collapse()
+                        } else if (total <= -swipe && !ribbon.expanded) {
+                            ribbon.open(ribbon.tab)
+                        }
+                        total = 0f
+                    },
+                    onVerticalDrag = { _, delta -> total += delta },
+                )
+            }
             .padding(bottom = GlassTokens.Space.S),
         verticalArrangement = Arrangement.spacedBy(GlassTokens.Space.Xs),
     ) {

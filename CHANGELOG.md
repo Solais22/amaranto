@@ -3,6 +3,13 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.60.0 · Revisión tocable y cinta con gesto
+
+- En Revisar, la palabra dudosa («Eramos» · párrafo 289) ahora se puede tocar: queda seleccionada en la hoja para verla en su sitio y se resalta en la lista. Después, al tocar una sugerencia, se cambia justo esa palabra.
+- Lo mismo con las dudas de gramática.
+- La cinta de herramientas responde a un gesto: desliza hacia abajo para recogerla y hacia arriba para abrirla. Si no habías elegido ninguna pestaña, se abre Inicio.
+- Con el panel abierto, desliza hacia abajo cuando ya estés arriba del todo para recogerlo.
+
 ## 0.59.1 · Cambio de tema sin parpadeo
 
 - Al cambiar de tema o de color de acento, la barra inferior, los chips y los interruptores cambian al mismo tiempo que el fondo, sin quedarse a medias con colores mezclados.
