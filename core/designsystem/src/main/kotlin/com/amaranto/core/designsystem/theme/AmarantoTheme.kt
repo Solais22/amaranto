@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import com.amaranto.core.designsystem.motion.BounceOverscrollFactory
@@ -108,5 +109,8 @@ private fun materialPalette(base: GlassPalette, scheme: ColorScheme, amoled: Boo
         border = Color.Transparent,
         highlight = Color.Transparent,
         divider = scheme.outlineVariant,
+        // La tarjeta «Sugerido» sigue el acento también en Material (oscurecido para que el texto blanco se lea).
+        featuredStart = lerp(scheme.primary, Color.Black, 0.45f),
+        featuredEnd = lerp(scheme.primary, Color.Black, 0.20f),
     )
 }

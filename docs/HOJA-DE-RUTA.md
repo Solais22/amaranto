@@ -48,7 +48,6 @@ Las fases van ordenadas por dependencia técnica. Cada versión cierra un bloque
 ## Fase C · Texto y párrafo completos (0.26)
 - [x] Bordes y sombreado de párrafo, mayúsculas como formato (0.29)
 - [x] Versalitas y espaciado de caracteres
-- [x] Espaciado de caracteres y versalitas
 - [ ] Listas multinivel, fijar valor y formatos propios
 - [x] Galería de estilos con vista previa y estilos de carácter (0.51)
 - [ ] Conjuntos de estilos y temas

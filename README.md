@@ -109,7 +109,7 @@ Lo que funciona, lo que funciona con límites y lo que todavía no está en [doc
 
 | | Funciona | Falta |
 |---|---|---|
-| **Texto** | formato, estilos, listas multinivel, letra capital | versalitas, autocorrección |
+| **Texto** | formato, estilos, listas multinivel, letra capital, versalitas | autocorrección, conjuntos de estilos |
 | **Tablas** | fórmulas, filas que se parten, texto a tabla | tablas anidadas, esquinas redondeadas |
 | **Página** | marca de agua, bordes, columnas, números de línea | reglas y cuadrícula |
 | **Referencias** | índices (también analítico), notas al pie, bibliografía | subentradas del índice analítico |
@@ -121,9 +121,8 @@ Lo que funciona, lo que funciona con límites y lo que todavía no está en [doc
 
 | Orden | Entrega |
 |:---:|---|
-| 1 | **Formatos de Word:** formas, tablas anidadas y ecuaciones |
-| 2 | **Más formatos y objetos:** formas, tablas anidadas y ecuaciones de Word |
-| 3 | **Correspondencia:** combinar correo, sobres y etiquetas |
+| 1 | **Formatos y objetos de Word:** formas, tablas anidadas y ecuaciones |
+| 2 | **Correspondencia:** combinar correo, sobres y etiquetas |
 
 El detalle está en la [hoja de ruta](docs/HOJA-DE-RUTA.md) y lo ya hecho en el [historial de cambios](CHANGELOG.md).
 

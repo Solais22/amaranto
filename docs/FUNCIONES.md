@@ -17,7 +17,7 @@ coincide, manda la hoja de ruta.
 | ✅ | Listas con viñetas, números y letras; multinivel con formato propio |
 | ✅ | Estilos con galería, vista previa y estilos de carácter |
 | ✅ | Comillas inteligentes, rayas y puntos suspensivos al escribir |
-| 🔲 | Versalitas y espaciado entre caracteres |
+| ✅ | Versalitas y espaciado entre caracteres |
 | 🔲 | Autocorrección de palabras |
 | 🔲 | Conjuntos de estilos y temas |
 
@@ -90,7 +90,7 @@ coincide, manda la hoja de ruta.
 | ✅ | Documentos muy grandes: lectura por partes y tablas enormes que se maquetan solo en lo visible |
 | 🟡 | Word conserva el texto y gran parte del formato; la app avisa de lo que no conserva |
 | 🔲 | Formas, tablas anidadas y ecuaciones de Word al abrir |
-| 🔲 | Marca de agua, guiones y letra capital al guardar en Word |
+| ✅ | Marca de agua, guiones y letra capital al abrir y guardar en Word |
 | 🔲 | Leer `.doc` antiguo |
 | 🔲 | PDF a Word y reconocimiento de texto (OCR) |
 

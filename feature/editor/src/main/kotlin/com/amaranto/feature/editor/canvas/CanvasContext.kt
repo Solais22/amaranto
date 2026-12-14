@@ -324,8 +324,19 @@ class CanvasContext(
 
     /** Aplica el movimiento de una vez, como un solo paso de deshacer. */
     fun finishObjectDrag(drag: ObjectDrag) {
-        val dx = LayoutUnits.toTwips(viewport.toUnits(drag.delta.x))
-        val dy = LayoutUnits.toTwips(viewport.toUnits(drag.delta.y))
+        var moveX = viewport.toUnits(drag.delta.x)
+        var moveY = viewport.toUnits(drag.delta.y)
+        // El objeto no puede quedar fuera de la hoja en la que está anclado.
+        layout()?.pages?.getOrNull(drag.page)?.setup?.let { setup ->
+            val box = drag.fragment.bounds
+            val pageWidth = LayoutUnits.fromTwips(setup.width)
+            val pageHeight = LayoutUnits.fromTwips(setup.height)
+            // Si el objeto es más grande que la hoja, el tope inferior nunca queda por debajo del superior.
+            moveX = moveX.coerceIn(-box.left, maxOf(pageWidth - box.right, -box.left))
+            moveY = moveY.coerceIn(-box.top, maxOf(pageHeight - box.bottom, -box.top))
+        }
+        val dx = LayoutUnits.toTwips(moveX)
+        val dy = LayoutUnits.toTwips(moveY)
         if (dx == 0 && dy == 0) return
         session.execute("imagen.mover", CommandArgs.Nudge(dx, dy))
     }

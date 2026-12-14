@@ -16,6 +16,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import com.amaranto.core.designsystem.motion.pressClickable
+import com.amaranto.core.designsystem.theme.LocalGlassPalette
 import com.amaranto.core.designsystem.theme.onColorFor
 import com.amaranto.core.designsystem.tokens.GlassTokens
 
@@ -28,7 +29,8 @@ fun GlassAvatar(
     onClick: (() -> Unit)? = null,
     description: String = if (name.isBlank()) "Perfil" else "Perfil de $name",
 ) {
-    val background = GlassTokens.Colors.DocPink
+    // El avatar toma el color de acento de la app, en lugar de un rosa fijo.
+    val background = LocalGlassPalette.current.accent
     val source = remember { MutableInteractionSource() }
     val clickable = if (onClick != null) {
         Modifier.pressClickable(onClick = onClick, interactionSource = source, showRipple = false)

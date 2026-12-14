@@ -831,7 +831,7 @@ private fun LinkSection(host: EditorHost) {
                         try {
                             context.startActivity(intent)
                         } catch (_: ActivityNotFoundException) {
-                            // No hay ninguna app que abra esta dirección.
+                            host.ui.notify("Este teléfono no tiene ninguna app que abra este enlace")
                         }
                     }
                 },
