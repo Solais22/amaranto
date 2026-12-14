@@ -1,5 +1,6 @@
 package com.amaranto.core.designsystem.components
 
+import com.amaranto.core.designsystem.motion.themeSnapSpec
 import com.amaranto.core.designsystem.motion.shapedRipple
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.animation.animateColorAsState
@@ -151,7 +152,7 @@ private fun NavItem(
 
     val color by animateColorAsState(
         targetValue = if (selected) palette.onAccent else palette.contentSecondary,
-        animationSpec = settings.fadeSpec(),
+        animationSpec = themeSnapSpec(settings.fadeSpec()),
         label = "navegacion",
     )
 

@@ -1,5 +1,6 @@
 package com.amaranto.core.designsystem.components
 
+import com.amaranto.core.designsystem.motion.themeSnapSpec
 import com.amaranto.core.designsystem.motion.shapedRipple
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -53,7 +54,7 @@ fun GlassChip(
                 palette.content.copy(alpha = GlassTokens.Alpha.FaintChip)
             }
         },
-        animationSpec = settings.fadeSpec(),
+        animationSpec = themeSnapSpec(settings.fadeSpec()),
         label = "chip",
     )
     val glow = if (selected) {

@@ -1,5 +1,6 @@
 package com.amaranto.core.designsystem.components
 
+import com.amaranto.core.designsystem.motion.themeSnapSpec
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
@@ -63,7 +64,7 @@ fun GlassToggle(
         } else {
             palette.content.copy(alpha = GlassTokens.Alpha.SliderTrack)
         },
-        animationSpec = settings.fadeSpec(),
+        animationSpec = themeSnapSpec(settings.fadeSpec()),
         label = "pista",
     )
 

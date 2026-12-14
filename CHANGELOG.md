@@ -3,6 +3,11 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.59.1 · Cambio de tema sin parpadeo
+
+- Al cambiar de tema o de color de acento, la barra inferior, los chips y los interruptores cambian al mismo tiempo que el fondo, sin quedarse a medias con colores mezclados.
+- Seleccionar una pestaña, un chip o un interruptor conserva su animación suave.
+
 ## 0.59.0 · Estilo Material con capas y acento
 
 - En el estilo Material, el color de acento ahora cambia de verdad el aspecto: fondo, tarjetas, barra y botones toman el tono elegido, en modo claro y en oscuro.
