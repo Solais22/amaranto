@@ -26,6 +26,13 @@ class MainActivity : ComponentActivity() {
     private val word: WordViewModel by viewModels()
     private val update: UpdateViewModel by viewModels()
 
+    /**
+     * Icono del lanzador que toca según el acento. Cambiar el alias con la app abierta hace que
+     * algunos lanzadores (MIUI, HyperOS) se refresquen y la app se congele o se reinicie unos
+     * segundos, así que el cambio espera a que la app pase a segundo plano.
+     */
+    private var pendingIcon: com.amaranto.data.preferences.AccentChoice? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -61,7 +68,7 @@ class MainActivity : ComponentActivity() {
                         )
                     else -> appearance.accent
                 }
-                AppIcon.apply(context, accent)
+                pendingIcon = accent
             }
 
             AmarantoTheme(settings) {
@@ -73,6 +80,13 @@ class MainActivity : ComponentActivity() {
                 )
             }
         }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // Se aplica una sola vez, ya fuera de la vista: sin congelar la pantalla al elegir un color.
+        pendingIcon?.let { AppIcon.apply(applicationContext, it) }
+        pendingIcon = null
     }
 
     override fun onNewIntent(intent: Intent) {

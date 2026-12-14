@@ -3,6 +3,10 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.58.1 · Cambiar de color ya no congela la app
+
+- Al elegir un color de acento la app ya no se congela unos segundos ni se reinicia: el icono del lanzador cambia después, cuando sales de la app.
+
 ## 0.58.0 · Temas completos por color de acento
 
 - Al elegir un color de acento cambia todo el aspecto de la app: fondo, superficies, manchas de luz y la tarjeta «Sugerido», no solo los botones.
