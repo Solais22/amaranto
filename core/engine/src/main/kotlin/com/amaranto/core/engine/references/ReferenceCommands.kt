@@ -15,6 +15,7 @@ import com.amaranto.core.model.block.Table
 import com.amaranto.core.model.position.DocPosition
 import com.amaranto.core.model.references.Bibliography
 import com.amaranto.core.model.references.Bookmarks
+import com.amaranto.core.model.references.CrossReference
 import com.amaranto.core.model.references.Footnotes
 import com.amaranto.core.model.references.SubjectIndex
 import com.amaranto.core.model.references.References
@@ -147,6 +148,29 @@ internal fun referenceCommands(): List<Command> = listOf(
         val pages = (args as? CommandArgs.PageList)?.pages
         val (document, at) = SubjectIndex.insert(state.document, state.selection.end.blockIndex, pages)
         CommandResult(state.copy(document = document, selection = Selection(DocPosition(at, 0)), typingFormat = null))
+    },
+    // El texto va como «bloque<TAB>página»; la página va vacía para citar el texto del destino.
+    command(
+        "referencias.referenciaCruzada",
+        "Referencia cruzada",
+        enabled = { it.selection.start.cell == null && it.selection.end.cell == null },
+    ) { state, args ->
+        val parts = args.expect<CommandArgs.Text>().value.split('\t')
+        if (parts.size != 2) return@command null
+        val block = parts[0].toIntOrNull() ?: return@command null
+        val page = parts[1].takeIf { it.isNotEmpty() }?.let { it.toIntOrNull() ?: return@command null }
+        val (anchored, run) = CrossReference.reference(state.document, block, page) ?: return@command null
+        val base = state.copy(document = anchored).deleteSelection()
+        val start = base.selection.start
+        val format = base.caretFormat()
+        val inserted = base.document.insertText(start, run.text, format?.format ?: CharFormat(), format?.styleId)
+        val paragraph = inserted.document.block(start.blockIndex) as? Paragraph ?: return@command null
+        val linked = paragraph.mapRuns(start.offset, start.offset + run.length) { piece ->
+            piece.copy(annotations = piece.annotations.copy(link = run.annotations.link))
+        }
+        CommandResult(
+            base.copy(document = inserted.document.replaceBlock(start.blockIndex, linked), selection = Selection(inserted.position), typingFormat = null),
+        )
     },
     command("referencias.leyenda", "Insertar leyenda") { state, args ->
         val label = args.expect<CommandArgs.Text>().value

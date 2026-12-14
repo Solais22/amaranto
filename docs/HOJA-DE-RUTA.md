@@ -142,3 +142,4 @@ Orden propuesto, de mayor a menor importancia para quien escribe en el teléfono
 - [x] Documento de demostración, números de página del índice sin saltos de línea y títulos de lista junto a sus entradas (0.56.2)
 - [x] Referencias: índice analítico (0.56.3)
 - [x] Índice analítico: marcas propias que permiten marcar títulos y se guardan como campos XE en Word (0.56.4)
+- [x] Referencias cruzadas a títulos y leyendas, con texto o página (0.57.0)

@@ -37,6 +37,7 @@ fun EditorSheets(
     TabStopsSheet(host)
     NoteSheet(host)
     SourcesSheet(host)
+    CrossReferenceSheet(host)
     FootnoteSheet(host)
     BookmarksSheet(host)
     ListFormatSheet(host)

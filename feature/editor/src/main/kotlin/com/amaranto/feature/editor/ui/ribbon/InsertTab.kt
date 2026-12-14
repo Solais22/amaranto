@@ -141,6 +141,14 @@ internal fun InsertTab(host: EditorHost) {
                 enabled = subject.enabled,
                 description = "Listar en orden alfabético los términos marcados con sus páginas, o regenerar la lista",
             )
+            val cross = host.state("referencias.referenciaCruzada")
+            RibbonPill(
+                "Referencia cruzada",
+                icon = AmarantoIcons.Logs,
+                onClick = { host.ui.dialog = EditorDialog.CROSSREF },
+                enabled = cross.enabled,
+                description = "Citar un título o una leyenda del documento, por su texto o por su página",
+            )
             RibbonPill(
                 "Citas y bibliografía",
                 icon = AmarantoIcons.EndNote,

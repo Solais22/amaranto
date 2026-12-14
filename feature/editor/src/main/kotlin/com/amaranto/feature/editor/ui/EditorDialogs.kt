@@ -47,6 +47,7 @@ import com.amaranto.core.model.ReadingTime
 import com.amaranto.core.model.TextStatistics
 import com.amaranto.core.model.references.Bibliography
 import com.amaranto.core.model.references.Bookmarks
+import com.amaranto.core.model.references.CrossReference
 import com.amaranto.core.model.page.Margins
 import com.amaranto.core.model.page.Measures
 import com.amaranto.core.model.position.Selection
@@ -456,6 +457,45 @@ fun SourcesSheet(host: EditorHost) {
                 onClick = { if (host.run("referencias.citarFuente", CommandArgs.Text(source.name))) dismiss() },
             )
             SheetAction(AmarantoIcons.Trash, "Quitar fuente", onClick = { host.run("referencias.quitarFuente", CommandArgs.Text(source.name)) })
+        }
+    }
+}
+
+/** Referencias cruzadas: citar un título o una leyenda del documento, por su texto o por su página. */
+@Composable
+fun CrossReferenceSheet(host: EditorHost) {
+    val ui = host.ui
+    val dismiss = { ui.dialog = null }
+    GlassSheet(
+        visible = ui.dialog == EditorDialog.CROSSREF,
+        title = "Referencia cruzada",
+        onDismiss = dismiss,
+    ) {
+        var message by remember { mutableStateOf<String?>(null) }
+        // Se vuelve a leer la lista cada vez que cambia el documento.
+        val targets = CrossReference.targets(host.session.state.document)
+        SheetNote("Pone en el cursor el texto de un título o de una leyenda, o su número de página, como enlace que lleva a él.")
+        if (targets.isEmpty()) SheetNote("Aún no hay títulos ni leyendas. Aplica un estilo de título o añade una leyenda.")
+        message?.let { SheetNote(it) }
+        targets.forEach { target ->
+            SheetNote(target.description)
+            SheetAction(
+                AmarantoIcons.Logs,
+                "Citar «${target.label}»",
+                onClick = { if (host.run("referencias.referenciaCruzada", CommandArgs.Text("${target.block}\t"))) dismiss() },
+            )
+            SheetAction(
+                AmarantoIcons.Logs,
+                "Citar su página",
+                onClick = {
+                    val page = host.context.layout()?.pageOfBlock(target.block)?.plus(1)
+                    if (page == null) {
+                        message = "Aún no se calculó la paginación; inténtalo otra vez."
+                    } else if (host.run("referencias.referenciaCruzada", CommandArgs.Text("${target.block}\t$page"))) {
+                        dismiss()
+                    }
+                },
+            )
         }
     }
 }

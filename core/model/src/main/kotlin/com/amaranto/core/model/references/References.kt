@@ -170,6 +170,19 @@ object References {
         return result
     }
 
+    /**
+     * Garantiza un marcador oculto sobre el párrafo [block] y devuelve el documento y su nombre
+     * (el que ya tenía, si lo tenía). Null si el bloque no es un párrafo.
+     */
+    fun anchorFor(document: Document, block: Int): Pair<Document, String>? {
+        val paragraph = document.block(block) as? Paragraph ?: return null
+        paragraph.runs.firstNotNullOfOrNull { it.annotations.bookmark }?.let { return document to it }
+        if (paragraph.length == 0) return null
+        val marked = withAnchors(document, listOf(block))
+        val name = (marked.block(block) as Paragraph).runs.firstNotNullOfOrNull { it.annotations.bookmark } ?: return null
+        return marked to name
+    }
+
     /** Cuántos títulos hay para el índice: cuántos números de página hacen falta. */
     fun tocHeadingCount(document: Document): Int = Outline.of(document).count { it.level < TOC_LEVELS }
 
@@ -221,7 +234,7 @@ object References {
             runs[0] = runs[0].copy(text = "$label $number")
             if (runs[0] != block.runs[0]) result = result.replaceBlock(index, block.copy(runs = runs))
         }
-        return result
+        return CrossReference.refresh(result)
     }
 
     /**

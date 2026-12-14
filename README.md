@@ -112,7 +112,7 @@ Lo que funciona, lo que funciona con límites y lo que todavía no está en [doc
 | **Texto** | formato, estilos, listas multinivel, letra capital | versalitas, autocorrección |
 | **Tablas** | fórmulas, filas que se parten, texto a tabla | tablas anidadas, esquinas redondeadas |
 | **Página** | marca de agua, bordes, columnas, números de línea | reglas y cuadrícula |
-| **Referencias** | índices (también analítico), notas al pie, bibliografía | referencias cruzadas |
+| **Referencias** | índices (también analítico), notas al pie, bibliografía | notas al pie con subentradas |
 | **Revisión** | ortografía, gramática, cambios, comparar, accesibilidad | tesauro |
 | **Archivos** | docx, odt, rtf, html, PDF, Markdown | `.doc` antiguo, PDF a Word |
 | **App** | Vidrio o Material, claro u oscuro, tableta | más idiomas, versión de escritorio |
@@ -121,7 +121,7 @@ Lo que funciona, lo que funciona con límites y lo que todavía no está en [doc
 
 | Orden | Entrega |
 |:---:|---|
-| 1 | **Referencias:** referencias cruzadas |
+| 1 | **Formatos de Word:** formas, tablas anidadas y ecuaciones |
 | 2 | **Más formatos y objetos:** formas, tablas anidadas y ecuaciones de Word |
 | 3 | **Correspondencia:** combinar correo, sobres y etiquetas |
 

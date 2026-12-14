@@ -1,6 +1,6 @@
 # Qué hace Amaranto y qué falta
 
-Última revisión: versión 0.56.4. Este cuadro sale de la [hoja de ruta](HOJA-DE-RUTA.md); si algo no
+Última revisión: versión 0.57.0. Este cuadro sale de la [hoja de ruta](HOJA-DE-RUTA.md); si algo no
 coincide, manda la hoja de ruta.
 
 ✅ funciona · 🟡 funciona con límites · 🔲 todavía no
@@ -66,7 +66,7 @@ coincide, manda la hoja de ruta.
 | ✅ | Marcadores y cita de su página |
 | ✅ | Citas y bibliografía en estilo autor-año |
 | 🟡 | Tocar una entrada del índice en la hoja para saltar al título |
-| 🔲 | Referencias cruzadas |
+| ✅ | Referencias cruzadas a títulos y leyendas (texto o página); las de leyendas se renumeran solas |
 | ✅ | Índice analítico: marcar términos (también títulos), orden alfabético y páginas; en Word se guarda con campos de entrada de índice (XE) |
 
 ## Revisión

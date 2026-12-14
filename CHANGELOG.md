@@ -3,6 +3,13 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.57.0 · Referencias cruzadas
+
+- Nuevo botón **Referencia cruzada** en Insertar › Referencias.
+- Elige un título o una leyenda del documento y pon en el cursor su texto («Figura 2», «Resultados») o su número de página («página 5»).
+- La referencia es un enlace que lleva al destino.
+- Las referencias a leyendas se renumeran solas: si añades una figura antes y «Figura 1» pasa a ser «Figura 2», la referencia se pone al día.
+
 ## 0.56.4 · Índice analítico más completo
 
 - Ahora se puede marcar como entrada del índice analítico **cualquier texto**, también un título o un texto que ya es un marcador. Antes la marca chocaba con ellos.
