@@ -37,9 +37,11 @@ class MainActivity : ComponentActivity() {
             val settings = state.appearance.toGlassSettings()
 
             // Los iconos de las barras del sistema siguen al tema de la app, no al del sistema.
+            // En Glass el fondo es de color intenso (también en modo claro): iconos claros.
             val dark = isDarkTheme(settings.themeMode)
-            LaunchedEffect(dark) {
-                val style = if (dark) {
+            val lightIcons = dark || settings.style == com.amaranto.core.designsystem.theme.GlassStyle.Glass
+            LaunchedEffect(lightIcons) {
+                val style = if (lightIcons) {
                     SystemBarStyle.dark(Color.TRANSPARENT)
                 } else {
                     SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)

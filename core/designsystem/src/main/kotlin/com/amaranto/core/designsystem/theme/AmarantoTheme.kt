@@ -42,12 +42,20 @@ fun AmarantoTheme(
     // el modo claro y en el oscuro (el esquema oscuro del sistema daría otro tono).
     val accent = if (dynamic) dynamicLightColorScheme(context).primary else settings.accent.color
 
+    val material = settings.style == GlassStyle.Material
+    // Material conserva sus colores. En Glass, cada acento trae su fondo; con el color dinámico se
+    // usa el del violeta azul.
+    val backdrop = when {
+        material -> null
+        dynamic -> GlassAccent.Violet.backdrop
+        else -> settings.accent.backdrop
+    }
+
     val removed = !LocalInspectionMode.current && rememberSystemAnimationsRemoved()
     val effective = settings.copy(animationsRemoved = removed)
 
-    val material = settings.style == GlassStyle.Material
-    val palette = remember(dark, settings.amoled, accent, material, baseScheme) {
-        val glass = glassPalette(isDark = dark, amoled = settings.amoled, accent = accent)
+    val palette = remember(dark, settings.amoled, accent, backdrop, material, baseScheme) {
+        val glass = glassPalette(isDark = dark, amoled = settings.amoled, accent = accent, backdrop = backdrop)
         if (material) materialPalette(glass, baseScheme, dark && settings.amoled) else glass
     }
     val scheme = baseScheme.copy(

@@ -3,6 +3,13 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.58.0 · Temas completos por color de acento
+
+- Al elegir un color de acento cambia todo el aspecto de la app: fondo, superficies, manchas de luz y la tarjeta «Sugerido», no solo los botones.
+- Los acentos ahora se llaman Coral, Amarillo dorado, Verde esmeralda, Azul cian, Violeta azul, Orquídea y Rosa frambuesa.
+- El modo claro muestra el color vivo; el modo oscuro es una versión más profunda del mismo color. AMOLED sigue siendo negro.
+- Las barras del sistema usan iconos claros sobre el fondo de color.
+
 ## 0.57.2 · Guiones automáticos con Word
 
 - Los guiones automáticos al final de la línea ahora viajan con el documento: si los activas aquí y guardas en .docx, Word los respeta, y al abrir un .docx que los tiene activados, también se activan en Amaranto.

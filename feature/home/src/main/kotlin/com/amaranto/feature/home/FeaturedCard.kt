@@ -31,6 +31,7 @@ import com.amaranto.core.designsystem.glass.GlassElevation
 import com.amaranto.core.designsystem.icons.AmarantoIcons
 import com.amaranto.core.designsystem.motion.documentSharedKey
 import com.amaranto.core.designsystem.motion.sharedDocument
+import com.amaranto.core.designsystem.theme.LocalGlassPalette
 import com.amaranto.core.designsystem.tokens.GlassTokens
 import com.amaranto.core.ui.tint
 import com.amaranto.data.model.DocumentSummary
@@ -59,8 +60,8 @@ internal fun FeaturedCard(
                     .background(
                         brush = Brush.linearGradient(
                             listOf(
-                                GlassTokens.Colors.FeaturedStart,
-                                GlassTokens.Colors.FeaturedEnd,
+                                LocalGlassPalette.current.featuredStart,
+                                LocalGlassPalette.current.featuredEnd,
                             ),
                         ),
                         shape = RoundedCornerShape(GlassTokens.Size.FeaturedInnerRadius),
