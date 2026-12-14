@@ -121,15 +121,15 @@ def main(apk, signed_apk=None):
         alive(f"en la pestaña {tab}")
         show(f"Pestaña {tab}")
         if tab == "Inicio":
-            # En esta pantalla quedan más abajo: se desliza el panel. Los botones de solo
-            # icono se anuncian con su nombre.
-            # La galería de estilos ocupa varias filas: se desliza hasta que aparezcan.
+            # Inicio es un menú: se desliza hasta la sección «Cambiar mayúsculas», se abre y
+            # sus botones de solo icono se anuncian con su nombre.
+            for _ in range(8):
+                if has("Cambiar mayúsculas"):
+                    break
+                adb("shell", "input", "swipe", "540", "2150", "540", "1750", "400")
+                time.sleep(2)
+            tap("Cambiar mayúsculas")
             for name in ("Cambiar a mayúsculas", "Cambiar a minúsculas", "Mayúscula en cada palabra"):
-                for _ in range(8):
-                    if has(name):
-                        break
-                    adb("shell", "input", "swipe", "540", "2150", "540", "1750", "400")
-                    time.sleep(2)
                 find(name)
             show("Inicio desplazado")
     tap("Diseño")
