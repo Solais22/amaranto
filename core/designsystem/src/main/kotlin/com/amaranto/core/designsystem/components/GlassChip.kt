@@ -46,7 +46,12 @@ fun GlassChip(
         targetValue = if (selected) {
             palette.accent
         } else {
-            GlassTokens.Colors.GlassWhite.copy(alpha = GlassTokens.Alpha.FaintChip)
+            // En fondo claro el blanco no se ve: se usa un toque del color del texto, igual en todos los chips.
+            if (palette.isDark) {
+                GlassTokens.Colors.GlassWhite.copy(alpha = GlassTokens.Alpha.FaintChip)
+            } else {
+                palette.content.copy(alpha = GlassTokens.Alpha.FaintChip)
+            }
         },
         animationSpec = settings.fadeSpec(),
         label = "chip",

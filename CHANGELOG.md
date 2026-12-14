@@ -3,6 +3,14 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.59.0 · Estilo Material con capas y acento
+
+- En el estilo Material, el color de acento ahora cambia de verdad el aspecto: fondo, tarjetas, barra y botones toman el tono elegido, en modo claro y en oscuro.
+- Las capas se distinguen: fondo, tarjetas y barra tienen cada una un tono más oscuro que la anterior en modo claro (y más claro en oscuro).
+- Los chips de Tema («Oscuro», «Claro», «Automático») se ven igual en modo claro y oscuro, también los que no están seleccionados.
+- «Transparencia del vidrio» se oculta en Material, donde no hace nada.
+- «AMOLED oscuro» se desactiva con una nota cuando el tema es Claro.
+
 ## 0.58.2 · Color dinámico con fondo a juego
 
 - Con **Color dinámico**, el fondo ahora toma el color de tu fondo de pantalla, igual que los botones y la barra. Antes se quedaba morado y chocaba con ellos.

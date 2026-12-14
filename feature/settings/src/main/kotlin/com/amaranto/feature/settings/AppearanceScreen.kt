@@ -17,6 +17,7 @@ import com.amaranto.core.designsystem.components.ToggleRow
 import com.amaranto.core.designsystem.theme.LocalGlassSettings
 import com.amaranto.core.designsystem.tokens.GlassTokens
 import com.amaranto.data.preferences.AppearancePreferences
+import com.amaranto.data.preferences.StyleChoice
 import com.amaranto.data.preferences.ThemeChoice
 
 private val ThemeLabels = listOf(
@@ -79,13 +80,16 @@ private fun LazyListScope.styleItems(current: AppearancePreferences, viewModel: 
 }
 
 private fun LazyListScope.sliderItems(current: AppearancePreferences, viewModel: AppearanceViewModel) {
-    item(key = "rotulo-transparencia") { SectionLabel("Transparencia del vidrio") }
-    item(key = "transparencia") {
-        TransparencyCard(
-            percent = current.transparencyPercent,
-            onChange = { value -> viewModel.preview { it.copy(transparencyPercent = value) } },
-            onChangeFinished = { viewModel.save() },
-        )
+    // La transparencia solo afecta al vidrio: en Material no hace nada y se oculta.
+    if (current.style == StyleChoice.Glass) {
+        item(key = "rotulo-transparencia") { SectionLabel("Transparencia del vidrio") }
+        item(key = "transparencia") {
+            TransparencyCard(
+                percent = current.transparencyPercent,
+                onChange = { value -> viewModel.preview { it.copy(transparencyPercent = value) } },
+                onChangeFinished = { viewModel.save() },
+            )
+        }
     }
     item(key = "rotulo-velocidad") { SectionLabel("Velocidad de animación") }
     item(key = "velocidad") {
@@ -114,8 +118,13 @@ private fun ToggleCard(current: AppearancePreferences, viewModel: AppearanceView
         GlassDivider()
         ToggleRow(
             title = "AMOLED oscuro",
-            subtitle = "Fondo negro en el tema oscuro",
-            checked = current.amoled,
+            subtitle = if (current.theme == ThemeChoice.Light) {
+                "Solo aplica al tema oscuro"
+            } else {
+                "Fondo negro en el tema oscuro"
+            },
+            checked = current.amoled && current.theme != ThemeChoice.Light,
+            enabled = current.theme != ThemeChoice.Light,
             onCheckedChange = { value -> viewModel.save { it.copy(amoled = value) } },
         )
         GlassDivider()
