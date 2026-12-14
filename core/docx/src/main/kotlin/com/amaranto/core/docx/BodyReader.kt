@@ -355,15 +355,10 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
 
     private fun equation(node: XmlNode, pieces: Pieces, marks: Marks) {
         context.losses.add(Loss.EQUATIONS)
-        val text = StringBuilder()
-        fun collect(current: XmlNode) {
-            if (current.name == "m:t") text.append(current.text)
-            current.children.forEach(::collect)
-        }
-        collect(node)
+        val text = OmmlText.of(node)
         if (text.isNotEmpty()) {
             val annotations = annotationsFor(marks, null)
-            pieces.runs.add(Run(text.toString(), annotations = annotations))
+            pieces.runs.add(Run(text, annotations = annotations))
         }
     }
 
@@ -573,8 +568,15 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
     private fun flatten(table: XmlNode, place: Place, loss: Loss, output: MutableList<Block>) {
         context.losses.add(loss)
         for (row in Nodes.blocks(table).filter { it.name == "w:tr" }) {
-            for (cell in Nodes.blocks(row).filter { it.name == "w:tc" }) {
-                output.addAll(readContainer(cell, place))
+            val cells = Nodes.blocks(row).filter { it.name == "w:tc" }.map { readContainer(it, place) }
+            if (loss == Loss.NESTED_TABLES) {
+                // Cada fila queda como una línea, con las celdas separadas por «|».
+                val line = cells.map { blocks -> blocks.filterIsInstance<Paragraph>().joinToString(" ") { it.text }.trim() }
+                    .filter { it.isNotEmpty() }.joinToString(" | ")
+                if (line.isNotEmpty()) output.add(Paragraph(listOf(Run(line))))
+                cells.forEach { blocks -> output.addAll(blocks.filter { it !is Paragraph }) }
+            } else {
+                cells.forEach(output::addAll)
             }
         }
     }

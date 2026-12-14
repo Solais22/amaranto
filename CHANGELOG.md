@@ -3,6 +3,11 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.57.1 · Ecuaciones y tablas anidadas de Word
+
+- Las ecuaciones de un .docx ahora se leen como texto legible en una línea: «(a+b)/c», «x²», «√(x+1)», «∑_(i=1)^n i», matrices y paréntesis.
+- Las tablas dentro de tablas ya no se desparraman: cada fila queda como una línea con las celdas separadas por «|».
+
 ## 0.57.0 · Referencias cruzadas
 
 - Nuevo botón **Referencia cruzada** en Insertar › Referencias.
