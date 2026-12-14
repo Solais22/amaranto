@@ -63,6 +63,8 @@ object DocxReader {
         val sections = ArrayList<Section>()
         var header: HeaderFooter? = null
         var footer: HeaderFooter? = null
+        // La marca de agua de Word es una forma de texto dentro del encabezado; también se hereda.
+        var watermark: String? = null
 
         /** El encabezado o pie propio de la sección; si no declara ninguno, el de la anterior. */
         fun side(settings: XmlNode?, name: String, inherited: HeaderFooter?, type: String = "default"): HeaderFooter? {
@@ -70,6 +72,9 @@ object DocxReader {
             val reference = references.firstOrNull { (it["w:type"] ?: "default") == type } ?: return inherited
             val relation = relationships.firstOrNull { it.id == reference["r:id"] && !it.external } ?: return null
             val root = pkg.xml(relation.target) ?: return null
+            if (type == "default" && name == "w:headerReference") {
+                watermark = root.find("v:shape")?.find("v:textpath")?.get("string")?.trim()?.takeIf { it.isNotEmpty() }
+            }
             val blocks = BodyReader(context, pkg.relationships(relation.target)).readContainer(root, Place.SIDE)
             val paragraphs = blocks.filterIsInstance<Paragraph>()
             if (paragraphs.size != blocks.size) losses.add(Loss.HEADER_CONTENT)
@@ -87,7 +92,7 @@ object DocxReader {
             sections.add(
                 Section(
                     blocks = blocks.ifEmpty { listOf(Paragraph()) },
-                    pageSetup = pageSetup(settings, pageColor, hyphenation),
+                    pageSetup = pageSetup(settings, pageColor, hyphenation, watermark),
                     header = header,
                     footer = footer,
                     differentFirstPage = titlePage,
@@ -165,7 +170,7 @@ object DocxReader {
         )
     }
 
-    private fun pageSetup(settings: XmlNode?, color: Int?, hyphenation: Boolean = false): PageSetup {
+    private fun pageSetup(settings: XmlNode?, color: Int?, hyphenation: Boolean = false, watermark: String? = null): PageSetup {
         val page = settings?.child("w:pgSz")
         val width = (Ooxml.twips(page?.get("w:w")) ?: PageSize.LETTER.width).coerceIn(MinPage, MaxPage)
         val height = (Ooxml.twips(page?.get("w:h")) ?: PageSize.LETTER.height).coerceIn(MinPage, MaxPage)
@@ -202,6 +207,7 @@ object DocxReader {
             columnGap = gap,
             lineNumbers = settings?.child("w:lnNumType") != null,
             hyphenation = hyphenation,
+            watermark = watermark?.take(PageSetup.MaxWatermark),
             verticalAlign = when (settings?.child("w:vAlign")?.get("w:val")) {
                 "center" -> com.amaranto.core.model.block.VerticalAlign.CENTER
                 "bottom" -> com.amaranto.core.model.block.VerticalAlign.BOTTOM

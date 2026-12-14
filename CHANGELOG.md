@@ -3,6 +3,11 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.60.1 · Marca de agua con Word
+
+- La marca de agua («BORRADOR», «CONFIDENCIAL»…) ahora viaja con el documento: al guardar en .docx, Word la muestra en diagonal detrás del texto, y al abrir un .docx con marca de agua de Word, Amaranto la conserva.
+- Ya no aparece el aviso de «formas no importadas» por culpa de la marca de agua.
+
 ## 0.60.0 · Revisión tocable y cinta con gesto
 
 - En Revisar, la palabra dudosa («Eramos» · párrafo 289) ahora se puede tocar: queda seleccionada en la hoja para verla en su sitio y se resalta en la lista. Después, al tocar una sugerencia, se cambia justo esa palabra.

@@ -35,7 +35,25 @@ object DocxWriter {
         "xmlns:wp" to "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing",
         "xmlns:a" to "http://schemas.openxmlformats.org/drawingml/2006/main",
         "xmlns:pic" to "http://schemas.openxmlformats.org/drawingml/2006/picture",
+        "xmlns:v" to "urn:schemas-microsoft-com:vml",
+        "xmlns:o" to "urn:schemas-microsoft-com:office:office",
     )
+
+    private const val WatermarkCharWidth = 58
+    private const val WatermarkMaxWidth = 520
+
+    /** Definición estándar de la forma «WordArt» que usan las marcas de agua de Word. */
+    private const val WatermarkShapeType =
+        "<v:shapetype id=\"_x0000_t136\" coordsize=\"21600,21600\" o:spt=\"136\" adj=\"10800\" " +
+            "path=\"m@7,l@8,m@5,21600l@6,21600e\"><v:formulas><v:f eqn=\"sum #0 0 10800\"/>" +
+            "<v:f eqn=\"prod #0 2 1\"/><v:f eqn=\"sum 21600 0 @1\"/><v:f eqn=\"sum 0 0 @2\"/>" +
+            "<v:f eqn=\"sum 21600 0 @3\"/><v:f eqn=\"if @0 @3 0\"/><v:f eqn=\"if @0 21600 @1\"/>" +
+            "<v:f eqn=\"if @0 0 @2\"/><v:f eqn=\"if @0 @4 21600\"/><v:f eqn=\"mid @5 @6\"/>" +
+            "<v:f eqn=\"mid @8 @5\"/><v:f eqn=\"mid @7 @8\"/><v:f eqn=\"mid @6 @7\"/>" +
+            "<v:f eqn=\"sum @6 0 @5\"/></v:formulas><v:path textpathok=\"t\" o:connecttype=\"custom\" " +
+            "o:connectlocs=\"@9,0;@10,10800;@11,21600;@12,10800\" o:connectangles=\"270,180,90,0\"/>" +
+            "<v:textpath on=\"t\" fitshape=\"t\"/><v:handles><v:h position=\"#0,bottomRight\" " +
+            "xrange=\"6629,14971\"/></v:handles><o:lock v:ext=\"edit\" text=\"t\" shapetype=\"t\"/></v:shapetype>"
 
     private val ImageTypes = mapOf(
         "png" to "image/png", "jpg" to "image/jpeg", "jpeg" to "image/jpeg", "gif" to "image/gif",
@@ -164,21 +182,27 @@ object DocxWriter {
             var hasHeader = false
             var hasFooter = false
 
-            fun create(value: HeaderFooter?, kind: String, number: Int): String {
+            fun create(value: HeaderFooter?, kind: String, number: Int, watermark: String? = null): String {
                 val root = if (kind == "header") "w:hdr" else "w:ftr"
                 val body = BodyWriter(null, { null }, { ++drawings })
                 val name = "$kind$number.xml"
                 val bytes = XmlWriter.document(root, *Namespaces) {
-                    val paragraphs = value?.paragraphs.orEmpty().ifEmpty { listOf(Paragraph()) }
+                    val marked = watermark != null && kind == "header"
+                    val own = value?.paragraphs.orEmpty()
+                    // Con marca de agua y sin texto propio, el párrafo de la forma basta como encabezado.
+                    val paragraphs = if (marked && own.isEmpty()) emptyList() else own.ifEmpty { listOf(Paragraph()) }
                     paragraphs.forEach { body.paragraph(this, it) }
+                    // La marca de agua de Word vive en el encabezado, como una forma de texto en diagonal.
+                    if (watermark != null && kind == "header") watermark(watermark)
                 }
                 part(name, kind, bytes)
                 return link(kind, name)
             }
 
             return document.sections.map { section ->
-                val header = if (section.header != null || hasHeader) {
-                    create(section.header, "header", ++headers)
+                val mark = section.pageSetup.watermark
+                val header = if (section.header != null || hasHeader || mark != null) {
+                    create(section.header, "header", ++headers, mark)
                 } else {
                     null
                 }
@@ -187,7 +211,7 @@ object DocxWriter {
                 } else {
                     null
                 }
-                hasHeader = section.header != null
+                hasHeader = section.header != null || mark != null
                 hasFooter = section.footer != null
                 // Con una variante activa se escribe siempre su parte, vacía si no hay contenido.
                 val first = section.differentFirstPage
@@ -195,11 +219,43 @@ object DocxWriter {
                 SideReferences(
                     header = header,
                     footer = footer,
-                    firstHeader = if (first) create(section.firstHeader, "header", ++headers) else null,
+                    firstHeader = if (first) create(section.firstHeader, "header", ++headers, mark) else null,
                     firstFooter = if (first) create(section.firstFooter, "footer", ++footers) else null,
-                    evenHeader = if (even) create(section.evenHeader, "header", ++headers) else null,
+                    evenHeader = if (even) create(section.evenHeader, "header", ++headers, mark) else null,
                     evenFooter = if (even) create(section.evenFooter, "footer", ++footers) else null,
                 )
+            }
+        }
+
+        /** Párrafo mínimo con la forma de texto que Word reconoce como marca de agua. */
+        private fun XmlWriter.watermark(text: String) {
+            val width = minOf(WatermarkCharWidth * text.length, WatermarkMaxWidth)
+            val height = width * 2 / text.length
+            element("w:p") {
+                element("w:pPr") {
+                    element("w:spacing", "w:before" to 0, "w:after" to 0, "w:line" to 20, "w:lineRule" to "exact")
+                }
+                element("w:r") {
+                    element("w:pict") {
+                        raw(WatermarkShapeType)
+                        element(
+                            "v:shape",
+                            "id" to "PowerPlusWaterMarkObject1",
+                            "o:spid" to "_x0000_s2049",
+                            "type" to "#_x0000_t136",
+                            "style" to "position:absolute;margin-left:0;margin-top:0;width:${width}pt;height:${height}pt;" +
+                                "rotation:315;z-index:-251658752;mso-position-horizontal:center;" +
+                                "mso-position-horizontal-relative:margin;mso-position-vertical:center;" +
+                                "mso-position-vertical-relative:margin",
+                            "o:allowincell" to "f",
+                            "fillcolor" to "silver",
+                            "stroked" to "f",
+                        ) {
+                            element("v:fill", "opacity" to ".5")
+                            element("v:textpath", "style" to "font-family:Calibri;font-size:1pt", "string" to text)
+                        }
+                    }
+                }
             }
         }
 

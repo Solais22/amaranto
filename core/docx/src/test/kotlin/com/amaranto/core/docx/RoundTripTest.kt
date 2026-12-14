@@ -461,6 +461,17 @@ class RoundTripTest {
     }
 
     @Test
+    fun laMarcaDeAguaSeConserva() {
+        val con = roundTrip(Document(listOf(Section(listOf(Paragraph(listOf(Run("T")))), PageSetup(watermark = "BORRADOR")))))
+        assertEquals("BORRADOR", con.document.sections[0].pageSetup.watermark)
+        // La forma no cuenta como encabezado con contenido ni como pérdida.
+        assertEquals(null, con.document.sections[0].header)
+        assertTrue(con.losses.none { it.startsWith("Formas") })
+        val sin = roundTrip(Document(listOf(Section(listOf(Paragraph(listOf(Run("T")))), PageSetup()))))
+        assertEquals(null, sin.document.sections[0].pageSetup.watermark)
+    }
+
+    @Test
     fun losGuionesAutomaticosSeConservan() {
         val on = roundTrip(Document(listOf(Section(listOf(Paragraph(listOf(Run("T")))), PageSetup(hyphenation = true)))))
         assertTrue(on.document.sections[0].pageSetup.hyphenation)

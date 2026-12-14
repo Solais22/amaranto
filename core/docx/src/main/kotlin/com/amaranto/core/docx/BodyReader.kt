@@ -491,6 +491,8 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
 
     /** Imágenes de documentos antiguos (VML) y la vista previa de objetos incrustados. */
     private fun legacyPicture(node: XmlNode, pieces: Pieces) {
+        // Texto en diagonal (marca de agua): se lee aparte, desde el encabezado.
+        if (node.find("v:textpath") != null) return
         val box = node.find("w:txbxContent")
         if (box != null) pieces.textBoxes.add(TextBoxSource(box, null, null, null))
         val data = node.find("v:imagedata")
