@@ -141,3 +141,4 @@ Orden propuesto, de mayor a menor importancia para quien escribe en el teléfono
 - [x] Referencias: citas y bibliografía (0.56.1)
 - [x] Documento de demostración, números de página del índice sin saltos de línea y títulos de lista junto a sus entradas (0.56.2)
 - [x] Referencias: índice analítico (0.56.3)
+- [x] Índice analítico: marcas propias que permiten marcar títulos y se guardan como campos XE en Word (0.56.4)

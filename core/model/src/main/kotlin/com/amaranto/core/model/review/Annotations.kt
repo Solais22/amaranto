@@ -21,6 +21,8 @@ data class RunAnnotations(
     val link: String? = null,
     /** Nombre del marcador que cubre este texto; null si no hay. Cada nombre se usa en un solo sitio. */
     val bookmark: String? = null,
+    /** Término del índice analítico que marca este texto; null si no es una entrada. */
+    val indexTerm: String? = null,
 ) {
     companion object {
         val NONE = RunAnnotations()

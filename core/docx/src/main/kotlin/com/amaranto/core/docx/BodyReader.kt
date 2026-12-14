@@ -28,6 +28,7 @@ import com.amaranto.core.model.style.CharFormat
 import com.amaranto.core.model.style.NumberingRef
 import com.amaranto.core.model.style.ParagraphProperties
 import com.amaranto.core.model.references.Bookmarks
+import com.amaranto.core.model.references.SubjectIndex
 import com.amaranto.core.model.style.StyleSheet
 import com.amaranto.core.model.style.VerticalPosition
 import kotlin.math.roundToInt
@@ -300,13 +301,31 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
         val field = fields.removeLastOrNull() ?: return
         if (field.isPage) {
             if (!hidden()) pieces.runs.add(pageNumber(field.look ?: look, field.type))
+        } else if (field.keyword == "XE") {
+            indexEntry(field.instruction.toString(), pieces)
         } else {
             reportField(field.keyword)
         }
     }
 
+    /** Un campo XE de Word marca el texto que le precede como entrada del índice analítico. */
+    private fun indexEntry(instruction: String, pieces: Pieces) {
+        val term = Regex("\"((?:[^\"\\\\]|\\\\.)*)\"").find(instruction)?.groupValues?.get(1)
+            ?.replace(Regex("\\\\(.)"), "$1")?.trim()?.replace(Regex("\\s+"), " ").orEmpty()
+        val last = pieces.runs.lastOrNull()
+        if (term.isEmpty() || term.length > SubjectIndex.MaxTerm || last == null || last.annotations.indexTerm != null) {
+            context.losses.add(Loss.FIELDS)
+            return
+        }
+        pieces.runs[pieces.runs.lastIndex] = last.copy(annotations = last.annotations.copy(indexTerm = term))
+    }
+
     private fun simpleField(node: XmlNode, pieces: Pieces, marks: Marks) {
         val field = Field(pieces.place == Place.SIDE).apply { instruction.append(node["w:instr"].orEmpty()) }
+        if (field.keyword == "XE") {
+            indexEntry(field.instruction.toString(), pieces)
+            return
+        }
         if (!field.isPage) {
             reportField(field.keyword)
             inline(node, pieces, marks)

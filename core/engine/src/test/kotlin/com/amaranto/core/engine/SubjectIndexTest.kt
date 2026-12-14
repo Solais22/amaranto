@@ -65,17 +65,47 @@ class SubjectIndexTest {
     }
 
     @Test
-    fun `no se marca texto vacio, de varios parrafos o que ya es un marcador`() {
+    fun `se puede marcar un titulo que ya tiene marcador y no se marca dos veces`() {
+        val editor = editor("Un título", "otro texto")
+        editor.select(0, 0)
+        editor.run("estilo.aplicar", "Heading1")
+        editor.execute("referencias.insertarIndice")
+        val titulo = editor.texts.lastIndexOf("Un título")
+        editor.select(titulo, 0, 9)
+        assertTrue(editor.execute("referencias.marcarEntrada"))
+        assertEquals(listOf("Un título"), SubjectIndex.marks(editor.document).map { it.term })
+        editor.select(titulo, 0, 4)
+        assertFalse(editor.execute("referencias.marcarEntrada"))
+    }
+
+    @Test
+    fun `no se marca texto vacio ni de varios parrafos`() {
         val editor = editor("Un titulo", "otro texto")
-        editor.execute("referencias.marcador", CommandArgs.Text("inicio"))
-        editor.select(0, 0, 3)
-        editor.run("referencias.marcador", "inicio")
-        editor.select(0, 0, 3)
+        editor.select(0, 2)
         assertFalse(editor.execute("referencias.marcarEntrada"))
         editor.select(at(0, 0), at(1, 3))
         assertFalse(editor.execute("referencias.marcarEntrada"))
-        editor.select(1, 2)
-        assertFalse(editor.execute("referencias.marcarEntrada"))
+    }
+
+    @Test
+    fun `las marcas de la 0_56_3 con marcador oculto se convierten`() {
+        val viejo = com.amaranto.core.model.Document(
+            listOf(
+                com.amaranto.core.model.page.Section(
+                    listOf(
+                        com.amaranto.core.model.block.Paragraph(
+                            listOf(
+                                com.amaranto.core.model.block.Run("La "),
+                                com.amaranto.core.model.block.Run("energía", annotations = com.amaranto.core.model.review.RunAnnotations(bookmark = "_Idx_1")),
+                            ),
+                        ),
+                    ),
+                ),
+            ),
+        )
+        val nuevo = SubjectIndex.migrateLegacy(viejo)
+        assertEquals(listOf("energía"), SubjectIndex.marks(nuevo).map { it.term })
+        assertEquals(null, (nuevo.block(0) as com.amaranto.core.model.block.Paragraph).runs[1].annotations.bookmark)
     }
 
     @Test

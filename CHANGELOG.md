@@ -3,6 +3,12 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.56.4 · Índice analítico más completo
+
+- Ahora se puede marcar como entrada del índice analítico **cualquier texto**, también un título o un texto que ya es un marcador. Antes la marca chocaba con ellos.
+- Las marcas son una anotación propia del texto. Las que hiciste en la 0.56.3 se convierten solas al abrir el documento.
+- Al guardar en Word, cada entrada sale como un campo de índice de Word (`XE`), y al abrir un archivo de Word sus entradas se reconocen y entran en el índice.
+
 ## 0.56.3 · Índice analítico
 
 - Nuevo **índice analítico** en Insertar › Referencias: selecciona un término y pulsa «Marcar entrada».

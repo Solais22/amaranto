@@ -34,6 +34,7 @@ import com.amaranto.core.model.page.Orientation
 import com.amaranto.core.model.page.PageSetup
 import com.amaranto.core.model.page.PageSize
 import com.amaranto.core.model.page.Section
+import com.amaranto.core.model.references.SubjectIndex
 import com.amaranto.core.model.review.Comment
 import com.amaranto.core.model.review.CommentReply
 import com.amaranto.core.model.review.FormatChange
@@ -73,7 +74,7 @@ object DocumentCodec {
 
     /** "AMRD". */
     private const val Magic = 0x414D5244
-    private const val Version = 22
+    private const val Version = 23
 
     /** Desde esta versión el contenido va comprimido: un documento enorme ocupaba cientos de MB. */
     private const val FirstCompressed = 14
@@ -130,7 +131,8 @@ object DocumentCodec {
             pool.remove()
         }
         if (stream.read() != -1) throw UnreadableDocumentException("Sobran datos al final del documento")
-        document
+        // Hasta la versión 22 las entradas del índice analítico eran marcadores ocultos.
+        if (version < 23) SubjectIndex.migrateLegacy(document) else document
     } catch (error: UnreadableDocumentException) {
         throw error
     } catch (error: IOException) {
@@ -657,6 +659,7 @@ object DocumentCodec {
         list(value.commentIds) { writeInt(it) }
         optional(value.link) { text(it) }
         optional(value.bookmark) { text(it) }
+        optional(value.indexTerm) { text(it) }
     }
 
     private fun DataInputStream.annotations(): RunAnnotations {
@@ -667,6 +670,7 @@ object DocumentCodec {
             commentIds = list { readInt() }.toSet(),
             link = if (reading.get() >= 4) optional { text() } else null,
             bookmark = if (reading.get() >= 16) optional { text() } else null,
+            indexTerm = if (reading.get() >= 23) optional { text() } else null,
         )
         return if (value == RunAnnotations.NONE) RunAnnotations.NONE else value
     }

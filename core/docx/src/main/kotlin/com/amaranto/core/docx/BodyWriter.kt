@@ -69,6 +69,9 @@ internal class BodyWriter(
 ) {
     /** Marcador abierto en el párrafo que se escribe y números que Word pide únicos en el archivo. */
     private var openBookmark: String? = null
+
+    /** Término de índice de los runs que se están escribiendo; su campo XE sale al terminar el tramo. */
+    private var openIndexTerm: String? = null
     private var bookmarkId = 0
 
     /** Número del siguiente tramo de texto, en el mismo orden que [CommentRanges]. */
@@ -149,7 +152,19 @@ internal class BodyWriter(
             position = at + 1
             index = end
         }
+        closeIndexTerm(xml, false)
         closeBookmark(xml)
+    }
+
+    /** Escribe el campo XE del tramo que acaba de terminar: así Word lo reconoce como entrada de índice. */
+    private fun closeIndexTerm(xml: XmlWriter, deleted: Boolean) {
+        val term = openIndexTerm ?: return
+        openIndexTerm = null
+        val instruction = " XE \"${term.replace("\"", "'")}\" "
+        fun piece(content: XmlWriter.() -> Unit) = xml.element("w:r", content = content)
+        piece { element("w:fldChar", "w:fldCharType" to "begin") }
+        piece { element(if (deleted) "w:delInstrText" else "w:instrText", "xml:space" to "preserve") { text(instruction) } }
+        piece { element("w:fldChar", "w:fldCharType" to "end") }
     }
 
     /** Word solo admite letras, cifras y guion bajo, sin empezar por cifra, y hasta 40 caracteres. */
@@ -175,6 +190,10 @@ internal class BodyWriter(
     }
 
     private fun run(xml: XmlWriter, run: Run, deleted: Boolean) {
+        if (run.annotations.indexTerm != openIndexTerm) {
+            closeIndexTerm(xml, deleted)
+            openIndexTerm = run.annotations.indexTerm
+        }
         trackBookmark(xml, run.annotations.bookmark)
         val change = run.annotations.formatChange
         fun piece(content: XmlWriter.() -> Unit) {

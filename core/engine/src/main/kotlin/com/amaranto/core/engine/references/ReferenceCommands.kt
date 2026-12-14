@@ -141,7 +141,7 @@ internal fun referenceCommands(): List<Command> = listOf(
         enabled = { SubjectIndex.markAt(it.document, it.selection.focus) != null },
     ) { state, _ ->
         val mark = SubjectIndex.markAt(state.document, state.selection.focus) ?: return@command null
-        SubjectIndex.unmark(state.document, mark.name)?.let { CommandResult(state.copy(document = it)) }
+        SubjectIndex.unmark(state.document, mark)?.let { CommandResult(state.copy(document = it)) }
     },
     command("referencias.insertarIndiceAnalitico", "Índice analítico") { state, args ->
         val pages = (args as? CommandArgs.PageList)?.pages
