@@ -55,6 +55,7 @@ class RandomEditingTest {
             CommandArgs.Find(listOf("a", "ho", " ").random(random), listOf("", "aa", "b").random(random))
         "formato.tipoLetra", "imagen.textoAlternativo", "pagina.encabezado", "pagina.pie", "pagina.encabezadoPrimera", "pagina.piePrimera", "pagina.encabezadoPar", "pagina.piePar" -> CommandArgs.Text("x")
         "formato.tamanoLetra" -> CommandArgs.Number(random.nextInt(10, 60))
+        "formato.espaciadoCaracteres" -> CommandArgs.Number(random.nextInt(-100, 400))
         "formato.colorLetra", "formato.resaltado", "tabla.sombreadoCelda", "parrafo.sombreado" -> CommandArgs.Color(random.nextInt(3))
         "tabla.textoATabla", "tabla.tablaATexto" -> CommandArgs.Text(listOf("tabulador", "coma", "punto_y_coma", "x").random(random))
         "tabla.formula" -> CommandArgs.Text(listOf("=SUMA(ARRIBA)", "=A1+B2", "=PROMEDIO(A1:B2)", "=(", "").random(random))

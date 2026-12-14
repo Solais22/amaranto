@@ -33,8 +33,10 @@ internal fun XmlWriter.charElements(format: CharFormat, characterStyle: String? 
     toggle("w:b", format.bold)
     toggle("w:i", format.italic)
     toggle("w:caps", format.allCaps)
+    toggle("w:smallCaps", format.smallCaps)
     toggle("w:strike", format.strikethrough)
     format.color?.let { element("w:color", "w:val" to Ooxml.hex(it)) }
+    format.letterSpacing?.let { element("w:spacing", "w:val" to it) }
     format.fontSizeHalfPoints?.let {
         element("w:sz", "w:val" to it)
         element("w:szCs", "w:val" to it)

@@ -74,6 +74,7 @@ internal fun HomeTab(host: EditorHost) {
     ParagraphRow(host)
     StyleGallery(host)
     LetterCaseSection(host)
+    LetterSpacingSection(host)
     ParagraphFrameSection(host)
     DropCapSection(host)
     PaginationSection(host)
@@ -195,6 +196,40 @@ private fun LetterCaseSection(host: EditorHost) {
         }
     }
 }
+
+/** Versalitas y espacio entre letras del texto seleccionado (o de lo que se escriba a partir del cursor). */
+@Composable
+private fun LetterSpacingSection(host: EditorHost) {
+    val session = host.session
+    val revision = host.revision
+    val current = host.state("formato.espaciadoCaracteres").value?.toIntOrNull() ?: 0
+    RibbonSection("Versalitas y espaciado") {
+        RibbonRow {
+            CommandButton(
+                session, revision, "formato.versalitas", AmarantoIcons.Uppercase,
+                "Versalitas: las minúsculas se ven como mayúsculas pequeñas",
+            )
+        }
+        RibbonRow {
+            LetterSpacings.forEach { (label, value) ->
+                RibbonPill(
+                    label = label,
+                    selected = current == value,
+                    onClick = { host.run("formato.espaciadoCaracteres", CommandArgs.Number(value)) },
+                    description = "Espacio entre letras: ${label.lowercase()}",
+                )
+            }
+        }
+    }
+}
+
+/** Opciones de espaciado entre letras, en veinteavos de punto: de unir a separar mucho. */
+private val LetterSpacings = listOf(
+    "Junto" to -20,
+    "Normal" to 0,
+    "Separado" to 20,
+    "Muy separado" to 60,
+)
 
 /** Una píldora que ejecuta un comando sin argumentos. */
 @Composable

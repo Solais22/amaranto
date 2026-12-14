@@ -47,6 +47,9 @@ internal class PropertyReader(private val theme: ThemeFonts, private val losses:
             color = Ooxml.color(properties.value("w:color")),
             highlight = highlight,
             allCaps = Ooxml.toggle(properties.child("w:caps")),
+            smallCaps = Ooxml.toggle(properties.child("w:smallCaps")),
+            letterSpacing = properties.value("w:spacing")?.toIntOrNull()
+                ?.takeIf { it in CharFormat.MinLetterSpacing..CharFormat.MaxLetterSpacing && it != 0 },
         )
     }
 
@@ -146,6 +149,6 @@ internal class PropertyReader(private val theme: ThemeFonts, private val losses:
         /** 22 pulgadas, la medida más grande que admite Word. */
         const val MaxTwips = 31_680
 
-        val Unsupported = listOf("w:smallCaps", "w:vanish")
+        val Unsupported = listOf("w:vanish")
     }
 }

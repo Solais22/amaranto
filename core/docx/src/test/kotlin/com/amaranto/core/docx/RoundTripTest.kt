@@ -461,6 +461,16 @@ class RoundTripTest {
     }
 
     @Test
+    fun lasVersalitasYElEspaciadoSeConservan() {
+        val format = CharFormat(smallCaps = true, letterSpacing = 20)
+        val result = roundTrip(Document(listOf(Section(listOf(Paragraph(listOf(Run("Hola", format))))))))
+        val run = (result.document.sections[0].blocks[0] as Paragraph).runs[0]
+        assertEquals(true, run.format.smallCaps)
+        assertEquals(20, run.format.letterSpacing)
+        assertTrue(result.losses.none { it.startsWith("Formato") })
+    }
+
+    @Test
     fun laMarcaDeAguaSeConserva() {
         val con = roundTrip(Document(listOf(Section(listOf(Paragraph(listOf(Run("T")))), PageSetup(watermark = "BORRADOR")))))
         assertEquals("BORRADOR", con.document.sections[0].pageSetup.watermark)

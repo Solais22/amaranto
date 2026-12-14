@@ -33,6 +33,9 @@ private const val MinLineSpacing = 0.5f
 private const val MaxLineSpacing = 3f
 private const val MinTextWidthRatio = 2f
 
+/** Tamaño de las versalitas respecto a las mayúsculas, como en Word. */
+private const val SmallCapsScale = 0.8f
+
 /** Colores de los cambios controlados pendientes. */
 private const val InsertionColor = 0xFF2F6FD0.toInt()
 private const val LinkColor = 0xFF1A5FB4.toInt()
@@ -56,10 +59,12 @@ internal object RequestBuilder {
             verticalPosition = resolved.verticalPosition ?: VerticalPosition.BASELINE,
             color = resolved.color,
             highlight = resolved.highlight,
+            letterSpacing = LayoutUnits.fromTwips(resolved.letterSpacing ?: 0),
         )
     }
 
-    private fun styled(document: Document, paragraph: Paragraph, run: Run, pageNumber: Int?, fields: PageFields?): StyledRun {
+    /** Un tramo de texto de un mismo estilo; las versalitas parten una ejecución en varios. */
+    private fun styled(document: Document, paragraph: Paragraph, run: Run, pageNumber: Int?, fields: PageFields?): List<StyledRun> {
         var style = style(document, run.format, run.styleId, paragraph.styleId)
         if (run.annotations.insertion != null) style = style.copy(underline = true, color = InsertionColor)
         if (run.annotations.link != null) style = style.copy(underline = true, color = LinkColor)
@@ -70,9 +75,32 @@ internal object RequestBuilder {
             run.field == FieldType.TODAY && fields != null -> fields.today
             else -> run.text
         }
-        val caps = document.styles.resolveCharFormat(run.format, run.styleId, paragraph.styleId).allCaps == true
+        val resolved = document.styles.resolveCharFormat(run.format, run.styleId, paragraph.styleId)
         // Letra por letra para que cada posición del texto siga siendo la misma.
-        return StyledRun(if (caps) String(CharArray(text.length) { text[it].uppercaseChar() }) else text, style)
+        if (resolved.allCaps == true) {
+            return listOf(StyledRun(String(CharArray(text.length) { text[it].uppercaseChar() }), style))
+        }
+        if (resolved.smallCaps == true && text.any { it.isLowerCase() }) return smallCaps(text, style)
+        return listOf(StyledRun(text, style))
+    }
+
+    /** Las minúsculas pasan a mayúsculas más pequeñas; las mayúsculas escritas conservan su tamaño. */
+    private fun smallCaps(text: String, style: TextStyle): List<StyledRun> {
+        val small = style.copy(size = style.size * SmallCapsScale)
+        val parts = ArrayList<StyledRun>()
+        var start = 0
+        while (start < text.length) {
+            val lower = text[start].isLowerCase()
+            var end = start + 1
+            while (end < text.length && text[end].isLowerCase() == lower) end++
+            val piece = text.substring(start, end)
+            parts.add(
+                if (lower) StyledRun(String(CharArray(piece.length) { piece[it].uppercaseChar() }), small)
+                else StyledRun(piece, style),
+            )
+            start = end
+        }
+        return parts
     }
 
     fun plan(
@@ -115,7 +143,7 @@ internal object RequestBuilder {
             .coerceIn(MinLineSpacing, MaxLineSpacing)
 
         val request = ParagraphRequest(
-            runs = paragraph.runs.map { styled(document, paragraph, it, pageNumber, fields) },
+            runs = paragraph.runs.flatMap { styled(document, paragraph, it, pageNumber, fields) },
             emptyStyle = emptyStyle,
             width = width,
             alignment = properties.alignment ?: Alignment.START,

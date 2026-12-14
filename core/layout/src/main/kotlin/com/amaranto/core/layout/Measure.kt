@@ -17,6 +17,8 @@ data class TextStyle(
     /** ARGB; null es el color automático del documento. */
     val color: Int? = null,
     val highlight: Int? = null,
+    /** Espacio extra entre letras, en unidades de maquetación; 0 es el normal. */
+    val letterSpacing: Float = 0f,
 )
 
 data class StyledRun(val text: String, val style: TextStyle)

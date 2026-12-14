@@ -15,6 +15,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class FormatCommandsTest {
     private fun Editor.toggle(id: String) = commandState(id).toggle
@@ -240,5 +241,20 @@ class FormatCommandsTest {
         editor.select(0, 2, 4)
         editor.typeText("z")
         assertEquals(true, editor.paragraph(0).runs.last().format.bold)
+    }
+
+    @Test
+    fun `versalitas y espaciado entre letras se aplican a la seleccion`() {
+        val editor = editor("hola mundo")
+        editor.select(0, 0, 4)
+        assertTrue(editor.execute("formato.versalitas"))
+        assertTrue(editor.execute("formato.espaciadoCaracteres", CommandArgs.Number(20)))
+        val format = editor.paragraph(0).runs.first().format
+        assertEquals(true, format.smallCaps)
+        assertEquals(20, format.letterSpacing)
+        assertEquals("hola mundo", editor.texts[0])
+        // Cero vuelve al espaciado normal.
+        assertTrue(editor.execute("formato.espaciadoCaracteres", CommandArgs.Number(0)))
+        assertEquals(null, editor.paragraph(0).runs.first().format.letterSpacing)
     }
 }

@@ -222,6 +222,7 @@ class AndroidParagraphMeasurer(
         if (style.verticalPosition != VerticalPosition.BASELINE) {
             add(ScriptSpan(style.size, style.verticalPosition == VerticalPosition.SUPERSCRIPT))
         }
+        if (style.letterSpacing != 0f) add(LetterSpacingSpan(style.letterSpacing / style.size))
         if (style.underline) add(UnderlineSpan())
         if (style.strikethrough) add(StrikethroughSpan())
         style.color?.let { add(ForegroundColorSpan(it)) }

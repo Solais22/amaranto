@@ -3,6 +3,13 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.61.0 · Versalitas y espaciado entre letras
+
+- Nueva sección **Versalitas y espaciado** en Inicio.
+- **Versalitas**: las minúsculas se ven como mayúsculas más pequeñas, sin cambiar lo que escribiste.
+- **Espaciado entre letras**: Junto, Normal, Separado o Muy separado, para el texto seleccionado.
+- Ambos viajan con el documento a Word y vuelven al abrirlo. Antes, las versalitas de un .docx se perdían con un aviso.
+
 ## 0.60.1 · Marca de agua con Word
 
 - La marca de agua («BORRADOR», «CONFIDENCIAL»…) ahora viaja con el documento: al guardar en .docx, Word la muestra en diagonal detrás del texto, y al abrir un .docx con marca de agua de Word, Amaranto la conserva.

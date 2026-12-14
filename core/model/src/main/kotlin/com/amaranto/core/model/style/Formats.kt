@@ -18,6 +18,10 @@ data class CharFormat(
     val highlight: Int? = null,
     /** Todo el texto se ve en mayúsculas sin cambiar las letras escritas. */
     val allCaps: Boolean? = null,
+    /** Las minúsculas se ven como mayúsculas más pequeñas, sin cambiar las letras escritas. */
+    val smallCaps: Boolean? = null,
+    /** Espacio extra entre letras en veinteavos de punto (negativo las junta); null es el normal. */
+    val letterSpacing: Int? = null,
 ) {
     /** Combina dos formatos: los valores de este tienen prioridad sobre los de [base]. */
     fun over(base: CharFormat): CharFormat = CharFormat(
@@ -31,7 +35,15 @@ data class CharFormat(
         color = color ?: base.color,
         highlight = highlight ?: base.highlight,
         allCaps = allCaps ?: base.allCaps,
+        smallCaps = smallCaps ?: base.smallCaps,
+        letterSpacing = letterSpacing ?: base.letterSpacing,
     )
+
+    companion object {
+        /** Límites del espaciado entre letras, los mismos que admite Word. */
+        const val MinLetterSpacing = -1584
+        const val MaxLetterSpacing = 1584
+    }
 }
 
 enum class Alignment { START, CENTER, END, JUSTIFY }

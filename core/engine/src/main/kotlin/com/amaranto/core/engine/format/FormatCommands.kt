@@ -167,6 +167,15 @@ internal fun formatCommands(): List<Command> = listOf(
         copy(strikethrough = it)
     },
     toggle("formato.todoMayusculas", "Mayúsculas", null, { it.allCaps == true }) { copy(allCaps = it) },
+    toggle("formato.versalitas", "Versalitas", null, { it.smallCaps == true }) { copy(smallCaps = it) },
+    valueCommand("formato.espaciadoCaracteres", "Espaciado entre letras (en veinteavos de punto)",
+        { (it.letterSpacing ?: 0).toString() }) { format, args ->
+        val spacing = args.expect<CommandArgs.Number>().value
+        require(spacing in CharFormat.MinLetterSpacing..CharFormat.MaxLetterSpacing) {
+            "Espaciado entre letras no válido: $spacing"
+        }
+        format.copy(letterSpacing = spacing.takeIf { it != 0 })
+    },
     toggle("formato.superindice", "Superíndice", "Ctrl+Shift+=",
         { it.verticalPosition == VerticalPosition.SUPERSCRIPT }) {
         copy(verticalPosition = if (it) VerticalPosition.SUPERSCRIPT else VerticalPosition.BASELINE)
