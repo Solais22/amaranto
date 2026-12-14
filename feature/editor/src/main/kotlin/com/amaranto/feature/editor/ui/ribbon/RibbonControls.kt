@@ -112,20 +112,62 @@ internal fun RibbonRow(modifier: Modifier = Modifier, content: @Composable RowSc
 
 /** Un grupo de controles con su rótulo. */
 @Composable
-internal fun RibbonSection(title: String, content: @Composable () -> Unit) {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(GlassTokens.Space.Xxs),
+internal fun RibbonSection(title: String, id: String = title, content: @Composable () -> Unit) {
+    val menu = LocalRibbonMenu.current
+    // Sin menú (pestañas Revisar, Vista, Figura, Tabla) la sección se ve como siempre.
+    if (menu == null || !menu.active) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(GlassTokens.Space.Xxs),
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelMedium,
+                color = LocalGlassPalette.current.contentSecondary,
+                modifier = Modifier
+                    .padding(start = GlassTokens.Space.S)
+                    .semantics { heading() },
+            )
+            content()
+        }
+        return
+    }
+    when (menu.openId) {
+        // Primer nivel: una fila por sección, con la flecha de «hay más».
+        null -> MenuRow(title) { menu.open(id, title) }
+        // Segundo nivel: solo la sección abierta; su nombre va en la cabecera del panel.
+        id -> Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(GlassTokens.Space.Xxs),
+        ) { content() }
+        else -> Unit
+    }
+}
+
+/** Fila del primer nivel del menú: el nombre de la sección y una flecha hacia su contenido. */
+@Composable
+private fun MenuRow(title: String, onClick: () -> Unit) {
+    val palette = LocalGlassPalette.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = GlassTokens.Size.Touch)
+            .pressClickable(onClick = onClick, role = Role.Button)
+            .padding(horizontal = GlassTokens.Space.S),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = title,
-            style = MaterialTheme.typography.labelMedium,
-            color = LocalGlassPalette.current.contentSecondary,
-            modifier = Modifier
-                .padding(start = GlassTokens.Space.S)
-                .semantics { heading() },
+            style = MaterialTheme.typography.bodyLarge,
+            color = palette.content,
+            modifier = Modifier.weight(1f),
         )
-        content()
+        Icon(
+            imageVector = AmarantoIcons.ChevronRight,
+            contentDescription = null,
+            tint = palette.contentSecondary,
+            modifier = Modifier.size(GlassTokens.Size.Icon),
+        )
     }
 }
 

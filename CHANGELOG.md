@@ -3,6 +3,14 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.62.0 · Cinta con menús y objetos dentro de la hoja
+
+- La cinta de Inicio, Insertar, Diseño y Disposición ahora es un menú: ves una lista corta de secciones con una flecha «>», tocas una y se abre solo esa, con una flecha para volver. No se quitó ninguna función.
+- En Inicio, la fila de alineación y listas queda a mano en el primer nivel.
+- Las figuras, imágenes y cuadros ya no se pueden dejar fuera de su hoja: al soltarlos, o al moverlos con las flechas, se quedan dentro de la página.
+- «Abrir enlace» avisa si el teléfono no tiene ninguna app para abrirlo.
+- Mejoras de color: el avatar y la tarjeta «Sugerido» usan el acento elegido.
+
 ## 0.61.1 · Letra capital con Word
 
 - La letra capital ahora viaja con el documento: al guardar en .docx, Word la muestra como letra capital de las líneas que elegiste, y al abrir un .docx con letra capital de Word, Amaranto la conserva.

@@ -620,7 +620,7 @@ private fun AdjustPill(host: EditorHost, label: String, icon: ImageVector, brigh
 private fun MovePill(host: EditorHost, label: String, icon: ImageVector, dx: Int, dy: Int) {
     RibbonPill(
         label,
-        onClick = { host.run("imagen.mover", CommandArgs.Nudge(dx, dy)) },
+        onClick = { host.context.nudgeSelected(dx, dy) },
         icon = icon,
         description = "Mover la imagen: $label",
     )
@@ -904,7 +904,7 @@ private fun ShapesSection(host: EditorHost) {
     val selected = host.observe<com.amaranto.core.model.block.ShapeSpec?> { state.selectedPicture?.shape }
     val spec = selected ?: host.ui.shapeDefaults
     val enabled = host.state("insertar.imagen").enabled
-    RibbonSection(if (selected != null) "Formato de la forma" else "Formas") {
+    RibbonSection(if (selected != null) "Formato de la forma" else "Formas", id = "formas") {
         RibbonRow {
             com.amaranto.feature.editor.media.ShapeKind.entries.forEach { kind ->
                 RibbonPill(

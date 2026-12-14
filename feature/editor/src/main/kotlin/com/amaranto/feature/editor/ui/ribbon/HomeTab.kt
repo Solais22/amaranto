@@ -71,7 +71,8 @@ internal fun HomePinned(host: EditorHost) {
 /** El resto de Inicio, que se desplaza. */
 @Composable
 internal fun HomeTab(host: EditorHost) {
-    ParagraphRow(host)
+    // La fila de alineación y listas queda a mano en el primer nivel del menú.
+    if (LocalRibbonMenu.current?.openId == null) ParagraphRow(host)
     StyleGallery(host)
     LetterCaseSection(host)
     LetterSpacingSection(host)
@@ -82,16 +83,20 @@ internal fun HomeTab(host: EditorHost) {
     SpacingSection(host)
     SpecialIndentSection(host)
     TabsSection(host)
-    RibbonRow {
-        ActionPill(host, "formato.copiarFormato", "Copiar formato", AmarantoIcons.FormatCopy)
-        ActionPill(host, "formato.pegarFormato", "Pegar formato", AmarantoIcons.FormatPaste)
+    RibbonSection("Copiar y pegar formato") {
+        RibbonRow {
+            ActionPill(host, "formato.copiarFormato", "Copiar formato", AmarantoIcons.FormatCopy)
+            ActionPill(host, "formato.pegarFormato", "Pegar formato", AmarantoIcons.FormatPaste)
+        }
     }
-    RibbonRow {
-        RibbonPill(
-            "Buscar y reemplazar",
-            onClick = { host.ui.openFind(replace = true) },
-            icon = AmarantoIcons.Search,
-        )
+    RibbonSection("Buscar y reemplazar") {
+        RibbonRow {
+            RibbonPill(
+                "Buscar y reemplazar",
+                onClick = { host.ui.openFind(replace = true) },
+                icon = AmarantoIcons.Search,
+            )
+        }
     }
 }
 

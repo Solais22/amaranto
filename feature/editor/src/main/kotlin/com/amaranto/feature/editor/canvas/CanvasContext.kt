@@ -324,11 +324,24 @@ class CanvasContext(
 
     /** Aplica el movimiento de una vez, como un solo paso de deshacer. */
     fun finishObjectDrag(drag: ObjectDrag) {
-        var moveX = viewport.toUnits(drag.delta.x)
-        var moveY = viewport.toUnits(drag.delta.y)
-        // El objeto no puede quedar fuera de la hoja en la que está anclado.
-        layout()?.pages?.getOrNull(drag.page)?.setup?.let { setup ->
-            val box = drag.fragment.bounds
+        moveWithinPage(drag.page, drag.fragment, viewport.toUnits(drag.delta.x), viewport.toUnits(drag.delta.y))
+    }
+
+    /** Empuja el objeto seleccionado (flechas de la cinta) sin sacarlo de su hoja. */
+    fun nudgeSelected(dxTwips: Int, dyTwips: Int) {
+        val (page, fragment) = selectedImage() ?: return
+        moveWithinPage(page, fragment, LayoutUnits.fromTwips(dxTwips), LayoutUnits.fromTwips(dyTwips))
+    }
+
+    /**
+     * Mueve [fragment] lo que pida el gesto, pero limitado a la hoja [page] en la que está anclado:
+     * un objeto flotante no puede quedar fuera del papel.
+     */
+    private fun moveWithinPage(page: Int, fragment: ImageFragment, requestedX: Float, requestedY: Float) {
+        var moveX = requestedX
+        var moveY = requestedY
+        layout()?.pages?.getOrNull(page)?.setup?.let { setup ->
+            val box = fragment.bounds
             val pageWidth = LayoutUnits.fromTwips(setup.width)
             val pageHeight = LayoutUnits.fromTwips(setup.height)
             // Si el objeto es más grande que la hoja, el tope inferior nunca queda por debajo del superior.

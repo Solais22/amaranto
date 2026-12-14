@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import com.amaranto.core.model.block.BorderStyle
 
 /** Pestañas de la cinta. Las que aún no tienen ninguna función no se muestran. */
@@ -117,3 +118,33 @@ class RibbonState {
         if (page != null) closePage() else collapse()
     }
 }
+
+
+/**
+ * Menú desplegable de una pestaña: en el primer nivel cada sección es una fila con flecha y,
+ * al tocarla, el panel muestra solo esa sección con una flecha para volver.
+ * [active] es falso donde la pestaña se ve completa (Revisar, Vista, Figura, Tabla).
+ */
+@Stable
+class RibbonMenu(val active: Boolean) {
+    var openId by mutableStateOf<String?>(null)
+        private set
+    var openTitle by mutableStateOf("")
+        private set
+
+    fun open(id: String, title: String) {
+        openId = id
+        openTitle = title
+    }
+
+    fun close() {
+        openId = null
+    }
+}
+
+/** Menú de la pestaña abierta; null fuera de la cinta. */
+val LocalRibbonMenu = staticCompositionLocalOf<RibbonMenu?> { null }
+
+/** Pestañas que se muestran como menú con submenús. */
+fun RibbonTab.hasMenu(): Boolean = this == RibbonTab.HOME || this == RibbonTab.INSERT ||
+    this == RibbonTab.DESIGN || this == RibbonTab.LAYOUT

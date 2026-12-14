@@ -24,6 +24,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
@@ -206,13 +207,17 @@ fun Ribbon(
                     .padding(GlassTokens.Space.S),
             ) {
                 val page = ribbon.page
+                // El menú de la pestaña empieza en su primer nivel cada vez que se cambia de pestaña.
+                val menu = remember(ribbon.tab) { RibbonMenu(active = ribbon.tab.hasMenu()) }
                 val pinned = page == null && ribbon.tab == RibbonTab.HOME
+                val submenu = page == null && menu.active && menu.openId != null
                 if (page != null) PageHeader(page.title, onBack = ribbon::closePage)
+                if (submenu) PageHeader(menu.openTitle, onBack = menu::close)
                 if (pinned) HomePinned(host)
                 // Las filas fijas se descuentan: el panel mide lo mismo en todas las pestañas.
                 val scrollHeight = if (pinned) maxHeight - GlassTokens.Size.Touch else maxHeight
                 // Cada pestaña y cada subpágina empiezan arriba.
-                key(ribbon.tab, page) {
+                key(ribbon.tab, page, menu.openId) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -223,7 +228,9 @@ fun Ribbon(
                         if (page != null) {
                             PageContent(host, page)
                         } else {
-                            TabContent(host, ribbon.tab, zoomIndicator, onZoomIndicator)
+                            CompositionLocalProvider(LocalRibbonMenu provides menu) {
+                                TabContent(host, ribbon.tab, zoomIndicator, onZoomIndicator)
+                            }
                         }
                     }
                 }
