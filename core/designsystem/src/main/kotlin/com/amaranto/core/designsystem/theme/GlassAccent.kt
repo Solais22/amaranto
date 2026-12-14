@@ -2,10 +2,27 @@ package com.amaranto.core.designsystem.theme
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 
 /** Los tres tonos vivos del fondo de la app (arriba, medio y abajo): así se ve en modo claro. */
 @Immutable
-data class AccentBackdrop(val top: Color, val middle: Color, val bottom: Color)
+data class AccentBackdrop(val top: Color, val middle: Color, val bottom: Color) {
+    companion object {
+        /**
+         * Fondo para un color cualquiera (el dinámico del sistema): conserva el matiz y lo oscurece
+         * lo justo para que el texto blanco se lea bien arriba.
+         */
+        fun from(color: Color): AccentBackdrop {
+            val hsv = FloatArray(3)
+            android.graphics.Color.colorToHSV(color.toArgb(), hsv)
+            val saturation = hsv[1].coerceIn(0.40f, 0.80f)
+            fun tone(value: Float, shift: Float = 0f) = Color(
+                android.graphics.Color.HSVToColor(floatArrayOf((hsv[0] + shift + 360f) % 360f, saturation, value)),
+            )
+            return AccentBackdrop(top = tone(0.60f), middle = tone(0.47f, -6f), bottom = tone(0.30f, -12f))
+        }
+    }
+}
 
 /**
  * Las 7 muestras de color de acento. Cada una trae su tema completo: [backdrop] tiñe el fondo y

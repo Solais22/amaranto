@@ -44,10 +44,10 @@ fun AmarantoTheme(
 
     val material = settings.style == GlassStyle.Material
     // Material conserva sus colores. En Glass, cada acento trae su fondo; con el color dinámico se
-    // usa el del violeta azul.
+    // genera uno a partir del color del sistema.
     val backdrop = when {
         material -> null
-        dynamic -> GlassAccent.Violet.backdrop
+        dynamic -> remember(accent) { AccentBackdrop.from(accent) }
         else -> settings.accent.backdrop
     }
 

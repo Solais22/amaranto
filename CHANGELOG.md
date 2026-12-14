@@ -3,6 +3,10 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.58.2 · Color dinámico con fondo a juego
+
+- Con **Color dinámico**, el fondo ahora toma el color de tu fondo de pantalla, igual que los botones y la barra. Antes se quedaba morado y chocaba con ellos.
+
 ## 0.58.1 · Cambiar de color ya no congela la app
 
 - Al elegir un color de acento la app ya no se congela unos segundos ni se reinicia: el icono del lanzador cambia después, cuando sales de la app.
