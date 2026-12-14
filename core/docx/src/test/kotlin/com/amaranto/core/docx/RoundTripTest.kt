@@ -461,6 +461,14 @@ class RoundTripTest {
     }
 
     @Test
+    fun losGuionesAutomaticosSeConservan() {
+        val on = roundTrip(Document(listOf(Section(listOf(Paragraph(listOf(Run("T")))), PageSetup(hyphenation = true)))))
+        assertTrue(on.document.sections[0].pageSetup.hyphenation)
+        val off = roundTrip(Document(listOf(Section(listOf(Paragraph(listOf(Run("T")))), PageSetup()))))
+        assertFalse(off.document.sections[0].pageSetup.hyphenation)
+    }
+
+    @Test
     fun losNumerosDeLineaSeConservan() {
         val on = roundTrip(Document(listOf(Section(listOf(Paragraph(listOf(Run("T")))), PageSetup(lineNumbers = true)))))
         assertTrue(on.document.sections[0].pageSetup.lineNumbers)

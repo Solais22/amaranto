@@ -3,6 +3,10 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.57.2 · Guiones automáticos con Word
+
+- Los guiones automáticos al final de la línea ahora viajan con el documento: si los activas aquí y guardas en .docx, Word los respeta, y al abrir un .docx que los tiene activados, también se activan en Amaranto.
+
 ## 0.57.1 · Ecuaciones y tablas anidadas de Word
 
 - Las ecuaciones de un .docx ahora se leen como texto legible en una línea: «(a+b)/c», «x²», «√(x+1)», «∑_(i=1)^n i», matrices y paréntesis.

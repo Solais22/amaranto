@@ -348,6 +348,8 @@ object DocxWriter {
             val bytes = XmlWriter.document("w:settings", *Namespaces) {
                 if (document.sections.any { it.pageSetup.color != null }) element("w:displayBackgroundShape")
                 element("w:defaultTabStop", "w:val" to 720)
+                // Word guarda los guiones automáticos para todo el documento.
+                if (document.sections.any { it.pageSetup.hyphenation }) element("w:autoHyphenation")
                 if (document.sections.any { it.differentOddEven }) element("w:evenAndOddHeaders")
                 element("w:compat") {
                     element(

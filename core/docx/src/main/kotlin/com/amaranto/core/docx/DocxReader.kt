@@ -56,6 +56,7 @@ object DocxReader {
         val media = MediaCollector(pkg)
         val context = ReadContext(styles, PropertyReader(theme, losses), losses, media, comments.keys, FootnotesReader.read(part("footnotes")))
         val evenHeaders = Ooxml.toggle(part("settings")?.child("w:evenAndOddHeaders")) == true
+        val hyphenation = Ooxml.toggle(part("settings")?.child("w:autoHyphenation")) == true
 
         // `w:background` va antes del cuerpo en el archivo: se conoce cuando llega el primer bloque.
         var pageColor: Int? = null
@@ -86,7 +87,7 @@ object DocxReader {
             sections.add(
                 Section(
                     blocks = blocks.ifEmpty { listOf(Paragraph()) },
-                    pageSetup = pageSetup(settings, pageColor),
+                    pageSetup = pageSetup(settings, pageColor, hyphenation),
                     header = header,
                     footer = footer,
                     differentFirstPage = titlePage,
@@ -164,7 +165,7 @@ object DocxReader {
         )
     }
 
-    private fun pageSetup(settings: XmlNode?, color: Int?): PageSetup {
+    private fun pageSetup(settings: XmlNode?, color: Int?, hyphenation: Boolean = false): PageSetup {
         val page = settings?.child("w:pgSz")
         val width = (Ooxml.twips(page?.get("w:w")) ?: PageSize.LETTER.width).coerceIn(MinPage, MaxPage)
         val height = (Ooxml.twips(page?.get("w:h")) ?: PageSize.LETTER.height).coerceIn(MinPage, MaxPage)
@@ -200,6 +201,7 @@ object DocxReader {
             columns = if (count > 1 && contentWidth - gap * (count - 1) >= PageSetup.MinColumnWidth * count) count else 1,
             columnGap = gap,
             lineNumbers = settings?.child("w:lnNumType") != null,
+            hyphenation = hyphenation,
             verticalAlign = when (settings?.child("w:vAlign")?.get("w:val")) {
                 "center" -> com.amaranto.core.model.block.VerticalAlign.CENTER
                 "bottom" -> com.amaranto.core.model.block.VerticalAlign.BOTTOM
