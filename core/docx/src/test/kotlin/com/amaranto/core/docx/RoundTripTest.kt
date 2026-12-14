@@ -461,6 +461,18 @@ class RoundTripTest {
     }
 
     @Test
+    fun laLetraCapitalSeConserva() {
+        val parrafo = Paragraph(listOf(Run("Había una vez")), properties = ParagraphProperties(dropCap = 3))
+        val result = roundTrip(Document(listOf(Section(listOf(parrafo, Paragraph(listOf(Run("Otro")))))))) 
+        val blocks = result.document.sections[0].blocks
+        assertEquals(2, blocks.size)
+        val first = blocks[0] as Paragraph
+        assertEquals("Había una vez", first.runs.joinToString("") { it.text })
+        assertEquals(3, first.properties.dropCap)
+        assertEquals(null, (blocks[1] as Paragraph).properties.dropCap)
+    }
+
+    @Test
     fun lasVersalitasYElEspaciadoSeConservan() {
         val format = CharFormat(smallCaps = true, letterSpacing = 20)
         val result = roundTrip(Document(listOf(Section(listOf(Paragraph(listOf(Run("Hola", format))))))))

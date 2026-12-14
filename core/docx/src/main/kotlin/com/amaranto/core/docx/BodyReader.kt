@@ -140,10 +140,20 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
 
     // --- Párrafos y texto ---
 
+    /** Letra capital leída: el párrafo siguiente la recibe como su primera letra. */
+    private class PendingDropCap(val lines: Int, val runs: List<Run>)
+
+    private var pendingDropCap: PendingDropCap? = null
+
     private fun paragraph(node: XmlNode, place: Place, output: MutableList<Block>) {
         val properties = node.child("w:pPr")
+        val cap = pendingDropCap.also { pendingDropCap = null }
+        val frame = properties?.child("w:framePr")
+        val capLines = frame?.takeIf { it["w:dropCap"] == "drop" || it["w:dropCap"] == "margin" }
+            ?.let { (it["w:lines"]?.toIntOrNull() ?: DefaultDropCapLines).coerceIn(MinDropCapLines, MaxDropCapLines) }
         val styleId = properties?.value("w:pStyle")?.let { context.styles.paragraphIds[it] } ?: StyleSheet.NORMAL
         var direct = context.properties.paragraphProperties(properties)
+        if (cap != null) direct = direct.copy(dropCap = cap.lines)
         // Un párrafo puede cambiar solo el nivel de la lista que le da su estilo.
         val numbering = properties?.child("w:numPr")
         val level = numbering?.value("w:ilvl")?.toIntOrNull()
@@ -154,6 +164,12 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
         val mark = properties?.child("w:rPr")
         val pieces = Pieces(place, styleId, direct, context.properties.charFormat(mark))
         inline(node, pieces, Marks())
+        if (capLines != null && pieces.runs.isNotEmpty()) {
+            // Es la letra capital: no es un párrafo, pasa al principio del siguiente.
+            pendingDropCap = PendingDropCap(capLines, pieces.runs.toList())
+            return
+        }
+        if (cap != null) pieces.runs.addAll(0, cap.runs)
         // El número de página nunca pasa de un párrafo: si quedó abierto, se cierra aquí.
         if (fields.lastOrNull()?.isPage == true) endField(pieces, Run(""))
         if (pieces.runs.isNotEmpty() || pieces.blocks.isEmpty()) {
@@ -724,6 +740,10 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
     }
 
     private companion object {
+        const val DefaultDropCapLines = 3
+        const val MinDropCapLines = 2
+        const val MaxDropCapLines = 6
+
         const val MaxColumns = 500
         const val MaxOpenFields = 40
         const val MaxOpenBookmarks = 40

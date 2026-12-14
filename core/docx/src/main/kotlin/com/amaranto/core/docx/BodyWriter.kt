@@ -1,5 +1,6 @@
 package com.amaranto.core.docx
 
+import com.amaranto.core.model.review.RunAnnotations
 import com.amaranto.core.model.link.Hyperlinks
 import com.amaranto.core.model.block.Block
 import com.amaranto.core.model.block.Border
@@ -89,6 +90,18 @@ internal class BodyWriter(
     }
 
     fun paragraph(xml: XmlWriter, paragraph: Paragraph, sectionEnd: (XmlWriter.() -> Unit)? = null) {
+        val lines = paragraph.properties.dropCap
+        val first = paragraph.runs.firstOrNull()
+        if (lines != null && first != null && first.field == null && first.annotations == RunAnnotations() &&
+            first.text.isNotEmpty() && Character.isLetterOrDigit(first.text.codePointAt(0))
+        ) {
+            dropCap(xml, lines, first)
+            // El resto del párrafo sigue después, ya sin la primera letra.
+            val rest = first.text.substring(Character.charCount(first.text.codePointAt(0)))
+            val runs = (if (rest.isEmpty()) emptyList() else listOf(first.copy(text = rest))) + paragraph.runs.drop(1)
+            paragraph(xml, paragraph.copy(runs = runs, properties = paragraph.properties.copy(dropCap = null)), sectionEnd)
+            return
+        }
         xml.element("w:p") {
             element("w:pPr") {
                 element("w:pStyle", "w:val" to paragraph.styleId)
@@ -105,6 +118,27 @@ internal class BodyWriter(
                 sectionEnd?.invoke(this)
             }
             runs(this, paragraph.runs)
+        }
+    }
+
+    /**
+     * La letra capital de Word es un párrafo propio, con un marco de «capitular», que lleva solo la
+     * primera letra; el resto del texto va en el párrafo siguiente.
+     */
+    private fun dropCap(xml: XmlWriter, lines: Int, first: Run) {
+        val letter = first.text.substring(0, Character.charCount(first.text.codePointAt(0)))
+        val body = first.format.fontSizeHalfPoints ?: DefaultHalfPoints
+        // Misma proporción que usa la hoja: la mayúscula llena las líneas pedidas.
+        val lineTwips = (lines * body * LineHeightRatio * 10).toInt()
+        val size = (((lines - 1) * LineHeightRatio + CapHeight) / CapHeight * body).toInt()
+        xml.element("w:p") {
+            element("w:pPr") {
+                element("w:framePr", "w:dropCap" to "drop", "w:lines" to lines, "w:wrap" to "around",
+                    "w:vAnchor" to "text", "w:hAnchor" to "text")
+                element("w:spacing", "w:after" to 0, "w:line" to lineTwips, "w:lineRule" to "exact")
+                element("w:textAlignment", "w:val" to "baseline")
+            }
+            runs(this, listOf(first.copy(text = letter, format = first.format.copy(fontSizeHalfPoints = size))))
         }
     }
 
@@ -445,3 +479,6 @@ internal fun textContent(xml: XmlWriter, text: String, deleted: Boolean = false)
 
 /** Separación entre capas al exportar la altura relativa de un objeto suelto. */
 private const val LayerStep = 1000
+private const val DefaultHalfPoints = 22
+private const val LineHeightRatio = 1.22f
+private const val CapHeight = 0.7f

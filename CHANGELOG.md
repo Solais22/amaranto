@@ -3,6 +3,10 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.61.1 · Letra capital con Word
+
+- La letra capital ahora viaja con el documento: al guardar en .docx, Word la muestra como letra capital de las líneas que elegiste, y al abrir un .docx con letra capital de Word, Amaranto la conserva.
+
 ## 0.61.0 · Versalitas y espaciado entre letras
 
 - Nueva sección **Versalitas y espaciado** en Inicio.
