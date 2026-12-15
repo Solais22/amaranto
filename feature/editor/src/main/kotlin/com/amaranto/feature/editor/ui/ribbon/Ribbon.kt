@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -26,8 +25,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,6 +39,8 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.heading
@@ -95,6 +100,9 @@ fun Ribbon(
         }
     }
     val settings = LocalGlassSettings.current
+    // El centro de cada pestaña y el borde izquierdo del panel, en la ventana: de ahí sale dónde apunta la flecha.
+    val tabCenters = remember { mutableStateMapOf<RibbonTab, Float>() }
+    var panelLeft by remember { mutableFloatStateOf(Float.NaN) }
     // En una pantalla baja (apaisada) el panel no puede comerse la hoja.
     val window = LocalWindowInfo.current.containerSize
     val maxHeight = with(LocalDensity.current) {
@@ -181,7 +189,9 @@ fun Ribbon(
                         label = tab.label,
                         selected = chosen,
                         onClick = { ribbon.select(tab) },
-                        modifier = Modifier.bringIntoViewRequester(inView),
+                        modifier = Modifier
+                            .bringIntoViewRequester(inView)
+                            .onGloballyPositioned { tabCenters[tab] = it.boundsInWindow().center.x },
                     )
                 }
             }
@@ -199,12 +209,26 @@ fun Ribbon(
                 settings.motionSpring(visibilityThreshold = IntSize.VisibilityThreshold),
             ) + fadeOut(settings.fadeSpec()),
         ) {
+            val density = LocalDensity.current
+            val bubble = RibbonBubbleShape(
+                cornerRadius = with(density) { GlassTokens.Radius.Card.toPx() },
+                pointerWidth = with(density) { GlassTokens.Editor.RibbonPointerWidth.toPx() },
+                pointerHeight = with(density) { GlassTokens.Editor.RibbonPointerHeight.toPx() },
+                // Sin medir todavía la pestaña o el panel, el globo va sin flecha.
+                anchorX = (tabCenters[ribbon.tab] ?: Float.NaN) - panelLeft,
+            )
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = GlassTokens.Space.S)
-                    .glass(RoundedCornerShape(GlassTokens.Radius.Card), GlassElevation.Card)
-                    .padding(GlassTokens.Space.S),
+                    .onGloballyPositioned { panelLeft = it.boundsInWindow().left }
+                    .glass(bubble, GlassElevation.Card)
+                    .padding(
+                        start = GlassTokens.Space.S,
+                        top = GlassTokens.Space.S + GlassTokens.Editor.RibbonPointerHeight,
+                        end = GlassTokens.Space.S,
+                        bottom = GlassTokens.Space.S,
+                    ),
             ) {
                 val page = ribbon.page
                 // El menú de la pestaña empieza en su primer nivel cada vez que se cambia de pestaña.

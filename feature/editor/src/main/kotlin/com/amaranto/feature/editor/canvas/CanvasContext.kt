@@ -5,6 +5,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import com.amaranto.core.designsystem.motion.RubberBand
+import com.amaranto.core.designsystem.tokens.GlassTokens
 import com.amaranto.core.engine.command.CommandArgs
 import com.amaranto.core.engine.input.EditorSession
 import com.amaranto.core.layout.DocumentLayout
@@ -102,7 +104,27 @@ class CanvasState {
 enum class ObjectMenuMode { MAIN, WRAP, ALIGN, PLACED }
 
 /** Un objeto que se mueve con el dedo; [delta] son los píxeles recorridos desde que se tocó. */
-data class ObjectDrag(val page: Int, val fragment: ImageFragment, val delta: Offset)
+data class ObjectDrag(
+    val page: Int,
+    val fragment: ImageFragment,
+    val delta: Offset,
+    /** Lo que se dibuja: el recorrido del dedo, estirado con resistencia al pasar del borde de la hoja. */
+    val shown: Offset = delta,
+    /** Lo que se moverá de verdad el objeto (el recorrido limitado a su hoja), en píxeles. */
+    val target: Offset = delta,
+    /** Ya se soltó: el contorno vuelve solo desde [shown] hasta [target]. */
+    val released: Boolean = false,
+)
+
+/** Cuánto puede moverse un objeto dentro de su hoja, en unidades de maquetación. */
+private class MoveLimits(
+    val minX: Float,
+    val maxX: Float,
+    val minY: Float,
+    val maxY: Float,
+    val pageWidth: Float,
+    val pageHeight: Float,
+)
 
 /** Un punto de una imagen que el dedo arrastra; [preview] es el hueco que tendría al soltar. */
 data class ImageDrag(
@@ -283,11 +305,42 @@ class CanvasContext(
 
     /** [delta] es lo que se ha movido el dedo desde que tocó, en píxeles. */
     fun moveImageDrag(drag: ImageDrag, delta: Offset) {
-        val result = ImageGeometry.reshape(
-            drag.fragment.image, drag.fragment.bounds, drag.grip,
+        val image = drag.fragment.image
+        val bounds = drag.fragment.bounds
+        var result = ImageGeometry.reshape(
+            image, bounds, drag.grip,
             viewport.toUnits(delta.x), viewport.toUnits(delta.y), drag.maxWidth, ui.cropMode,
         )
-        val preview = ImageGeometry.resultingBounds(drag.fragment.image, drag.fragment.bounds, drag.grip, result)
+        var preview = ImageGeometry.resultingBounds(image, bounds, drag.grip, result)
+        // Un objeto flotante no puede crecer más allá de su hoja: el borde opuesto al que se arrastra no se mueve.
+        val limits = moveLimits(drag.page, drag.fragment)
+        if (limits != null && isFree(image) && !ui.cropMode) {
+            val movesLeft = drag.grip == ImageGrip.TOP_LEFT || drag.grip == ImageGrip.BOTTOM_LEFT || drag.grip == ImageGrip.LEFT
+            val movesTop = drag.grip == ImageGrip.TOP_LEFT || drag.grip == ImageGrip.TOP_RIGHT || drag.grip == ImageGrip.TOP
+            val room = { horizontal: Boolean ->
+                if (horizontal) (if (movesLeft) bounds.right else limits.pageWidth - bounds.left)
+                else (if (movesTop) bounds.bottom else limits.pageHeight - bounds.top)
+            }
+            // Solo se limita el eje que ese punto cambia.
+            val changesWidth = drag.grip != ImageGrip.TOP && drag.grip != ImageGrip.BOTTOM
+            val changesHeight = drag.grip != ImageGrip.LEFT && drag.grip != ImageGrip.RIGHT
+            var ratioX = if (changesWidth) minOf(1f, room(true) / preview.width) else 1f
+            var ratioY = if (changesHeight) minOf(1f, room(false) / preview.height) else 1f
+            // Una foto conserva su forma: ambos ejes se reducen por igual.
+            if (drag.grip.isCorner && image.shape == null) {
+                val both = minOf(ratioX, ratioY)
+                ratioX = both
+                ratioY = both
+            }
+            if (ratioX < 1f || ratioY < 1f) {
+                result = ImageReshape(
+                    width = maxOf(1, (result.width * ratioX).toInt()),
+                    height = maxOf(1, (result.height * ratioY).toInt()),
+                    crop = result.crop,
+                )
+                preview = ImageGeometry.resultingBounds(image, bounds, drag.grip, result)
+            }
+        }
         ui.imageDrag = drag.copy(preview = preview, result = result)
     }
 
@@ -317,9 +370,49 @@ class CanvasContext(
         return point.page == page && fragment.bounds.contains(point.x, point.y)
     }
 
-    /** Anota cuánto lleva recorrido el objeto que se mueve, para dibujar dónde quedaría. */
+    /** Lo que puede moverse [fragment] sin salir de la hoja [page]; si es más grande que ella, el tope inferior no pasa del superior. */
+    private fun moveLimits(page: Int, fragment: ImageFragment): MoveLimits? {
+        val setup = layout()?.pages?.getOrNull(page)?.setup ?: return null
+        val box = fragment.bounds
+        val pageWidth = LayoutUnits.fromTwips(setup.width)
+        val pageHeight = LayoutUnits.fromTwips(setup.height)
+        return MoveLimits(
+            minX = -box.left,
+            maxX = maxOf(pageWidth - box.right, -box.left),
+            minY = -box.top,
+            maxY = maxOf(pageHeight - box.bottom, -box.top),
+            pageWidth = pageWidth,
+            pageHeight = pageHeight,
+        )
+    }
+
+    /**
+     * Anota cuánto lleva recorrido el objeto que se mueve, para dibujar dónde quedaría. Pasado el
+     * borde de la hoja el contorno se estira con resistencia (banda elástica) en vez de seguir al dedo.
+     */
     fun moveObjectDrag(drag: ObjectDrag) {
-        ui.objectDrag = drag
+        val limits = moveLimits(drag.page, drag.fragment)
+        if (limits == null) {
+            ui.objectDrag = drag
+            return
+        }
+        val x = viewport.toUnits(drag.delta.x)
+        val y = viewport.toUnits(drag.delta.y)
+        val insideX = x.coerceIn(limits.minX, limits.maxX)
+        val insideY = y.coerceIn(limits.minY, limits.maxY)
+        val shownX = insideX + RubberBand.displacement(x - insideX, limits.pageWidth * GlassTokens.Fraction.ObjectStretch)
+        val shownY = insideY + RubberBand.displacement(y - insideY, limits.pageHeight * GlassTokens.Fraction.ObjectStretch)
+        val scale = viewport.scale
+        ui.objectDrag = drag.copy(
+            shown = Offset(shownX * scale, shownY * scale),
+            target = Offset(insideX * scale, insideY * scale),
+        )
+    }
+
+    /** Tras soltar un objeto estirado, deja que su contorno vuelva con rebote a donde quedó. */
+    fun releaseObjectDrag() {
+        val current = ui.objectDrag ?: return
+        ui.objectDrag = if (current.shown == current.target) null else current.copy(released = true)
     }
 
     /** Aplica el movimiento de una vez, como un solo paso de deshacer. */
@@ -340,13 +433,9 @@ class CanvasContext(
     private fun moveWithinPage(page: Int, fragment: ImageFragment, requestedX: Float, requestedY: Float) {
         var moveX = requestedX
         var moveY = requestedY
-        layout()?.pages?.getOrNull(page)?.setup?.let { setup ->
-            val box = fragment.bounds
-            val pageWidth = LayoutUnits.fromTwips(setup.width)
-            val pageHeight = LayoutUnits.fromTwips(setup.height)
-            // Si el objeto es más grande que la hoja, el tope inferior nunca queda por debajo del superior.
-            moveX = moveX.coerceIn(-box.left, maxOf(pageWidth - box.right, -box.left))
-            moveY = moveY.coerceIn(-box.top, maxOf(pageHeight - box.bottom, -box.top))
+        moveLimits(page, fragment)?.let { limits ->
+            moveX = moveX.coerceIn(limits.minX, limits.maxX)
+            moveY = moveY.coerceIn(limits.minY, limits.maxY)
         }
         val dx = LayoutUnits.toTwips(moveX)
         val dy = LayoutUnits.toTwips(moveY)

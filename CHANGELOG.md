@@ -3,6 +3,13 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.63.0 · Panel de la cinta con flecha y objetos elásticos
+
+- El panel de la cinta ahora es un globo: una flecha en su borde de arriba apunta a la pestaña abierta y la sigue si deslizas las pestañas.
+- Al arrastrar una figura, imagen o cuadro más allá del borde de la hoja, su contorno se estira con resistencia, como una banda elástica, en vez de salirse sin freno.
+- Al soltarlo, el objeto queda dentro de su hoja y el contorno vuelve con rebote al lugar donde quedó.
+- Al cambiar el tamaño de un objeto flotante, ya no puede crecer más allá de su hoja: el borde contrario al que arrastras se queda quieto.
+
 ## 0.62.0 · Cinta con menús y objetos dentro de la hoja
 
 - La cinta de Inicio, Insertar, Diseño y Disposición ahora es un menú: ves una lista corta de secciones con una flecha «>», tocas una y se abre solo esa, con una flecha para volver. No se quitó ninguna función.

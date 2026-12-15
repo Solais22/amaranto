@@ -190,8 +190,8 @@ private fun DrawScope.drawImageControls(context: CanvasContext, accent: Color) {
     if (move != null) {
         // El contorno acompaña al dedo; el objeto se coloca al soltar.
         val bounds = fragment.bounds
-        val corner = viewport.toScreen(page, bounds.left, bounds.top) + move.delta
-        val far = viewport.toScreen(page, bounds.right, bounds.bottom) + move.delta
+        val corner = viewport.toScreen(page, bounds.left, bounds.top) + move.shown
+        val far = viewport.toScreen(page, bounds.right, bounds.bottom) + move.shown
         drawRect(accent, corner, androidx.compose.ui.geometry.Size(far.x - corner.x, far.y - corner.y), style = Stroke(GlassTokens.Editor.CaretWidth.toPx()))
         return
     }

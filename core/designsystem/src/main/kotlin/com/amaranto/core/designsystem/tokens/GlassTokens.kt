@@ -97,6 +97,9 @@ object GlassTokens {
         /** Parte de la pantalla que el panel de herramientas puede ocupar como máximo. */
         const val RibbonMaxHeight = 0.32f
 
+        /** Hasta dónde se estira, como parte de la hoja, un objeto arrastrado fuera de ella. */
+        const val ObjectStretch = 0.25f
+
         /** Parte de la pantalla que una hoja inferior puede ocupar como máximo. */
         const val SheetMaxHeight = 0.85f
 
@@ -245,6 +248,10 @@ object GlassTokens {
         val RibbonMaxHeight = 232.dp
         /** Cuánto hay que deslizar la cinta para abrirla o recogerla. */
         val RibbonSwipe = 36.dp
+        /** Ancho de la flecha del panel de la cinta, que apunta a la pestaña abierta. */
+        val RibbonPointerWidth = 20.dp
+        /** Alto de esa flecha. */
+        val RibbonPointerHeight = 9.dp
         /** Alto máximo de la bandeja que se despliega sobre la píldora del teclado. */
         val TrayMaxHeight = 160.dp
         /** Lado de cada casilla de la cuadrícula de tabla y su esquina. */

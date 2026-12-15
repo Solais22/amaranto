@@ -407,11 +407,13 @@ private suspend fun AwaitPointerEventScope.dragObject(context: CanvasContext, do
             }
         }
     } finally {
-        ui.objectDrag = null
+        // Se conserva lo anotado para que, al soltar, el contorno estirado pueda volver con rebote.
+        if (!released || !moved) ui.objectDrag = null
     }
     if (!released) return
     if (moved && last != null) {
         context.finishObjectDrag(last)
+        context.releaseObjectDrag()
         ui.objectMode = ObjectMenuMode.PLACED
     } else {
         ui.objectMode = ObjectMenuMode.MAIN

@@ -43,6 +43,7 @@ Las fases van ordenadas por dependencia técnica. Cada versión cierra un bloque
 - [ ] Esquinas redondeadas de tabla
 - [x] Tablas con texto alrededor, a la izquierda o a la derecha (0.27)
 - [ ] Arrastrar tablas y cuadros de texto a cualquier punto con reacomodo en vivo
+- [x] Objetos arrastrados fuera de la hoja se estiran con resistencia y vuelven con rebote; flotantes no crecen más allá de su hoja (0.63)
 - [ ] Más formas y degradados
 
 ## Fase C · Texto y párrafo completos (0.26)

@@ -2,6 +2,7 @@ package com.amaranto.feature.editor.ui
 
 import com.amaranto.core.designsystem.motion.shapedPressClickable
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.focusable
@@ -51,6 +52,7 @@ import com.amaranto.core.designsystem.glass.glass
 import com.amaranto.core.designsystem.motion.fadeSpec
 import com.amaranto.core.designsystem.motion.pressClickable
 import com.amaranto.core.designsystem.theme.LocalGlassPalette
+import com.amaranto.core.designsystem.motion.motionSpring
 import com.amaranto.core.designsystem.theme.LocalGlassSettings
 import com.amaranto.core.designsystem.tokens.GlassTokens
 import com.amaranto.core.designsystem.tokens.MotionTokens
@@ -91,6 +93,21 @@ fun DocumentSheet(
     var caretOn by remember { mutableStateOf(false) }
     // Solo interesa saber si ya hay algo que mostrar, no cada paginación.
     val paginating by remember(layout) { derivedStateOf { layout.value == null } }
+
+    // Un objeto soltado más allá de la hoja deja su contorno estirado: vuelve con rebote a donde quedó.
+    val glassSettings = LocalGlassSettings.current
+    val settling by remember(context) { derivedStateOf { context.ui.objectDrag?.released == true } }
+    LaunchedEffect(settling) {
+        if (!settling) return@LaunchedEffect
+        val start = context.ui.objectDrag ?: return@LaunchedEffect
+        animate(0f, 1f, animationSpec = glassSettings.motionSpring<Float>()) { progress, _ ->
+            val current = context.ui.objectDrag
+            if (current != null && current.released) {
+                context.ui.objectDrag = current.copy(shown = start.shown + (start.target - start.shown) * progress)
+            }
+        }
+        if (context.ui.objectDrag?.released == true) context.ui.objectDrag = null
+    }
 
     CaretBlink(ui.documentFocused, revision) { caretOn = it }
     RevealCaret(context, layout, revision)
