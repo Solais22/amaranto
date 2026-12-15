@@ -18,7 +18,7 @@ coincide, manda la hoja de ruta.
 | ✅ | Estilos con galería, vista previa y estilos de carácter |
 | ✅ | Comillas inteligentes, rayas y puntos suspensivos al escribir |
 | ✅ | Versalitas y espaciado entre caracteres |
-| 🔲 | Autocorrección de palabras |
+| ✅ | Autocorrección de palabras: erratas comunes, dos mayúsculas iniciales y mayúscula al empezar oración |
 | 🔲 | Conjuntos de estilos y temas |
 
 ## Tablas

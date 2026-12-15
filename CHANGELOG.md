@@ -3,6 +3,14 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.64.0 · Autocorrección de palabras
+
+- Al terminar una palabra (con un espacio o un signo), Amaranto arregla las erratas más comunes: «tambien» pasa a «también», «informacion» a «información», «porfavor» a «por favor».
+- Corrige las dos mayúsculas iniciales («TOdo» pasa a «Todo») y deja en mayúscula la primera palabra de cada oración, sin tocar lo que sigue a una abreviatura como «etc.» o «Sr.».
+- Respeta las direcciones, los usuarios, las etiquetas y los números: lo que va pegado a «@», «/», «.» o un dígito se deja como está.
+- Funciona con el teclado del teléfono y con teclado físico, y sigue el idioma del documento (español o inglés).
+- Se activa y desactiva con «Autocorrección» en Ajustes, en Edición.
+
 ## 0.63.0 · Panel de la cinta con flecha y objetos elásticos
 
 - El panel de la cinta ahora es un globo: una flecha en su borde de arriba apunta a la pestaña abierta y la sigue si deslizas las pestañas.

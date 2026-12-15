@@ -53,7 +53,7 @@ Las fases van ordenadas por dependencia técnica. Cada versión cierra un bloque
 - [x] Galería de estilos con vista previa y estilos de carácter (0.51)
 - [ ] Conjuntos de estilos y temas
 - [x] Comillas inteligentes, raya, puntos suspensivos y símbolos al escribir (0.30)
-- [ ] Autocorrección de palabras
+- [x] Autocorrección de palabras: erratas comunes, dos mayúsculas iniciales y mayúscula de oración (0.64)
 - [x] Mantener con siguiente, líneas juntas, salto antes y viudas en la interfaz (0.32)
 
 ## Fase D · Página y documento (0.20)

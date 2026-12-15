@@ -42,6 +42,12 @@ class EditorSession(val editor: Editor) {
     /** Si se activa, al escribir un carácter suelto se aplican las sustituciones de [SmartTyping]. */
     var smartTyping: Boolean = false
 
+    /** Si se activa, al terminar una palabra se aplica la [AutoCorrect] (erratas, mayúsculas). */
+    var autoCorrect: Boolean = false
+
+    /** Idioma de las reglas de [AutoCorrect]. */
+    var autoCorrectLanguage: AutoCorrectLanguage = AutoCorrectLanguage.SPANISH
+
     /** Palabra que el teclado aún está componiendo; se dibuja subrayada. */
     var composing: OffsetRange? = null
         private set
@@ -123,6 +129,21 @@ class EditorSession(val editor: Editor) {
                 val caret = selectionStart
                 target = DocRange(index.positionOf(caret - change.erase), index.positionOf(caret))
                 written = change.insert
+            }
+        }
+        if (autoCorrect && written == text) {
+            val pending = composing
+            if (pending == null && state.selection.isCollapsed) {
+                AutoCorrect.replacement(textBefore(AutoCorrect.Context), text, autoCorrectLanguage)?.let { change ->
+                    val caret = selectionStart
+                    target = DocRange(index.positionOf(caret - change.erase), index.positionOf(caret))
+                    written = change.insert
+                }
+            } else if (pending != null) {
+                // El teclado entrega la palabra que compone junto con su espacio: se corrige el texto.
+                val first = maxOf(0, pending.start - AutoCorrect.Context)
+                AutoCorrect.correctedText(index.text(first, pending.start), text, autoCorrectLanguage)
+                    ?.let { written = it }
             }
         }
         composing = null

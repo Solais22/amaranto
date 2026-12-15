@@ -14,6 +14,7 @@ import androidx.lifecycle.viewModelScope
 import com.amaranto.core.designsystem.tokens.GlassTokens
 import com.amaranto.core.model.log.AppLog
 import com.amaranto.core.engine.Editor
+import com.amaranto.core.engine.input.AutoCorrectLanguage
 import com.amaranto.core.engine.input.EditorSession
 import com.amaranto.core.engine.input.LineMove
 import com.amaranto.core.engine.input.LineNavigator
@@ -26,6 +27,7 @@ import com.amaranto.data.documents.AutoSaver
 import com.amaranto.data.documents.DocumentRepository
 import com.amaranto.data.documents.SaveStatus
 import com.amaranto.data.preferences.PreferencesRepository
+import com.amaranto.data.preferences.SpellLanguage
 import com.amaranto.data.word.WordTransfer
 import com.amaranto.core.engine.command.CommandArgs
 import com.amaranto.core.model.block.Image
@@ -132,6 +134,11 @@ class EditorViewModel @Inject constructor(
     val autocorrect: StateFlow<Boolean> = preferences.editing
         .map { it.autocorrect }
         .stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
+    /** Idioma de las reglas de autocorrección: el del documento elegido en Ajustes. */
+    val autoCorrectLanguage: StateFlow<AutoCorrectLanguage> = preferences.editing
+        .map { if (it.language == SpellLanguage.English) AutoCorrectLanguage.ENGLISH else AutoCorrectLanguage.SPANISH }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, AutoCorrectLanguage.SPANISH)
 
     val smartTyping: StateFlow<Boolean> = preferences.editing
         .map { it.smartTyping }

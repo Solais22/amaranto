@@ -7,8 +7,8 @@ enum class SpellLanguage(val label: String) {
 }
 
 /**
- * Opciones de escritura. El editor ya usa [autocorrect] y [zoomIndicator]; el corrector y el
- * idioma se guardan para una etapa posterior.
+ * Opciones de escritura. El editor ya usa [autocorrect], [language] y [zoomIndicator]; el corrector
+ * sin conexión se guarda para una etapa posterior.
  */
 data class EditingPreferences(
     val autocorrect: Boolean = true,

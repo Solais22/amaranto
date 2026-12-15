@@ -117,6 +117,7 @@ fun EditorScreen(
     val layout = viewModel.layout.collectAsStateWithLifecycle()
     val autocorrect by viewModel.autocorrect.collectAsStateWithLifecycle()
     val smartTyping by viewModel.smartTyping.collectAsStateWithLifecycle()
+    val autoCorrectLanguage by viewModel.autoCorrectLanguage.collectAsStateWithLifecycle()
     val zoomIndicator by viewModel.zoomIndicator.collectAsStateWithLifecycle()
     val settings = LocalGlassSettings.current
     val context = LocalContext.current
@@ -164,6 +165,10 @@ fun EditorScreen(
     }
     LaunchedEffect(input, autocorrect) { input.autocorrect = autocorrect }
     LaunchedEffect(viewModel, smartTyping) { viewModel.session.smartTyping = smartTyping }
+    LaunchedEffect(viewModel, autocorrect, autoCorrectLanguage) {
+        viewModel.session.autoCorrect = autocorrect
+        viewModel.session.autoCorrectLanguage = autoCorrectLanguage
+    }
 
     DisposableEffect(canvas) {
         val session = viewModel.session

@@ -109,7 +109,7 @@ Lo que funciona, lo que funciona con límites y lo que todavía no está en [doc
 
 | | Funciona | Falta |
 |---|---|---|
-| **Texto** | formato, estilos, listas multinivel, letra capital, versalitas | autocorrección, conjuntos de estilos |
+| **Texto** | formato, estilos, listas multinivel, letra capital, versalitas, autocorrección | conjuntos de estilos |
 | **Tablas** | fórmulas, filas que se parten, texto a tabla | tablas anidadas, esquinas redondeadas |
 | **Página** | marca de agua, bordes, columnas, números de línea | reglas y cuadrícula |
 | **Referencias** | índices (también analítico), notas al pie, bibliografía | subentradas del índice analítico |

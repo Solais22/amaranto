@@ -64,8 +64,8 @@ fun EditingScreen(
         }
         item(key = "nota") {
             Text(
-                text = "El editor ya aplica la autocorrección. El corrector y el idioma se aplicarán " +
-                    "en una etapa posterior.",
+                text = "La autocorrección arregla erratas comunes, las dos mayúsculas iniciales y la " +
+                    "mayúscula al empezar una oración, según el idioma del documento.",
                 style = MaterialTheme.typography.bodySmall,
                 color = secondary,
             )
