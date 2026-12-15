@@ -6,6 +6,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import com.amaranto.core.designsystem.motion.RubberBand
+import com.amaranto.core.engine.input.ReanchorMath
+import com.amaranto.core.engine.insert.wrapsText
+import com.amaranto.core.model.Document
+import com.amaranto.core.model.block.Paragraph
+import com.amaranto.core.model.style.Alignment
 import com.amaranto.core.designsystem.tokens.GlassTokens
 import com.amaranto.core.engine.command.CommandArgs
 import com.amaranto.core.engine.input.EditorSession
@@ -116,6 +121,9 @@ data class ObjectDrag(
     val released: Boolean = false,
 )
 
+/** Fracción de la hoja, desde cada borde, donde una imagen arrastrada pasa a ese lado. */
+private const val SideShare = 0.4f
+
 /** Cuánto puede moverse un objeto dentro de su hoja, en unidades de maquetación. */
 private class MoveLimits(
     val minX: Float,
@@ -147,6 +155,8 @@ class CanvasContext(
     private val measurer: ParagraphMeasurer,
     /** Las imágenes del documento, para dibujarlas. */
     val images: ImageStore,
+    /** Enseña un documento provisional (null vuelve al real): así el texto se acomoda mientras se arrastra. */
+    private val previewDocument: (Document?) -> Unit = {},
     /** La paginación más reciente. */
     val layout: () -> DocumentLayout?,
 ) {
@@ -407,6 +417,67 @@ class CanvasContext(
             shown = Offset(shownX * scale, shownY * scale),
             target = Offset(insideX * scale, insideY * scale),
         )
+    }
+
+    /** El dedo que arrastra una imagen con texto alrededor: dónde quedaría anclada y hacia qué lado. */
+    private class ReanchorPlan(val dest: Int, val align: Alignment)
+
+    private var reanchor: ReanchorPlan? = null
+
+    /**
+     * Si el objeto seleccionado se vuelve a anclar al arrastrarlo, como en Office: una imagen del
+     * cuerpo con ajuste cuadrado, estrecho o arriba y abajo no se suelta, cambia de párrafo y de lado.
+     */
+    fun canReanchor(): Boolean {
+        val (_, fragment) = selectedImage() ?: return false
+        return fragment.position.cell == null && fragment.image.wrapsText() && session.state.document.blockCount >= 2
+    }
+
+    /**
+     * Sigue al dedo en [pointer]: el lado lo da la zona de la hoja (izquierda, centro, derecha) y el
+     * párrafo, el que hay bajo el dedo. El texto se vuelve a acomodar con la imagen en su nuevo sitio.
+     */
+    fun moveReanchor(drag: ObjectDrag, pointer: Offset) {
+        ui.objectDrag = drag
+        val current = layout() ?: return
+        if (!viewport.ready) return
+        val from = session.state.selection.start.localIndex
+        val before = reanchor ?: ReanchorPlan(from, selectedImage()?.second?.image?.align ?: Alignment.START)
+        val point = viewport.toPage(pointer)
+        val page = current.pages.getOrNull(point.page) ?: return
+        val share = point.x / LayoutUnits.fromTwips(page.setup.width)
+        val align = when {
+            share < SideShare -> Alignment.START
+            share > 1f - SideShare -> Alignment.END
+            else -> Alignment.CENTER
+        }
+        var dest = before.dest
+        val hit = current.positionAt(point.page, point.x, point.y)
+        if (hit != null && hit.cell == null) {
+            // Lo que se ve ya tiene la imagen en su sitio provisional: se vuelve al índice original.
+            val original = ReanchorMath.originalIndex(hit.blockIndex, from, before.dest)
+            if (original != from && session.state.document.block(original) is Paragraph) {
+                dest = ReanchorMath.destinationBefore(original, from)
+            }
+        }
+        if (dest == before.dest && align == before.align && reanchor != null) return
+        reanchor = ReanchorPlan(dest, align)
+        previewDocument(session.previewReanchor(dest, align))
+    }
+
+    /** Al soltar: la imagen queda anclada donde se enseñó, como un solo paso de deshacer. */
+    fun finishReanchor() {
+        val plan = reanchor
+        reanchor = null
+        if (plan != null) session.execute("imagen.reanclar", CommandArgs.Reanchor(plan.dest, plan.align))
+        // Si no se llegó a mover, vuelve la paginación del documento real.
+        previewDocument(null)
+    }
+
+    /** Si se arrepiente (segundo dedo), nada cambia y el texto vuelve a su sitio. */
+    fun cancelReanchor() {
+        reanchor = null
+        previewDocument(null)
     }
 
     /** Tras soltar un objeto estirado, deja que su contorno vuelva con rebote a donde quedó. */

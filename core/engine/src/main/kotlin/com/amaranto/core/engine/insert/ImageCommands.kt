@@ -15,6 +15,7 @@ import com.amaranto.core.model.block.Table
 import com.amaranto.core.model.edit.placeBlock
 import com.amaranto.core.model.position.DocPosition
 import com.amaranto.core.model.position.Selection
+import com.amaranto.core.model.style.Alignment
 
 /** Imagen seleccionada (o junto a la que está el cursor). */
 private fun EditorState.selectedImage(): Image? {
@@ -86,6 +87,29 @@ private fun EditorState.withImage(image: Image): CommandResult {
 /** Mismo aspecto, con [width] de ancho (en twips). */
 private fun Image.scaledToWidth(width: Int): Image =
     copy(width = width, height = maxOf(1, (height.toLong() * width / this.width).toInt()))
+
+/** Las imágenes con texto alrededor no se sueltan: se vuelven a anclar a otro párrafo, como en Office. */
+fun Image.wrapsText(): Boolean =
+    wrap == TextWrap.SQUARE || wrap == TextWrap.TIGHT || wrap == TextWrap.TOP_AND_BOTTOM
+
+/**
+ * La imagen seleccionada del cuerpo, con texto alrededor, pasa al lugar [dest] (su índice final
+ * entre los bloques) y se alinea a [align]; el texto se acomoda solo alrededor de su nuevo sitio.
+ * Devuelve null si no se puede (no es una imagen así, está en una celda o es el único bloque).
+ */
+fun EditorState.reanchored(dest: Int, align: Alignment): EditorState? {
+    val image = selectedImage()?.takeIf { it.wrapsText() } ?: return null
+    val at = selection.start
+    if (at.cell != null || document.blockCount < 2) return null
+    val from = at.localIndex
+    val target = dest.coerceIn(0, document.blockCount - 1)
+    val moved = image.copy(align = align, offsetX = 0, offsetY = 0)
+    val without = document.replaceBlocks(from, from + 1, emptyList())
+    val placed = without.replaceBlocks(target, target, listOf(moved))
+    val anchor = DocPosition(target, selection.anchor.offset)
+    val focus = DocPosition(target, selection.focus.offset)
+    return copy(document = placed, selection = Selection(anchor, focus))
+}
 
 /** Solo las imágenes detrás o delante del texto se mueven libremente. */
 private fun isFree(image: Image) = image.wrap == TextWrap.BEHIND || image.wrap == TextWrap.IN_FRONT
@@ -175,6 +199,14 @@ internal fun imageCommands(): List<Command> = listOf(
             offsetY = (image.offsetY + move.dy).coerceIn(-MaxOffset, MaxOffset),
         )
         CommandResult(state.copy(document = state.document.replaceInContainer(at, at.localIndex, at.localIndex + 1, listOf(moved))))
+    },
+    command(
+        "imagen.reanclar",
+        "Mover imagen con el texto",
+        enabled = { it.selectedImage()?.wrapsText() == true },
+    ) { state, args ->
+        val move = args.expect<CommandArgs.Reanchor>()
+        state.reanchored(move.dest, move.align)?.let { CommandResult(it) }
     },
     imageCommand("imagen.alFrente", "Traer al frente") { image, _ ->
         image.copy(wrap = TextWrap.IN_FRONT)

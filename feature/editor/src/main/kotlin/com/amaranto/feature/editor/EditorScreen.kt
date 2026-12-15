@@ -135,7 +135,10 @@ fun EditorScreen(
     val decay = rememberSplineBasedDecay<Float>()
     val viewport = remember { ViewportState(scope, decay) }
     val canvas = remember(input) {
-        CanvasContext(viewModel.session, input, viewport, CanvasState(), viewModel.screenMeasurer, viewModel.images) {
+        CanvasContext(
+            viewModel.session, input, viewport, CanvasState(), viewModel.screenMeasurer, viewModel.images,
+            previewDocument = viewModel::previewDocument,
+        ) {
             viewModel.layout.value
         }
     }

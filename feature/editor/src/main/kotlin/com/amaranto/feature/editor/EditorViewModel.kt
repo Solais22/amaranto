@@ -582,6 +582,14 @@ class EditorViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Enseña [document] en vez del real mientras se arrastra algo (el texto se acomoda alrededor de
+     * la imagen en su sitio provisional); null vuelve al documento real. No se guarda nada.
+     */
+    fun previewDocument(document: Document?) {
+        pending.value = document ?: session.state.document
+    }
+
     /** Mientras solo hay el principio maquetado, el número de páginas es el guardado, no ese. */
     private fun pageCount(): Int {
         val current = mutableLayout.value

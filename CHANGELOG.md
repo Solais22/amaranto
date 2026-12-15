@@ -3,6 +3,15 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.65.0 · Imágenes con texto alrededor que se acomodan al arrastrar
+
+- Una imagen o figura con ajuste de texto «cuadrado», «estrecho» o «arriba y abajo» ya no se suelta delante del texto al arrastrarla: se vuelve a anclar, como en Office.
+- Mientras la arrastras, el texto se reacomoda en vivo alrededor de su nuevo sitio. Un contorno acompaña a tu dedo.
+- El lado lo decide dónde la sueltas: en el 40 % izquierdo de la hoja queda a la izquierda, en el 40 % derecho a la derecha y en el centro queda sola entre párrafos.
+- El párrafo lo decide el que hay bajo el dedo: la imagen queda justo antes de él.
+- Un segundo dedo cancela el movimiento y todo vuelve a su sitio. Soltar es un solo paso de Deshacer.
+- Las imágenes detrás o delante del texto se mueven libres, como antes.
+
 ## 0.64.0 · Autocorrección de palabras
 
 - Al terminar una palabra (con un espacio o un signo), Amaranto arregla las erratas más comunes: «tambien» pasa a «también», «informacion» a «información», «porfavor» a «por favor».

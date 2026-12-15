@@ -59,6 +59,12 @@ sealed interface CommandArgs {
     /** Cuánto mover una imagen suelta, en twips. */
     data class Nudge(val dx: Int, val dy: Int) : CommandArgs
 
+    /**
+     * Vuelve a anclar la imagen con texto alrededor: pasa al lugar [dest] del documento (su índice
+     * final entre los bloques) y se coloca a la izquierda, a la derecha o al centro según [align].
+     */
+    data class Reanchor(val dest: Int, val align: Alignment) : CommandArgs
+
     /** Una forma ya redibujada: la imagen nueva y cómo se dibujó. */
     data class ShapeChange(val mediaId: String, val spec: com.amaranto.core.model.block.ShapeSpec) : CommandArgs
     data class Borders(val borders: CellBorders) : CommandArgs

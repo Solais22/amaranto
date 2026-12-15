@@ -387,6 +387,8 @@ private suspend fun AwaitPointerEventScope.dragObject(context: CanvasContext, do
     val ui = context.ui
     ui.menuVisible = false
     val (page, fragment) = context.selectedImage() ?: return
+    // Una imagen con texto alrededor cambia de párrafo y de lado, y el texto se acomoda en vivo.
+    val reanchoring = context.canReanchor()
     var moved = false
     var released = false
     var last: ObjectDrag? = null
@@ -402,18 +404,26 @@ private suspend fun AwaitPointerEventScope.dragObject(context: CanvasContext, do
             if (delta.getDistance() > viewConfiguration.touchSlop) moved = true
             if (moved) {
                 val current = ObjectDrag(page, fragment, delta)
-                context.moveObjectDrag(current)
+                if (reanchoring) context.moveReanchor(current, change.position) else context.moveObjectDrag(current)
                 last = current
             }
         }
     } finally {
         // Se conserva lo anotado para que, al soltar, el contorno estirado pueda volver con rebote.
-        if (!released || !moved) ui.objectDrag = null
+        if (!released || !moved) {
+            ui.objectDrag = null
+            if (reanchoring) context.cancelReanchor()
+        }
     }
     if (!released) return
     if (moved && last != null) {
-        context.finishObjectDrag(last)
-        context.releaseObjectDrag()
+        if (reanchoring) {
+            context.finishReanchor()
+            ui.objectDrag = null
+        } else {
+            context.finishObjectDrag(last)
+            context.releaseObjectDrag()
+        }
         ui.objectMode = ObjectMenuMode.PLACED
     } else {
         ui.objectMode = ObjectMenuMode.MAIN

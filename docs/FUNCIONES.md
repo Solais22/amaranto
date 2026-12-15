@@ -19,6 +19,7 @@ coincide, manda la hoja de ruta.
 | ✅ | Comillas inteligentes, rayas y puntos suspensivos al escribir |
 | ✅ | Versalitas y espaciado entre caracteres |
 | ✅ | Autocorrección de palabras: erratas comunes, dos mayúsculas iniciales y mayúscula al empezar oración |
+| ✅ | Arrastrar una imagen con ajuste de texto: cambia de párrafo y de lado y el texto se acomoda en vivo |
 | 🔲 | Conjuntos de estilos y temas |
 
 ## Tablas

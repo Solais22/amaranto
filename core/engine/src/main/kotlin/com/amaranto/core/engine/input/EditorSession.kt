@@ -3,11 +3,13 @@ package com.amaranto.core.engine.input
 import com.amaranto.core.engine.Editor
 import com.amaranto.core.engine.EditorState
 import com.amaranto.core.engine.command.CommandArgs
+import com.amaranto.core.engine.insert.reanchored
 import com.amaranto.core.model.Document
 import com.amaranto.core.model.block.Paragraph
 import com.amaranto.core.model.position.DocPosition
 import com.amaranto.core.model.position.DocRange
 import com.amaranto.core.model.position.Selection
+import com.amaranto.core.model.style.Alignment
 import com.amaranto.core.model.text.Graphemes
 
 /** Tramo en offsets UTF-16 del texto completo. */
@@ -47,6 +49,13 @@ class EditorSession(val editor: Editor) {
 
     /** Idioma de las reglas de [AutoCorrect]. */
     var autoCorrectLanguage: AutoCorrectLanguage = AutoCorrectLanguage.SPANISH
+
+    /**
+     * El documento tal como quedaría al volver a anclar la imagen seleccionada en [dest] con
+     * [align], sin tocar nada: sirve para enseñar el texto acomodándose mientras se arrastra.
+     */
+    fun previewReanchor(dest: Int, align: Alignment): Document? =
+        editor.state.reanchored(dest, align)?.document
 
     /** Palabra que el teclado aún está componiendo; se dibuja subrayada. */
     var composing: OffsetRange? = null
