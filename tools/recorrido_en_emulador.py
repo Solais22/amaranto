@@ -240,6 +240,48 @@ def main(apk, folder):
 
     step("guardar y reabrir", guardado)
 
+    def tabla():
+        # Segundo documento: una tabla, texto en una celda y exportación a Word.
+        adb("shell", "am", "force-stop", PACKAGE)
+        start()
+        tap("En blanco")
+        time.sleep(3)
+        tap("Hoja del documento")
+        adb("shell", "input", "text", "Tabla%sde%sprueba")
+        adb("shell", "input", "keyevent", "66")
+        if has("Ocultar teclado"):
+            tap("Ocultar teclado")
+        tap("Insertar")
+        tap("Tabla")
+        shot("seccion-tabla")
+        tap("Insertar tabla")
+        time.sleep(3)
+        shot("tabla-insertada")
+        left, top, right, bottom = sheet()
+        adb("shell", "input", "tap", str(left + 200), str(top + 260))
+        adb("shell", "input", "text", "celda%suno")
+        time.sleep(2)
+        shot("texto-en-celda")
+        if has("Ocultar teclado"):
+            tap("Ocultar teclado")
+
+    step("tabla", tabla)
+
+    def exportar():
+        tap("Más opciones")
+        shot("menu-mas-opciones")
+        tap("Guardar como Word (.docx)")
+        time.sleep(4)
+        shot("selector-de-archivo")
+        for boton in ("Guardar", "GUARDAR", "Save"):
+            if has(boton):
+                tap(boton)
+                break
+        time.sleep(4)
+        shot("tras-guardar-word")
+
+    step("exportar a Word", exportar)
+
     check_alive("final")
     print("Pasos con problemas:", fallos or "ninguno")
     if fallos:
