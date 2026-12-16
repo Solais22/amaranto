@@ -3,6 +3,12 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.66.0 · Las imágenes sueltas ya no se salen por abajo de la hoja
+
+- Una imagen o figura detrás o delante del texto ya no puede quedar por debajo del borde de la hoja, venga su posición de donde venga: del dedo, de un documento de Word o de un cambio de tamaño u orientación de la hoja.
+- Hasta ahora ese tope solo existía al arrastrar con el dedo y por los lados; ahora lo pone el motor de maquetación, una sola vez, para todos los casos.
+- Si una imagen es más alta que la hoja, queda pegada arriba en vez de salirse.
+
 ## 0.65.0 · Imágenes con texto alrededor que se acomodan al arrastrar
 
 - Una imagen o figura con ajuste de texto «cuadrado», «estrecho» o «arriba y abajo» ya no se suelta delante del texto al arrastrarla: se vuelve a anclar, como en Office.

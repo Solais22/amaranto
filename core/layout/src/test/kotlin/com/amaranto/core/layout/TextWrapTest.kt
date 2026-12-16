@@ -108,6 +108,23 @@ class FreePositionTest {
     }
 
     @Test
+    fun `una imagen suelta no baja mas alla de la hoja`() {
+        for (wrap in listOf(TextWrap.BEHIND, TextWrap.IN_FRONT)) {
+            val layout = layoutOf(documentOf(Image("m", 500, 150, wrap = wrap, offsetY = 1_000_000), p("hola")))
+            val page = layout.pages[0]
+            val bounds = page.fragments.filterIsInstance<ImageFragment>().single().bounds
+            assertEquals(LayoutUnits.fromTwips(page.setup.height), bounds.bottom, 0.01f)
+        }
+    }
+
+    @Test
+    fun `una imagen suelta no sube mas arriba de la hoja`() {
+        val layout = layoutOf(documentOf(Image("m", 500, 150, wrap = TextWrap.BEHIND, offsetY = -1_000_000), p("hola")))
+        val bounds = layout.pages[0].fragments.filterIsInstance<ImageFragment>().single().bounds
+        assertEquals(0f, bounds.top, 0.01f)
+    }
+
+    @Test
     fun `una imagen en linea ignora el desplazamiento`() {
         val layout = layoutOf(documentOf(Image("m", 500, 150, offsetX = 500, offsetY = 500)))
         val a = layoutOf(documentOf(Image("m", 500, 150))).pages[0].fragments.filterIsInstance<ImageFragment>().single().bounds

@@ -55,6 +55,7 @@ Las fases van ordenadas por dependencia técnica. Cada versión cierra un bloque
 - [x] Comillas inteligentes, raya, puntos suspensivos y símbolos al escribir (0.30)
 - [x] Autocorrección de palabras: erratas comunes, dos mayúsculas iniciales y mayúscula de oración (0.64)
 - [x] Imágenes con texto alrededor: al arrastrarlas cambian de párrafo y de lado y el texto se acomoda en vivo, como en Office (0.65)
+- [x] Las imágenes sueltas no bajan más allá de la hoja, venga la posición de un Word, del cambio de tamaño de hoja o del dedo (0.66)
 - [ ] Texto que rodea la imagen por ambos lados y colocación totalmente libre con ajuste
 - [x] Mantener con siguiente, líneas juntas, salto antes y viudas en la interfaz (0.32)
 

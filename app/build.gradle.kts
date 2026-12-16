@@ -9,8 +9,8 @@ android {
 
     defaultConfig {
         applicationId = "com.amaranto.app"
-        versionCode = 99
-        versionName = "0.65.0"
+        versionCode = 100
+        versionName = "0.66.0"
     }
 
     buildFeatures {

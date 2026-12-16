@@ -441,6 +441,9 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
         /** Borde izquierdo y ancho de toda la hoja útil (encabezado y pie ocupan todo el ancho). */
         val pageLeft = LayoutUnits.fromTwips(setup.margins.start)
         val pageWidth = LayoutUnits.fromTwips(setup.contentWidth)
+
+        /** Alto de la hoja entera: ninguna imagen suelta baja más allá de él. */
+        val sheetHeight = LayoutUnits.fromTwips(setup.height)
         val contentTop = LayoutUnits.fromTwips(setup.margins.top)
         val contentHeight = LayoutUnits.fromTwips(setup.contentHeight)
         val baseLimit = contentTop + contentHeight
@@ -745,7 +748,7 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
         val dx = if (free) LayoutUnits.fromTwips(image.offsetX) else 0f
         val dy = if (free) LayoutUnits.fromTwips(image.offsetY) else 0f
         val shiftedLeft = (left + dx).coerceIn(0f, maxOf(0f, page.pageLeft + page.pageWidth - width))
-        val shiftedTop = maxOf(0f, page.y + dy)
+        val shiftedTop = (page.y + dy).coerceIn(0f, maxOf(0f, page.sheetHeight - height))
         val rect = LayoutRect(shiftedLeft, shiftedTop, shiftedLeft + width, shiftedTop + height)
         val fragment = ImageFragment(position, image, rect)
         when {
