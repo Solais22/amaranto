@@ -16,7 +16,7 @@ import time
 import zlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from probar_en_emulador import DOWNLOADS, PACKAGE, adb, find, has, pick_file, screen, start, tap  # noqa: E402
+from probar_en_emulador import DOWNLOADS, PACKAGE, adb, find, has, screen, start, tap  # noqa: E402
 
 IMAGEN = "foto_prueba.png"
 salida = ""
@@ -138,7 +138,11 @@ def main(apk, folder):
             tap("Desde la galería")
         else:
             tap("Insertar una imagen de la galería")
-        pick_file(IMAGEN)
+        # Es el selector de fotos de Android: la foto de prueba es la única de «Recientes».
+        time.sleep(3)
+        foto = next(b for t, d, b in screen() if "Photo taken" in (t or d))
+        adb("shell", "input", "tap", str((foto[0] + foto[2]) // 2), str((foto[1] + foto[3]) // 2))
+        time.sleep(4)
         shot("imagen-insertada")
 
     step("insertar imagen", insertar)
