@@ -51,9 +51,13 @@ def shot(name):
     time.sleep(2)
     with open(base + ".png", "wb") as file:
         file.write(bytes_of("exec-out", "screencap", "-p"))
+    lines = [
+        f"{text or '[' + description + ']'}\t{x2 - x1}x{y2 - y1}\t{x1},{y1}"
+        for text, description, (x1, y1, x2, y2) in screen()
+    ]
     with open(base + ".txt", "w", encoding="utf-8") as file:
-        for text, description, (x1, y1, x2, y2) in screen():
-            file.write(f"{text or '[' + description + ']'}\t{x2 - x1}x{y2 - y1}\t{x1},{y1}\n")
+        file.write("\n".join(lines))
+    print("   Visible:", " | ".join(line.split("\t")[0] for line in lines))
     log = adb("logcat", "-d", "-v", "time", check=False)
     with open(base + ".log", "w", encoding="utf-8") as file:
         file.write(log)

@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   capturar:
@@ -52,10 +52,17 @@ jobs:
           profile: pixel_6
           script: python3 tools/recorrido_en_emulador.py app/build/outputs/apk/debug/app-debug.apk recorrido
 
-      - name: Guardar capturas y registros
+      - name: Guardar capturas y registros en una rama
         if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: recorrido-emulador
-          path: recorrido
-          if-no-files-found: warn
+        shell: bash
+        run: |
+          cp -r recorrido "$RUNNER_TEMP/recorrido"
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git switch --orphan recorrido-auto
+          git rm -rfq . > /dev/null 2>&1 || true
+          mkdir -p recorrido-nuevo
+          cp "$RUNNER_TEMP/recorrido/"* recorrido-nuevo/
+          git add recorrido-nuevo
+          git commit -qm "Recorrido automático"
+          git push -f origin recorrido-auto
