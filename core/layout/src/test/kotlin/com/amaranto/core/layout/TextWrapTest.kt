@@ -121,6 +121,30 @@ class TextWrapTest {
         assertEquals(still.right - still.left, moved.right - moved.left, 0.01f)
     }
 
+    @Test
+    fun `una imagen detras del texto se dibuja antes que el texto aunque vaya despues`() {
+        val fragments = layoutOf(documentOf(p("antes"), picture(TextWrap.BEHIND), p("despues"))).pages.flatMap { it.fragments }
+        val image = fragments.indexOfFirst { it is ImageFragment }
+        val texts = fragments.indices.filter { fragments[it] is TextFragment }
+        assertTrue(texts.isNotEmpty() && texts.all { it > image })
+    }
+
+    @Test
+    fun `una imagen delante del texto se dibuja despues que el texto`() {
+        val fragments = layoutOf(documentOf(picture(TextWrap.IN_FRONT), p("despues"))).pages.flatMap { it.fragments }
+        val image = fragments.indexOfFirst { it is ImageFragment }
+        assertTrue(fragments.indices.filter { fragments[it] is TextFragment }.all { it < image })
+    }
+
+    @Test
+    fun `una imagen suelta que abre la celda tambien aparece`() {
+        val table = Table(listOf(2000, 2000), listOf(TableRow(listOf(TableCell(listOf(picture(TextWrap.BEHIND), p("a"))), TableCell(listOf(p("b")))))))
+        val fragments = layoutOf(documentOf(table)).pages.flatMap { it.fragments }
+        val image = fragments.indexOfFirst { it is ImageFragment }
+        assertTrue(image >= 0)
+        assertTrue(fragments.indices.filter { fragments[it] is TextFragment }.all { it > image })
+    }
+
     private fun shaped(kind: String?, wrap: TextWrap, align: Alignment = Alignment.START) =
         Image("m", width = 500, height = 400, wrap = wrap, align = align, shape = kind?.let { ShapeSpec(it, 0, null) })
 

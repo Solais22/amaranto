@@ -816,11 +816,16 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
         }
     }
 
-    /** Reparte las imágenes detrás del texto en los mismos huecos, ordenadas por capa (estable). */
+    /**
+     * Pone las imágenes detrás del texto al principio de la lista, ordenadas por capa (estable):
+     * lo que se dibuja primero queda debajo, también del texto que va antes en el documento.
+     */
     private fun orderBehind(fragments: MutableList<Fragment>) {
-        val slots = fragments.indices.filter { (fragments[it] as? ImageFragment)?.image?.wrap == TextWrap.BEHIND }
-        val ordered = slots.map { fragments[it] as ImageFragment }.sortedBy { it.image.layer }
-        slots.forEachIndexed { n, slot -> fragments[slot] = ordered[n] }
+        fun isBehind(fragment: Fragment) = (fragment as? ImageFragment)?.image?.wrap == TextWrap.BEHIND
+        val behind = fragments.filter(::isBehind).map { it as ImageFragment }.sortedBy { it.image.layer }
+        if (behind.isEmpty()) return
+        fragments.removeAll(::isBehind)
+        fragments.addAll(0, behind)
     }
 
     /** Una tabla con texto alrededor flota a un lado si es estrecha y está alineada a un borde. */
@@ -841,6 +846,8 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
      */
     private class Piece(
         val lines: List<Pair<Float, Float>>,
+        /** Una imagen detrás del texto se dibuja antes que el resto de la celda. */
+        val behind: Boolean = false,
         val draw: (y: Float, first: Int, last: Int, into: MutableList<Fragment>) -> Unit,
     )
 
@@ -874,7 +881,7 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
         fun window(from: Float, to: Float) = CellContent(pieces, total, from, to)
 
         fun place(top: Float, into: MutableList<Fragment>) {
-            for (piece in pieces) {
+            for (piece in pieces.sortedByDescending { it.behind }) {
                 val indices = piece.lines.indices.filter { visible(piece.lines[it].second) }
                 if (indices.isEmpty()) continue
                 val first = indices.first()
@@ -939,7 +946,8 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
                     val (w, h) = fit(block, Float.MAX_VALUE, Float.MAX_VALUE)
                     val offset = height
                     pieces.add(
-                        Piece(listOf(offset to offset)) { y, _, _, into ->
+                        // Con algo de alto: una «línea» sin él no cuenta como visible en la ventana de la fila.
+                        Piece(listOf(offset to offset + 2 * Tolerance), behind = block.wrap == TextWrap.BEHIND) { y, _, _, into ->
                             val x = innerLeft + alignedOffset(block, inner, w) + LayoutUnits.fromTwips(block.offsetX)
                             val top = y + LayoutUnits.fromTwips(block.offsetY)
                             into.add(ImageFragment(position, block, LayoutRect(x, top, x + w, top + h)))

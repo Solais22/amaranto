@@ -3,6 +3,10 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.69.1 · La imagen detrás del texto queda de verdad detrás
+
+
+
 ## 0.69.0 · Mover libremente las imágenes dentro de una tabla
 
 - Una imagen dentro de una celda de tabla ya se puede mover libremente: selecciónala, pulsa **Mover libremente** en el menú de arriba y arrástrala adonde quieras de la hoja.
