@@ -118,8 +118,10 @@ def main(apk, folder):
         time.sleep(3)
         find("Guardado")
         tap("Hoja del documento")
-        parrafo = "Este es un texto de prueba para ver como se acomoda alrededor de una imagen. " * 6
-        adb("shell", "input", "text", parrafo.strip().replace(" ", "%s"))
+        # Trozos cortos: «input text» pierde letras con cadenas largas.
+        for _ in range(8):
+            for trozo in ("Este es un texto de prueba para ver", "como se acomoda alrededor de una imagen."):
+                adb("shell", "input", "text", trozo.replace(" ", "%s") + "%s")
         time.sleep(4)
         adb("shell", "input", "keyevent", "BACK")
         time.sleep(2)
@@ -130,7 +132,12 @@ def main(apk, folder):
     def insertar():
         tap("Insertar")
         shot("pestana-insertar")
-        tap("Insertar una imagen de la galería")
+        tap("Imagen")
+        shot("seccion-imagen")
+        if has("Desde la galería"):
+            tap("Desde la galería")
+        else:
+            tap("Insertar una imagen de la galería")
         pick_file(IMAGEN)
         shot("imagen-insertada")
 
@@ -138,15 +145,36 @@ def main(apk, folder):
 
     def seleccionar():
         left, top, right, bottom = sheet()
-        # La imagen se pone junto al cursor, al final del texto: se busca tocando el medio inferior.
-        for fraction in (55, 45, 65):
+        # La imagen se pone junto al cursor; se busca tocando varias alturas de la hoja.
+        for fraction in (30, 40, 50, 60):
             adb("shell", "input", "tap", str((left + right) // 2), str(top + (bottom - top) * fraction // 100))
             time.sleep(2)
-            if has("Alrededor"):
+            if has("Ocultar teclado"):
+                tap("Ocultar teclado")
+            shot(f"toque-{fraction}")
+            if any("imagen" in (t or d).lower() for t, d, _ in screen() if "Insertar" not in (t or d)):
                 break
-        shot("imagen-seleccionada")
 
     step("seleccionar imagen", seleccionar)
+
+    def abrir_ajuste():
+        for _ in range(3):
+            if has("Posición y ajuste"):
+                break
+            for pestana in ("Imagen", "Insertar"):
+                if has(pestana):
+                    tap(pestana)
+                    break
+        _, _, _, abajo = find("Inicio")
+        for _ in range(8):
+            if has("Posición y ajuste"):
+                break
+            adb("shell", "input", "swipe", "540", str(abajo + 450), "540", str(abajo + 150), "300")
+            time.sleep(1)
+        tap("Posición y ajuste")
+        shot("posicion-y-ajuste")
+
+    step("abrir ajuste", abrir_ajuste)
 
     def ajuste(nombre):
         def accion():
