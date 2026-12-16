@@ -1,0 +1,125 @@
+--------- beginning of main
+12-16 14:41:15.980 I/om.amaranto.app( 4763): Late-enabling -Xcheck:jni
+12-16 14:41:15.996 I/om.amaranto.app( 4763): Using CollectorTypeCC GC.
+12-16 14:41:15.997 W/om.amaranto.app( 4763): Unexpected CPU variant for x86: x86_64.
+12-16 14:41:15.997 W/om.amaranto.app( 4763): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-16 14:41:16.040 D/CompatibilityChangeReporter( 4763): Compat change id reported: 171979766; UID 10141; state: ENABLED
+12-16 14:41:16.041 D/CompatibilityChangeReporter( 4763): Compat change id reported: 242716250; UID 10141; state: ENABLED
+12-16 14:41:16.070 D/ApplicationLoaders( 4763): Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-16 14:41:16.070 D/ApplicationLoaders( 4763): Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar
+12-16 14:41:16.070 W/ziparchive( 4763): Unable to open '/data/app/~~C8xnHRhN9SuU6XCTje3IrA==/com.amaranto.app-Uv4z6zJt7l7qpGa96ioFXw==/base.dm': No such file or directory
+12-16 14:41:16.070 W/ziparchive( 4763): Unable to open '/data/app/~~C8xnHRhN9SuU6XCTje3IrA==/com.amaranto.app-Uv4z6zJt7l7qpGa96ioFXw==/base.dm': No such file or directory
+12-16 14:41:16.565 D/nativeloader( 4763): Configuring clns-6 for other apk /data/app/~~C8xnHRhN9SuU6XCTje3IrA==/com.amaranto.app-Uv4z6zJt7l7qpGa96ioFXw==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~C8xnHRhN9SuU6XCTje3IrA==/com.amaranto.app-Uv4z6zJt7l7qpGa96ioFXw==/lib/x86_64:/data/app/~~C8xnHRhN9SuU6XCTje3IrA==/com.amaranto.app-Uv4z6zJt7l7qpGa96ioFXw==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.amaranto.app
+12-16 14:41:16.571 V/GraphicsEnvironment( 4763): Currently set values for:
+12-16 14:41:16.571 V/GraphicsEnvironment( 4763):   angle_gl_driver_selection_pkgs=[]
+12-16 14:41:16.571 V/GraphicsEnvironment( 4763):   angle_gl_driver_selection_values=[]
+12-16 14:41:16.571 V/GraphicsEnvironment( 4763): ANGLE GameManagerService for com.amaranto.app: false
+12-16 14:41:16.571 V/GraphicsEnvironment( 4763): com.amaranto.app is not listed in per-application setting
+12-16 14:41:16.571 V/GraphicsEnvironment( 4763): Neither updatable production driver nor prerelease driver is supported.
+12-16 14:41:16.611 D/libEGL  ( 4763): loaded /vendor/lib64/egl/libEGL_emulation.so
+12-16 14:41:16.612 D/libEGL  ( 4763): loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-16 14:41:16.614 D/libEGL  ( 4763): loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-16 14:41:16.651 D/CompatibilityChangeReporter( 4763): Compat change id reported: 237531167; UID 10141; state: DISABLED
+12-16 14:41:16.652 W/OpenGLRenderer( 4763): Unknown dataspace 0
+12-16 14:41:16.790 D/CompatibilityChangeReporter( 4763): Compat change id reported: 193247900; UID 10141; state: ENABLED
+12-16 14:41:16.883 W/OpenGLRenderer( 4763): Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-16 14:41:16.920 I/Gralloc4( 4763): mapper 4.x is not supported
+12-16 14:41:17.062 W/om.amaranto.app( 4763): Accessing hidden method Landroid/os/SystemProperties;->addChangeCallback(Ljava/lang/Runnable;)V (unsupported, reflection, allowed)
+12-16 14:41:17.284 D/TrafficStats( 4763): tagSocket(98) with statsTag=0xffffffff, statsUid=-1
+12-16 14:41:19.485 I/Choreographer( 4763): Skipped 99 frames!  The application may be doing too much work on its main thread.
+12-16 14:41:19.626 I/OpenGLRenderer( 4763): Davey! duration=2350ms; Flags=0, FrameTimelineVsyncId=42832, IntendedVsync=512181561698, Vsync=512181561698, InputEventId=0, HandleInputStart=512182524523, AnimationStart=512182531143, PerformTraversalsStart=512578462496, DrawStart=512814716099, FrameDeadline=512198228364, FrameInterval=512182509220, FrameStartTime=16666666, SyncQueued=512845745821, SyncStart=512845797684, IssueDrawCommandsStart=512845886466, SwapBuffers=514427771855, FrameCompleted=514531862480, DequeueBufferDuration=3325, QueueBufferDuration=185877, GpuCompleted=514531862480, SwapBuffersCompleted=514525410992, DisplayPresentTime=0, CommandSubmissionCompleted=514427771855, 
+12-16 14:41:20.746 D/EGL_emulation( 4763): app_time_stats: avg=1228.49ms min=219.91ms max=2409.29ms count=3
+12-16 14:41:20.754 I/Choreographer( 4763): Skipped 60 frames!  The application may be doing too much work on its main thread.
+12-16 14:41:20.871 I/OpenGLRenderer( 4763): Davey! duration=2867ms; Flags=0, FrameTimelineVsyncId=42950, IntendedVsync=512881561670, Vsync=514531561604, InputEventId=0, HandleInputStart=514552095220, AnimationStart=514552099436, PerformTraversalsStart=514593368892, DrawStart=514593709519, FrameDeadline=514764894928, FrameInterval=514540759606, FrameStartTime=16666666, SyncQueued=514678806838, SyncStart=514745365797, IssueDrawCommandsStart=514745674256, SwapBuffers=515729759772, FrameCompleted=515815765893, DequeueBufferDuration=4207, QueueBufferDuration=166037, GpuCompleted=515815765893, SwapBuffersCompleted=515801733401, DisplayPresentTime=0, CommandSubmissionCompleted=515729759772, 
+12-16 14:41:21.935 D/ProfileInstaller( 4763): Installing profile for com.amaranto.app
+12-16 14:41:24.435 D/EGL_emulation( 4763): app_time_stats: avg=1842.43ms min=120.31ms max=3564.55ms count=2
+12-16 14:41:25.523 D/EGL_emulation( 4763): app_time_stats: avg=1087.55ms min=1087.55ms max=1087.55ms count=1
+12-16 14:41:26.049 I/om.amaranto.app( 4763): Waiting for a blocking GC ClassLinker
+12-16 14:41:26.115 I/om.amaranto.app( 4763): WaitForGcToComplete blocked ClassLinker on Background for 66.049ms
+12-16 14:41:26.708 I/OpenGLRenderer( 4763): Davey! duration=900ms; Flags=0, FrameTimelineVsyncId=43112, IntendedVsync=520648228026, Vsync=520981561346, InputEventId=0, HandleInputStart=520989420183, AnimationStart=520989423738, PerformTraversalsStart=521339991225, DrawStart=521340139155, FrameDeadline=521164894672, FrameInterval=520989253996, FrameStartTime=16666666, SyncQueued=521443627704, SyncStart=521443705555, IssueDrawCommandsStart=521443891392, SwapBuffers=521445719852, FrameCompleted=521549032580, DequeueBufferDuration=3405, QueueBufferDuration=350822, GpuCompleted=521548962876, SwapBuffersCompleted=521549032580, DisplayPresentTime=0, CommandSubmissionCompleted=521445719852, 
+12-16 14:41:26.749 D/EGL_emulation( 4763): app_time_stats: avg=306.46ms min=140.94ms max=425.40ms count=4
+12-16 14:41:26.827 I/OpenGLRenderer( 4763): Davey! duration=817ms; Flags=0, FrameTimelineVsyncId=43127, IntendedVsync=520998228012, Vsync=521464894660, InputEventId=0, HandleInputStart=521470225373, AnimationStart=521470228939, PerformTraversalsStart=521541014366, DrawStart=521541207122, FrameDeadline=521581561322, FrameInterval=521470025075, FrameStartTime=16666666, SyncQueued=521559000063, SyncStart=521559074088, IssueDrawCommandsStart=521559337550, SwapBuffers=521763197050, FrameCompleted=521815748591, DequeueBufferDuration=4106, QueueBufferDuration=161640, GpuCompleted=521815748591, SwapBuffersCompleted=521804882215, DisplayPresentTime=0, CommandSubmissionCompleted=521763197050, 
+12-16 14:41:32.481 I/ImeTracker( 4763): com.amaranto.app:f7082996: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT_BY_INSETS_API
+12-16 14:41:32.481 D/InsetsController( 4763): show(ime(), fromIme=false)
+12-16 14:41:32.481 D/InputMethodManager( 4763): showSoftInput() view=androidx.compose.ui.platform.AndroidComposeView{f3d4f61 VFED..... .F....ID 0,0-1080,2400 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT_BY_INSETS_API
+12-16 14:41:32.488 I/ImeTracker( 4763): com.amaranto.app:e7bab326: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+12-16 14:41:32.488 D/InputMethodManager( 4763): showSoftInput() view=androidx.compose.ui.platform.AndroidComposeView{f3d4f61 VFED..... .F...... 0,0-1080,2400 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-16 14:41:32.489 I/ImeTracker( 4763): com.amaranto.app:8abe7bde: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+12-16 14:41:32.489 D/InputMethodManager( 4763): showSoftInput() view=androidx.compose.ui.platform.AndroidComposeView{f3d4f61 VFED..... .F...... 0,0-1080,2400 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-16 14:41:32.490 W/RemoteInputConnectionImpl( 4763): getSelectedText on inactive InputConnection
+12-16 14:41:32.581 D/EGL_emulation( 4763): app_time_stats: avg=1155.62ms min=68.08ms max=5432.68ms count=5
+12-16 14:41:32.581 W/RemoteInputConnectionImpl( 4763): requestCursorAnchorInfo on inactive InputConnection
+12-16 14:41:32.583 W/RemoteInputConnectionImpl( 4763): getTextBeforeCursor on inactive InputConnection
+12-16 14:41:32.586 W/RemoteInputConnectionImpl( 4763): getTextBeforeCursor on inactive InputConnection
+12-16 14:41:32.794 D/InsetsController( 4763): show(ime(), fromIme=true)
+12-16 14:41:32.883 I/ImeTracker( 4763): com.amaranto.app:8abe7bde: onShown
+12-16 14:41:33.841 D/EGL_emulation( 4763): app_time_stats: avg=180.04ms min=98.76ms max=292.11ms count=7
+12-16 14:41:34.908 D/EGL_emulation( 4763): app_time_stats: avg=266.75ms min=154.56ms max=540.90ms count=4
+12-16 14:41:35.349 D/InsetsController( 4763): show(ime(), fromIme=true)
+12-16 14:41:35.350 I/ImeTracker( 4763): com.amaranto.app:872cfe2f: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:41:35.914 D/EGL_emulation( 4763): app_time_stats: avg=120.17ms min=73.98ms max=243.27ms count=8
+12-16 14:41:36.919 D/EGL_emulation( 4763): app_time_stats: avg=122.47ms min=98.69ms max=155.72ms count=8
+12-16 14:41:37.229 W/RemoteInputConnectionImpl( 4763): getTextAfterCursor on inactive InputConnection
+12-16 14:41:37.354 W/RemoteInputConnectionImpl( 4763): getTextBeforeCursor on inactive InputConnection
+12-16 14:41:37.356 W/RemoteInputConnectionImpl( 4763): getTextAfterCursor on inactive InputConnection
+12-16 14:41:37.396 D/InsetsController( 4763): show(ime(), fromIme=true)
+12-16 14:41:37.399 I/ImeTracker( 4763): com.amaranto.app:5ce07049: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:41:38.039 D/EGL_emulation( 4763): app_time_stats: avg=128.24ms min=113.50ms max=169.11ms count=8
+12-16 14:41:38.125 D/InsetsController( 4763): show(ime(), fromIme=true)
+12-16 14:41:38.126 I/ImeTracker( 4763): com.amaranto.app:e66c11d1: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:41:39.242 D/EGL_emulation( 4763): app_time_stats: avg=399.74ms min=143.61ms max=537.09ms count=3
+12-16 14:41:40.306 D/EGL_emulation( 4763): app_time_stats: avg=531.85ms min=524.54ms max=539.17ms count=2
+12-16 14:41:41.359 D/EGL_emulation( 4763): app_time_stats: avg=526.25ms min=520.62ms max=531.88ms count=2
+12-16 14:41:42.426 D/EGL_emulation( 4763): app_time_stats: avg=533.24ms min=529.96ms max=536.52ms count=2
+12-16 14:41:42.517 I/ImeTracker( 4763): com.amaranto.app:e1f6bb46: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-16 14:41:42.521 W/WindowOnBackDispatcher( 4763): sendCancelIfRunning: isInProgress=falsecallback=ImeCallback=ImeOnBackInvokedCallback@233424039 Callback=android.window.IOnBackInvokedCallback$Stub$Proxy@18fd03
+12-16 14:41:42.669 I/ImeTracker( 4763): com.amaranto.app:d1131dc4: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT_BY_INSETS_API
+12-16 14:41:42.674 I/ImeTracker( 4763): com.amaranto.app:e1f6bb46: onHidden
+12-16 14:41:43.553 E/FrameTracker( 4763): force finish cuj, time out: J<IME_INSETS_ANIMATION::0@1@com.amaranto.app>
+12-16 14:41:43.569 D/EGL_emulation( 4763): app_time_stats: avg=186.93ms min=70.31ms max=302.93ms count=6
+12-16 14:41:44.648 D/EGL_emulation( 4763): app_time_stats: avg=539.22ms min=532.40ms max=546.03ms count=2
+12-16 14:41:45.706 D/EGL_emulation( 4763): app_time_stats: avg=529.06ms min=521.25ms max=536.86ms count=2
+12-16 14:41:46.904 D/EGL_emulation( 4763): app_time_stats: avg=598.81ms min=521.01ms max=676.61ms count=2
+12-16 14:41:48.038 D/EGL_emulation( 4763): app_time_stats: avg=280.79ms min=116.62ms max=496.89ms count=4
+12-16 14:41:49.116 D/EGL_emulation( 4763): app_time_stats: avg=538.85ms min=535.00ms max=542.70ms count=2
+12-16 14:41:50.159 D/EGL_emulation( 4763): app_time_stats: avg=521.27ms min=514.63ms max=527.91ms count=2
+12-16 14:41:50.887 W/System  ( 4763): A resource failed to call release. 
+12-16 14:41:50.887 W/System  ( 4763): A resource failed to call end. 
+12-16 14:41:51.188 D/EGL_emulation( 4763): app_time_stats: avg=514.68ms min=494.97ms max=534.39ms count=2
+12-16 14:41:52.371 D/EGL_emulation( 4763): app_time_stats: avg=295.56ms min=136.82ms max=530.19ms count=4
+12-16 14:41:53.296 E/FrameTracker( 4763): force finish cuj, time out: J<IME_INSETS_ANIMATION::1@1@com.amaranto.app>
+12-16 14:41:53.439 D/EGL_emulation( 4763): app_time_stats: avg=533.71ms min=532.67ms max=534.75ms count=2
+12-16 14:41:54.487 D/EGL_emulation( 4763): app_time_stats: avg=524.19ms min=512.87ms max=535.52ms count=2
+12-16 14:41:55.612 D/EGL_emulation( 4763): app_time_stats: avg=562.34ms min=550.52ms max=574.16ms count=2
+12-16 14:41:56.612 D/EGL_emulation( 4763): app_time_stats: avg=499.97ms min=476.03ms max=523.90ms count=2
+12-16 14:41:57.697 D/EGL_emulation( 4763): app_time_stats: avg=542.41ms min=541.27ms max=543.54ms count=2
+12-16 14:41:58.755 D/EGL_emulation( 4763): app_time_stats: avg=528.66ms min=522.44ms max=534.89ms count=2
+12-16 14:41:59.799 D/EGL_emulation( 4763): app_time_stats: avg=522.16ms min=513.78ms max=530.55ms count=2
+12-16 14:42:00.695 I/Choreographer( 4763): Skipped 42 frames!  The application may be doing too much work on its main thread.
+12-16 14:42:00.924 D/EGL_emulation( 4763): app_time_stats: avg=374.73ms min=125.27ms max=534.20ms count=3
+12-16 14:42:00.926 I/OpenGLRenderer( 4763): Davey! duration=852ms; Flags=0, FrameTimelineVsyncId=44992, IntendedVsync=555014893318, Vsync=555031559984, InputEventId=0, HandleInputStart=555041627160, AnimationStart=555041630205, PerformTraversalsStart=555487677511, DrawStart=555487821184, FrameDeadline=555431559968, FrameInterval=555041605248, FrameStartTime=16666666, SyncQueued=555730041789, SyncStart=555730103666, IssueDrawCommandsStart=555730385335, SwapBuffers=555751546366, FrameCompleted=555867042324, DequeueBufferDuration=4377, QueueBufferDuration=488937, GpuCompleted=555867042324, SwapBuffersCompleted=555854220229, DisplayPresentTime=0, CommandSubmissionCompleted=555751546366, 
+12-16 14:42:00.942 I/OpenGLRenderer( 4763): Davey! duration=844ms; Flags=0, FrameTimelineVsyncId=44999, IntendedVsync=555048226650, Vsync=555748226622, InputEventId=0, HandleInputStart=555750652311, AnimationStart=555750655515, PerformTraversalsStart=555758067082, DrawStart=555758204316, FrameDeadline=555898226616, FrameInterval=555750308209, FrameStartTime=16666666, SyncQueued=555764651677, SyncStart=555854398133, IssueDrawCommandsStart=555856287559, SwapBuffers=555862985318, FrameCompleted=555982685375, DequeueBufferDuration=2637364, QueueBufferDuration=121020, GpuCompleted=555982685375, SwapBuffersCompleted=555982418373, DisplayPresentTime=0, CommandSubmissionCompleted=555862985318, 
+12-16 14:42:02.405 D/EGL_emulation( 4763): app_time_stats: avg=294.37ms min=114.61ms max=537.79ms count=5
+12-16 14:42:03.469 D/EGL_emulation( 4763): app_time_stats: avg=531.88ms min=528.47ms max=535.30ms count=2
+12-16 14:42:04.515 D/EGL_emulation( 4763): app_time_stats: avg=522.96ms min=510.74ms max=535.17ms count=2
+12-16 14:42:05.584 D/EGL_emulation( 4763): app_time_stats: avg=534.37ms min=533.53ms max=535.21ms count=2
+12-16 14:42:06.656 D/EGL_emulation( 4763): app_time_stats: avg=536.04ms min=526.02ms max=546.06ms count=2
+12-16 14:42:07.755 D/EGL_emulation( 4763): app_time_stats: avg=549.41ms min=544.56ms max=554.26ms count=2
+12-16 14:42:08.768 D/EGL_emulation( 4763): app_time_stats: avg=506.54ms min=482.68ms max=530.40ms count=2
+12-16 14:42:09.843 D/EGL_emulation( 4763): app_time_stats: avg=537.07ms min=530.84ms max=543.30ms count=2
+12-16 14:42:10.902 D/EGL_emulation( 4763): app_time_stats: avg=529.44ms min=520.13ms max=538.76ms count=2
+12-16 14:42:11.949 D/EGL_emulation( 4763): app_time_stats: avg=523.86ms min=516.14ms max=531.58ms count=2
+12-16 14:42:12.029 I/ImeTracker( 4763): com.amaranto.app:a2e9b969: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+12-16 14:42:12.029 D/InputMethodManager( 4763): showSoftInput() view=androidx.compose.ui.platform.AndroidComposeView{f3d4f61 VFED..... .F...... 0,0-1080,2400 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-16 14:42:12.425 D/InsetsController( 4763): show(ime(), fromIme=true)
+12-16 14:42:12.669 I/ImeTracker( 4763): com.amaranto.app:a2e9b969: onShown
+12-16 14:42:13.037 D/EGL_emulation( 4763): app_time_stats: avg=217.56ms min=167.79ms max=260.17ms count=5
+12-16 14:42:14.062 D/EGL_emulation( 4763): app_time_stats: avg=125.14ms min=79.39ms max=176.31ms count=8
+12-16 14:42:14.352 D/InsetsController( 4763): show(ime(), fromIme=true)
+12-16 14:42:14.352 I/ImeTracker( 4763): com.amaranto.app:e7e2c7c9: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:42:15.114 D/EGL_emulation( 4763): app_time_stats: avg=129.30ms min=79.92ms max=179.59ms count=8
+12-16 14:42:16.642 D/EGL_emulation( 4763): app_time_stats: avg=374.56ms min=122.24ms max=539.24ms count=4
+12-16 14:42:17.712 D/EGL_emulation( 4763): app_time_stats: avg=535.00ms min=534.40ms max=535.60ms count=2
+12-16 14:42:18.762 D/EGL_emulation( 4763): app_time_stats: avg=524.74ms min=512.83ms max=536.66ms count=2
+12-16 14:42:19.828 D/EGL_emulation( 4763): app_time_stats: avg=532.79ms min=529.22ms max=536.35ms count=2
+12-16 14:42:20.892 D/EGL_emulation( 4763): app_time_stats: avg=532.03ms min=530.78ms max=533.28ms count=2

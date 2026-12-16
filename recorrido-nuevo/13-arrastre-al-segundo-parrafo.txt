@@ -1,0 +1,45 @@
+[Atrás]	126x126	11,149
+Documento sin título	406x51	148,167
+Guardado	144x39	148,218
+[Buscar]	126x126	565,149
+[Ajustar al ancho]	126x126	691,149
+[Deshacer]	126x126	817,149
+[Más opciones]	126x126	943,149
+[Hoja del documento]	1080x1118	0,296
+Pág. 1 / 1	149x45	466,1337
+Figura	110x45	63,1471
+Inicio	93x45	268,1471
+Insertar	136x45	456,1471
+Diseño	120x45	687,1471
+Disposición	52x45	902,1471
+[Recoger las herramientas]	126x126	954,1430
+[Poner el objeto encima de otros objetos sueltos]	407x126	63,1647
+Subir una capa	259x45	169,1688
+[Poner el objeto debajo de otros objetos sueltos]	406x126	481,1647
+Bajar una capa	258x45	587,1688
+Posición y ajuste	253x39	63,1805
+[Cambiar el tamaño al 25 % del actual]	237x126	63,1860
+25 %	89x45	169,1901
+[Cambiar el tamaño al 50 % del actual]	239x126	311,1860
+50 %	91x45	417,1901
+[Cambiar el tamaño al 75 % del actual]	236x126	561,1860
+75 %	88x45	667,1901
+[Cambiar el tamaño al 125 % del actual]	230x126	808,1860
+125 %	104x45	914,1901
+[La imagen va dentro de la línea, como una letra grande]	284x126	63,2013
+En línea	136x45	169,2054
+[El texto rodea la imagen (izquierda o derecha)]	319x126	358,2013
+Alrededor	171x45	464,2054
+[El texto queda solo arriba y abajo de la imagen]	350x126	688,2013
+Arriba y abajo	242x45	794,2054
+[Alinear la imagen a la izquierda]	308x66	63,2166
+Izquierda	160x25	169,2207
+[Centrar la imagen]	305x66	382,2166
+Al centro	157x25	488,2207
+[Alinear la imagen a la derecha]	294x66	698,2166
+Derecha	146x25	804,2207
+[Dejar el objeto donde está]	332x126	203,744
+Dejar aquí	174x45	319,785
+Alinear	123x45	651,785
+[Más opciones del objeto]	232x126	816,744
+Más	74x45	932,785

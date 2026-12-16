@@ -1,0 +1,20 @@
+[Atrás]	126x126	11,149
+Documento sin título	406x51	148,167
+Guardado	144x39	148,218
+[Buscar]	126x126	565,149
+[Ajustar al ancho]	126x126	691,149
+[Deshacer]	126x126	817,149
+[Más opciones]	126x126	943,149
+[Hoja del documento]	1080x1453	0,296
+Pág. 1 / 1	149x45	466,1672
+Inicio	93x45	63,1806
+Insertar	136x45	251,1806
+Diseño	120x45	482,1806
+Disposición	202x45	697,1806
+[Recoger las herramientas]	126x126	954,1765
+[Volver]	126x126	42,1958
+Imagen	828x51	189,1996
+[Insertar una imagen de la galería]	425x126	63,2095
+Desde la galería	277x45	169,2136
+[Insertar la imagen copiada en el portapapeles]	387x126	499,2095
+Pegar imagen	239x45	605,2136

@@ -1,0 +1,17 @@
+[Atrás]	126x126	11,133
+Documento sin título 2	406x51	148,171
+[Buscar]	126x126	565,133
+[Ajustar al ancho]	126x126	691,133
+[Deshacer]	126x126	817,133
+[Más opciones]	126x126	943,133
+[Hoja del documento]	1080x1077	0,264
+Pág. 1 / 1	149x45	466,1264
+[Negrita]	128x126	32,1346
+[Cursiva]	128x126	160,1346
+[Subrayado]	127x126	288,1346
+[Color de letra]	127x126	415,1346
+[Resaltado]	127x126	542,1346
+[Viñetas]	127x126	669,1346
+[Página 1 de 3 de la barra]	55x11	387,1472
+[Más herramientas]	126x126	796,1354
+[Ocultar teclado]	126x126	922,1354

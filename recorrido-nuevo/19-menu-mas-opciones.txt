@@ -1,0 +1,19 @@
+[Atrás]	126x126	11,149
+Documento sin título 2	406x51	148,167
+Guardado	144x39	148,218
+[Buscar]	126x126	565,149
+[Ajustar al ancho]	126x126	691,149
+[Deshacer]	126x126	817,149
+[Más opciones]	126x126	943,149
+[Hoja del documento]	1080x64	0,296
+Opciones	219x57	431,434
+Cambiar nombre	765x51	210,602
+Guardar como Word (.docx)	765x51	210,770
+Guardar como PDF	765x51	210,938
+Guardar como texto (.txt)	765x51	210,1106
+Guardar como Markdown (.md)	765x51	210,1274
+Guardar como página web (.html)	765x51	210,1442
+Guardar como texto enriquecido (.rtf)	765x51	210,1610
+Guardar como OpenDocument (.odt)	765x51	210,1778
+Guardar esta página como imagen (.png)	765x109	210,1917
+Guardar todas las páginas como imágenes (.zip)	765x109	210,2085

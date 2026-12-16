@@ -1,0 +1,26 @@
+[Menú]	126x126	42,170
+[Notificaciones]	126x126	765,170
+[Perfil]	126x126	912,170
+A	35x57	958,205
+Buenas tardes	589x101	42,359
+[Buscar documentos…]	996x147	42,502
+Buscar documentos…	433x51	168,550
+[Filtros]	126x126	891,513
+Sugerido	135x39	137,766
+Documento sin título	534x196	105,880
+Ahora · 1 página	272x45	105,1118
+[Editar Documento sin título]	126x126	105,1184
+Plantillas	808x57	42,1450
+Ver todo	146x45	892,1456
+En blanco	145x39	91,1783
+Carta	80x39	312,1783
+Currículum	163x39	459,1783
+Informe	113x39	672,1783
+Ensayo	105x39	864,1783
+Documento sin título	422x51	231,1924
+Continuar editando	281x39	231,1975
+[Continuar editando Documento sin título]	126x126	870,1906
+Inicio	80x39	139,2176
+Biblioteca	148x39	346,2176
+Plantillas	135x39	593,2176
+Ajustes	112x39	846,2176

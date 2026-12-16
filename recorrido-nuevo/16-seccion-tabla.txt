@@ -1,0 +1,23 @@
+[Atrás]	126x126	11,149
+Documento sin título 2	406x51	148,167
+Guardado	144x39	148,218
+[Buscar]	126x126	565,149
+[Ajustar al ancho]	126x126	691,149
+[Deshacer]	126x126	817,149
+[Más opciones]	126x126	943,149
+[Hoja del documento]	1080x992	0,296
+Pág. 1 / 1	149x45	466,1211
+Inicio	93x45	63,1345
+Insertar	136x45	251,1345
+Diseño	120x45	482,1345
+Disposición	202x45	697,1345
+[Recoger las herramientas]	126x126	954,1304
+[Volver]	126x126	42,1497
+Tabla	828x51	189,1535
+Insertar tabla	232x45	169,2009
+[Disminuir filas]	126x111	63,2121
+3 filas	106x45	189,2162
+[Aumentar filas]	126x111	295,2121
+[Disminuir columnas]	126x111	456,2121
+3 col.	95x45	582,2162
+[Aumentar columnas]	126x111	677,2121

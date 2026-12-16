@@ -1,0 +1,31 @@
+[Atrás]	126x126	11,149
+Documento sin título	406x51	148,167
+Guardado	144x39	148,218
+[Buscar]	126x126	565,149
+[Ajustar al ancho]	126x126	691,149
+[Deshacer]	126x126	817,149
+[Más opciones]	126x126	943,149
+[Hoja del documento]	1080x1118	0,296
+Pág. 1 / 1	149x45	466,1337
+Figura	110x45	63,1471
+Inicio	93x45	268,1471
+Insertar	136x45	456,1471
+Diseño	120x45	687,1471
+Disposición	52x45	902,1471
+[Recoger las herramientas]	126x126	954,1430
+Tamaño	120x39	63,1623
+[Disminuir ancho]	126x126	63,1678
+6000	95x45	189,1719
+[Aumentar ancho]	126x126	284,1678
+[Disminuir alto]	126x126	421,1678
+4500	94x45	547,1719
+[Aumentar alto]	126x126	641,1678
+[Con el recorte activo, arrastrar un lado de la foto la recorta; sin él, la estira]	298x126	63,1831
+Recortar	150x45	169,1872
+Giro	62x39	63,1989
+[Disminuir giro]	126x126	63,2044
+0°	74x45	189,2085
+[Aumentar giro]	126x126	263,2044
+[Devolver el objeto a su posición original]	215x126	400,2044
+Sin giro	131x45	442,2085
+Orden	92x30	63,2202

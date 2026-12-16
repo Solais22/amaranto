@@ -1,0 +1,18 @@
+[Atrás]	126x126	11,149
+Documento sin título	406x51	148,167
+Guardado	144x39	148,218
+[Buscar]	126x126	565,149
+[Ajustar al ancho]	126x126	691,149
+[Deshacer]	126x126	817,149
+[Más opciones]	126x126	943,149
+[Hoja del documento]	1080x1118	0,296
+Pág. 1 / 1	149x45	466,1337
+Inicio	93x45	63,1471
+Insertar	136x45	251,1471
+Diseño	120x45	482,1471
+Disposición	202x45	697,1471
+[Recoger las herramientas]	126x126	954,1430
+Tabla	891x51	63,1661
+Texto a tabla · selecciona párrafos	891x51	63,1808
+Imagen	891x51	63,1955
+Enlace	891x51	63,2102

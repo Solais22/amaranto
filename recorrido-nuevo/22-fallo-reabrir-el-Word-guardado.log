@@ -1,0 +1,36 @@
+--------- beginning of main
+12-16 14:43:12.761 I/om.amaranto.app( 5551): Late-enabling -Xcheck:jni
+12-16 14:43:12.774 I/om.amaranto.app( 5551): Using CollectorTypeCC GC.
+12-16 14:43:12.774 W/om.amaranto.app( 5551): Unexpected CPU variant for x86: x86_64.
+12-16 14:43:12.774 W/om.amaranto.app( 5551): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-16 14:43:12.875 D/CompatibilityChangeReporter( 5551): Compat change id reported: 171979766; UID 10141; state: ENABLED
+12-16 14:43:12.876 D/CompatibilityChangeReporter( 5551): Compat change id reported: 242716250; UID 10141; state: ENABLED
+12-16 14:43:12.885 D/ApplicationLoaders( 5551): Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-16 14:43:12.885 D/ApplicationLoaders( 5551): Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar
+12-16 14:43:12.885 W/ziparchive( 5551): Unable to open '/data/app/~~C8xnHRhN9SuU6XCTje3IrA==/com.amaranto.app-Uv4z6zJt7l7qpGa96ioFXw==/base.dm': No such file or directory
+12-16 14:43:12.885 W/ziparchive( 5551): Unable to open '/data/app/~~C8xnHRhN9SuU6XCTje3IrA==/com.amaranto.app-Uv4z6zJt7l7qpGa96ioFXw==/base.dm': No such file or directory
+12-16 14:43:13.378 D/nativeloader( 5551): Configuring clns-6 for other apk /data/app/~~C8xnHRhN9SuU6XCTje3IrA==/com.amaranto.app-Uv4z6zJt7l7qpGa96ioFXw==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~C8xnHRhN9SuU6XCTje3IrA==/com.amaranto.app-Uv4z6zJt7l7qpGa96ioFXw==/lib/x86_64:/data/app/~~C8xnHRhN9SuU6XCTje3IrA==/com.amaranto.app-Uv4z6zJt7l7qpGa96ioFXw==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.amaranto.app
+12-16 14:43:13.383 V/GraphicsEnvironment( 5551): Currently set values for:
+12-16 14:43:13.383 V/GraphicsEnvironment( 5551):   angle_gl_driver_selection_pkgs=[]
+12-16 14:43:13.383 V/GraphicsEnvironment( 5551):   angle_gl_driver_selection_values=[]
+12-16 14:43:13.383 V/GraphicsEnvironment( 5551): ANGLE GameManagerService for com.amaranto.app: false
+12-16 14:43:13.383 V/GraphicsEnvironment( 5551): com.amaranto.app is not listed in per-application setting
+12-16 14:43:13.384 V/GraphicsEnvironment( 5551): Neither updatable production driver nor prerelease driver is supported.
+12-16 14:43:13.423 D/libEGL  ( 5551): loaded /vendor/lib64/egl/libEGL_emulation.so
+12-16 14:43:13.424 D/libEGL  ( 5551): loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-16 14:43:13.426 D/libEGL  ( 5551): loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-16 14:43:13.465 D/CompatibilityChangeReporter( 5551): Compat change id reported: 237531167; UID 10141; state: DISABLED
+12-16 14:43:13.466 W/OpenGLRenderer( 5551): Unknown dataspace 0
+12-16 14:43:13.608 D/CompatibilityChangeReporter( 5551): Compat change id reported: 193247900; UID 10141; state: ENABLED
+12-16 14:43:13.698 W/OpenGLRenderer( 5551): Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-16 14:43:13.715 I/Gralloc4( 5551): mapper 4.x is not supported
+12-16 14:43:13.866 W/om.amaranto.app( 5551): Accessing hidden method Landroid/os/SystemProperties;->addChangeCallback(Ljava/lang/Runnable;)V (unsupported, reflection, allowed)
+12-16 14:43:14.172 D/TrafficStats( 5551): tagSocket(98) with statsTag=0xffffffff, statsUid=-1
+12-16 14:43:16.371 I/Choreographer( 5551): Skipped 100 frames!  The application may be doing too much work on its main thread.
+12-16 14:43:16.695 I/OpenGLRenderer( 5551): Davey! duration=2467ms; Flags=0, FrameTimelineVsyncId=50199, IntendedVsync=628948223694, Vsync=628964890360, InputEventId=0, HandleInputStart=628965085184, AnimationStart=628965088339, PerformTraversalsStart=629429189699, DrawStart=629667123401, FrameDeadline=628964890360, FrameInterval=628965054629, FrameStartTime=16666666, SyncQueued=629699751742, SyncStart=629699844030, IssueDrawCommandsStart=629699948765, SwapBuffers=631311598539, FrameCompleted=631415777506, DequeueBufferDuration=3525, QueueBufferDuration=421237, GpuCompleted=631415777506, SwapBuffersCompleted=631408669250, DisplayPresentTime=35748348539437056, CommandSubmissionCompleted=631311598539, 
+12-16 14:43:17.751 I/OpenGLRenderer( 5551): Davey! duration=1002ms; Flags=0, FrameTimelineVsyncId=50301, IntendedVsync=629398223676, Vsync=629731556996, InputEventId=0, HandleInputStart=629742546377, AnimationStart=629742551475, PerformTraversalsStart=629808615588, DrawStart=629812127713, FrameDeadline=631448223594, FrameInterval=629742340511, FrameStartTime=16666666, SyncQueued=629985135616, SyncStart=631416120385, IssueDrawCommandsStart=631426021125, SwapBuffers=631750426411, FrameCompleted=631831788853, DequeueBufferDuration=3174, QueueBufferDuration=160659, GpuCompleted=631831788853, SwapBuffersCompleted=631812976215, DisplayPresentTime=72057628414509145, CommandSubmissionCompleted=631750426411, 
+12-16 14:43:17.800 D/EGL_emulation( 5551): app_time_stats: avg=1312.33ms min=404.31ms max=2490.03ms count=3
+12-16 14:43:17.803 I/Choreographer( 5551): Skipped 61 frames!  The application may be doing too much work on its main thread.
+12-16 14:43:17.814 I/OpenGLRenderer( 5551): Davey! duration=2760ms; Flags=0, FrameTimelineVsyncId=50316, IntendedVsync=629748223662, Vsync=631414890262, InputEventId=0, HandleInputStart=631427370802, AnimationStart=631427374508, PerformTraversalsStart=631442585357, DrawStart=631442865634, FrameDeadline=631864890244, FrameInterval=631426913292, FrameStartTime=16666666, SyncQueued=631456463013, SyncStart=631813014051, IssueDrawCommandsStart=631815888147, SwapBuffers=632806161529, FrameCompleted=632865040007, DequeueBufferDuration=4747, QueueBufferDuration=175791, GpuCompleted=632865040007, SwapBuffersCompleted=632855762480, DisplayPresentTime=0, CommandSubmissionCompleted=632806161529, 
+12-16 14:43:18.844 D/ProfileInstaller( 5551): Installing profile for com.amaranto.app
+12-16 14:43:21.292 D/EGL_emulation( 5551): app_time_stats: avg=3491.40ms min=3491.40ms max=3491.40ms count=1

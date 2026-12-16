@@ -1,0 +1,38 @@
+--------- beginning of main
+12-16 14:41:03.199 I/om.amaranto.app( 4677): Late-enabling -Xcheck:jni
+12-16 14:41:03.219 I/om.amaranto.app( 4677): Using CollectorTypeCC GC.
+12-16 14:41:03.225 W/om.amaranto.app( 4677): Unexpected CPU variant for x86: x86_64.
+12-16 14:41:03.225 W/om.amaranto.app( 4677): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-16 14:41:03.314 D/CompatibilityChangeReporter( 4677): Compat change id reported: 171979766; UID 10141; state: ENABLED
+12-16 14:41:03.315 D/CompatibilityChangeReporter( 4677): Compat change id reported: 242716250; UID 10141; state: ENABLED
+12-16 14:41:03.335 D/ApplicationLoaders( 4677): Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-16 14:41:03.335 D/ApplicationLoaders( 4677): Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar
+12-16 14:41:03.336 W/ziparchive( 4677): Unable to open '/data/app/~~C8xnHRhN9SuU6XCTje3IrA==/com.amaranto.app-Uv4z6zJt7l7qpGa96ioFXw==/base.dm': No such file or directory
+12-16 14:41:03.336 W/ziparchive( 4677): Unable to open '/data/app/~~C8xnHRhN9SuU6XCTje3IrA==/com.amaranto.app-Uv4z6zJt7l7qpGa96ioFXw==/base.dm': No such file or directory
+12-16 14:41:04.189 D/nativeloader( 4677): Configuring clns-6 for other apk /data/app/~~C8xnHRhN9SuU6XCTje3IrA==/com.amaranto.app-Uv4z6zJt7l7qpGa96ioFXw==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~C8xnHRhN9SuU6XCTje3IrA==/com.amaranto.app-Uv4z6zJt7l7qpGa96ioFXw==/lib/x86_64:/data/app/~~C8xnHRhN9SuU6XCTje3IrA==/com.amaranto.app-Uv4z6zJt7l7qpGa96ioFXw==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.amaranto.app
+12-16 14:41:04.195 V/GraphicsEnvironment( 4677): Currently set values for:
+12-16 14:41:04.196 V/GraphicsEnvironment( 4677):   angle_gl_driver_selection_pkgs=[]
+12-16 14:41:04.196 V/GraphicsEnvironment( 4677):   angle_gl_driver_selection_values=[]
+12-16 14:41:04.196 V/GraphicsEnvironment( 4677): ANGLE GameManagerService for com.amaranto.app: false
+12-16 14:41:04.196 V/GraphicsEnvironment( 4677): com.amaranto.app is not listed in per-application setting
+12-16 14:41:04.196 V/GraphicsEnvironment( 4677): Neither updatable production driver nor prerelease driver is supported.
+12-16 14:41:04.236 D/libEGL  ( 4677): loaded /vendor/lib64/egl/libEGL_emulation.so
+12-16 14:41:04.238 D/libEGL  ( 4677): loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-16 14:41:04.241 D/libEGL  ( 4677): loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-16 14:41:04.280 D/CompatibilityChangeReporter( 4677): Compat change id reported: 237531167; UID 10141; state: DISABLED
+12-16 14:41:04.281 W/OpenGLRenderer( 4677): Unknown dataspace 0
+12-16 14:41:04.414 D/CompatibilityChangeReporter( 4677): Compat change id reported: 193247900; UID 10141; state: ENABLED
+12-16 14:41:04.492 W/OpenGLRenderer( 4677): Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-16 14:41:04.539 I/Gralloc4( 4677): mapper 4.x is not supported
+12-16 14:41:04.692 W/om.amaranto.app( 4677): Accessing hidden method Landroid/os/SystemProperties;->addChangeCallback(Ljava/lang/Runnable;)V (unsupported, reflection, allowed)
+12-16 14:41:04.865 D/TrafficStats( 4677): tagSocket(97) with statsTag=0xffffffff, statsUid=-1
+12-16 14:41:06.943 I/OpenGLRenderer( 4677): Davey! duration=2202ms; Flags=0, FrameTimelineVsyncId=42307, IntendedVsync=499781562194, Vsync=499781562194, InputEventId=0, HandleInputStart=499784952991, AnimationStart=499784956386, PerformTraversalsStart=500097635982, DrawStart=500329784097, FrameDeadline=499798228860, FrameInterval=499784930417, FrameStartTime=16666666, SyncQueued=500362310256, SyncStart=500362388422, IssueDrawCommandsStart=500362490184, SwapBuffers=501891497521, FrameCompleted=501983936116, DequeueBufferDuration=4196, QueueBufferDuration=429879, GpuCompleted=501983936116, SwapBuffersCompleted=501978263948, DisplayPresentTime=0, CommandSubmissionCompleted=501891497521, 
+12-16 14:41:06.944 I/Choreographer( 4677): Skipped 98 frames!  The application may be doing too much work on its main thread.
+12-16 14:41:08.237 I/OpenGLRenderer( 4677): Davey! duration=1050ms; Flags=0, FrameTimelineVsyncId=42411, IntendedVsync=500064895516, Vsync=500348228838, InputEventId=0, HandleInputStart=500363679152, AnimationStart=500363683499, PerformTraversalsStart=500438917284, DrawStart=500444689831, FrameDeadline=502014895438, FrameInterval=500363468449, FrameStartTime=16666666, SyncQueued=500699059074, SyncStart=501996015266, IssueDrawCommandsStart=501999830652, SwapBuffers=502359408093, FrameCompleted=502412166131, DequeueBufferDuration=3095, QueueBufferDuration=255981, GpuCompleted=502412110268, SwapBuffersCompleted=502412166131, DisplayPresentTime=0, CommandSubmissionCompleted=502359408093, 
+12-16 14:41:08.304 D/EGL_emulation( 4677): app_time_stats: avg=1204.76ms min=433.91ms max=2232.76ms count=3
+12-16 14:41:08.306 I/Choreographer( 4677): Skipped 55 frames!  The application may be doing too much work on its main thread.
+12-16 14:41:08.324 I/OpenGLRenderer( 4677): Davey! duration=2634ms; Flags=0, FrameTimelineVsyncId=42425, IntendedVsync=500364895504, Vsync=501998228772, InputEventId=0, HandleInputStart=502004065472, AnimationStart=502004069008, PerformTraversalsStart=502031286349, DrawStart=502031499055, FrameDeadline=502431562088, FrameInterval=501999565388, FrameStartTime=16666666, SyncQueued=502044280140, SyncStart=502412201674, IssueDrawCommandsStart=502416041701, SwapBuffers=503293370632, FrameCompleted=503366875194, DequeueBufferDuration=6169, QueueBufferDuration=176012, GpuCompleted=503366875194, SwapBuffersCompleted=503360109108, DisplayPresentTime=0, CommandSubmissionCompleted=503293370632, 
+12-16 14:41:10.048 D/ProfileInstaller( 4677): Installing profile for com.amaranto.app
+12-16 14:41:14.741 I/om.amaranto.app( 4677): Waiting for a blocking GC ClassLinker
+12-16 14:41:14.749 I/om.amaranto.app( 4677): WaitForGcToComplete blocked ClassLinker on Background for 7.407ms
+12-16 14:41:14.882 D/EGL_emulation( 4677): app_time_stats: avg=6577.31ms min=6577.31ms max=6577.31ms count=1

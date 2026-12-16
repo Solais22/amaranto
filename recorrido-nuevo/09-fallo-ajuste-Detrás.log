@@ -1,0 +1,678 @@
+--------- beginning of main
+12-16 14:33:26.171 I/om.amaranto.app( 2412): Late-enabling -Xcheck:jni
+12-16 14:33:26.192 I/om.amaranto.app( 2412): Using CollectorTypeCC GC.
+12-16 14:33:26.199 W/om.amaranto.app( 2412): Unexpected CPU variant for x86: x86_64.
+12-16 14:33:26.199 W/om.amaranto.app( 2412): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-16 14:33:26.255 D/CompatibilityChangeReporter( 2412): Compat change id reported: 171979766; UID 10141; state: ENABLED
+12-16 14:33:26.256 D/CompatibilityChangeReporter( 2412): Compat change id reported: 242716250; UID 10141; state: ENABLED
+12-16 14:33:26.272 D/ApplicationLoaders( 2412): Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-16 14:33:26.272 D/ApplicationLoaders( 2412): Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar
+12-16 14:33:26.273 W/ziparchive( 2412): Unable to open '/data/app/~~C8xnHRhN9SuU6XCTje3IrA==/com.amaranto.app-Uv4z6zJt7l7qpGa96ioFXw==/base.dm': No such file or directory
+12-16 14:33:26.273 W/ziparchive( 2412): Unable to open '/data/app/~~C8xnHRhN9SuU6XCTje3IrA==/com.amaranto.app-Uv4z6zJt7l7qpGa96ioFXw==/base.dm': No such file or directory
+12-16 14:33:26.684 D/nativeloader( 2412): Configuring clns-6 for other apk /data/app/~~C8xnHRhN9SuU6XCTje3IrA==/com.amaranto.app-Uv4z6zJt7l7qpGa96ioFXw==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~C8xnHRhN9SuU6XCTje3IrA==/com.amaranto.app-Uv4z6zJt7l7qpGa96ioFXw==/lib/x86_64:/data/app/~~C8xnHRhN9SuU6XCTje3IrA==/com.amaranto.app-Uv4z6zJt7l7qpGa96ioFXw==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.amaranto.app
+12-16 14:33:26.690 V/GraphicsEnvironment( 2412): Currently set values for:
+12-16 14:33:26.690 V/GraphicsEnvironment( 2412):   angle_gl_driver_selection_pkgs=[]
+12-16 14:33:26.690 V/GraphicsEnvironment( 2412):   angle_gl_driver_selection_values=[]
+12-16 14:33:26.691 V/GraphicsEnvironment( 2412): ANGLE GameManagerService for com.amaranto.app: false
+12-16 14:33:26.691 V/GraphicsEnvironment( 2412): com.amaranto.app is not listed in per-application setting
+12-16 14:33:26.691 V/GraphicsEnvironment( 2412): Neither updatable production driver nor prerelease driver is supported.
+12-16 14:33:26.731 D/libEGL  ( 2412): loaded /vendor/lib64/egl/libEGL_emulation.so
+12-16 14:33:26.732 D/libEGL  ( 2412): loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-16 14:33:26.734 D/libEGL  ( 2412): loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-16 14:33:26.770 D/CompatibilityChangeReporter( 2412): Compat change id reported: 237531167; UID 10141; state: DISABLED
+12-16 14:33:26.771 W/OpenGLRenderer( 2412): Unknown dataspace 0
+12-16 14:33:26.912 D/CompatibilityChangeReporter( 2412): Compat change id reported: 193247900; UID 10141; state: ENABLED
+12-16 14:33:27.002 W/OpenGLRenderer( 2412): Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-16 14:33:27.059 I/Gralloc4( 2412): mapper 4.x is not supported
+12-16 14:33:27.217 W/om.amaranto.app( 2412): Accessing hidden method Landroid/os/SystemProperties;->addChangeCallback(Ljava/lang/Runnable;)V (unsupported, reflection, allowed)
+12-16 14:33:27.546 D/TrafficStats( 2412): tagSocket(100) with statsTag=0xffffffff, statsUid=-1
+12-16 14:33:29.636 I/Choreographer( 2412): Skipped 95 frames!  The application may be doing too much work on its main thread.
+12-16 14:33:29.757 I/OpenGLRenderer( 2412): Davey! duration=2233ms; Flags=0, FrameTimelineVsyncId=3771, IntendedVsync=42414913822, Vsync=42414913822, InputEventId=0, HandleInputStart=42415419526, AnimationStart=42415424894, PerformTraversalsStart=42789156902, DrawStart=43028486956, FrameDeadline=42431580488, FrameInterval=42415393217, FrameStartTime=16666666, SyncQueued=43059493174, SyncStart=43059555712, IssueDrawCommandsStart=43059643412, SwapBuffers=44530933199, FrameCompleted=44648429593, DequeueBufferDuration=4737, QueueBufferDuration=424952, GpuCompleted=44648429593, SwapBuffersCompleted=44631986595, DisplayPresentTime=35748348539437056, CommandSubmissionCompleted=44530933199, 
+12-16 14:33:30.780 D/EGL_emulation( 2412): app_time_stats: avg=1188.71ms min=245.71ms max=2362.31ms count=3
+12-16 14:33:30.784 I/Choreographer( 2412): Skipped 56 frames!  The application may be doing too much work on its main thread.
+12-16 14:33:30.888 I/OpenGLRenderer( 2412): Davey! duration=2632ms; Flags=0, FrameTimelineVsyncId=3802, IntendedVsync=43098247128, Vsync=44681580398, InputEventId=0, HandleInputStart=44692459721, AnimationStart=44692465009, PerformTraversalsStart=44727197014, DrawStart=44727518743, FrameDeadline=44914913722, FrameInterval=44691605631, FrameStartTime=16666666, SyncQueued=44758630227, SyncStart=44877718859, IssueDrawCommandsStart=44881711249, SwapBuffers=45759218485, FrameCompleted=45849583590, DequeueBufferDuration=2934, QueueBufferDuration=203413, GpuCompleted=45849583590, SwapBuffersCompleted=45835846173, DisplayPresentTime=0, CommandSubmissionCompleted=45759218485, 
+12-16 14:33:32.550 D/ProfileInstaller( 2412): Installing profile for com.amaranto.app
+12-16 14:33:34.560 D/EGL_emulation( 2412): app_time_stats: avg=1883.72ms min=95.62ms max=3671.82ms count=2
+12-16 14:33:35.628 D/EGL_emulation( 2412): app_time_stats: avg=1067.88ms min=1067.88ms max=1067.88ms count=1
+12-16 14:33:36.457 I/om.amaranto.app( 2412): Background concurrent copying GC freed 92471(5534KB) AllocSpace objects, 5(264KB) LOS objects, 49% free, 9413KB/18MB, paused 37us,10us total 262.902ms
+12-16 14:33:36.461 W/System  ( 2412): A resource failed to call end. 
+12-16 14:33:36.599 I/OpenGLRenderer( 2412): Davey! duration=768ms; Flags=0, FrameTimelineVsyncId=3980, IntendedVsync=50814913486, Vsync=51231580136, InputEventId=0, HandleInputStart=51241442517, AnimationStart=51241447024, PerformTraversalsStart=51328920057, DrawStart=51329117751, FrameDeadline=51314913466, FrameInterval=51241189791, FrameStartTime=16666666, SyncQueued=51359145293, SyncStart=51359216479, IssueDrawCommandsStart=51359371549, SwapBuffers=51527970042, FrameCompleted=51583484711, DequeueBufferDuration=2874, QueueBufferDuration=157685, GpuCompleted=51583484711, SwapBuffersCompleted=51569167721, DisplayPresentTime=0, CommandSubmissionCompleted=51527970042, 
+12-16 14:33:36.711 D/EGL_emulation( 2412): app_time_stats: avg=176.07ms min=76.42ms max=365.15ms count=6
+12-16 14:33:44.744 I/ImeTracker( 2412): com.amaranto.app:4b8756e2: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT_BY_INSETS_API
+12-16 14:33:44.744 D/InsetsController( 2412): show(ime(), fromIme=false)
+12-16 14:33:44.745 D/InputMethodManager( 2412): showSoftInput() view=androidx.compose.ui.platform.AndroidComposeView{29f02c8 VFED..... .F....ID 0,0-1080,2400 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT_BY_INSETS_API
+12-16 14:33:44.826 I/ImeTracker( 2412): com.amaranto.app:2858873f: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+12-16 14:33:44.827 D/InputMethodManager( 2412): showSoftInput() view=androidx.compose.ui.platform.AndroidComposeView{29f02c8 VFED..... .F...... 0,0-1080,2400 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-16 14:33:44.832 I/ImeTracker( 2412): com.amaranto.app:23ba4a6c: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+12-16 14:33:44.832 D/InputMethodManager( 2412): showSoftInput() view=androidx.compose.ui.platform.AndroidComposeView{29f02c8 VFED..... .F...... 0,0-1080,2400 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-16 14:33:44.913 D/EGL_emulation( 2412): app_time_stats: avg=4089.26ms min=70.91ms max=8107.61ms count=2
+12-16 14:33:44.919 W/RemoteInputConnectionImpl( 2412): getTextBeforeCursor on inactive InputConnection
+12-16 14:33:44.920 W/RemoteInputConnectionImpl( 2412): getSelectedText on inactive InputConnection
+12-16 14:33:44.921 W/RemoteInputConnectionImpl( 2412): requestCursorAnchorInfo on inactive InputConnection
+12-16 14:33:44.922 W/RemoteInputConnectionImpl( 2412): getTextBeforeCursor on inactive InputConnection
+12-16 14:33:44.923 W/RemoteInputConnectionImpl( 2412): getTextBeforeCursor on inactive InputConnection
+12-16 14:33:45.720 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:33:45.830 I/ImeTracker( 2412): com.amaranto.app:4b8756e2: onShown
+12-16 14:33:45.897 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:33:45.897 I/ImeTracker( 2412): com.amaranto.app:23ba4a6c: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:33:46.223 D/EGL_emulation( 2412): app_time_stats: avg=327.37ms min=157.06ms max=395.21ms count=4
+12-16 14:33:47.321 D/EGL_emulation( 2412): app_time_stats: avg=182.97ms min=144.39ms max=248.19ms count=6
+12-16 14:33:47.333 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:33:47.334 I/ImeTracker( 2412): com.amaranto.app:1c1deedc: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:33:48.326 D/EGL_emulation( 2412): app_time_stats: avg=136.57ms min=87.88ms max=183.38ms count=7
+12-16 14:33:49.484 D/EGL_emulation( 2412): app_time_stats: avg=140.32ms min=78.18ms max=172.18ms count=8
+12-16 14:33:50.531 D/EGL_emulation( 2412): app_time_stats: avg=124.35ms min=92.35ms max=146.79ms count=8
+12-16 14:33:51.546 D/EGL_emulation( 2412): app_time_stats: avg=118.32ms min=91.29ms max=148.22ms count=8
+12-16 14:33:52.561 D/EGL_emulation( 2412): app_time_stats: avg=125.53ms min=96.55ms max=145.50ms count=8
+12-16 14:33:53.448 W/RemoteInputConnectionImpl( 2412): getTextAfterCursor on inactive InputConnection
+12-16 14:33:53.723 D/EGL_emulation( 2412): app_time_stats: avg=133.75ms min=87.21ms max=173.41ms count=8
+12-16 14:33:53.724 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:33:53.728 I/ImeTracker( 2412): com.amaranto.app:e55af39a: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:33:54.826 D/EGL_emulation( 2412): app_time_stats: avg=119.94ms min=83.94ms max=151.12ms count=9
+12-16 14:33:55.911 D/EGL_emulation( 2412): app_time_stats: avg=133.33ms min=84.50ms max=174.20ms count=8
+12-16 14:33:56.192 W/RemoteInputConnectionImpl( 2412): getTextAfterCursor on inactive InputConnection
+12-16 14:33:56.324 W/RemoteInputConnectionImpl( 2412): getTextBeforeCursor on inactive InputConnection
+12-16 14:33:56.325 W/RemoteInputConnectionImpl( 2412): getTextAfterCursor on inactive InputConnection
+12-16 14:33:56.412 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:33:56.419 I/ImeTracker( 2412): com.amaranto.app:50b12b1b: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:33:56.864 E/FrameTracker( 2412): force finish cuj, time out: J<IME_INSETS_ANIMATION::0@1@com.amaranto.app>
+12-16 14:33:56.949 D/EGL_emulation( 2412): app_time_stats: avg=127.28ms min=86.71ms max=182.45ms count=8
+12-16 14:33:57.969 D/EGL_emulation( 2412): app_time_stats: avg=123.80ms min=76.02ms max=170.50ms count=8
+12-16 14:33:59.079 D/EGL_emulation( 2412): app_time_stats: avg=127.64ms min=81.71ms max=188.40ms count=8
+12-16 14:34:00.110 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:34:00.111 I/ImeTracker( 2412): com.amaranto.app:3fdbf7a4: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:34:00.162 D/EGL_emulation( 2412): app_time_stats: avg=133.64ms min=92.95ms max=180.69ms count=8
+12-16 14:34:01.194 D/EGL_emulation( 2412): app_time_stats: avg=120.46ms min=79.89ms max=155.92ms count=8
+12-16 14:34:01.339 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:34:01.339 I/ImeTracker( 2412): com.amaranto.app:4f591f74: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:34:02.300 D/EGL_emulation( 2412): app_time_stats: avg=134.56ms min=77.22ms max=178.08ms count=8
+12-16 14:34:02.928 W/RemoteInputConnectionImpl( 2412): getTextAfterCursor on inactive InputConnection
+12-16 14:34:03.022 W/RemoteInputConnectionImpl( 2412): getTextBeforeCursor on inactive InputConnection
+12-16 14:34:03.024 W/RemoteInputConnectionImpl( 2412): getTextAfterCursor on inactive InputConnection
+12-16 14:34:03.186 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:34:03.187 I/ImeTracker( 2412): com.amaranto.app:c080cb8b: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:34:03.404 D/EGL_emulation( 2412): app_time_stats: avg=120.74ms min=84.33ms max=170.06ms count=9
+12-16 14:34:04.511 D/EGL_emulation( 2412): app_time_stats: avg=156.33ms min=119.04ms max=273.51ms count=7
+12-16 14:34:04.784 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:34:04.784 I/ImeTracker( 2412): com.amaranto.app:4a3d0437: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:34:05.530 D/EGL_emulation( 2412): app_time_stats: avg=122.61ms min=95.20ms max=137.04ms count=8
+12-16 14:34:06.644 D/EGL_emulation( 2412): app_time_stats: avg=120.61ms min=82.66ms max=144.48ms count=9
+12-16 14:34:06.835 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:34:06.835 I/ImeTracker( 2412): com.amaranto.app:131ccbae: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:34:07.749 D/EGL_emulation( 2412): app_time_stats: avg=118.83ms min=84.25ms max=145.21ms count=9
+12-16 14:34:07.887 W/RemoteInputConnectionImpl( 2412): getTextAfterCursor on inactive InputConnection
+12-16 14:34:08.171 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:34:08.172 I/ImeTracker( 2412): com.amaranto.app:84948ac3: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:34:08.750 D/EGL_emulation( 2412): app_time_stats: avg=119.59ms min=78.53ms max=151.32ms count=8
+12-16 14:34:09.812 D/EGL_emulation( 2412): app_time_stats: avg=113.74ms min=82.77ms max=137.09ms count=9
+12-16 14:34:10.102 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:34:10.102 I/ImeTracker( 2412): com.amaranto.app:698c8c72: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:34:10.874 D/EGL_emulation( 2412): app_time_stats: avg=130.31ms min=101.39ms max=194.88ms count=8
+12-16 14:34:11.161 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:34:11.162 I/ImeTracker( 2412): com.amaranto.app:98256e48: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:34:11.911 D/EGL_emulation( 2412): app_time_stats: avg=146.37ms min=82.77ms max=220.23ms count=7
+12-16 14:34:12.152 W/RemoteInputConnectionImpl( 2412): getTextAfterCursor on inactive InputConnection
+12-16 14:34:12.271 W/RemoteInputConnectionImpl( 2412): getTextBeforeCursor on inactive InputConnection
+12-16 14:34:12.274 W/RemoteInputConnectionImpl( 2412): getTextAfterCursor on inactive InputConnection
+12-16 14:34:12.398 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:34:12.399 I/ImeTracker( 2412): com.amaranto.app:6655efa0: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:34:13.033 D/EGL_emulation( 2412): app_time_stats: avg=122.43ms min=73.76ms max=157.84ms count=9
+12-16 14:34:13.313 W/RemoteInputConnectionImpl( 2412): getTextAfterCursor on inactive InputConnection
+12-16 14:34:13.472 W/RemoteInputConnectionImpl( 2412): getTextBeforeCursor on inactive InputConnection
+12-16 14:34:13.575 W/RemoteInputConnectionImpl( 2412): getTextAfterCursor on inactive InputConnection
+12-16 14:34:13.624 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:34:13.625 I/ImeTracker( 2412): com.amaranto.app:6089d9a9: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:34:14.105 D/EGL_emulation( 2412): app_time_stats: avg=127.65ms min=99.17ms max=170.96ms count=8
+12-16 14:34:14.926 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:34:14.926 I/ImeTracker( 2412): com.amaranto.app:a45838ef: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:34:15.152 D/EGL_emulation( 2412): app_time_stats: avg=123.64ms min=96.91ms max=145.91ms count=8
+12-16 14:34:16.243 D/EGL_emulation( 2412): app_time_stats: avg=116.71ms min=81.84ms max=164.71ms count=9
+12-16 14:34:17.196 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:34:17.197 I/ImeTracker( 2412): com.amaranto.app:ccc9e47e: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:34:17.324 D/EGL_emulation( 2412): app_time_stats: avg=132.69ms min=93.53ms max=164.49ms count=8
+12-16 14:34:17.755 W/System  ( 2412): A resource failed to call release. 
+12-16 14:34:17.852 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:34:17.853 I/ImeTracker( 2412): com.amaranto.app:7ad6de8a: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:34:18.365 D/EGL_emulation( 2412): app_time_stats: avg=128.22ms min=84.45ms max=160.93ms count=8
+12-16 14:34:19.396 D/EGL_emulation( 2412): app_time_stats: avg=144.81ms min=85.09ms max=207.42ms count=7
+12-16 14:34:19.575 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:34:19.575 I/ImeTracker( 2412): com.amaranto.app:bfdee1fb: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:34:19.939 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:34:19.939 I/ImeTracker( 2412): com.amaranto.app:bc435d6b: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:34:20.423 D/EGL_emulation( 2412): app_time_stats: avg=124.90ms min=83.68ms max=161.47ms count=8
+12-16 14:34:21.562 D/EGL_emulation( 2412): app_time_stats: avg=122.81ms min=90.88ms max=162.48ms count=9
+12-16 14:34:21.664 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:34:21.669 I/ImeTracker( 2412): com.amaranto.app:be4a3aac: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:34:22.581 D/EGL_emulation( 2412): app_time_stats: avg=122.54ms min=77.05ms max=141.82ms count=8
+12-16 14:34:22.689 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:34:22.689 I/ImeTracker( 2412): com.amaranto.app:900b3c71: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:34:23.590 D/EGL_emulation( 2412): app_time_stats: avg=140.94ms min=88.45ms max=182.79ms count=7
+12-16 14:34:24.678 D/EGL_emulation( 2412): app_time_stats: avg=118.86ms min=81.92ms max=149.98ms count=9
+12-16 14:34:24.946 W/RemoteInputConnectionImpl( 2412): getTextAfterCursor on inactive InputConnection
+12-16 14:34:25.072 W/RemoteInputConnectionImpl( 2412): getTextBeforeCursor on inactive InputConnection
+12-16 14:34:25.207 W/RemoteInputConnectionImpl( 2412): getTextAfterCursor on inactive InputConnection
+12-16 14:34:25.231 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:34:25.231 I/ImeTracker( 2412): com.amaranto.app:76a63397: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:34:25.708 D/EGL_emulation( 2412): app_time_stats: avg=126.00ms min=87.62ms max=173.22ms count=8
+12-16 14:34:26.788 D/EGL_emulation( 2412): app_time_stats: avg=130.29ms min=87.12ms max=161.70ms count=8
+12-16 14:34:27.923 D/EGL_emulation( 2412): app_time_stats: avg=116.96ms min=73.49ms max=142.88ms count=9
+12-16 14:34:27.931 W/RemoteInputConnectionImpl( 2412): getTextAfterCursor on inactive InputConnection
+12-16 14:34:27.935 W/RemoteInputConnectionImpl( 2412): getTextBeforeCursor on inactive InputConnection
+12-16 14:34:27.938 W/RemoteInputConnectionImpl( 2412): getTextAfterCursor on inactive InputConnection
+12-16 14:34:28.065 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:34:28.065 I/ImeTracker( 2412): com.amaranto.app:66919d6e: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:34:29.047 D/EGL_emulation( 2412): app_time_stats: avg=134.32ms min=105.85ms max=185.58ms count=8
+12-16 14:34:29.400 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:34:29.400 I/ImeTracker( 2412): com.amaranto.app:fd0ca543: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:34:30.129 D/EGL_emulation( 2412): app_time_stats: avg=118.44ms min=79.98ms max=154.96ms count=9
+12-16 14:34:31.145 D/EGL_emulation( 2412): app_time_stats: avg=121.07ms min=77.63ms max=184.01ms count=8
+12-16 14:34:31.146 W/RemoteInputConnectionImpl( 2412): getTextAfterCursor on inactive InputConnection
+12-16 14:34:31.280 W/RemoteInputConnectionImpl( 2412): getTextBeforeCursor on inactive InputConnection
+12-16 14:34:31.281 W/RemoteInputConnectionImpl( 2412): getTextAfterCursor on inactive InputConnection
+12-16 14:34:31.414 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:34:31.416 I/ImeTracker( 2412): com.amaranto.app:40bdc13c: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:34:31.679 W/RemoteInputConnectionImpl( 2412): getTextBeforeCursor on inactive InputConnection
+12-16 14:34:31.866 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:34:31.867 I/ImeTracker( 2412): com.amaranto.app:28c8e7d2: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:34:32.269 D/EGL_emulation( 2412): app_time_stats: avg=113.00ms min=86.99ms max=129.10ms count=9
+12-16 14:34:32.302 W/RemoteInputConnectionImpl( 2412): getTextBeforeCursor on inactive InputConnection
+12-16 14:34:32.362 W/RemoteInputConnectionImpl( 2412): getTextBeforeCursor on inactive InputConnection
+12-16 14:34:32.498 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:34:32.498 I/ImeTracker( 2412): com.amaranto.app:fc30720b: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:34:33.349 D/EGL_emulation( 2412): app_time_stats: avg=130.30ms min=85.61ms max=180.76ms count=8
+12-16 14:34:34.370 D/EGL_emulation( 2412): app_time_stats: avg=121.72ms min=85.20ms max=162.63ms count=8
+12-16 14:34:35.495 D/EGL_emulation( 2412): app_time_stats: avg=124.55ms min=87.63ms max=181.66ms count=9
+12-16 14:34:36.628 D/EGL_emulation( 2412): app_time_stats: avg=138.20ms min=89.20ms max=185.65ms count=8
+12-16 14:34:36.867 W/RemoteInputConnectionImpl( 2412): getTextAfterCursor on inactive InputConnection
+12-16 14:34:36.876 W/RemoteInputConnectionImpl( 2412): getTextBeforeCursor on inactive InputConnection
+12-16 14:34:36.994 W/RemoteInputConnectionImpl( 2412): getTextAfterCursor on inactive InputConnection
+12-16 14:34:37.090 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:34:37.090 I/ImeTracker( 2412): com.amaranto.app:f3141bf3: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:34:37.646 D/EGL_emulation( 2412): app_time_stats: avg=109.87ms min=82.72ms max=136.01ms count=9
+12-16 14:34:38.671 D/EGL_emulation( 2412): app_time_stats: avg=118.72ms min=84.04ms max=142.30ms count=8
+12-16 14:34:39.013 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:34:39.017 I/ImeTracker( 2412): com.amaranto.app:eb3fc79a: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:34:39.751 D/EGL_emulation( 2412): app_time_stats: avg=130.89ms min=80.45ms max=177.34ms count=8
+12-16 14:34:40.001 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:34:40.001 I/ImeTracker( 2412): com.amaranto.app:c7ff0a5: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:34:40.865 D/EGL_emulation( 2412): app_time_stats: avg=122.62ms min=84.26ms max=145.04ms count=9
+12-16 14:34:41.141 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:34:41.144 I/ImeTracker( 2412): com.amaranto.app:b161c2d1: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:34:41.902 D/EGL_emulation( 2412): app_time_stats: avg=126.51ms min=74.85ms max=158.29ms count=8
+12-16 14:34:41.915 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:34:41.918 I/ImeTracker( 2412): com.amaranto.app:8ec02f6: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:34:42.761 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:34:42.761 I/ImeTracker( 2412): com.amaranto.app:3ba6b0d3: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:34:42.962 D/EGL_emulation( 2412): app_time_stats: avg=124.83ms min=79.28ms max=153.24ms count=8
+12-16 14:34:43.966 D/EGL_emulation( 2412): app_time_stats: avg=120.30ms min=80.28ms max=163.52ms count=8
+12-16 14:34:44.408 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:34:44.409 I/ImeTracker( 2412): com.amaranto.app:18f9a39: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:34:45.029 D/EGL_emulation( 2412): app_time_stats: avg=131.29ms min=95.62ms max=173.40ms count=8
+12-16 14:34:45.798 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:34:45.799 I/ImeTracker( 2412): com.amaranto.app:16855668: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:34:46.123 D/EGL_emulation( 2412): app_time_stats: avg=118.00ms min=83.50ms max=177.17ms count=9
+12-16 14:34:46.886 W/RemoteInputConnectionImpl( 2412): getTextAfterCursor on inactive InputConnection
+12-16 14:34:47.005 W/RemoteInputConnectionImpl( 2412): getTextBeforeCursor on inactive InputConnection
+12-16 14:34:47.006 W/RemoteInputConnectionImpl( 2412): getTextAfterCursor on inactive InputConnection
+12-16 14:34:47.105 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:34:47.105 I/ImeTracker( 2412): com.amaranto.app:8115ca94: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:34:47.264 D/EGL_emulation( 2412): app_time_stats: avg=124.94ms min=97.67ms max=153.83ms count=9
+12-16 14:34:47.945 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:34:47.952 I/ImeTracker( 2412): com.amaranto.app:f780f774: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:34:48.361 D/EGL_emulation( 2412): app_time_stats: avg=117.40ms min=88.43ms max=149.76ms count=9
+12-16 14:34:48.716 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:34:48.723 I/ImeTracker( 2412): com.amaranto.app:d7ec1842: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:34:49.255 I/om.amaranto.app( 2412): Background young concurrent copying GC freed 209646(6273KB) AllocSpace objects, 18(1224KB) LOS objects, 39% free, 11MB/18MB, paused 72.796ms,73us total 162.522ms
+12-16 14:34:49.398 D/EGL_emulation( 2412): app_time_stats: avg=109.69ms min=93.51ms max=130.19ms count=9
+12-16 14:34:49.810 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:34:49.811 I/ImeTracker( 2412): com.amaranto.app:200fe3c9: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:34:50.559 D/EGL_emulation( 2412): app_time_stats: avg=124.84ms min=80.96ms max=167.43ms count=9
+12-16 14:34:51.608 D/EGL_emulation( 2412): app_time_stats: avg=124.54ms min=78.57ms max=166.02ms count=8
+12-16 14:34:51.855 W/RemoteInputConnectionImpl( 2412): getTextAfterCursor on inactive InputConnection
+12-16 14:34:51.974 W/RemoteInputConnectionImpl( 2412): getTextBeforeCursor on inactive InputConnection
+12-16 14:34:51.975 W/RemoteInputConnectionImpl( 2412): getTextAfterCursor on inactive InputConnection
+12-16 14:34:52.096 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:34:52.096 I/ImeTracker( 2412): com.amaranto.app:19119680: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:34:52.674 D/EGL_emulation( 2412): app_time_stats: avg=127.16ms min=92.60ms max=165.18ms count=8
+12-16 14:34:53.739 D/EGL_emulation( 2412): app_time_stats: avg=132.69ms min=79.70ms max=215.62ms count=8
+12-16 14:34:54.124 W/RemoteInputConnectionImpl( 2412): getTextAfterCursor on inactive InputConnection
+12-16 14:34:54.207 W/RemoteInputConnectionImpl( 2412): getTextBeforeCursor on inactive InputConnection
+12-16 14:34:54.208 W/RemoteInputConnectionImpl( 2412): getTextAfterCursor on inactive InputConnection
+12-16 14:34:54.311 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:34:54.312 I/ImeTracker( 2412): com.amaranto.app:79d72c38: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:34:54.743 D/EGL_emulation( 2412): app_time_stats: avg=122.80ms min=77.13ms max=166.60ms count=8
+12-16 14:34:55.056 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:34:55.057 I/ImeTracker( 2412): com.amaranto.app:20969b3b: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:34:55.856 D/EGL_emulation( 2412): app_time_stats: avg=135.50ms min=89.77ms max=211.96ms count=8
+12-16 14:34:55.881 W/RemoteInputConnectionImpl( 2412): getTextAfterCursor on inactive InputConnection
+12-16 14:34:55.985 W/RemoteInputConnectionImpl( 2412): getTextBeforeCursor on inactive InputConnection
+12-16 14:34:55.992 W/RemoteInputConnectionImpl( 2412): getTextAfterCursor on inactive InputConnection
+12-16 14:34:56.080 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:34:56.080 I/ImeTracker( 2412): com.amaranto.app:551330f3: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:34:56.668 W/RemoteInputConnectionImpl( 2412): getTextAfterCursor on inactive InputConnection
+12-16 14:34:56.680 W/RemoteInputConnectionImpl( 2412): getTextBeforeCursor on inactive InputConnection
+12-16 14:34:56.765 W/RemoteInputConnectionImpl( 2412): getTextAfterCursor on inactive InputConnection
+12-16 14:34:56.893 D/EGL_emulation( 2412): app_time_stats: avg=127.78ms min=83.89ms max=153.78ms count=8
+12-16 14:34:56.895 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:34:56.901 I/ImeTracker( 2412): com.amaranto.app:60458ca0: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:34:57.901 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:34:57.901 I/ImeTracker( 2412): com.amaranto.app:c99cc388: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:34:57.988 D/EGL_emulation( 2412): app_time_stats: avg=116.63ms min=95.07ms max=135.99ms count=9
+12-16 14:34:59.056 D/EGL_emulation( 2412): app_time_stats: avg=131.33ms min=111.63ms max=150.95ms count=8
+12-16 14:35:00.121 D/EGL_emulation( 2412): app_time_stats: avg=132.31ms min=90.95ms max=174.81ms count=8
+12-16 14:35:00.618 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:35:00.619 I/ImeTracker( 2412): com.amaranto.app:c715075f: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:35:01.213 D/EGL_emulation( 2412): app_time_stats: avg=117.95ms min=89.38ms max=157.17ms count=9
+12-16 14:35:01.557 W/RemoteInputConnectionImpl( 2412): getTextAfterCursor on inactive InputConnection
+12-16 14:35:01.662 W/RemoteInputConnectionImpl( 2412): getTextBeforeCursor on inactive InputConnection
+12-16 14:35:01.682 W/RemoteInputConnectionImpl( 2412): getTextAfterCursor on inactive InputConnection
+12-16 14:35:01.722 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:35:01.722 I/ImeTracker( 2412): com.amaranto.app:9a42025f: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:35:02.224 D/EGL_emulation( 2412): app_time_stats: avg=123.59ms min=83.65ms max=154.53ms count=8
+12-16 14:35:02.367 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:35:02.368 I/ImeTracker( 2412): com.amaranto.app:5d726e92: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:35:03.357 D/EGL_emulation( 2412): app_time_stats: avg=141.20ms min=113.08ms max=224.16ms count=8
+12-16 14:35:03.504 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:35:03.504 I/ImeTracker( 2412): com.amaranto.app:821cb36d: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:35:04.254 W/RemoteInputConnectionImpl( 2412): getTextAfterCursor on inactive InputConnection
+12-16 14:35:04.352 W/RemoteInputConnectionImpl( 2412): getTextBeforeCursor on inactive InputConnection
+12-16 14:35:04.353 W/RemoteInputConnectionImpl( 2412): getTextAfterCursor on inactive InputConnection
+12-16 14:35:04.470 D/EGL_emulation( 2412): app_time_stats: avg=121.99ms min=86.72ms max=144.86ms count=9
+12-16 14:35:04.505 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:35:04.505 I/ImeTracker( 2412): com.amaranto.app:3bc49d12: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:35:05.338 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:35:05.338 I/ImeTracker( 2412): com.amaranto.app:4a4d80ce: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:35:05.573 D/EGL_emulation( 2412): app_time_stats: avg=135.48ms min=82.17ms max=187.26ms count=8
+12-16 14:35:06.636 D/EGL_emulation( 2412): app_time_stats: avg=131.07ms min=91.84ms max=185.08ms count=8
+12-16 14:35:06.637 W/RemoteInputConnectionImpl( 2412): getTextAfterCursor on inactive InputConnection
+12-16 14:35:06.640 W/RemoteInputConnectionImpl( 2412): getTextBeforeCursor on inactive InputConnection
+12-16 14:35:06.877 W/RemoteInputConnectionImpl( 2412): getTextAfterCursor on inactive InputConnection
+12-16 14:35:06.901 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:35:06.901 I/ImeTracker( 2412): com.amaranto.app:a9e15d2: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:35:07.647 D/EGL_emulation( 2412): app_time_stats: avg=122.54ms min=80.13ms max=158.75ms count=8
+12-16 14:35:08.751 D/EGL_emulation( 2412): app_time_stats: avg=119.84ms min=84.39ms max=159.24ms count=9
+12-16 14:35:08.860 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:35:08.861 I/ImeTracker( 2412): com.amaranto.app:3f7ce519: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:35:09.809 D/EGL_emulation( 2412): app_time_stats: avg=129.94ms min=100.83ms max=164.95ms count=8
+12-16 14:35:10.569 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:35:10.573 I/ImeTracker( 2412): com.amaranto.app:24cb27f2: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:35:10.864 D/EGL_emulation( 2412): app_time_stats: avg=130.09ms min=97.09ms max=182.45ms count=8
+12-16 14:35:11.231 W/RemoteInputConnectionImpl( 2412): getTextAfterCursor on inactive InputConnection
+12-16 14:35:11.357 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:35:11.357 I/ImeTracker( 2412): com.amaranto.app:f53f3200: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:35:11.904 D/EGL_emulation( 2412): app_time_stats: avg=108.38ms min=82.81ms max=129.55ms count=9
+12-16 14:35:12.546 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:35:12.548 I/ImeTracker( 2412): com.amaranto.app:465750b7: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:35:13.006 D/EGL_emulation( 2412): app_time_stats: avg=135.80ms min=110.20ms max=192.15ms count=8
+12-16 14:35:13.250 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:35:13.251 I/ImeTracker( 2412): com.amaranto.app:24abd351: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:35:14.019 D/EGL_emulation( 2412): app_time_stats: avg=116.36ms min=89.34ms max=159.95ms count=8
+12-16 14:35:14.383 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:35:14.386 I/ImeTracker( 2412): com.amaranto.app:2e3e8c3a: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:35:15.051 D/EGL_emulation( 2412): app_time_stats: avg=104.79ms min=79.08ms max=128.90ms count=9
+12-16 14:35:15.104 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:35:15.105 I/ImeTracker( 2412): com.amaranto.app:1249c66a: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:35:15.522 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:35:15.522 I/ImeTracker( 2412): com.amaranto.app:5095346f: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:35:15.912 I/om.amaranto.app( 2412): Background concurrent copying GC freed 235131(7953KB) AllocSpace objects, 18(1184KB) LOS objects, 49% free, 9616KB/18MB, paused 21us,12us total 181.855ms
+12-16 14:35:16.054 D/EGL_emulation( 2412): app_time_stats: avg=135.49ms min=90.67ms max=259.73ms count=7
+12-16 14:35:16.586 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:35:16.587 I/ImeTracker( 2412): com.amaranto.app:cefadeaa: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:35:17.097 D/EGL_emulation( 2412): app_time_stats: avg=123.33ms min=85.17ms max=151.66ms count=8
+12-16 14:35:18.105 D/EGL_emulation( 2412): app_time_stats: avg=122.52ms min=79.72ms max=156.02ms count=8
+12-16 14:35:18.272 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:35:18.273 I/ImeTracker( 2412): com.amaranto.app:2e7c214a: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:35:19.003 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:35:19.004 I/ImeTracker( 2412): com.amaranto.app:f821e046: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:35:19.135 D/EGL_emulation( 2412): app_time_stats: avg=144.82ms min=112.97ms max=188.12ms count=7
+12-16 14:35:19.701 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:35:19.701 I/ImeTracker( 2412): com.amaranto.app:7f5bcacb: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:35:20.142 D/EGL_emulation( 2412): app_time_stats: avg=124.33ms min=78.98ms max=183.34ms count=8
+12-16 14:35:20.597 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:35:20.598 I/ImeTracker( 2412): com.amaranto.app:a843bb92: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:35:21.227 D/EGL_emulation( 2412): app_time_stats: avg=116.33ms min=86.27ms max=147.08ms count=9
+12-16 14:35:21.227 W/RemoteInputConnectionImpl( 2412): getTextBeforeCursor on inactive InputConnection
+12-16 14:35:21.340 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:35:21.341 I/ImeTracker( 2412): com.amaranto.app:8f2a9fc9: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:35:22.238 D/EGL_emulation( 2412): app_time_stats: avg=122.80ms min=79.76ms max=179.56ms count=8
+12-16 14:35:23.354 D/EGL_emulation( 2412): app_time_stats: avg=135.21ms min=87.23ms max=194.59ms count=8
+12-16 14:35:23.495 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:35:23.496 I/ImeTracker( 2412): com.amaranto.app:ec3d272d: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:35:24.482 D/EGL_emulation( 2412): app_time_stats: avg=137.62ms min=92.15ms max=216.89ms count=8
+12-16 14:35:24.611 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:35:24.717 I/ImeTracker( 2412): com.amaranto.app:f07ae3c9: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:35:25.414 W/RemoteInputConnectionImpl( 2412): getTextAfterCursor on inactive InputConnection
+12-16 14:35:25.539 D/EGL_emulation( 2412): app_time_stats: avg=128.21ms min=85.54ms max=177.17ms count=8
+12-16 14:35:25.566 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:35:25.566 I/ImeTracker( 2412): com.amaranto.app:8b58d6b1: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:35:26.552 D/EGL_emulation( 2412): app_time_stats: avg=125.50ms min=74.83ms max=158.08ms count=8
+12-16 14:35:27.624 D/EGL_emulation( 2412): app_time_stats: avg=129.94ms min=80.97ms max=178.86ms count=8
+12-16 14:35:28.628 D/EGL_emulation( 2412): app_time_stats: avg=124.67ms min=84.06ms max=213.49ms count=8
+12-16 14:35:28.629 W/RemoteInputConnectionImpl( 2412): getTextBeforeCursor on inactive InputConnection
+12-16 14:35:28.630 W/RemoteInputConnectionImpl( 2412): getTextAfterCursor on inactive InputConnection
+12-16 14:35:28.728 W/RemoteInputConnectionImpl( 2412): getTextBeforeCursor on inactive InputConnection
+12-16 14:35:28.742 W/RemoteInputConnectionImpl( 2412): getTextAfterCursor on inactive InputConnection
+12-16 14:35:28.827 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:35:28.832 I/ImeTracker( 2412): com.amaranto.app:adc77989: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:35:29.505 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:35:29.505 I/ImeTracker( 2412): com.amaranto.app:332a68c8: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:35:29.728 D/EGL_emulation( 2412): app_time_stats: avg=116.90ms min=86.94ms max=179.94ms count=9
+12-16 14:35:30.828 D/EGL_emulation( 2412): app_time_stats: avg=134.90ms min=106.08ms max=172.95ms count=8
+12-16 14:35:31.610 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:35:31.611 I/ImeTracker( 2412): com.amaranto.app:cbd75295: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:35:31.865 D/EGL_emulation( 2412): app_time_stats: avg=124.56ms min=75.97ms max=175.59ms count=8
+12-16 14:35:32.277 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:35:32.277 I/ImeTracker( 2412): com.amaranto.app:6c025b36: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:35:32.918 D/EGL_emulation( 2412): app_time_stats: avg=114.42ms min=83.67ms max=143.36ms count=9
+12-16 14:35:33.930 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:35:33.931 I/ImeTracker( 2412): com.amaranto.app:dd9d5179: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:35:33.986 D/EGL_emulation( 2412): app_time_stats: avg=123.54ms min=101.26ms max=149.82ms count=8
+12-16 14:35:35.004 D/EGL_emulation( 2412): app_time_stats: avg=125.03ms min=88.73ms max=174.34ms count=8
+12-16 14:35:35.973 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:35:35.974 I/ImeTracker( 2412): com.amaranto.app:ce046898: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:35:36.083 D/EGL_emulation( 2412): app_time_stats: avg=133.42ms min=95.78ms max=182.82ms count=8
+12-16 14:35:36.559 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:35:36.560 I/ImeTracker( 2412): com.amaranto.app:9485afcb: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:35:37.105 D/EGL_emulation( 2412): app_time_stats: avg=123.41ms min=97.86ms max=153.95ms count=8
+12-16 14:35:38.178 D/EGL_emulation( 2412): app_time_stats: avg=133.96ms min=85.97ms max=152.83ms count=8
+12-16 14:35:38.179 W/RemoteInputConnectionImpl( 2412): getTextAfterCursor on inactive InputConnection
+12-16 14:35:38.277 W/RemoteInputConnectionImpl( 2412): getTextBeforeCursor on inactive InputConnection
+12-16 14:35:38.287 W/RemoteInputConnectionImpl( 2412): getTextAfterCursor on inactive InputConnection
+12-16 14:35:38.308 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:35:38.308 I/ImeTracker( 2412): com.amaranto.app:f8ebfd98: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:35:39.226 D/EGL_emulation( 2412): app_time_stats: avg=129.65ms min=87.83ms max=209.84ms count=8
+12-16 14:35:39.774 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:35:39.775 I/ImeTracker( 2412): com.amaranto.app:81f970a1: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:35:40.226 D/EGL_emulation( 2412): app_time_stats: avg=139.69ms min=80.41ms max=211.01ms count=7
+12-16 14:35:40.765 W/RemoteInputConnectionImpl( 2412): getTextAfterCursor on inactive InputConnection
+12-16 14:35:40.884 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:35:40.889 I/ImeTracker( 2412): com.amaranto.app:f200c974: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:35:41.245 D/EGL_emulation( 2412): app_time_stats: avg=124.27ms min=74.66ms max=153.27ms count=8
+12-16 14:35:41.533 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:35:41.533 I/ImeTracker( 2412): com.amaranto.app:9aedf893: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:35:42.288 D/EGL_emulation( 2412): app_time_stats: avg=124.24ms min=85.25ms max=200.05ms count=8
+12-16 14:35:43.307 D/EGL_emulation( 2412): app_time_stats: avg=125.19ms min=80.05ms max=159.29ms count=8
+12-16 14:35:44.280 W/RemoteInputConnectionImpl( 2412): getTextAfterCursor on inactive InputConnection
+12-16 14:35:44.416 D/EGL_emulation( 2412): app_time_stats: avg=119.88ms min=86.65ms max=138.46ms count=9
+12-16 14:35:44.461 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:35:44.465 I/ImeTracker( 2412): com.amaranto.app:3ab7e5e1: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:35:45.502 D/EGL_emulation( 2412): app_time_stats: avg=117.70ms min=87.92ms max=148.00ms count=9
+12-16 14:35:46.132 W/RemoteInputConnectionImpl( 2412): getTextBeforeCursor on inactive InputConnection
+12-16 14:35:46.361 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:35:46.365 I/ImeTracker( 2412): com.amaranto.app:909ee9bd: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:35:46.526 D/EGL_emulation( 2412): app_time_stats: avg=123.61ms min=75.84ms max=172.37ms count=8
+12-16 14:35:47.034 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:35:47.035 I/ImeTracker( 2412): com.amaranto.app:a92dbcd5: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:35:47.558 D/EGL_emulation( 2412): app_time_stats: avg=125.01ms min=79.53ms max=164.96ms count=8
+12-16 14:35:48.565 D/EGL_emulation( 2412): app_time_stats: avg=120.03ms min=78.95ms max=161.03ms count=8
+12-16 14:35:49.660 D/EGL_emulation( 2412): app_time_stats: avg=134.91ms min=97.67ms max=161.40ms count=8
+12-16 14:35:50.702 D/EGL_emulation( 2412): app_time_stats: avg=126.74ms min=84.99ms max=178.33ms count=8
+12-16 14:35:51.704 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:35:51.709 I/ImeTracker( 2412): com.amaranto.app:9aa84dca: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:35:51.851 D/EGL_emulation( 2412): app_time_stats: avg=122.80ms min=79.59ms max=154.27ms count=9
+12-16 14:35:52.926 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:35:52.926 I/ImeTracker( 2412): com.amaranto.app:4d07f4a: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:35:52.974 D/EGL_emulation( 2412): app_time_stats: avg=121.41ms min=85.91ms max=154.12ms count=9
+12-16 14:35:53.376 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:35:53.377 I/ImeTracker( 2412): com.amaranto.app:8135f0: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:35:54.021 D/EGL_emulation( 2412): app_time_stats: avg=127.95ms min=78.59ms max=170.60ms count=8
+12-16 14:35:55.143 D/EGL_emulation( 2412): app_time_stats: avg=123.29ms min=77.23ms max=148.21ms count=9
+12-16 14:35:56.236 D/EGL_emulation( 2412): app_time_stats: avg=119.62ms min=91.74ms max=134.06ms count=9
+12-16 14:35:56.391 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:35:56.391 I/ImeTracker( 2412): com.amaranto.app:157c63c1: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:35:57.349 D/EGL_emulation( 2412): app_time_stats: avg=137.39ms min=104.61ms max=212.89ms count=8
+12-16 14:35:58.437 D/EGL_emulation( 2412): app_time_stats: avg=131.14ms min=83.20ms max=174.13ms count=8
+12-16 14:35:58.574 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:35:58.574 I/ImeTracker( 2412): com.amaranto.app:2d372ec3: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:35:59.470 D/EGL_emulation( 2412): app_time_stats: avg=122.99ms min=86.03ms max=142.56ms count=8
+12-16 14:36:00.109 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:36:00.109 I/ImeTracker( 2412): com.amaranto.app:ac6be311: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:36:00.527 D/EGL_emulation( 2412): app_time_stats: avg=128.34ms min=78.01ms max=164.01ms count=8
+12-16 14:36:00.927 W/RemoteInputConnectionImpl( 2412): getTextAfterCursor on inactive InputConnection
+12-16 14:36:01.165 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:36:01.165 I/ImeTracker( 2412): com.amaranto.app:8bec422f: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:36:01.657 D/EGL_emulation( 2412): app_time_stats: avg=120.57ms min=79.18ms max=162.56ms count=9
+12-16 14:36:02.805 D/EGL_emulation( 2412): app_time_stats: avg=142.33ms min=76.80ms max=180.89ms count=8
+12-16 14:36:03.884 D/EGL_emulation( 2412): app_time_stats: avg=129.62ms min=82.03ms max=160.75ms count=8
+12-16 14:36:03.893 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:36:03.894 I/ImeTracker( 2412): com.amaranto.app:4c06ffb6: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:36:04.706 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:36:04.707 I/ImeTracker( 2412): com.amaranto.app:7cb8d6d5: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:36:04.918 D/EGL_emulation( 2412): app_time_stats: avg=126.53ms min=78.68ms max=178.20ms count=8
+12-16 14:36:05.984 D/EGL_emulation( 2412): app_time_stats: avg=115.62ms min=74.25ms max=133.39ms count=9
+12-16 14:36:07.072 D/EGL_emulation( 2412): app_time_stats: avg=123.89ms min=80.88ms max=162.18ms count=8
+12-16 14:36:08.124 D/EGL_emulation( 2412): app_time_stats: avg=128.30ms min=76.61ms max=163.41ms count=8
+12-16 14:36:09.191 D/EGL_emulation( 2412): app_time_stats: avg=116.53ms min=82.52ms max=140.68ms count=9
+12-16 14:36:09.526 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:36:09.527 I/ImeTracker( 2412): com.amaranto.app:d6b79d1e: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:36:10.192 D/EGL_emulation( 2412): app_time_stats: avg=121.39ms min=90.76ms max=161.10ms count=8
+12-16 14:36:11.238 D/EGL_emulation( 2412): app_time_stats: avg=112.93ms min=83.82ms max=134.59ms count=9
+12-16 14:36:11.255 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:36:11.256 I/ImeTracker( 2412): com.amaranto.app:82bbdded: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:36:12.049 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:36:12.062 I/ImeTracker( 2412): com.amaranto.app:60c81f5d: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:36:12.341 D/EGL_emulation( 2412): app_time_stats: avg=135.38ms min=95.17ms max=181.89ms count=8
+12-16 14:36:13.281 W/RemoteInputConnectionImpl( 2412): getTextAfterCursor on inactive InputConnection
+12-16 14:36:13.359 D/EGL_emulation( 2412): app_time_stats: avg=108.82ms min=78.39ms max=138.65ms count=9
+12-16 14:36:13.364 W/RemoteInputConnectionImpl( 2412): getTextBeforeCursor on inactive InputConnection
+12-16 14:36:13.365 W/RemoteInputConnectionImpl( 2412): getTextAfterCursor on inactive InputConnection
+12-16 14:36:13.577 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:36:13.578 I/ImeTracker( 2412): com.amaranto.app:232c7db8: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:36:14.538 D/EGL_emulation( 2412): app_time_stats: avg=167.70ms min=103.01ms max=211.06ms count=7
+12-16 14:36:14.698 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:36:14.702 I/ImeTracker( 2412): com.amaranto.app:3fa5681e: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:36:15.548 D/EGL_emulation( 2412): app_time_stats: avg=124.56ms min=87.22ms max=156.48ms count=8
+12-16 14:36:16.149 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:36:16.149 I/ImeTracker( 2412): com.amaranto.app:5d9cded5: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:36:16.650 D/EGL_emulation( 2412): app_time_stats: avg=119.38ms min=78.98ms max=152.08ms count=9
+12-16 14:36:17.682 D/EGL_emulation( 2412): app_time_stats: avg=127.80ms min=84.68ms max=170.60ms count=8
+12-16 14:36:17.815 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:36:17.815 I/ImeTracker( 2412): com.amaranto.app:4e4034f1: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:36:18.684 D/EGL_emulation( 2412): app_time_stats: avg=120.72ms min=86.51ms max=161.44ms count=8
+12-16 14:36:19.702 D/EGL_emulation( 2412): app_time_stats: avg=125.53ms min=87.91ms max=151.86ms count=8
+12-16 14:36:19.718 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:36:19.718 I/ImeTracker( 2412): com.amaranto.app:ccb3bab6: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:36:20.706 D/EGL_emulation( 2412): app_time_stats: avg=123.35ms min=75.69ms max=144.75ms count=8
+12-16 14:36:20.730 I/om.amaranto.app( 2412): Background young concurrent copying GC freed 223844(6844KB) AllocSpace objects, 17(1156KB) LOS objects, 41% free, 10MB/18MB, paused 19us,12us total 105.783ms
+12-16 14:36:21.714 D/EGL_emulation( 2412): app_time_stats: avg=122.87ms min=90.49ms max=151.31ms count=8
+12-16 14:36:22.240 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:36:22.240 I/ImeTracker( 2412): com.amaranto.app:e94a1cae: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:36:22.749 D/EGL_emulation( 2412): app_time_stats: avg=126.71ms min=95.96ms max=150.28ms count=8
+12-16 14:36:23.823 D/EGL_emulation( 2412): app_time_stats: avg=118.77ms min=82.23ms max=143.49ms count=8
+12-16 14:36:24.678 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:36:24.679 I/ImeTracker( 2412): com.amaranto.app:5af9fcc6: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:36:24.841 D/EGL_emulation( 2412): app_time_stats: avg=137.01ms min=90.87ms max=202.66ms count=7
+12-16 14:36:25.328 W/RemoteInputConnectionImpl( 2412): getTextAfterCursor on inactive InputConnection
+12-16 14:36:25.420 W/RemoteInputConnectionImpl( 2412): getTextBeforeCursor on inactive InputConnection
+12-16 14:36:25.421 W/RemoteInputConnectionImpl( 2412): getTextAfterCursor on inactive InputConnection
+12-16 14:36:25.454 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:36:25.454 I/ImeTracker( 2412): com.amaranto.app:31e4ac45: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:36:25.906 D/EGL_emulation( 2412): app_time_stats: avg=130.64ms min=90.31ms max=185.75ms count=8
+12-16 14:36:26.943 D/EGL_emulation( 2412): app_time_stats: avg=127.64ms min=75.45ms max=179.34ms count=8
+12-16 14:36:27.114 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:36:27.115 I/ImeTracker( 2412): com.amaranto.app:d863b030: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:36:28.058 D/EGL_emulation( 2412): app_time_stats: avg=138.88ms min=115.04ms max=153.46ms count=8
+12-16 14:36:29.085 D/EGL_emulation( 2412): app_time_stats: avg=110.52ms min=79.65ms max=142.36ms count=9
+12-16 14:36:29.799 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:36:29.800 I/ImeTracker( 2412): com.amaranto.app:265a3558: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:36:30.124 D/EGL_emulation( 2412): app_time_stats: avg=128.03ms min=92.07ms max=176.60ms count=8
+12-16 14:36:30.426 W/RemoteInputConnectionImpl( 2412): getTextAfterCursor on inactive InputConnection
+12-16 14:36:30.559 W/RemoteInputConnectionImpl( 2412): getTextBeforeCursor on inactive InputConnection
+12-16 14:36:30.561 W/RemoteInputConnectionImpl( 2412): getTextAfterCursor on inactive InputConnection
+12-16 14:36:30.655 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:36:30.656 I/ImeTracker( 2412): com.amaranto.app:e46754e8: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-16 14:36:31.190 D/EGL_emulation( 2412): app_time_stats: avg=175.77ms min=87.90ms max=330.14ms count=6
+12-16 14:36:32.260 D/EGL_emulation( 2412): app_time_stats: avg=534.98ms min=528.90ms max=541.06ms count=2
+12-16 14:36:33.322 D/EGL_emulation( 2412): app_time_stats: avg=530.97ms min=530.80ms max=531.13ms count=2
+12-16 14:36:34.377 D/EGL_emulation( 2412): app_time_stats: avg=527.26ms min=524.10ms max=530.43ms count=2
+12-16 14:36:34.681 W/WindowOnBackDispatcher( 2412): sendCancelIfRunning: isInProgress=falsecallback=ImeCallback=ImeOnBackInvokedCallback@233424039 Callback=android.window.IOnBackInvokedCallback$Stub$Proxy@fa236e4
+12-16 14:36:34.870 I/ImeTracker( 2412): com.amaranto.app:8dc74c76: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT_BY_INSETS_API
+12-16 14:36:34.874 I/ImeTracker( 2412): com.amaranto.app:6e920975: onHidden
+12-16 14:36:35.522 D/EGL_emulation( 2412): app_time_stats: avg=189.32ms min=88.87ms max=511.84ms count=6
+12-16 14:36:36.587 D/EGL_emulation( 2412): app_time_stats: avg=532.50ms min=530.27ms max=534.72ms count=2
+12-16 14:36:37.637 D/EGL_emulation( 2412): app_time_stats: avg=524.80ms min=513.84ms max=535.76ms count=2
+12-16 14:36:38.704 D/EGL_emulation( 2412): app_time_stats: avg=533.03ms min=532.59ms max=533.48ms count=2
+12-16 14:36:39.773 D/EGL_emulation( 2412): app_time_stats: avg=534.68ms min=526.63ms max=542.74ms count=2
+12-16 14:36:40.821 D/EGL_emulation( 2412): app_time_stats: avg=523.94ms min=516.24ms max=531.65ms count=2
+12-16 14:36:41.886 D/EGL_emulation( 2412): app_time_stats: avg=532.07ms min=519.84ms max=544.31ms count=2
+12-16 14:36:42.960 D/EGL_emulation( 2412): app_time_stats: avg=537.23ms min=534.09ms max=540.36ms count=2
+12-16 14:36:43.581 I/ImeTracker( 2412): com.amaranto.app:6e2dc40a: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+12-16 14:36:43.581 D/InputMethodManager( 2412): showSoftInput() view=androidx.compose.ui.platform.AndroidComposeView{29f02c8 VFED..... .F...... 0,0-1080,2400 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-16 14:36:43.761 D/InsetsController( 2412): show(ime(), fromIme=true)
+12-16 14:36:43.860 I/ImeTracker( 2412): com.amaranto.app:6e2dc40a: onShown
+12-16 14:36:44.046 D/EGL_emulation( 2412): app_time_stats: avg=271.24ms min=126.92ms max=537.17ms count=4
+12-16 14:36:45.394 E/FrameTracker( 2412): force finish cuj, time out: J<IME_INSETS_ANIMATION::1@1@com.amaranto.app>
+12-16 14:36:45.425 D/EGL_emulation( 2412): app_time_stats: avg=226.69ms min=104.56ms max=516.53ms count=6
+12-16 14:36:46.492 D/EGL_emulation( 2412): app_time_stats: avg=533.43ms min=530.40ms max=536.47ms count=2
+12-16 14:36:47.561 D/EGL_emulation( 2412): app_time_stats: avg=534.30ms min=506.18ms max=562.43ms count=2
+12-16 14:36:48.609 D/EGL_emulation( 2412): app_time_stats: avg=524.36ms min=515.32ms max=533.40ms count=2
+12-16 14:36:49.680 D/EGL_emulation( 2412): app_time_stats: avg=535.09ms min=520.76ms max=549.43ms count=2
+12-16 14:36:49.835 I/ImeTracker( 2412): com.amaranto.app:88725135: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-16 14:36:49.837 W/WindowOnBackDispatcher( 2412): sendCancelIfRunning: isInProgress=falsecallback=ImeCallback=ImeOnBackInvokedCallback@233424039 Callback=android.window.IOnBackInvokedCallback$Stub$Proxy@f326f7a
+12-16 14:36:50.001 I/ImeTracker( 2412): com.amaranto.app:8f74a6c2: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT_BY_INSETS_API
+12-16 14:36:50.002 I/ImeTracker( 2412): com.amaranto.app:88725135: onHidden
+12-16 14:36:51.053 D/EGL_emulation( 2412): app_time_stats: avg=167.82ms min=87.55ms max=397.72ms count=8
+12-16 14:36:52.133 D/EGL_emulation( 2412): app_time_stats: avg=539.88ms min=535.39ms max=544.37ms count=2
+12-16 14:36:53.220 D/EGL_emulation( 2412): app_time_stats: avg=543.57ms min=506.01ms max=581.13ms count=2
+12-16 14:36:54.015 I/om.amaranto.app( 2412): JIT allocated 54KB for compiled code of void com.amaranto.feature.editor.EditorScreenKt.EditorScreen(java.lang.String, kotlin.jvm.functions.Function0, com.amaranto.feature.editor.EditorViewModel, androidx.compose.runtime.Composer, int, int)
+12-16 14:36:54.016 I/om.amaranto.app( 2412): Compiler allocated 9080KB to compile void com.amaranto.feature.editor.EditorScreenKt.EditorScreen(java.lang.String, kotlin.jvm.functions.Function0, com.amaranto.feature.editor.EditorViewModel, androidx.compose.runtime.Composer, int, int)
+12-16 14:36:54.678 D/EGL_emulation( 2412): app_time_stats: avg=485.82ms min=474.48ms max=494.22ms count=3
+12-16 14:36:54.682 E/FrameTracker( 2412): force finish cuj, time out: J<IME_INSETS_ANIMATION::0@1@com.amaranto.app>
+12-16 14:36:55.966 D/EGL_emulation( 2412): app_time_stats: avg=321.88ms min=134.59ms max=539.31ms count=4
+12-16 14:36:57.007 D/EGL_emulation( 2412): app_time_stats: avg=520.87ms min=511.44ms max=530.30ms count=2
+12-16 14:36:58.088 D/EGL_emulation( 2412): app_time_stats: avg=540.45ms min=538.13ms max=542.76ms count=2
+12-16 14:36:59.144 D/EGL_emulation( 2412): app_time_stats: avg=527.49ms min=518.23ms max=536.75ms count=2
+12-16 14:37:00.215 D/EGL_emulation( 2412): app_time_stats: avg=535.65ms min=534.03ms max=537.27ms count=2
+12-16 14:37:00.612 E/FrameTracker( 2412): force finish cuj, time out: J<IME_INSETS_ANIMATION::1@1@com.amaranto.app>
+12-16 14:37:01.261 D/EGL_emulation( 2412): app_time_stats: avg=522.79ms min=513.04ms max=532.54ms count=2
+12-16 14:37:02.333 D/EGL_emulation( 2412): app_time_stats: avg=535.85ms min=535.31ms max=536.40ms count=2
+12-16 14:37:03.440 D/EGL_emulation( 2412): app_time_stats: avg=275.22ms min=120.86ms max=528.29ms count=4
+12-16 14:37:04.962 D/EGL_emulation( 2412): app_time_stats: avg=507.17ms min=456.51ms max=534.61ms count=3
+12-16 14:37:06.029 D/EGL_emulation( 2412): app_time_stats: avg=533.57ms min=533.53ms max=533.61ms count=2
+12-16 14:37:07.115 D/EGL_emulation( 2412): app_time_stats: avg=542.54ms min=533.52ms max=551.56ms count=2
+12-16 14:37:08.148 D/EGL_emulation( 2412): app_time_stats: avg=516.48ms min=510.59ms max=522.37ms count=2
+12-16 14:37:09.214 D/EGL_emulation( 2412): app_time_stats: avg=532.77ms min=531.44ms max=534.11ms count=2
+12-16 14:37:10.277 D/EGL_emulation( 2412): app_time_stats: avg=531.81ms min=525.02ms max=538.61ms count=2
+12-16 14:37:11.327 D/EGL_emulation( 2412): app_time_stats: avg=524.62ms min=517.51ms max=531.73ms count=2
+12-16 14:37:12.395 D/EGL_emulation( 2412): app_time_stats: avg=534.26ms min=532.91ms max=535.60ms count=2
+12-16 14:37:13.467 D/EGL_emulation( 2412): app_time_stats: avg=535.74ms min=531.94ms max=539.55ms count=2
+12-16 14:37:14.650 D/EGL_emulation( 2412): app_time_stats: avg=394.13ms min=222.59ms max=511.92ms count=3
+12-16 14:37:15.753 D/EGL_emulation( 2412): app_time_stats: avg=551.50ms min=544.74ms max=558.26ms count=2
+12-16 14:37:17.180 D/EGL_emulation( 2412): app_time_stats: avg=475.51ms min=357.57ms max=537.82ms count=3
+12-16 14:37:18.228 D/EGL_emulation( 2412): app_time_stats: avg=524.29ms min=514.26ms max=534.32ms count=2
+12-16 14:37:19.306 D/EGL_emulation( 2412): app_time_stats: avg=538.57ms min=530.89ms max=546.24ms count=2
+12-16 14:37:20.375 D/EGL_emulation( 2412): app_time_stats: avg=534.72ms min=522.81ms max=546.63ms count=2
+12-16 14:37:21.142 D/CompatibilityChangeReporter( 2412): Compat change id reported: 78294732; UID 10141; state: ENABLED
+12-16 14:37:21.533 D/EGL_emulation( 2412): app_time_stats: avg=578.11ms min=526.31ms max=629.92ms count=2
+12-16 14:37:22.196 I/OpenGLRenderer( 2412): Davey! duration=784ms; Flags=0, FrameTimelineVsyncId=31033, IntendedVsync=276348237798, Vsync=276414904462, InputEventId=0, HandleInputStart=276419064678, AnimationStart=276419067663, PerformTraversalsStart=276687351115, DrawStart=276687500077, FrameDeadline=276614904454, FrameInterval=276419040833, FrameStartTime=16666666, SyncQueued=276802891584, SyncStart=276802955895, IssueDrawCommandsStart=276803104706, SwapBuffers=276973030178, FrameCompleted=277132865194, DequeueBufferDuration=3035, QueueBufferDuration=170894, GpuCompleted=277132865194, SwapBuffersCompleted=277118349758, DisplayPresentTime=0, CommandSubmissionCompleted=276973030178, 
+12-16 14:37:22.719 D/EGL_emulation( 2412): app_time_stats: avg=294.26ms min=124.85ms max=529.64ms count=4
+12-16 14:37:23.766 D/EGL_emulation( 2412): app_time_stats: avg=348.85ms min=148.26ms max=521.20ms count=3
+12-16 14:37:24.831 D/EGL_emulation( 2412): app_time_stats: avg=532.19ms min=528.12ms max=536.27ms count=2
+12-16 14:37:25.902 D/EGL_emulation( 2412): app_time_stats: avg=535.82ms min=532.87ms max=538.76ms count=2
+12-16 14:37:26.950 D/EGL_emulation( 2412): app_time_stats: avg=523.55ms min=520.25ms max=526.85ms count=2
+12-16 14:37:28.029 D/EGL_emulation( 2412): app_time_stats: avg=539.74ms min=517.95ms max=561.54ms count=2
+12-16 14:37:29.092 D/EGL_emulation( 2412): app_time_stats: avg=531.40ms min=516.95ms max=545.84ms count=2
+12-16 14:37:30.143 D/EGL_emulation( 2412): app_time_stats: avg=525.45ms min=524.28ms max=526.62ms count=2
+12-16 14:37:31.206 D/EGL_emulation( 2412): app_time_stats: avg=531.15ms min=525.54ms max=536.76ms count=2
+12-16 14:37:32.277 D/EGL_emulation( 2412): app_time_stats: avg=535.60ms min=528.56ms max=542.63ms count=2
+12-16 14:37:33.324 D/EGL_emulation( 2412): app_time_stats: avg=523.15ms min=517.15ms max=529.15ms count=2
+12-16 14:37:34.391 D/EGL_emulation( 2412): app_time_stats: avg=533.36ms min=523.72ms max=542.99ms count=2
+12-16 14:37:35.448 D/EGL_emulation( 2412): app_time_stats: avg=528.80ms min=525.59ms max=532.01ms count=2
+12-16 14:37:36.518 D/EGL_emulation( 2412): app_time_stats: avg=534.60ms min=531.62ms max=537.58ms count=2
+12-16 14:37:37.565 D/EGL_emulation( 2412): app_time_stats: avg=523.62ms min=512.39ms max=534.86ms count=2
+12-16 14:37:38.629 D/EGL_emulation( 2412): app_time_stats: avg=531.96ms min=525.78ms max=538.13ms count=2
+12-16 14:37:38.730 W/om.amaranto.app( 2412): Accessing hidden method Landroid/view/ViewTreeObserver;->dispatchOnScrollChanged()V (unsupported, reflection, allowed)
+12-16 14:37:39.786 D/EGL_emulation( 2412): app_time_stats: avg=192.78ms min=133.29ms max=395.60ms count=6
+12-16 14:37:40.852 D/EGL_emulation( 2412): app_time_stats: avg=532.79ms min=509.34ms max=556.25ms count=2
+12-16 14:37:41.903 D/EGL_emulation( 2412): app_time_stats: avg=525.45ms min=514.65ms max=536.25ms count=2
+12-16 14:37:43.026 D/EGL_emulation( 2412): app_time_stats: avg=224.44ms min=128.53ms max=531.69ms count=5
+12-16 14:37:44.113 D/EGL_emulation( 2412): app_time_stats: avg=356.70ms min=158.34ms max=552.84ms count=3
+12-16 14:37:45.143 D/EGL_emulation( 2412): app_time_stats: avg=515.00ms min=510.74ms max=519.26ms count=2
+12-16 14:37:46.206 D/EGL_emulation( 2412): app_time_stats: avg=531.25ms min=525.68ms max=536.81ms count=2
+12-16 14:37:47.342 D/EGL_emulation( 2412): app_time_stats: avg=186.47ms min=139.86ms max=358.10ms count=6
+12-16 14:37:48.411 D/EGL_emulation( 2412): app_time_stats: avg=534.47ms min=514.34ms max=554.59ms count=2
+12-16 14:37:49.476 D/EGL_emulation( 2412): app_time_stats: avg=532.21ms min=525.54ms max=538.87ms count=2
+12-16 14:37:50.522 D/EGL_emulation( 2412): app_time_stats: avg=522.85ms min=520.84ms max=524.87ms count=2
+12-16 14:37:51.588 D/EGL_emulation( 2412): app_time_stats: avg=532.80ms min=530.72ms max=534.87ms count=2
+12-16 14:37:52.689 D/EGL_emulation( 2412): app_time_stats: avg=550.69ms min=545.86ms max=555.52ms count=2
+12-16 14:37:53.705 D/EGL_emulation( 2412): app_time_stats: avg=507.67ms min=479.68ms max=535.66ms count=2
+12-16 14:37:54.775 D/EGL_emulation( 2412): app_time_stats: avg=534.92ms min=534.29ms max=535.54ms count=2
+12-16 14:37:55.843 D/EGL_emulation( 2412): app_time_stats: avg=533.74ms min=531.48ms max=536.00ms count=2
+12-16 14:37:56.887 D/EGL_emulation( 2412): app_time_stats: avg=522.04ms min=509.63ms max=534.46ms count=2
+12-16 14:37:58.205 D/EGL_emulation( 2412): app_time_stats: avg=439.19ms min=252.00ms max=533.70ms count=3
+12-16 14:37:59.277 D/EGL_emulation( 2412): app_time_stats: avg=355.13ms min=123.20ms max=504.45ms count=3
+12-16 14:38:00.317 D/EGL_emulation( 2412): app_time_stats: avg=520.20ms min=512.85ms max=527.56ms count=2
+12-16 14:38:01.402 D/EGL_emulation( 2412): app_time_stats: avg=542.60ms min=533.22ms max=551.98ms count=2
+12-16 14:38:02.455 D/EGL_emulation( 2412): app_time_stats: avg=526.02ms min=510.93ms max=541.11ms count=2
+12-16 14:38:03.502 D/EGL_emulation( 2412): app_time_stats: avg=523.79ms min=490.70ms max=556.88ms count=2
+12-16 14:38:04.570 D/EGL_emulation( 2412): app_time_stats: avg=533.79ms min=501.43ms max=566.15ms count=2
+12-16 14:38:05.637 D/EGL_emulation( 2412): app_time_stats: avg=533.26ms min=528.88ms max=537.64ms count=2
+12-16 14:38:06.689 D/EGL_emulation( 2412): app_time_stats: avg=526.17ms min=495.86ms max=556.48ms count=2
+12-16 14:38:07.754 D/EGL_emulation( 2412): app_time_stats: avg=532.03ms min=528.20ms max=535.87ms count=2
+12-16 14:38:08.821 D/EGL_emulation( 2412): app_time_stats: avg=533.84ms min=528.37ms max=539.31ms count=2
+12-16 14:38:09.867 D/EGL_emulation( 2412): app_time_stats: avg=522.54ms min=512.85ms max=532.22ms count=2
+12-16 14:38:11.122 D/EGL_emulation( 2412): app_time_stats: avg=418.21ms min=175.61ms max=554.33ms count=3
+12-16 14:38:12.242 D/EGL_emulation( 2412): app_time_stats: avg=373.43ms min=154.43ms max=533.39ms count=3
+12-16 14:38:13.258 D/EGL_emulation( 2412): app_time_stats: avg=508.02ms min=482.71ms max=533.32ms count=2
+12-16 14:38:14.309 D/EGL_emulation( 2412): app_time_stats: avg=525.27ms min=513.10ms max=537.44ms count=2
+12-16 14:38:15.409 D/EGL_emulation( 2412): app_time_stats: avg=550.05ms min=547.33ms max=552.77ms count=2
+12-16 14:38:16.452 D/EGL_emulation( 2412): app_time_stats: avg=521.53ms min=497.10ms max=545.96ms count=2
+12-16 14:38:17.520 D/EGL_emulation( 2412): app_time_stats: avg=533.76ms min=518.68ms max=548.85ms count=2
+12-16 14:38:18.604 D/EGL_emulation( 2412): app_time_stats: avg=540.29ms min=515.94ms max=564.65ms count=2
+12-16 14:38:19.650 D/EGL_emulation( 2412): app_time_stats: avg=523.09ms min=488.28ms max=557.89ms count=2
+12-16 14:38:20.689 D/EGL_emulation( 2412): app_time_stats: avg=519.13ms min=506.65ms max=531.60ms count=2
+12-16 14:38:21.777 D/EGL_emulation( 2412): app_time_stats: avg=544.30ms min=535.34ms max=553.25ms count=2
+12-16 14:38:22.810 D/EGL_emulation( 2412): app_time_stats: avg=515.96ms min=493.94ms max=537.98ms count=2
+12-16 14:38:23.880 D/EGL_emulation( 2412): app_time_stats: avg=535.16ms min=534.05ms max=536.28ms count=2
+12-16 14:38:25.074 D/EGL_emulation( 2412): app_time_stats: avg=397.90ms min=148.15ms max=524.89ms count=3
+12-16 14:38:26.122 D/EGL_emulation( 2412): app_time_stats: avg=343.29ms min=129.90ms max=459.46ms count=3
+12-16 14:38:27.192 D/EGL_emulation( 2412): app_time_stats: avg=534.88ms min=522.65ms max=547.10ms count=2
+12-16 14:38:28.275 D/EGL_emulation( 2412): app_time_stats: avg=541.10ms min=540.65ms max=541.55ms count=2
+12-16 14:38:29.322 D/EGL_emulation( 2412): app_time_stats: avg=522.50ms min=493.19ms max=551.82ms count=2
+12-16 14:38:30.370 D/EGL_emulation( 2412): app_time_stats: avg=523.66ms min=485.74ms max=561.58ms count=2
+12-16 14:38:31.442 D/EGL_emulation( 2412): app_time_stats: avg=536.17ms min=490.72ms max=581.62ms count=2
+12-16 14:38:32.500 D/EGL_emulation( 2412): app_time_stats: avg=528.62ms min=520.42ms max=536.83ms count=2
+12-16 14:38:33.559 D/EGL_emulation( 2412): app_time_stats: avg=529.49ms min=511.79ms max=547.18ms count=2
+12-16 14:38:34.618 D/EGL_emulation( 2412): app_time_stats: avg=529.43ms min=529.31ms max=529.54ms count=2
+12-16 14:38:35.708 D/EGL_emulation( 2412): app_time_stats: avg=544.82ms min=535.69ms max=553.96ms count=2
+12-16 14:38:36.745 D/EGL_emulation( 2412): app_time_stats: avg=518.63ms min=512.33ms max=524.92ms count=2
+12-16 14:38:37.816 D/EGL_emulation( 2412): app_time_stats: avg=535.46ms min=529.06ms max=541.86ms count=2
+12-16 14:38:38.879 D/EGL_emulation( 2412): app_time_stats: avg=531.38ms min=518.44ms max=544.33ms count=2
+12-16 14:38:39.929 D/EGL_emulation( 2412): app_time_stats: avg=524.57ms min=522.58ms max=526.56ms count=2
+12-16 14:38:40.990 D/EGL_emulation( 2412): app_time_stats: avg=530.76ms min=526.70ms max=534.83ms count=2
+12-16 14:38:42.055 D/EGL_emulation( 2412): app_time_stats: avg=532.42ms min=520.54ms max=544.30ms count=2
+12-16 14:38:43.104 D/EGL_emulation( 2412): app_time_stats: avg=524.38ms min=488.32ms max=560.44ms count=2
+12-16 14:38:44.170 D/EGL_emulation( 2412): app_time_stats: avg=532.85ms min=527.02ms max=538.68ms count=2
+12-16 14:38:45.243 D/EGL_emulation( 2412): app_time_stats: avg=536.27ms min=534.19ms max=538.35ms count=2
+12-16 14:38:46.300 D/EGL_emulation( 2412): app_time_stats: avg=528.27ms min=528.05ms max=528.50ms count=2
+12-16 14:38:47.352 D/EGL_emulation( 2412): app_time_stats: avg=525.91ms min=522.89ms max=528.92ms count=2
+12-16 14:38:48.434 D/EGL_emulation( 2412): app_time_stats: avg=540.83ms min=537.67ms max=544.00ms count=2
+12-16 14:38:49.488 D/EGL_emulation( 2412): app_time_stats: avg=526.97ms min=501.02ms max=552.92ms count=2
+12-16 14:38:50.538 D/EGL_emulation( 2412): app_time_stats: avg=524.75ms min=521.33ms max=528.17ms count=2
+12-16 14:38:51.605 D/EGL_emulation( 2412): app_time_stats: avg=533.74ms min=508.03ms max=559.45ms count=2
+12-16 14:38:52.674 D/EGL_emulation( 2412): app_time_stats: avg=534.22ms min=533.43ms max=535.01ms count=2
+12-16 14:38:53.722 D/EGL_emulation( 2412): app_time_stats: avg=523.88ms min=521.80ms max=525.96ms count=2
+12-16 14:38:54.790 D/EGL_emulation( 2412): app_time_stats: avg=534.08ms min=517.19ms max=550.98ms count=2
+12-16 14:38:55.854 D/EGL_emulation( 2412): app_time_stats: avg=531.84ms min=531.60ms max=532.08ms count=2
+12-16 14:38:56.906 D/EGL_emulation( 2412): app_time_stats: avg=525.77ms min=524.56ms max=526.99ms count=2
+12-16 14:38:57.970 D/EGL_emulation( 2412): app_time_stats: avg=532.09ms min=526.79ms max=537.39ms count=2
+12-16 14:38:59.039 D/EGL_emulation( 2412): app_time_stats: avg=534.33ms min=531.61ms max=537.05ms count=2
+12-16 14:39:00.100 D/EGL_emulation( 2412): app_time_stats: avg=530.69ms min=521.09ms max=540.30ms count=2
+12-16 14:39:01.157 D/EGL_emulation( 2412): app_time_stats: avg=528.23ms min=525.21ms max=531.25ms count=2
+12-16 14:39:02.252 D/EGL_emulation( 2412): app_time_stats: avg=547.39ms min=535.65ms max=559.13ms count=2
+12-16 14:39:03.270 D/EGL_emulation( 2412): app_time_stats: avg=508.83ms min=487.29ms max=530.37ms count=2
+12-16 14:39:04.339 D/EGL_emulation( 2412): app_time_stats: avg=534.55ms min=527.78ms max=541.32ms count=2
+12-16 14:39:05.401 D/EGL_emulation( 2412): app_time_stats: avg=531.07ms min=530.82ms max=531.32ms count=2
+12-16 14:39:06.453 D/EGL_emulation( 2412): app_time_stats: avg=525.78ms min=506.08ms max=545.49ms count=2
+12-16 14:39:07.522 D/EGL_emulation( 2412): app_time_stats: avg=534.21ms min=533.68ms max=534.73ms count=2
+12-16 14:39:08.586 D/EGL_emulation( 2412): app_time_stats: avg=531.85ms min=526.07ms max=537.63ms count=2
+12-16 14:39:09.639 D/EGL_emulation( 2412): app_time_stats: avg=526.45ms min=506.24ms max=546.66ms count=2
+12-16 14:39:10.709 D/EGL_emulation( 2412): app_time_stats: avg=534.87ms min=531.87ms max=537.86ms count=2
+12-16 14:39:11.777 D/EGL_emulation( 2412): app_time_stats: avg=533.82ms min=533.33ms max=534.30ms count=2
+12-16 14:39:12.818 D/EGL_emulation( 2412): app_time_stats: avg=520.34ms min=505.92ms max=534.76ms count=2
+12-16 14:39:13.883 D/EGL_emulation( 2412): app_time_stats: avg=532.49ms min=526.10ms max=538.88ms count=2
+12-16 14:39:14.956 D/EGL_emulation( 2412): app_time_stats: avg=536.51ms min=534.62ms max=538.39ms count=2
+12-16 14:39:16.003 D/EGL_emulation( 2412): app_time_stats: avg=523.40ms min=514.72ms max=532.08ms count=2
+12-16 14:39:17.087 D/EGL_emulation( 2412): app_time_stats: avg=542.02ms min=534.97ms max=549.08ms count=2
+12-16 14:39:18.140 D/EGL_emulation( 2412): app_time_stats: avg=526.07ms min=516.29ms max=535.84ms count=2
+12-16 14:39:19.205 D/EGL_emulation( 2412): app_time_stats: avg=532.72ms min=529.18ms max=536.26ms count=2

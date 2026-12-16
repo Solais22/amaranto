@@ -1,0 +1,35 @@
+[Atrás]	126x126	11,149
+Documento sin título 2	406x51	148,167
+Guardado	144x39	148,218
+[Buscar]	126x126	565,149
+[Ajustar al ancho]	126x126	691,149
+[Deshacer]	126x126	817,149
+[Más opciones]	126x126	943,149
+[Hoja del documento]	1080x1118	0,296
+Pág. 1 / 1	149x45	466,1337
+Tabla	95x45	63,1471
+Inicio	93x45	253,1471
+Insertar	136x45	441,1471
+Diseño	120x45	672,1471
+Disposición	67x45	887,1471
+[Recoger las herramientas]	126x126	954,1430
+Color · elige qué pintar	337x39	63,1623
+[Pintar la celda del cursor; en la paleta puedes crear un color propio]	248x126	63,1678
+Celda	100x45	169,1719
+[Pintar toda la fila del cursor; en la paleta puedes crear un color propio]	208x126	322,1678
+Fila	60x45	428,1719
+[Pintar toda la columna del cursor; en la paleta puedes crear un color propio]	303x126	541,1678
+Columna	155x45	647,1719
+[Pintar toda la tabla; en la paleta puedes crear un color propio]	183x126	855,1678
+Tabla	77x45	961,1719
+Filas y columnas	249x39	63,1836
+[Insertar fila encima]	126x126	63,1891
+[Insertar fila debajo]	126x126	200,1891
+[Insertar columna a la izquierda]	126x126	337,1891
+[Insertar columna a la derecha]	126x126	474,1891
+[Eliminar fila]	126x126	63,2044
+[Eliminar columna]	126x126	200,2044
+[Eliminar tabla]	126x126	337,2044
+[Combinar celdas]	126x126	498,2044
+[Dividir celda]	126x126	635,2044
+Tamaño · arrastra los puntos de la tabla	588x30	63,2202
