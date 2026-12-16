@@ -3,6 +3,13 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.67.0 · APK más pequeño y rápido con R8
+
+- El APK de lanzamiento ahora se reduce y se optimiza con R8: quita el código y los recursos que no se usan, por lo que pesa menos y la app abre antes.
+- Es el mismo programa: no cambia nada de lo que ves ni de cómo se usa.
+- El CI sigue probando el APK firmado en un teléfono virtual (abrir, escribir, guardar, Word y PDF) antes de publicarlo.
+- El mapa de nombres (`mapping.txt`) queda guardado con el registro de cada compilación, para poder leer los errores del APK de lanzamiento.
+
 ## 0.66.0 · Las imágenes sueltas ya no se salen por abajo de la hoja
 
 - Una imagen o figura detrás o delante del texto ya no puede quedar por debajo del borde de la hoja, venga su posición de donde venga: del dedo, de un documento de Word o de un cambio de tamaño u orientación de la hoja.

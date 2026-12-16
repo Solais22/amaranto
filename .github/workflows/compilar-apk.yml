@@ -137,6 +137,7 @@ jobs:
           name: registro-de-compilacion
           path: |
             registro.txt
+            app/build/outputs/mapping/release/mapping.txt
             **/build/reports/tests/
           if-no-files-found: warn
 

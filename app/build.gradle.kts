@@ -9,8 +9,8 @@ android {
 
     defaultConfig {
         applicationId = "com.amaranto.app"
-        versionCode = 100
-        versionName = "0.66.0"
+        versionCode = 101
+        versionName = "0.67.0"
     }
 
     buildFeatures {
@@ -36,8 +36,11 @@ android {
 
     buildTypes {
         release {
-            // La optimización se configura en la fase de lanzamiento (Parte 5).
-            isMinifyEnabled = false
+            // El APK de lanzamiento se reduce y se optimiza con R8: pesa menos y arranca antes.
+            // Las reglas propias están en proguard-rules.pro; el CI prueba este mismo APK en un emulador.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.findByName("amaranto")
         }
     }
