@@ -229,7 +229,16 @@ private fun ObjectMenuRow(context: CanvasContext, image: Image, onObjectFormat: 
     ) {
         when (ui.objectMode) {
             ObjectMenuMode.MAIN -> {
-                MenuItem("Mover", close { session.execute("imagen.mover", CommandArgs.Nudge(0, 0)) }, AmarantoIcons.MoveFree, "Mover libremente: arrastra el objeto con el dedo")
+                MenuItem(
+                    "Mover libremente",
+                    {
+                        // La imagen pasa a flotar y el menú cambia a «Dejar aquí» mientras se arrastra.
+                        session.execute("imagen.mover", CommandArgs.Nudge(0, 0))
+                        ui.objectMode = ObjectMenuMode.PLACED
+                    },
+                    AmarantoIcons.MoveFree,
+                    "Mover libremente: arrastra el objeto con el dedo y pulsa Dejar aquí",
+                )
                 MenuItem("Al frente", { session.execute("imagen.alFrente") }, AmarantoIcons.BringFront, "Traer al frente, delante del texto")
                 MenuItem("Atrás", { session.execute("imagen.alFondo") }, AmarantoIcons.SendBack, "Enviar atrás, detrás del texto")
                 MenuItem("Alinear", go(ObjectMenuMode.ALIGN), AmarantoIcons.ObjectAlign)

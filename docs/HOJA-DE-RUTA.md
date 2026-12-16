@@ -60,6 +60,7 @@ Las fases van ordenadas por dependencia técnica. Cada versión cierra un bloque
 - [x] Pruebas del cálculo del arrastre de objetos (estiramiento, lado de la imagen y tamaño que cabe) (0.67.1)
 - [x] Texto «estrecho»: el texto sigue el contorno del óvalo y del triángulo en vez de dejar un hueco cuadrado (0.68)
 - [x] Recorrido automático en un teléfono virtual con capturas y registros; destapó un cierre por memoria al poner texto alrededor (0.68.1)
+- [x] Imágenes dentro de una tabla: Mover libremente y Dejar aquí, sin estirar la fila (0.69)
 - [ ] Texto que rodea la imagen por ambos lados a la vez y colocación totalmente libre con ajuste
 - [x] Mantener con siguiente, líneas juntas, salto antes y viudas en la interfaz (0.32)
 

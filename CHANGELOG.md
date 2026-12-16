@@ -3,6 +3,12 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.69.0 · Mover libremente las imágenes dentro de una tabla
+
+- Una imagen dentro de una celda de tabla ya se puede mover libremente: selecciónala, pulsa **Mover libremente** en el menú de arriba y arrástrala adonde quieras de la hoja.
+- Mientras la mueves, el menú cambia a **Dejar aquí**, **Alinear** y **Más**; **Dejar aquí** la deja donde está y cierra el menú.
+- Una imagen que flota (delante o detrás del texto) dentro de una celda ya no estira la fila: conserva su tamaño y solo se dibuja desplazada.
+
 ## 0.68.1 · Arreglo al poner texto alrededor de una imagen
 
 - Nuevo recorrido automático (`tools/recorrido_en_emulador.py`, flujo «Recorrido en emulador»): crea un documento, escribe, inserta una imagen, cambia su ajuste, la mueve, deshace y reabre, guardando capturas, el texto visible y el registro de Android de cada paso.

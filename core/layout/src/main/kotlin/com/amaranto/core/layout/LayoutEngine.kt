@@ -933,7 +933,19 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
                     )
                     height += result.height + plan.spaceAfter
                 }
-                is Image -> {
+                is Image -> if (block.wrap == TextWrap.BEHIND || block.wrap == TextWrap.IN_FRONT) {
+                    // Una imagen suelta no ocupa sitio en la celda: conserva su tamaño y se corre lo
+                    // que se la movió desde donde caería dentro de ella.
+                    val (w, h) = fit(block, Float.MAX_VALUE, Float.MAX_VALUE)
+                    val offset = height
+                    pieces.add(
+                        Piece(listOf(offset to offset)) { y, _, _, into ->
+                            val x = innerLeft + alignedOffset(block, inner, w) + LayoutUnits.fromTwips(block.offsetX)
+                            val top = y + LayoutUnits.fromTwips(block.offsetY)
+                            into.add(ImageFragment(position, block, LayoutRect(x, top, x + w, top + h)))
+                        },
+                    )
+                } else {
                     val (w, h) = fit(block, inner, Float.MAX_VALUE)
                     val offset = height
                     pieces.add(

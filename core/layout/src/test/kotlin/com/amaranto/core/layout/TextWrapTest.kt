@@ -92,6 +92,35 @@ class TextWrapTest {
         assertEquals(20, layout.text().measured.lines[0].end)
     }
 
+    private fun cellWith(image: Image?) =
+        documentOf(Table(listOf(2000, 2000), listOf(TableRow(listOf(TableCell(listOfNotNull(p("a"), image)), TableCell(listOf(p("b"))))))))
+
+    private fun DocumentLayout.rowHeight() =
+        pages.flatMap { it.fragments }.filterIsInstance<CellFragment>().maxOf { it.bounds.bottom - it.bounds.top }
+
+    @Test
+    fun `una imagen suelta en una celda no agranda la fila`() {
+        val plain = layoutOf(cellWith(null)).rowHeight()
+        for (wrap in listOf(TextWrap.BEHIND, TextWrap.IN_FRONT)) {
+            assertEquals(plain, layoutOf(cellWith(picture(wrap, width = 400, height = 1000))).rowHeight(), 0.01f)
+        }
+    }
+
+    @Test
+    fun `una imagen en linea en una celda si agranda la fila`() {
+        val plain = layoutOf(cellWith(null)).rowHeight()
+        assertTrue(layoutOf(cellWith(picture(TextWrap.INLINE, width = 400, height = 1000))).rowHeight() > plain)
+    }
+
+    @Test
+    fun `una imagen suelta en una celda se corre lo que se la movio`() {
+        val still = layoutOf(cellWith(picture(TextWrap.IN_FRONT))).image().bounds
+        val moved = layoutOf(cellWith(picture(TextWrap.IN_FRONT).copy(offsetX = 500, offsetY = 250))).image().bounds
+        assertEquals(still.left + 100f, moved.left, 0.01f)
+        assertEquals(still.top + 50f, moved.top, 0.01f)
+        assertEquals(still.right - still.left, moved.right - moved.left, 0.01f)
+    }
+
     private fun shaped(kind: String?, wrap: TextWrap, align: Alignment = Alignment.START) =
         Image("m", width = 500, height = 400, wrap = wrap, align = align, shape = kind?.let { ShapeSpec(it, 0, null) })
 
