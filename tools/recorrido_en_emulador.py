@@ -58,7 +58,9 @@ def shot(name):
     with open(base + ".txt", "w", encoding="utf-8") as file:
         file.write("\n".join(lines))
     print("   Visible:", " | ".join(line.split("\t")[0] for line in lines))
-    log = adb("logcat", "-d", "-v", "time", check=False)
+    # Solo lo de la app: el registro completo del sistema es enorme y casi todo ruido.
+    pid = adb("shell", "pidof", PACKAGE, check=False).strip().split(" ")[0]
+    log = adb("logcat", "-d", "-v", "time", "--pid=" + pid, check=False) if pid else adb("logcat", "-d", "-v", "time", check=False)
     with open(base + ".log", "w", encoding="utf-8") as file:
         file.write(log)
     print("Captura", os.path.basename(base))
@@ -216,6 +218,11 @@ def main(apk, folder):
         time.sleep(2)
         drag(265, 565, 720, 700, ms=1500)
         shot("imagen-movida-a-la-derecha")
+        # Segundo intento con pulsación larga previa, por si el gesto necesita sostener el dedo.
+        adb("shell", "input", "swipe", "265", "565", "265", "565", "800")
+        time.sleep(1)
+        drag(265, 565, 720, 700, ms=1500)
+        shot("imagen-movida-tras-pulsacion-larga")
         drag(720, 700, 300, 700, ms=1500)
         shot("imagen-movida-a-la-izquierda")
 
