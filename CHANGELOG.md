@@ -3,6 +3,12 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.67.1 · Pruebas del arrastre de objetos
+
+- Las cuentas del arrastre de objetos (cuánto se estira el contorno al pasar del borde de la hoja, a qué lado queda una imagen al soltarla y qué tamaño cabe) pasaron a un lugar propio y ahora tienen pruebas automáticas.
+- Un arreglo pequeño: al agrandar un objeto flotante junto al borde de la hoja, el tamaño que cabe ya no puede salir negativo.
+- Es el primer paso para probar el lienzo del editor, que hasta ahora no tenía pruebas.
+
 ## 0.67.0 · APK más pequeño y rápido con R8
 
 - El APK de lanzamiento ahora se reduce y se optimiza con R8: quita el código y los recursos que no se usan, por lo que pesa menos y la app abre antes.

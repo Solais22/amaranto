@@ -5,7 +5,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
-import com.amaranto.core.designsystem.motion.RubberBand
 import com.amaranto.core.engine.input.ReanchorMath
 import com.amaranto.core.engine.insert.wrapsText
 import com.amaranto.core.model.Document
@@ -334,8 +333,8 @@ class CanvasContext(
             // Solo se limita el eje que ese punto cambia.
             val changesWidth = drag.grip != ImageGrip.TOP && drag.grip != ImageGrip.BOTTOM
             val changesHeight = drag.grip != ImageGrip.LEFT && drag.grip != ImageGrip.RIGHT
-            var ratioX = if (changesWidth) minOf(1f, room(true) / preview.width) else 1f
-            var ratioY = if (changesHeight) minOf(1f, room(false) / preview.height) else 1f
+            var ratioX = if (changesWidth) ObjectDragMath.fitRatio(room(true), preview.width) else 1f
+            var ratioY = if (changesHeight) ObjectDragMath.fitRatio(room(false), preview.height) else 1f
             // Una foto conserva su forma: ambos ejes se reducen por igual.
             if (drag.grip.isCorner && image.shape == null) {
                 val both = minOf(ratioX, ratioY)
@@ -408,10 +407,10 @@ class CanvasContext(
         }
         val x = viewport.toUnits(drag.delta.x)
         val y = viewport.toUnits(drag.delta.y)
-        val insideX = x.coerceIn(limits.minX, limits.maxX)
-        val insideY = y.coerceIn(limits.minY, limits.maxY)
-        val shownX = insideX + RubberBand.displacement(x - insideX, limits.pageWidth * GlassTokens.Fraction.ObjectStretch)
-        val shownY = insideY + RubberBand.displacement(y - insideY, limits.pageHeight * GlassTokens.Fraction.ObjectStretch)
+        val insideX = ObjectDragMath.inside(x, limits.minX, limits.maxX)
+        val insideY = ObjectDragMath.inside(y, limits.minY, limits.maxY)
+        val shownX = ObjectDragMath.stretch(x, limits.minX, limits.maxX, limits.pageWidth * GlassTokens.Fraction.ObjectStretch)
+        val shownY = ObjectDragMath.stretch(y, limits.minY, limits.maxY, limits.pageHeight * GlassTokens.Fraction.ObjectStretch)
         val scale = viewport.scale
         ui.objectDrag = drag.copy(
             shown = Offset(shownX * scale, shownY * scale),
@@ -446,11 +445,7 @@ class CanvasContext(
         val point = viewport.toPage(pointer)
         val page = current.pages.getOrNull(point.page) ?: return
         val share = point.x / LayoutUnits.fromTwips(page.setup.width)
-        val align = when {
-            share < SideShare -> Alignment.START
-            share > 1f - SideShare -> Alignment.END
-            else -> Alignment.CENTER
-        }
+        val align = ObjectDragMath.sideFor(share, SideShare)
         var dest = before.dest
         val hit = current.positionAt(point.page, point.x, point.y)
         if (hit != null && hit.cell == null) {
@@ -505,8 +500,8 @@ class CanvasContext(
         var moveX = requestedX
         var moveY = requestedY
         moveLimits(page, fragment)?.let { limits ->
-            moveX = moveX.coerceIn(limits.minX, limits.maxX)
-            moveY = moveY.coerceIn(limits.minY, limits.maxY)
+            moveX = ObjectDragMath.inside(moveX, limits.minX, limits.maxX)
+            moveY = ObjectDragMath.inside(moveY, limits.minY, limits.maxY)
         }
         val dx = LayoutUnits.toTwips(moveX)
         val dy = LayoutUnits.toTwips(moveY)
