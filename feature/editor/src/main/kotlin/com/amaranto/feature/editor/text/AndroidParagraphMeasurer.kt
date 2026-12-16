@@ -148,10 +148,23 @@ class AndroidParagraphMeasurer(
         val lines = maxOf(request.wrapLines, cap?.lines ?: 0)
         if (lines > 0) {
             // El hueco de la imagen y el de la letra capital: sangría extra en las primeras líneas; la última cifra se repite.
-            val left = IntArray(lines + 1) {
-                if (it >= lines) 0 else (if (it < request.wrapLines) request.wrapStart else 0f).roundToInt() + (if (cap != null && it < cap.lines) cap.width.roundToInt() else 0)
+            // Con contorno (texto «estrecho»), el hueco de cada línea sale de su altura estimada.
+            val contour = request.wrapContour
+            val rowHeight = (paint.fontMetrics.descent - paint.fontMetrics.ascent) * request.lineSpacing
+            fun wrapStartOf(line: Int): Float = when {
+                line >= request.wrapLines -> 0f
+                contour != null -> contour.startFor(line * rowHeight, (line + 1) * rowHeight)
+                else -> request.wrapStart
             }
-            val right = IntArray(lines + 1) { if (it < request.wrapLines) request.wrapEnd.roundToInt() else 0 }
+            fun wrapEndOf(line: Int): Float = when {
+                line >= request.wrapLines -> 0f
+                contour != null -> contour.endFor(line * rowHeight, (line + 1) * rowHeight)
+                else -> request.wrapEnd
+            }
+            val left = IntArray(lines + 1) {
+                if (it >= lines) 0 else wrapStartOf(it).roundToInt() + (if (cap != null && it < cap.lines) cap.width.roundToInt() else 0)
+            }
+            val right = IntArray(lines + 1) { if (it >= lines) 0 else wrapEndOf(it).roundToInt() }
             builder.setIndents(left, right)
         }
         return builder

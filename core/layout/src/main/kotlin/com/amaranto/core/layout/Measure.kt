@@ -52,6 +52,11 @@ data class ParagraphRequest(
     val wrapLines: Int = 0,
     val wrapStart: Float = 0f,
     val wrapEnd: Float = 0f,
+    /**
+     * Si no es null, el hueco de cada una de las primeras [wrapLines] líneas sale de este contorno
+     * (texto «estrecho» pegado a la figura) en lugar de [wrapStart] y [wrapEnd].
+     */
+    val wrapContour: WrapContour? = null,
     /** Si el párrafo puede partir palabras con guion al final de la línea. */
     val hyphenate: Boolean = false,
     /** Si la primera letra se dibuja grande ocupando este número de líneas; 0 es sin letra capital. */
@@ -88,4 +93,32 @@ interface MeasuredParagraph {
 
 fun interface ParagraphMeasurer {
     fun measure(request: ParagraphRequest): MeasuredParagraph
+}
+
+
+/**
+ * Hueco que una figura deja al texto, línea a línea. [widths] son muestras del ancho ocupado
+ * cada [step] unidades de alto desde la parte alta de la figura; [offset] es lo que el párrafo
+ * empieza por debajo de esa parte alta. El hueco está del lado de [atStart].
+ */
+data class WrapContour(val atStart: Boolean, val widths: List<Float>, val step: Float, val offset: Float) {
+    init {
+        require(step > 0f) { "El paso del contorno debe ser positivo" }
+    }
+
+    /** Ancho que ocupa la figura en una línea que va de [top] a [bottom] (relativos al párrafo). */
+    fun insetFor(top: Float, bottom: Float): Float {
+        if (widths.isEmpty()) return 0f
+        val first = ((offset + top) / step).toInt().coerceAtLeast(0)
+        val last = ((offset + bottom - 0.01f) / step).toInt().coerceAtLeast(first)
+        var widest = 0f
+        for (i in first..minOf(last, widths.lastIndex)) widest = maxOf(widest, widths[i])
+        return widest
+    }
+
+    /** Hueco al inicio de la línea. */
+    fun startFor(top: Float, bottom: Float): Float = if (atStart) insetFor(top, bottom) else 0f
+
+    /** Hueco al final de la línea. */
+    fun endFor(top: Float, bottom: Float): Float = if (atStart) 0f else insetFor(top, bottom)
 }

@@ -6,6 +6,7 @@ import com.amaranto.core.model.block.FieldType
 import com.amaranto.core.model.block.Image
 import com.amaranto.core.model.block.PageBreak
 import com.amaranto.core.model.block.Paragraph
+import com.amaranto.core.model.block.ShapeSpec
 import com.amaranto.core.model.block.Table
 import com.amaranto.core.model.block.TableAlignment
 import com.amaranto.core.model.block.TableRow
@@ -432,7 +433,14 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
     }
 
     /** El hueco de una imagen con texto alrededor: de qué lado está, cuánto ocupa y hasta dónde baja. */
-    private class SideZone(val atStart: Boolean, val width: Float, val bottom: Float)
+    private class SideZone(
+        val atStart: Boolean,
+        val width: Float,
+        val bottom: Float,
+        /** Dónde empieza la zona; con [contour] el hueco sigue la figura en vez de ser un rectángulo. */
+        val top: Float = 0f,
+        val contour: List<Float>? = null,
+    )
 
     /** Página en construcción. [y] es donde empieza el siguiente elemento. */
     private class PageBuilder(val sectionIndex: Int, val section: Section) {
@@ -532,10 +540,13 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
         if (zone != null && page.y >= zone.bottom - Tolerance) page.side = null
         val active = page.side ?: return measure(plan.request)
         if (plan.label != null) return measure(plan.request)
+        val samples = active.contour
+        val contour = samples?.let { WrapContour(active.atStart, it, ContourStep, page.y - active.top) }
         val beside = plan.request.copy(
             wrapLines = Int.MAX_VALUE / 2,
             wrapStart = if (active.atStart) active.width else 0f,
             wrapEnd = if (active.atStart) 0f else active.width,
+            wrapContour = contour,
         )
         val narrow = measure(beside)
         val firstTop = narrow.lines.first().top
@@ -766,7 +777,13 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
                 clearSide(page)
                 page.fragments.add(fragment)
                 page.hasContent = true
-                page.side = SideZone(image.align == Alignment.START, width + WrapGap, page.y + height + WrapGap)
+                page.side = SideZone(
+                    atStart = image.align == Alignment.START,
+                    width = width + WrapGap,
+                    bottom = page.y + height + WrapGap,
+                    top = page.y,
+                    contour = if (image.wrap == TextWrap.TIGHT) contourOf(image.shape, width, height) else null,
+                )
             }
             else -> {
                 clearSide(page)
@@ -774,6 +791,28 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
                 page.hasContent = true
                 page.y += height
             }
+        }
+    }
+
+    /**
+     * Ancho que una figura ocupa, medido desde el borde de su lado, cada [ContourStep] de alto.
+     * Solo el óvalo y el triángulo (con la punta arriba) tienen contorno propio; el resto es un
+     * rectángulo y devuelve null para que el hueco sea el de siempre.
+     */
+    private fun contourOf(shape: ShapeSpec?, width: Float, height: Float): List<Float>? {
+        val kind = shape?.kind ?: return null
+        if (kind != "OVAL" && kind != "TRIANGLE") return null
+        val rows = (height / ContourStep).toInt().coerceAtLeast(1)
+        return List(rows) { row ->
+            // Posición vertical al centro de la muestra, de 0 (arriba) a 1 (abajo).
+            val t = ((row + 0.5f) * ContourStep / height).coerceIn(0f, 1f)
+            val reach = if (kind == "OVAL") {
+                val u = 2f * t - 1f
+                0.5f * (1f + kotlin.math.sqrt(maxOf(0f, 1f - u * u)))
+            } else {
+                0.5f + 0.5f * t
+            }
+            width * reach + WrapGap
         }
     }
 
@@ -1275,6 +1314,9 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
 
         /** Hueco entre una imagen flotante y el texto que la rodea, en unidades de diseño. */
         const val WrapGap = 8f
+
+        /** Alto entre muestras del contorno de una figura con texto estrecho. */
+        const val ContourStep = 4f
 
         /** Parte máxima de la columna que puede ocupar una imagen para que el texto quepa a su lado. */
         const val MaxFloatShare = 0.7f

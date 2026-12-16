@@ -3,6 +3,12 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.68.0 · Texto estrecho que sigue la figura
+
+- Con el ajuste «Estrecho», el texto ahora sigue el contorno de un óvalo o de un triángulo: se acerca a la figura donde ella se afina y se aparta donde es más ancha.
+- Funciona con la figura a la izquierda o a la derecha.
+- Con «Cuadrado», o con una figura rectangular o una foto, todo sigue igual que antes.
+
 ## 0.67.1 · Pruebas del arrastre de objetos
 
 - Las cuentas del arrastre de objetos (cuánto se estira el contorno al pasar del borde de la hoja, a qué lado queda una imagen al soltarla y qué tamaño cabe) pasaron a un lugar propio y ahora tienen pruebas automáticas.

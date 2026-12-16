@@ -27,7 +27,13 @@ object MonoMeasurer : ParagraphMeasurer {
         do {
             val indent = if (lines.isEmpty()) request.firstLineIndent else request.otherLinesIndent
             val beside = lines.size < request.wrapLines
-            val taken = if (beside) request.wrapStart + request.wrapEnd else 0f
+            val rowTop = lines.size * size * request.lineSpacing
+            val contour = request.wrapContour
+            val taken = when {
+                !beside -> 0f
+                contour != null -> contour.insetFor(rowTop, rowTop + size * request.lineSpacing)
+                else -> request.wrapStart + request.wrapEnd
+            }
             val capacity = maxOf(1, ((request.width - indent - taken) / advance).toInt())
             var end = minOf(codePoints.size, start + capacity)
             if (end < codePoints.size) {
@@ -44,7 +50,13 @@ object MonoMeasurer : ParagraphMeasurer {
             override val height: Float = lines.last().bottom
             override fun caretX(line: Int, offset: Int): Float {
                 val indent = if (line == 0) request.firstLineIndent else request.otherLinesIndent
-                val shift = if (line < request.wrapLines) request.wrapStart else 0f
+                val rowTop = line * size * request.lineSpacing
+                val contour = request.wrapContour
+                val shift = when {
+                    line >= request.wrapLines -> 0f
+                    contour != null -> contour.startFor(rowTop, rowTop + size * request.lineSpacing)
+                    else -> request.wrapStart
+                }
                 return indent + shift + (offset - lines[line].start) * advance
             }
         }
