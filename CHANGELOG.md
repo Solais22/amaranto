@@ -3,6 +3,10 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.68.1 · Arreglo al poner texto alrededor de una imagen
+
+- Nuevo recorrido automático (`tools/recorrido_en_emulador.py`, flujo «Recorrido en emulador»): crea un documento, escribe, inserta una imagen, cambia su ajuste, la mueve, deshace y reabre, guardando capturas, el texto visible y el registro de Android de cada paso.
+
 ## 0.68.0 · Texto estrecho que sigue la figura
 
 - Con el ajuste «Estrecho», el texto ahora sigue el contorno de un óvalo o de un triángulo: se acerca a la figura donde ella se afina y se aparta donde es más ancha.

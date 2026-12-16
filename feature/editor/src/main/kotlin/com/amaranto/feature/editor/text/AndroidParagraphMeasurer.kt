@@ -145,7 +145,9 @@ class AndroidParagraphMeasurer(
         if (request.hyphenate) paint.textLocale = java.util.Locale.forLanguageTag("es")
         val builder = StaticLayout.Builder.obtain(text, 0, text.length, paint, width)
         val cap = dropCapOf(request, text.toString())
-        val lines = maxOf(request.wrapLines, cap?.lines ?: 0)
+        // «Todas las líneas» llega como un número enorme: nunca hay más líneas que letras (más una
+        // si está vacío), y el arreglo de sangrías no puede pedir gigas de memoria.
+        val lines = minOf(maxOf(request.wrapLines, cap?.lines ?: 0), text.length + 1)
         if (lines > 0) {
             // El hueco de la imagen y el de la letra capital: sangría extra en las primeras líneas; la última cifra se repite.
             // Con contorno (texto «estrecho»), el hueco de cada línea sale de su altura estimada.
