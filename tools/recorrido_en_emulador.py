@@ -273,7 +273,7 @@ def main(apk, folder):
         tap("Guardar como Word (.docx)")
         time.sleep(4)
         shot("selector-de-archivo")
-        for boton in ("Guardar", "GUARDAR", "Save"):
+        for boton in ("Guardar", "GUARDAR", "Save", "SAVE"):
             if has(boton):
                 tap(boton)
                 break
