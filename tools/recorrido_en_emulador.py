@@ -119,9 +119,12 @@ def main(apk, folder):
         find("Guardado")
         tap("Hoja del documento")
         # Trozos cortos: «input text» pierde letras con cadenas largas.
-        for _ in range(8):
-            for trozo in ("Este es un texto de prueba para ver", "como se acomoda alrededor de una imagen."):
-                adb("shell", "input", "text", trozo.replace(" ", "%s") + "%s")
+        for parrafo in range(2):
+            for _ in range(5):
+                for trozo in ("Este es un texto de prueba para ver", "como se acomoda alrededor de una imagen."):
+                    adb("shell", "input", "text", trozo.replace(" ", "%s") + "%s")
+            if parrafo == 0:
+                adb("shell", "input", "keyevent", "66")
         time.sleep(4)
         adb("shell", "input", "keyevent", "BACK")
         time.sleep(2)
@@ -130,6 +133,13 @@ def main(apk, folder):
     step("documento", documento)
 
     def insertar():
+        # El cursor se pone en el primer párrafo: la imagen queda entre los dos y el segundo
+        # párrafo es el que debe rodearla.
+        left, top, right, bottom = sheet()
+        adb("shell", "input", "tap", str(left + 300), str(top + 135))
+        time.sleep(2)
+        if has("Ocultar teclado"):
+            tap("Ocultar teclado")
         tap("Insertar")
         shot("pestana-insertar")
         tap("Imagen")
@@ -172,8 +182,25 @@ def main(apk, folder):
 
     step("abrir ajuste", abrir_ajuste)
 
+    def tamano():
+        tap("50 %")
+        shot("imagen-al-50")
+
+    step("tamaño 50 %", tamano)
+
     def ajuste(nombre):
         def accion():
+            # Los botones de ajuste van en una fila que se desliza hacia los lados.
+            for _ in range(3):
+                if has(nombre):
+                    break
+                adb("shell", "input", "swipe", "900", "2170", "150", "2170", "300")
+                time.sleep(1)
+            if not has(nombre):
+                for _ in range(3):
+                    adb("shell", "input", "swipe", "150", "2170", "900", "2170", "300")
+                    if has(nombre):
+                        break
             tap(nombre)
             shot("ajuste-" + nombre.lower().replace(" ", "-"))
         return accion
