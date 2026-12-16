@@ -29,9 +29,10 @@ class ObjectDragMathTest {
 
     @Test
     fun `por el lado contrario el estiramiento es simetrico`() {
+        // 30 de exceso por cada lado: 130 pasa 30 del máximo y -40 pasa 30 del mínimo.
         val up = ObjectDragMath.stretch(130f, -10f, 100f, 50f) - 100f
-        val down = -10f - ObjectDragMath.stretch(-50f, -10f, 100f, 50f)
-        assertEquals(up * 40f / 30f, down, 0.01f)
+        val down = -10f - ObjectDragMath.stretch(-40f, -10f, 100f, 50f)
+        assertEquals(up, down, 0.001f)
     }
 
     @Test
