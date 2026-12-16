@@ -209,13 +209,15 @@ def main(apk, folder):
         step("ajuste " + nombre, ajuste(nombre))
 
     def mover():
+        # Con la imagen al 50 % y el ajuste «Alrededor» queda cerca de (265, 565) en el pixel_6.
+        # Primero se arrastra hacia el segundo párrafo y a la derecha; después, de vuelta a la izquierda.
         left, top, right, bottom = sheet()
-        centro_x = (left + right) // 2
-        y = top + (bottom - top) * 55 // 100
-        drag(centro_x, y, centro_x, y - (bottom - top) * 25 // 100)
-        shot("imagen-movida-arriba")
-        drag(centro_x, y - (bottom - top) * 25 // 100, centro_x + (right - left) // 3, y)
-        shot("imagen-movida-al-lado")
+        adb("shell", "input", "tap", "265", "565")
+        time.sleep(2)
+        drag(265, 565, 720, 700, ms=1500)
+        shot("imagen-movida-a-la-derecha")
+        drag(720, 700, 300, 700, ms=1500)
+        shot("imagen-movida-a-la-izquierda")
 
     step("mover imagen", mover)
 
