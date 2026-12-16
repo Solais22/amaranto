@@ -91,6 +91,51 @@ class TextWrapTest {
         val layout = layoutOf(documentOf(picture(TextWrap.SQUARE, width = 1900), p(letters)))
         assertEquals(20, layout.text().measured.lines[0].end)
     }
+
+    private fun shaped(kind: String?, wrap: TextWrap, align: Alignment = Alignment.START) =
+        Image("m", width = 500, height = 400, wrap = wrap, align = align, shape = kind?.let { ShapeSpec(it, 0, null) })
+
+    @Test
+    fun `el triangulo con texto estrecho deja pasar el texto mas cerca arriba`() {
+        val lines = layoutOf(documentOf(shaped("TRIANGLE", TextWrap.TIGHT), p(letters))).text().measured.lines
+        // Arriba la punta ocupa 83 unidades (15 caracteres); abajo la base, 108 (14).
+        assertEquals(15, lines[0].end)
+        assertEquals(14, lines[1].end - lines[1].start)
+    }
+
+    @Test
+    fun `el triangulo a la derecha sigue el mismo contorno`() {
+        val lines = layoutOf(documentOf(shaped("TRIANGLE", TextWrap.TIGHT, Alignment.END), p(letters))).text().measured.lines
+        assertEquals(15, lines[0].end)
+    }
+
+    @Test
+    fun `con texto cuadrado la misma figura deja el hueco entero`() {
+        val lines = layoutOf(documentOf(shaped("TRIANGLE", TextWrap.SQUARE), p(letters))).text().measured.lines
+        assertEquals(14, lines[0].end)
+    }
+
+    @Test
+    fun `una figura rectangular con texto estrecho se comporta como cuadrada`() {
+        val lines = layoutOf(documentOf(shaped("RECTANGLE", TextWrap.TIGHT), p(letters))).text().measured.lines
+        assertEquals(14, lines[0].end)
+    }
+
+    @Test
+    fun `el contorno toma el ancho mayor de las muestras que toca cada linea`() {
+        val contour = WrapContour(atStart = true, widths = listOf(10f, 20f, 30f, 40f), step = 10f, offset = 0f)
+        assertEquals(20f, contour.insetFor(0f, 20f), 0.001f)
+        assertEquals(40f, contour.insetFor(15f, 40f), 0.001f)
+        assertEquals(0f, contour.insetFor(50f, 60f), 0.001f)
+        assertEquals(0f, contour.endFor(0f, 20f), 0.001f)
+    }
+
+    @Test
+    fun `el desplazamiento del parrafo mueve el contorno hacia abajo`() {
+        val contour = WrapContour(atStart = false, widths = listOf(10f, 20f, 30f, 40f), step = 10f, offset = 20f)
+        assertEquals(30f, contour.insetFor(0f, 10f), 0.001f)
+        assertEquals(30f, contour.endFor(0f, 10f), 0.001f)
+    }
 }
 
 /** Posición libre de las imágenes detrás o delante del texto. */
@@ -229,50 +274,5 @@ class ShapeStretchTest {
     fun `una tabla centrada no flota aunque pida texto alrededor`() {
         val layout = layoutOf(documentOf(floatingTable(TableAlignment.CENTER), p("a".repeat(30))))
         assertEquals(20, layout.lastText().measured.lines[0].end)
-    }
-
-    private fun shaped(kind: String?, wrap: TextWrap, align: Alignment = Alignment.START) =
-        Image("m", width = 500, height = 400, wrap = wrap, align = align, shape = kind?.let { ShapeSpec(it, 0, null) })
-
-    @Test
-    fun `el triangulo con texto estrecho deja pasar el texto mas cerca arriba`() {
-        val lines = layoutOf(documentOf(shaped("TRIANGLE", TextWrap.TIGHT), p(letters))).text().measured.lines
-        // Arriba la punta ocupa 83 unidades (15 caracteres); abajo la base, 108 (14).
-        assertEquals(15, lines[0].end)
-        assertEquals(14, lines[1].end - lines[1].start)
-    }
-
-    @Test
-    fun `el triangulo a la derecha sigue el mismo contorno`() {
-        val lines = layoutOf(documentOf(shaped("TRIANGLE", TextWrap.TIGHT, Alignment.END), p(letters))).text().measured.lines
-        assertEquals(15, lines[0].end)
-    }
-
-    @Test
-    fun `con texto cuadrado la misma figura deja el hueco entero`() {
-        val lines = layoutOf(documentOf(shaped("TRIANGLE", TextWrap.SQUARE), p(letters))).text().measured.lines
-        assertEquals(14, lines[0].end)
-    }
-
-    @Test
-    fun `una figura rectangular con texto estrecho se comporta como cuadrada`() {
-        val lines = layoutOf(documentOf(shaped("RECTANGLE", TextWrap.TIGHT), p(letters))).text().measured.lines
-        assertEquals(14, lines[0].end)
-    }
-
-    @Test
-    fun `el contorno toma el ancho mayor de las muestras que toca cada linea`() {
-        val contour = WrapContour(atStart = true, widths = listOf(10f, 20f, 30f, 40f), step = 10f, offset = 0f)
-        assertEquals(20f, contour.insetFor(0f, 20f), 0.001f)
-        assertEquals(40f, contour.insetFor(15f, 40f), 0.001f)
-        assertEquals(0f, contour.insetFor(50f, 60f), 0.001f)
-        assertEquals(0f, contour.endFor(0f, 20f), 0.001f)
-    }
-
-    @Test
-    fun `el desplazamiento del parrafo mueve el contorno hacia abajo`() {
-        val contour = WrapContour(atStart = false, widths = listOf(10f, 20f, 30f, 40f), step = 10f, offset = 20f)
-        assertEquals(30f, contour.insetFor(0f, 10f), 0.001f)
-        assertEquals(30f, contour.endFor(0f, 10f), 0.001f)
     }
 }
