@@ -148,34 +148,26 @@ def main(apk, folder):
     step("insertar imagen", insertar)
 
     def seleccionar():
+        # Al insertarla la imagen queda seleccionada y la cinta muestra la pestaña «Figura».
+        if has("Figura"):
+            return
         left, top, right, bottom = sheet()
-        # La imagen se pone junto al cursor; se busca tocando varias alturas de la hoja.
-        for fraction in (30, 40, 50, 60):
-            adb("shell", "input", "tap", str((left + right) // 2), str(top + (bottom - top) * fraction // 100))
-            time.sleep(2)
-            if has("Ocultar teclado"):
-                tap("Ocultar teclado")
-            shot(f"toque-{fraction}")
-            if any("imagen" in (t or d).lower() for t, d, _ in screen() if "Insertar" not in (t or d)):
-                break
+        adb("shell", "input", "tap", str((left + right) // 3), str(top + (bottom - top) * 50 // 100))
+        time.sleep(2)
+        if has("Ocultar teclado"):
+            tap("Ocultar teclado")
+        shot("toque-en-la-imagen")
 
     step("seleccionar imagen", seleccionar)
 
     def abrir_ajuste():
-        for _ in range(3):
-            if has("Posición y ajuste"):
+        if not has("Alrededor"):
+            _, _, _, abajo = find("Figura")
+        for _ in range(10):
+            if has("Alrededor"):
                 break
-            for pestana in ("Imagen", "Insertar"):
-                if has(pestana):
-                    tap(pestana)
-                    break
-        _, _, _, abajo = find("Inicio")
-        for _ in range(8):
-            if has("Posición y ajuste"):
-                break
-            adb("shell", "input", "swipe", "540", str(abajo + 450), "540", str(abajo + 150), "300")
+            adb("shell", "input", "swipe", "540", "2150", "540", "1750", "400")
             time.sleep(1)
-        tap("Posición y ajuste")
         shot("posicion-y-ajuste")
 
     step("abrir ajuste", abrir_ajuste)
