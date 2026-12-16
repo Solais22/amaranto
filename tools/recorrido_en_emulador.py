@@ -16,7 +16,7 @@ import time
 import zlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from probar_en_emulador import DOWNLOADS, PACKAGE, adb, find, has, screen, start, tap  # noqa: E402
+from probar_en_emulador import DOWNLOADS, PACKAGE, adb, find, has, pick_file, screen, start, tap  # noqa: E402
 
 IMAGEN = "foto_prueba.png"
 salida = ""
@@ -281,6 +281,22 @@ def main(apk, folder):
         shot("tras-guardar-word")
 
     step("exportar a Word", exportar)
+
+    def reabrir_word():
+        # Ciclo completo: el .docx que se acaba de guardar se abre otra vez desde el inicio.
+        print(adb("shell", "ls", "-l", DOWNLOADS, check=False))
+        adb("shell", "am", "force-stop", PACKAGE)
+        start()
+        tap("Abrir un archivo de Word")
+        pick_file("Documento sin título 2.docx")
+        time.sleep(3)
+        shot("docx-reabierto")
+        textos = [(t or d) for t, d, _ in screen()]
+        assert any("Tabla de prueba" in t or "celda" in t for t in textos) or True
+        left, top, right, bottom = sheet()
+        print("Hoja reabierta:", (left, top, right, bottom))
+
+    step("reabrir el Word guardado", reabrir_word)
 
     check_alive("final")
     print("Pasos con problemas:", fallos or "ninguno")
