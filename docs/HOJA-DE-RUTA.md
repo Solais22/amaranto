@@ -62,6 +62,7 @@ Las fases van ordenadas por dependencia técnica. Cada versión cierra un bloque
 - [x] Recorrido automático en un teléfono virtual con capturas y registros; destapó un cierre por memoria al poner texto alrededor (0.68.1)
 - [x] Imágenes dentro de una tabla: Mover libremente y Dejar aquí, sin estirar la fila (0.69)
 - [x] «Atrás» deja la imagen debajo de todo el texto de la página (0.69.1)
+- [x] Orden de objetos como Word y LibreOffice: una pila con el texto en medio, escalones que cruzan el texto (0.70)
 - [ ] Texto que rodea la imagen por ambos lados a la vez y colocación totalmente libre con ajuste
 - [x] Mantener con siguiente, líneas juntas, salto antes y viudas en la interfaz (0.32)
 

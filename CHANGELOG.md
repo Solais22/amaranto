@@ -3,6 +3,13 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.70.0 · Orden de los objetos como en Word y LibreOffice
+
+- Las imágenes y figuras sueltas forman **una sola pila con el texto en medio**, como en Word, LibreOffice y WordCraft: lo que queda por debajo del texto está detrás y lo que queda por encima, delante.
+- **Traer al frente**: la deja encima de todo. **Enviar atrás**: debajo de todo, también del texto y de las demás imágenes.
+- **Subir una capa** y **Bajar una capa** dan un solo escalón y pueden cruzar el texto: bajar la imagen de más abajo de las de delante la pasa detrás del texto, y subir la de más arriba de las de detrás la pasa delante.
+- El orden vale para todo el documento, también para las imágenes dentro de tablas.
+
 ## 0.69.1 · La imagen detrás del texto queda de verdad detrás
 
 

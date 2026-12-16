@@ -127,6 +127,12 @@ private fun imageCommand(id: String, title: String, change: (Image, CommandArgs)
         }
     }
 
+/** Un cambio en el orden de apilado de los objetos sueltos (ver [zMoved]). */
+private fun zCommand(id: String, title: String, move: ZMove): Command =
+    command(id, title, enabled = { it.selectedImage() != null }) { state, _ ->
+        state.zMoved(move)?.let { CommandResult(state.copy(document = it)) }
+    }
+
 internal fun imageCommands(): List<Command> = listOf(
     command("insertar.imagen", "Insertar imagen", execute = ::insertImage),
     command(
@@ -208,18 +214,10 @@ internal fun imageCommands(): List<Command> = listOf(
         val move = args.expect<CommandArgs.Reanchor>()
         state.reanchored(move.dest, move.align)?.let { CommandResult(it) }
     },
-    imageCommand("imagen.alFrente", "Traer al frente") { image, _ ->
-        image.copy(wrap = TextWrap.IN_FRONT)
-    },
-    imageCommand("imagen.alFondo", "Enviar atrás") { image, _ ->
-        image.copy(wrap = TextWrap.BEHIND)
-    },
-    imageCommand("imagen.capaArriba", "Subir una capa") { image, _ ->
-        image.copy(layer = minOf(Image.MaxLayer, image.layer + 1))
-    },
-    imageCommand("imagen.capaAbajo", "Bajar una capa") { image, _ ->
-        image.copy(layer = maxOf(-Image.MaxLayer, image.layer - 1))
-    },
+    zCommand("imagen.alFrente", "Traer al frente", ZMove.FRONT),
+    zCommand("imagen.alFondo", "Enviar atrás", ZMove.BACK),
+    zCommand("imagen.capaArriba", "Subir una capa", ZMove.FORWARD),
+    zCommand("imagen.capaAbajo", "Bajar una capa", ZMove.BACKWARD),
     imageCommand("imagen.alinear", "Alinear imagen") { image, args ->
         image.copy(align = args.expect<CommandArgs.ImageAlign>().alignment)
     },

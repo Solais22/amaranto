@@ -68,17 +68,6 @@ class ImageAdjustTest {
     }
 
     @Test
-    fun `las capas suben y bajan de una en una con limite`() {
-        val editor = conImagen(TextWrap.IN_FRONT)
-        editor.execute("imagen.capaArriba")
-        editor.execute("imagen.capaArriba")
-        editor.execute("imagen.capaAbajo")
-        assertEquals(1, editor.state.selectedPicture?.layer)
-        repeat(300) { editor.execute("imagen.capaAbajo") }
-        assertEquals(-Image.MaxLayer, editor.state.selectedPicture?.layer)
-    }
-
-    @Test
     fun `el giro libre suma grados y da la vuelta`() {
         val editor = conImagen(TextWrap.IN_FRONT)
         editor.execute("imagen.girar", CommandArgs.Number(15))
