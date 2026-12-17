@@ -104,6 +104,8 @@ data class ParagraphProperties(
     val widowControl: Boolean? = null,
     /** Letra capital: la primera letra ocupa este número de líneas (2 a 6); null es sin letra capital. */
     val dropCap: Int? = null,
+    /** El párrafo se escribe de derecha a izquierda (árabe, hebreo); null usa lo que pida su estilo. */
+    val rightToLeft: Boolean? = null,
 ) {
     fun over(base: ParagraphProperties): ParagraphProperties = ParagraphProperties(
         alignment = alignment ?: base.alignment,
@@ -123,6 +125,7 @@ data class ParagraphProperties(
         pageBreakBefore = pageBreakBefore ?: base.pageBreakBefore,
         widowControl = widowControl ?: base.widowControl,
         dropCap = dropCap ?: base.dropCap,
+        rightToLeft = rightToLeft ?: base.rightToLeft,
     )
 }
 

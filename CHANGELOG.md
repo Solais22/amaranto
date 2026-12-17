@@ -3,6 +3,14 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.75.0 · Escanear, ecuaciones y márgenes de libro
+
+- **Escanear documento**, en Insertar › Imagen: toma la foto de una hoja y entra en blanco y negro, con más contraste.
+- **Ecuaciones**, en Insertar › Ecuación: escribe `x^2`, `sqrt`, `pi` o `<=` y se convierte en sus signos.
+- **Márgenes simétricos**, en Disposición: en las hojas pares se intercambian el margen izquierdo y el derecho, como en un libro. Se guarda en Word.
+- **Párrafos de derecha a izquierda**, en Inicio, para árabe o hebreo. Se guarda en Word.
+- **La pantalla no se apaga** mientras estás en modo lectura.
+
 ## 0.74.2 · Opciones en vertical
 
 

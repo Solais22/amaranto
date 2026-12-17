@@ -12,7 +12,7 @@ import com.amaranto.feature.editor.ui.EditorHost
 internal fun DesignTab(host: EditorHost) {
     val set = host.state("diseno.conjuntoEstilos").value
     RibbonSection("Juego de estilos") {
-        RibbonRow {
+        RibbonList {
             StyleSet.entries.forEach { option ->
                 RibbonPill(
                     label = option.label,
@@ -25,7 +25,7 @@ internal fun DesignTab(host: EditorHost) {
     }
     val spacing = host.state("diseno.espaciadoParrafo").value
     RibbonSection("Espaciado entre párrafos") {
-        RibbonRow {
+        RibbonList {
             SpacingPreset.entries.forEach { option ->
                 RibbonPill(
                     label = option.label,

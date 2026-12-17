@@ -229,6 +229,12 @@ fun EditorScreen(
     // Atrás cierra una cosa cada vez: el menú, la búsqueda, la bandeja o las herramientas.
     val toolsOpen = if (keyboardOpen) ribbon.tray != null else ribbon.expanded
     val mode = canvas.ui.mode
+    // Al leer no se toca la pantalla por ratos largos: que no se apague.
+    val screen = androidx.compose.ui.platform.LocalView.current
+    DisposableEffect(screen, mode) {
+        screen.keepScreenOn = mode == ViewMode.READING
+        onDispose { screen.keepScreenOn = false }
+    }
     BackHandler(enabled = ui.draw != null || mode != ViewMode.EDIT || ui.findVisible || canvas.ui.menuVisible || toolsOpen) {
         when {
             ui.draw != null -> ui.finishDrawing()
@@ -246,7 +252,18 @@ fun EditorScreen(
 
     val imagePicker = rememberLauncherForActivityResult(
         ActivityResultContracts.PickVisualMedia(),
-    ) { uri -> uri?.let(viewModel::insertImage) }
+    ) { uri -> uri?.let { viewModel.insertImage(it) } }
+    // La ruta se guarda por si Android cierra la app mientras está abierta la cámara.
+    var scanPath by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
+    val scanCamera = rememberLauncherForActivityResult(
+        ActivityResultContracts.TakePicture(),
+    ) { taken ->
+        val path = scanPath
+        if (taken && path != null) {
+            val uri = FileProvider.getUriForFile(context, "${context.packageName}.archivos", java.io.File(path))
+            viewModel.insertImage(uri, scanned = true)
+        }
+    }
     val comparePicker = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument(),
     ) { uri -> uri?.let(viewModel::compareWith) }
@@ -262,6 +279,17 @@ fun EditorScreen(
         ui.insertDrawing = viewModel::insertDrawing
         ui.restyleShape = viewModel::restyleShape
         ui.pasteImage = viewModel::pasteClipboardImage
+        ui.scanDocument = {
+            val folder = java.io.File(context.cacheDir, "escaneos").apply { mkdirs() }
+            folder.listFiles()?.forEach { if (it.path != scanPath) it.delete() }
+            val file = java.io.File(folder, "escaneo-${System.currentTimeMillis()}.jpg")
+            scanPath = file.path
+            try {
+                scanCamera.launch(FileProvider.getUriForFile(context, "${context.packageName}.archivos", file))
+            } catch (_: ActivityNotFoundException) {
+                ui.notify("Este teléfono no tiene una cámara disponible")
+            }
+        }
         ui.pickImage = {
             try {
                 imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))

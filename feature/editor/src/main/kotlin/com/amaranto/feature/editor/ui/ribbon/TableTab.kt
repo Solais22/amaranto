@@ -41,7 +41,7 @@ private fun InnerSection(host: EditorHost) {
         )
     }
     RibbonSection("Márgenes internos") {
-        RibbonRow {
+        RibbonList {
             Margin("Ninguno", 0)
             Margin("Estrechos", 57)
             Margin("Normales", Table.DefaultCellMargin)
@@ -49,7 +49,7 @@ private fun InnerSection(host: EditorHost) {
         }
     }
     RibbonSection("Accesibilidad") {
-        RibbonRow {
+        RibbonList {
             RibbonPill(
                 "Texto alternativo",
                 onClick = { host.ui.dialog = EditorDialog.ALT_TEXT },
@@ -76,15 +76,15 @@ private fun FormulaSection(host: EditorHost) {
         )
     }
     RibbonSection("Fórmula · resultado en la celda") {
-        RibbonRow {
+        RibbonList {
             Formula("Suma arriba", "=SUMA(ARRIBA)", "Sumar los números de las celdas de arriba")
             Formula("Suma izquierda", "=SUMA(IZQUIERDA)", "Sumar los números de las celdas de la izquierda")
         }
-        RibbonRow {
+        RibbonList {
             Formula("Promedio arriba", "=PROMEDIO(ARRIBA)", "Promedio de las celdas de arriba")
             Formula("Promedio izquierda", "=PROMEDIO(IZQUIERDA)", "Promedio de las celdas de la izquierda")
         }
-        RibbonRow {
+        RibbonList {
             Formula("Máximo arriba", "=MAX(ARRIBA)", "Valor más alto de las celdas de arriba")
             Formula("Mínimo arriba", "=MIN(ARRIBA)", "Valor más bajo de las celdas de arriba")
             Formula("Contar arriba", "=CONTAR(ARRIBA)", "Cuántas celdas con número hay arriba")
@@ -96,7 +96,7 @@ private fun FormulaSection(host: EditorHost) {
 @Composable
 private fun ConvertSection(host: EditorHost) {
     RibbonSection("Tabla a texto") {
-        RibbonRow {
+        RibbonList {
             RibbonPill("Con tabulador", onClick = { host.run("tabla.tablaATexto", CommandArgs.Text("tabulador")) }, description = "Convertir la tabla en texto separado por tabuladores")
             RibbonPill("Con punto y coma", onClick = { host.run("tabla.tablaATexto", CommandArgs.Text("punto_y_coma")) }, description = "Convertir la tabla en texto separado por punto y coma")
             RibbonPill("Con coma", onClick = { host.run("tabla.tablaATexto", CommandArgs.Text("coma")) }, description = "Convertir la tabla en texto separado por comas")
@@ -108,7 +108,7 @@ private fun ConvertSection(host: EditorHost) {
 @Composable
 private fun ColorSection(host: EditorHost) {
     RibbonSection("Color · elige qué pintar") {
-        RibbonRow {
+        RibbonList {
             ShadePill(host, "Celda", "tabla.seleccionarCelda", "Pintar la celda del cursor")
             ShadePill(host, "Fila", "tabla.seleccionarFila", "Pintar toda la fila del cursor")
             ShadePill(host, "Columna", "tabla.seleccionarColumna", "Pintar toda la columna del cursor")
@@ -147,7 +147,7 @@ private fun StyleSection(host: EditorHost) {
     val look = host.tableLook()
     val current = look ?: DefaultLook
     RibbonSection("Estilo de la tabla") {
-        RibbonRow {
+        RibbonList {
             RibbonPill(
                 "Estilos de tabla",
                 icon = AmarantoIcons.TableLook,
@@ -155,12 +155,12 @@ private fun StyleSection(host: EditorHost) {
                 description = "Elegir un estilo con colores para toda la tabla",
             )
         }
-        RibbonRow {
+        RibbonList {
             OptionPill(host, "Encabezado", current.header, look != null, "Destacar la fila de encabezado") { it.copy(header = !it.header) }
             OptionPill(host, "Totales", current.total, look != null, "Destacar la última fila como fila de totales") { it.copy(total = !it.total) }
             OptionPill(host, "Primera columna", current.firstColumn, look != null, "Destacar la primera columna") { it.copy(firstColumn = !it.firstColumn) }
         }
-        RibbonRow {
+        RibbonList {
             OptionPill(host, "Última columna", current.lastColumn, look != null, "Destacar la última columna") { it.copy(lastColumn = !it.lastColumn) }
             OptionPill(host, "Filas alternas", current.bandedRows, look != null, "Sombrear una de cada dos filas") { it.copy(bandedRows = !it.bandedRows) }
             OptionPill(host, "Columnas alternas", current.bandedColumns, look != null, "Sombrear una de cada dos columnas") { it.copy(bandedColumns = !it.bandedColumns) }

@@ -84,7 +84,7 @@ internal fun HomeTab(host: EditorHost) {
     SpecialIndentSection(host)
     TabsSection(host)
     RibbonSection("Copiar y pegar formato") {
-        RibbonRow {
+        RibbonList {
             ActionPill(host, "formato.copiarFormato", "Copiar formato", AmarantoIcons.FormatCopy)
             ActionPill(host, "formato.pegarFormato", "Pegar formato", AmarantoIcons.FormatPaste)
         }
@@ -104,11 +104,12 @@ internal fun HomeTab(host: EditorHost) {
 @Composable
 private fun PaginationSection(host: EditorHost) {
     RibbonSection("Saltos de página") {
-        RibbonRow {
+        RibbonList {
             PaginationPill(host, "parrafo.conSiguiente", "Con el siguiente", "Mantener el párrafo en la misma página que el siguiente")
+            PaginationPill(host, "parrafo.derechaAIzquierda", "De derecha a izquierda", "Escribir el párrafo de derecha a izquierda, para árabe o hebreo")
             PaginationPill(host, "parrafo.lineasJuntas", "Líneas juntas", "No partir el párrafo entre dos páginas")
         }
-        RibbonRow {
+        RibbonList {
             PaginationPill(host, "parrafo.saltoAntes", "Salto antes", "Empezar el párrafo siempre en una página nueva")
             PaginationPill(host, "parrafo.controlViudas", "Viudas y huérfanas", "Evitar una sola línea suelta al principio o al final de una página")
         }
@@ -132,7 +133,7 @@ private fun PaginationPill(host: EditorHost, command: String, label: String, des
 private fun DropCapSection(host: EditorHost) {
     val current = host.state("parrafo.letraCapital").value?.toIntOrNull() ?: 0
     RibbonSection("Letra capital") {
-        RibbonRow {
+        RibbonList {
             listOf(0 to "Ninguna", 2 to "2 líneas", 3 to "3 líneas", 4 to "4 líneas").forEach { (lines, name) ->
                 RibbonPill(
                     name,
@@ -157,12 +158,12 @@ private fun ParagraphFrameSection(host: EditorHost) {
                 description = "Color de fondo del párrafo; puedes crear un color propio",
             )
         }
-        RibbonRow {
+        RibbonList {
             FrameChoice(host, "Sin marco", null)
             FrameChoice(host, "Marco fino", Border(BorderStyle.SINGLE, 4, null))
             FrameChoice(host, "Marco grueso", Border(BorderStyle.SINGLE, 12, null))
         }
-        RibbonRow {
+        RibbonList {
             FrameChoice(host, "Marco doble", Border(BorderStyle.DOUBLE, 6, null))
             FrameChoice(host, "Marco de rayas", Border(BorderStyle.DASHED, 4, null))
         }
@@ -215,7 +216,7 @@ private fun LetterSpacingSection(host: EditorHost) {
                 "Versalitas: las minúsculas se ven como mayúsculas pequeñas",
             )
         }
-        RibbonRow {
+        RibbonList {
             LetterSpacings.forEach { (label, value) ->
                 RibbonPill(
                     label = label,
@@ -349,7 +350,7 @@ private fun ParagraphRow(host: EditorHost) {
 private fun LineSpacingSection(host: EditorHost) {
     val current = host.state("parrafo.interlineado").value?.toIntOrNull()
     RibbonSection("Interlineado") {
-        RibbonRow {
+        RibbonList {
             LineSpacings.forEach { (value, label) ->
                 RibbonPill(
                     label = label,
@@ -395,7 +396,7 @@ internal fun SpacingSection(host: EditorHost) {
 private fun SpecialIndentSection(host: EditorHost) {
     val state = host.state("parrafo.sangriaEspecial")
     RibbonSection("Sangría especial") {
-        RibbonRow {
+        RibbonList {
             listOf(
                 SpecialIndent.NONE to "Ninguna",
                 SpecialIndent.FIRST_LINE to "Primera línea",

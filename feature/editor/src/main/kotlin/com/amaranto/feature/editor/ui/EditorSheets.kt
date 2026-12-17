@@ -37,6 +37,7 @@ fun EditorSheets(
     ObjectsSheet(host)
     ReadAloudSheet(host)
     FeatureSearchSheet(host)
+    EquationSheet(host)
     AltTextSheet(host)
     TabStopsSheet(host)
     NoteSheet(host)

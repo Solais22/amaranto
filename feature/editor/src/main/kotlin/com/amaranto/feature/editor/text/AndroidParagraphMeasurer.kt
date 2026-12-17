@@ -171,6 +171,13 @@ class AndroidParagraphMeasurer(
         }
         return builder
             .setAlignment(alignmentOf(request.alignment))
+            .setTextDirection(
+                if (request.rightToLeft) {
+                    android.text.TextDirectionHeuristics.RTL
+                } else {
+                    android.text.TextDirectionHeuristics.FIRSTSTRONG_LTR
+                },
+            )
             .setIncludePad(false)
             .setBreakStrategy(Layout.BREAK_STRATEGY_SIMPLE)
             .setHyphenationFrequency(

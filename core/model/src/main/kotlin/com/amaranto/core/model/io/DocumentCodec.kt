@@ -74,7 +74,7 @@ object DocumentCodec {
 
     /** "AMRD". */
     private const val Magic = 0x414D5244
-    private const val Version = 25
+    private const val Version = 26
 
     /** Desde esta versión el contenido va comprimido: un documento enorme ocupaba cientos de MB. */
     private const val FirstCompressed = 14
@@ -272,6 +272,7 @@ object DocumentCodec {
         writeBoolean(value.lineNumbers)
         enum(value.verticalAlign)
         writeBoolean(value.hyphenation)
+        writeBoolean(value.mirrorMargins)
     }
 
     private fun DataInputStream.pageSetup(): PageSetup = PageSetup(
@@ -290,6 +291,7 @@ object DocumentCodec {
         lineNumbers = reading.get() >= 18 && readBoolean(),
         verticalAlign = if (reading.get() >= 19) enum<VerticalAlign>() else VerticalAlign.TOP,
         hyphenation = reading.get() >= 20 && readBoolean(),
+        mirrorMargins = reading.get() >= 26 && readBoolean(),
     )
 
     // --- Bloques ---
@@ -549,6 +551,7 @@ object DocumentCodec {
         flag(value.pageBreakBefore)
         flag(value.widowControl)
         int(value.dropCap)
+        flag(value.rightToLeft)
     }
 
     private fun DataInputStream.paragraphProperties(): ParagraphProperties = ParagraphProperties(
@@ -569,6 +572,7 @@ object DocumentCodec {
         pageBreakBefore = if (reading.get() >= 13) flagOrNull() else null,
         widowControl = if (reading.get() >= 13) flagOrNull() else null,
         dropCap = if (reading.get() >= 21) intOrNull() else null,
+        rightToLeft = if (reading.get() >= 26) flagOrNull() else null,
     )
 
     private fun DataOutputStream.styleSheet(value: StyleSheet) {

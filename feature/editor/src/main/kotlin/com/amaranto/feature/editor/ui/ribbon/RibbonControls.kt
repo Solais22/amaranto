@@ -114,15 +114,10 @@ internal fun RibbonRow(modifier: Modifier = Modifier, content: @Composable RowSc
 private val LocalWidePills = androidx.compose.runtime.compositionLocalOf { false }
 
 /**
- * Opciones de un apartado del menú: en vertical y a todo el ancho. En las pestañas sin menú
- * se quedan en fila.
+ * Opciones con nombre de un apartado: en vertical y a todo el ancho, en todas las pestañas.
  */
 @Composable
 internal fun RibbonList(content: @Composable () -> Unit) {
-    if (LocalRibbonMenu.current?.active != true) {
-        RibbonRow { content() }
-        return
-    }
     Column(
         modifier = Modifier
             .fillMaxWidth()

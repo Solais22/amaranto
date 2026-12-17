@@ -63,10 +63,26 @@ internal fun InsertTab(host: EditorHost) {
                 description = "Insertar una imagen de la galería",
             )
             RibbonPill(
+                "Escanear documento",
+                onClick = host.ui.scanDocument,
+                icon = AmarantoIcons.Document,
+                description = "Tomar una foto de una hoja e insertarla en blanco y negro",
+            )
+            RibbonPill(
                 "Pegar imagen",
                 onClick = host.ui.pasteImage,
                 icon = AmarantoIcons.ClipboardImage,
                 description = "Insertar la imagen copiada en el portapapeles",
+            )
+        }
+    }
+    RibbonSection("Ecuación") {
+        RibbonList {
+            RibbonPill(
+                "Insertar ecuación",
+                onClick = { host.ui.dialog = EditorDialog.EQUATION },
+                icon = AmarantoIcons.Superscript,
+                description = "Escribir potencias, raíces, letras griegas y signos matemáticos",
             )
         }
     }
@@ -411,7 +427,7 @@ internal fun TableToolsSection(host: EditorHost) {
         }
     }
     RibbonSection("Tamaño · arrastra los puntos de la tabla") {
-        RibbonRow {
+        RibbonList {
             RibbonPill(
                 "Ajustar al contenido",
                 onClick = {
@@ -424,7 +440,7 @@ internal fun TableToolsSection(host: EditorHost) {
             )
             ActionPill(host, "tabla.ajustarPagina", "Ajustar a la página", AmarantoIcons.FitWidth)
         }
-        RibbonRow {
+        RibbonList {
             ActionPill(host, "tabla.igualarColumnas", "Igualar columnas", AmarantoIcons.EqualRows)
             RibbonPill(
                 "Igualar filas",
@@ -439,7 +455,7 @@ internal fun TableToolsSection(host: EditorHost) {
         }
     }
     RibbonSection("Seleccionar") {
-        RibbonRow {
+        RibbonList {
             SelectPill(host, "tabla.seleccionarCelda", "Celda", "Seleccionar celda")
             SelectPill(host, "tabla.seleccionarFila", "Fila", "Seleccionar fila")
             SelectPill(host, "tabla.seleccionarColumna", "Columna", "Seleccionar columna")
@@ -462,17 +478,17 @@ internal fun TableToolsSection(host: EditorHost) {
                 enabled = host.state("tabla.sombreadoCelda").enabled,
             )
         }
-        RibbonRow {
+        RibbonList {
             AlignPill(host, "Arriba", VerticalAlign.TOP)
             AlignPill(host, "Al centro", VerticalAlign.CENTER)
             AlignPill(host, "Abajo", VerticalAlign.BOTTOM)
         }
-        RibbonRow {
+        RibbonList {
             TextAlignPill(host, "Texto a la izquierda", Alignment.START, AmarantoIcons.AlignStart)
             TextAlignPill(host, "Texto centrado", Alignment.CENTER, AmarantoIcons.AlignCenter)
             TextAlignPill(host, "Texto a la derecha", Alignment.END, AmarantoIcons.AlignEnd)
         }
-        RibbonRow {
+        RibbonList {
             ActionPill(host, "tabla.vaciarCeldas", "Borrar contenido", AmarantoIcons.Trash)
         }
     }
@@ -480,7 +496,7 @@ internal fun TableToolsSection(host: EditorHost) {
     TableLookSection(host)
     TableBordersSection(host)
     RibbonSection("Posición y orden") {
-        RibbonRow {
+        RibbonList {
             TablePositionPill(host, "Izquierda", TableAlignment.START)
             TablePositionPill(host, "Centrada", TableAlignment.CENTER)
             TablePositionPill(host, "Derecha", TableAlignment.END)
@@ -494,12 +510,12 @@ internal fun TableToolsSection(host: EditorHost) {
                 description = "El texto rodea la tabla: ella a un lado y el texto a su lado",
             )
         }
-        RibbonRow {
+        RibbonList {
             SelectPill(host, "tabla.subir", "Subir", "Subir la tabla un bloque")
             SelectPill(host, "tabla.bajar", "Bajar", "Bajar la tabla un bloque")
             SelectPill(host, "tabla.dividirTabla", "Dividir tabla", "Dividir la tabla en la fila del cursor")
         }
-        RibbonRow {
+        RibbonList {
             SelectPill(host, "tabla.ordenarAscendente", "Ordenar A-Z", "Ordenar por la columna del cursor")
             SelectPill(host, "tabla.ordenarDescendente", "Ordenar Z-A", "Ordenar por la columna del cursor, al revés")
         }
@@ -509,7 +525,7 @@ internal fun TableToolsSection(host: EditorHost) {
 @Composable
 internal fun ImageToolsSection(host: EditorHost) {
     RibbonSection("Posición y ajuste") {
-        RibbonRow {
+        RibbonList {
             for (percent in ImageScales) {
                 RibbonPill(
                     "$percent %",
@@ -525,7 +541,7 @@ internal fun ImageToolsSection(host: EditorHost) {
                 icon = AmarantoIcons.FitWidth,
             )
         }
-        RibbonRow {
+        RibbonList {
             wrapChoices.forEach { (wrap, label, icon, text) ->
                 RibbonPill(
                     label,
@@ -555,13 +571,13 @@ internal fun ImageToolsSection(host: EditorHost) {
                 description = "Alinear la imagen a la derecha",
             )
         }
-        RibbonRow {
+        RibbonList {
             AdjustPill(host, "Más brillo", AmarantoIcons.BrightnessUp, 10, 0)
             AdjustPill(host, "Menos brillo", AmarantoIcons.BrightnessDown, -10, 0)
             AdjustPill(host, "Más contraste", AmarantoIcons.ContrastUp, 0, 10)
             AdjustPill(host, "Menos contraste", AmarantoIcons.ContrastDown, 0, -10)
         }
-        RibbonRow {
+        RibbonList {
             for ((tone, label, icon) in ToneChoices) {
                 RibbonPill(
                     label,
@@ -572,7 +588,7 @@ internal fun ImageToolsSection(host: EditorHost) {
             }
         }
         if (host.state("imagen.mover").enabled) {
-            RibbonRow {
+            RibbonList {
                 MovePill(host, "Subir", AmarantoIcons.MoveUp, 0, -MoveStep)
                 MovePill(host, "Bajar", AmarantoIcons.MoveDown, 0, MoveStep)
                 MovePill(host, "A la izquierda", AmarantoIcons.MoveLeft, -MoveStep, 0)
@@ -725,12 +741,12 @@ private fun TablePositionPill(host: EditorHost, label: String, alignment: TableA
 @Composable
 private fun TableLookSection(host: EditorHost) {
     RibbonSection("Estilos de tabla") {
-        RibbonRow {
+        RibbonList {
             StylePill(host, "Cuadrícula", TableStyle.GRID)
             StylePill(host, "Encabezado", TableStyle.HEADER_COLOR)
             StylePill(host, "Filas alternas", TableStyle.BANDED)
         }
-        RibbonRow {
+        RibbonList {
             StylePill(host, "Solo líneas", TableStyle.HORIZONTAL_LINES)
             StylePill(host, "Sin bordes", TableStyle.NO_BORDERS)
         }
@@ -752,13 +768,13 @@ private fun StylePill(host: EditorHost, label: String, style: TableStyle) {
 private fun TableBordersSection(host: EditorHost) {
     val ribbon = host.ui.ribbon
     RibbonSection("Bordes de la selección") {
-        RibbonRow {
+        RibbonList {
             BorderPill(host, "Todos", BorderPreset.ALL)
             BorderPill(host, "Ninguno", BorderPreset.NONE)
             BorderPill(host, "Exteriores", BorderPreset.OUTER)
             BorderPill(host, "Interiores", BorderPreset.INNER)
         }
-        RibbonRow {
+        RibbonList {
             BorderPill(host, "Arriba", BorderPreset.TOP)
             BorderPill(host, "Abajo", BorderPreset.BOTTOM)
             BorderPill(host, "Izquierdo", BorderPreset.START)
@@ -769,7 +785,7 @@ private fun TableBordersSection(host: EditorHost) {
             RibbonPill("Doble", { ribbon.borderStyle = BorderStyle.DOUBLE }, selected = ribbon.borderStyle == BorderStyle.DOUBLE, icon = AmarantoIcons.LineDouble)
             RibbonPill("Guiones", { ribbon.borderStyle = BorderStyle.DASHED }, selected = ribbon.borderStyle == BorderStyle.DASHED, icon = AmarantoIcons.LineDashed)
         }
-        RibbonRow {
+        RibbonList {
             for ((label, eighths) in BorderWidths) {
                 RibbonPill(label, { ribbon.borderEighths = eighths }, selected = ribbon.borderEighths == eighths)
             }
@@ -867,7 +883,7 @@ private fun TextBoxFormatSection(host: EditorHost) {
         (state.document.block(state.selection.anchor.blockIndex) as? com.amaranto.core.model.block.Table)?.columnWidths?.firstOrNull()
     } ?: width
     RibbonSection("Formato del cuadro de texto") {
-        RibbonRow {
+        RibbonList {
             listOf(
                 Triple("frame", "Marco", AmarantoIcons.BoxFrame),
                 Triple("plain", "Sin borde", AmarantoIcons.BoxPlain),
@@ -878,7 +894,7 @@ private fun TextBoxFormatSection(host: EditorHost) {
                 RibbonPill(label, icon = icon, onClick = { host.run("cuadro.modelo", CommandArgs.Text(id)) }, description = "Estilo del cuadro: $label")
             }
         }
-        RibbonRow {
+        RibbonList {
             listOf(
                 Triple("NONE", "Sin línea", AmarantoIcons.LineNone),
                 Triple("SINGLE", "Línea simple", AmarantoIcons.LineSingle),
@@ -893,7 +909,7 @@ private fun TextBoxFormatSection(host: EditorHost) {
                 icon = AmarantoIcons.Palette,
             )
         }
-        RibbonRow {
+        RibbonList {
             val step = maxOf(360, width / 10)
             RibbonPill("Más ancho", icon = AmarantoIcons.WidthMore, onClick = { host.run("cuadro.grosorBorde", CommandArgs.Number(current + step)) })
             RibbonPill("Más estrecho", icon = AmarantoIcons.WidthLess, onClick = { host.run("cuadro.grosorBorde", CommandArgs.Number(current - step)) })
@@ -915,7 +931,7 @@ private fun ShapesSection(host: EditorHost) {
     val spec = selected ?: host.ui.shapeDefaults
     val enabled = host.state("insertar.imagen").enabled
     RibbonSection(if (selected != null) "Formato de la forma" else "Formas", id = "formas") {
-        RibbonRow {
+        RibbonList {
             com.amaranto.feature.editor.media.ShapeKind.entries.forEach { kind ->
                 RibbonPill(
                     kind.label,

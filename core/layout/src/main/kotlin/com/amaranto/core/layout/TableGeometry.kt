@@ -250,7 +250,8 @@ fun DocumentLayout.tableGeometry(blockIndex: Int): TableGeometry? {
         TableRowBox(row, box.page, box.top, box.bottom, box.content)
     }
     val section = document.sections[document.sectionIndexOf(blockIndex)]
-    val setup = section.pageSetup
+    // La hoja de la página donde empieza la tabla: con márgenes simétricos cambia de una a otra.
+    val setup = rows.firstOrNull()?.let { pages.getOrNull(it.page)?.setup } ?: section.pageSetup
     val contentWidth = LayoutUnits.fromTwips(setup.contentWidth)
     val edges = tableEdges(table, LayoutUnits.fromTwips(setup.margins.start) + tableOffset(table, contentWidth), contentWidth)
     return TableGeometry(blockIndex, table, edges, rows, setup.contentWidth, LayoutUnits.fromTwips(setup.contentHeight))

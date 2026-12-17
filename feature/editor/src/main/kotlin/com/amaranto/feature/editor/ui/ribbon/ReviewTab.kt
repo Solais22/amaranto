@@ -80,22 +80,22 @@ internal fun ReviewTab(host: EditorHost) {
 @Composable
 private fun ReviewToolsSections(host: EditorHost) {
     RibbonSection("Leer en voz alta") {
-        RibbonRow {
+        RibbonList {
             RibbonPill("Abrir el lector", onClick = { host.ui.dialog = EditorDialog.READ_ALOUD }, icon = AmarantoIcons.Bell)
         }
     }
     RibbonSection("Ir a un cambio o comentario") {
-        RibbonRow {
+        RibbonList {
             RibbonPill("Cambio anterior", onClick = { host.jumpTo(ReviewStop.CHANGE, false) }, icon = AmarantoIcons.ChevronUp)
             RibbonPill("Cambio siguiente", onClick = { host.jumpTo(ReviewStop.CHANGE, true) }, icon = AmarantoIcons.ChevronDown)
         }
-        RibbonRow {
+        RibbonList {
             RibbonPill("Comentario anterior", onClick = { host.jumpTo(ReviewStop.COMMENT, false) }, icon = AmarantoIcons.ChevronUp)
             RibbonPill("Comentario siguiente", onClick = { host.jumpTo(ReviewStop.COMMENT, true) }, icon = AmarantoIcons.ChevronDown)
         }
     }
     RibbonSection("Mostrar para revisión") {
-        RibbonRow {
+        RibbonList {
             RibbonPill("Sin cambios marcados", onClick = { host.showReviewed(accept = true) }, description = "Ver cómo queda si aceptas todo, sin tocar el documento")
             RibbonPill("Original", onClick = { host.showReviewed(accept = false) }, description = "Ver cómo estaba antes de los cambios, sin tocar el documento")
         }
@@ -121,7 +121,7 @@ private fun Count(label: String, value: Int) {
 private fun TrackingSection(host: EditorHost) {
     val track = host.state("revision.controlCambios")
     RibbonSection("Control de cambios") {
-        RibbonRow {
+        RibbonList {
             RibbonPill(
                 label = if (track.toggle == ToggleState.ON) "Registrando cambios" else "Registrar cambios",
                 onClick = { host.run("revision.controlCambios") },
@@ -143,7 +143,7 @@ private fun ChangesSection(host: EditorHost, document: com.amaranto.core.model.D
     val changes = remember(document) { document.revisions().groupBy { it.revision.id }.values.toList() }
     if (changes.isEmpty()) return
     RibbonSection("Cambios (${changes.size})") {
-        RibbonRow {
+        RibbonList {
             RibbonPill("Aceptar todos", onClick = { host.run("revision.aceptarTodo") }, icon = AmarantoIcons.Accept)
             RibbonPill("Rechazar todos", onClick = { host.run("revision.rechazarTodo") }, icon = AmarantoIcons.Reject)
         }
@@ -162,7 +162,7 @@ private fun ChangeItem(host: EditorHost, group: List<RevisionEntry>) {
     val text = group.joinToString("") { it.text }.preview()
     val ids = setOf(first.revision.id)
     NoteLine("$kind por ${first.revision.author.ifBlank { "alguien" }}: «$text»")
-    RibbonRow {
+    RibbonList {
         RibbonPill("Aceptar", onClick = { host.run("revision.aceptar", CommandArgs.Revisions(ids)) }, icon = AmarantoIcons.Accept)
         RibbonPill("Rechazar", onClick = { host.run("revision.rechazar", CommandArgs.Revisions(ids)) }, icon = AmarantoIcons.Reject)
     }
@@ -172,7 +172,7 @@ private fun ChangeItem(host: EditorHost, group: List<RevisionEntry>) {
 private fun CommentsSection(host: EditorHost, document: com.amaranto.core.model.Document) {
     val add = host.state("revision.nuevoComentario")
     RibbonSection("Comentarios") {
-        RibbonRow {
+        RibbonList {
             RibbonPill(
                 label = "Nuevo comentario",
                 onClick = {
@@ -188,7 +188,7 @@ private fun CommentsSection(host: EditorHost, document: com.amaranto.core.model.
             val state = if (comment.resolved) " (resuelto)" else ""
             NoteLine("${comment.author.ifBlank { "Alguien" }}$state: ${comment.text.preview(80)}")
             comment.replies.forEach { reply -> NoteLine("   ↳ ${reply.author.ifBlank { "Alguien" }}: ${reply.text.preview(80)}") }
-            RibbonRow {
+            RibbonList {
                 RibbonPill(
                     "Responder",
                     onClick = {
@@ -273,7 +273,7 @@ private fun SpellingSection(host: EditorHost) {
     }
 
     RibbonSection("Ortografía") {
-        RibbonRow {
+        RibbonList {
             RibbonPill(
                 label = if (busy) "Revisando…" else "Revisar ortografía",
                 onClick = { review() },
@@ -291,7 +291,7 @@ private fun SpellingSection(host: EditorHost) {
             if (found.size > MaxShown) NoteLine("Se muestran ${MaxShown} de ${found.size}. Corrige y vuelve a revisar.")
             found.take(MaxShown).forEach { issue ->
                 WordLine("«${issue.word}» · párrafo ${issue.block + 1}", chosen == issue) { select(issue) }
-                RibbonRow {
+                RibbonList {
                     issue.suggestions.take(3).forEach { suggestion ->
                         RibbonPill(suggestion, onClick = { replace(issue, suggestion) })
                     }
@@ -332,7 +332,7 @@ private fun GrammarSection(host: EditorHost, document: Document) {
     }
 
     RibbonSection("Gramática") {
-        RibbonRow {
+        RibbonList {
             RibbonPill(
                 label = "Revisar gramática",
                 onClick = { marks.onRefresh() },
@@ -347,7 +347,7 @@ private fun GrammarSection(host: EditorHost, document: Document) {
             val quote = item.span.ifBlank { "…" }
             WordLine("«$quote» · párrafo ${item.block + 1}", chosen == item) { select(item) }
             NoteLine(item.issue.message)
-            RibbonRow {
+            RibbonList {
                 val suggestion = item.issue.suggestion
                 if (suggestion != null) {
                     RibbonPill("Aplicar: «$suggestion»", onClick = { apply(item, suggestion) })
@@ -371,7 +371,7 @@ private fun GrammarSection(host: EditorHost, document: Document) {
 private fun CompareSection(host: EditorHost) {
     RibbonSection("Comparar documentos") {
         NoteLine("Elige otro archivo: sus diferencias de texto aparecen como cambios que puedes aceptar o rechazar.")
-        RibbonRow {
+        RibbonList {
             RibbonPill(
                 label = "Comparar con un archivo",
                 onClick = host.ui.pickCompare,
@@ -395,7 +395,7 @@ private fun ProtectionSection(host: EditorHost, document: Document) {
                 placeholder = "Contraseña (opcional)",
                 keyboardType = androidx.compose.ui.text.input.KeyboardType.Password,
             )
-            RibbonRow {
+            RibbonList {
                 RibbonPill(
                     label = "Proteger documento",
                     onClick = {
@@ -421,7 +421,7 @@ private fun ProtectionSection(host: EditorHost, document: Document) {
                     keyboardType = androidx.compose.ui.text.input.KeyboardType.Password,
                 )
             }
-            RibbonRow {
+            RibbonList {
                 RibbonPill(
                     label = "Quitar protección",
                     onClick = {
@@ -449,7 +449,7 @@ private fun AccessibilitySection(host: EditorHost, document: Document) {
     }
 
     RibbonSection("Accesibilidad") {
-        RibbonRow {
+        RibbonList {
             RibbonPill(
                 label = "Revisar accesibilidad",
                 onClick = { found = com.amaranto.core.model.review.AccessibilityChecker.check(document) },
@@ -468,7 +468,7 @@ private fun AccessibilitySection(host: EditorHost, document: Document) {
             }
             NoteLine("$label · ${issue.message}")
             NoteLine(issue.fix)
-            RibbonRow {
+            RibbonList {
                 RibbonPill("Ir allí", onClick = { goTo(issue) })
             }
         }

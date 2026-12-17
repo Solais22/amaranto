@@ -47,6 +47,8 @@ data class PageSetup(
     val verticalAlign: VerticalAlign = VerticalAlign.TOP,
     /** Parte las palabras largas con guion al final de la línea, según las reglas del español. */
     val hyphenation: Boolean = false,
+    /** Márgenes simétricos, como un libro: en las hojas pares se intercambian el izquierdo y el derecho. */
+    val mirrorMargins: Boolean = false,
 ) {
     val width: Int get() = if (orientation == Orientation.PORTRAIT) size.width else size.height
     val height: Int get() = if (orientation == Orientation.PORTRAIT) size.height else size.width

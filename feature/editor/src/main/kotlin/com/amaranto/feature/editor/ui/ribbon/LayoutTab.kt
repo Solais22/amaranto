@@ -65,6 +65,17 @@ internal fun LayoutTab(host: EditorHost) {
             )
         }
     }
+    RibbonSection("Márgenes simétricos") {
+        RibbonList {
+            RibbonPill(
+                "Márgenes simétricos",
+                onClick = { host.run("pagina.margenesSimetricos") },
+                icon = AmarantoIcons.Margins,
+                selected = host.state("pagina.margenesSimetricos").toggle == ToggleState.ON,
+                description = "Como en un libro: en las hojas pares se intercambian el margen izquierdo y el derecho",
+            )
+        }
+    }
     ColumnsSection(host)
     PageDecorationSection(host)
     PaperSection(host)
@@ -92,7 +103,7 @@ private fun MarginsSection(host: EditorHost) {
     val margins = host.observe { state.pageSetup.margins }
     val preset = MarginPreset.of(margins)
     RibbonSection("Márgenes") {
-        RibbonRow {
+        RibbonList {
             MarginPreset.entries.forEach { option ->
                 RibbonPill(
                     label = option.label,
@@ -122,7 +133,7 @@ private fun PaperSection(host: EditorHost) {
     val size = host.observe { state.pageSetup.size }
     val preset = PaperPreset.of(size)
     RibbonSection("Tamaño") {
-        RibbonRow {
+        RibbonList {
             PaperPreset.entries.forEach { option ->
                 RibbonPill(
                     label = option.label,
@@ -183,7 +194,7 @@ private fun PageDecorationSection(host: EditorHost) {
     val level = host.observe { state.pageBorderLevel }
     val watermark = host.observe { state.watermark }
     RibbonSection("Marca y borde") {
-        RibbonRow {
+        RibbonList {
             RibbonPill(
                 "Marca de agua",
                 onClick = { host.ui.dialog = EditorDialog.WATERMARK },
@@ -235,7 +246,7 @@ private fun PageDecorationSection(host: EditorHost) {
 private fun ColumnsSection(host: EditorHost) {
     val columns = host.observe { state.pageSetup.columns }
     RibbonSection("Columnas") {
-        RibbonRow {
+        RibbonList {
             for (count in 1..3) {
                 RibbonPill(
                     if (count == 1) "Una columna" else "$count columnas",

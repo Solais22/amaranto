@@ -109,6 +109,8 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
         if (usesTotalPages(document)) return null
         // Con varias columnas el estado de la página al empezar un bloque no es siempre el de una página nueva.
         if (document.sections.any { it.pageSetup.columns > 1 }) return null
+        // Con márgenes simétricos una página depende de si es par: no se reutilizan las anteriores.
+        if (document.sections.any { it.pageSetup.mirrorMargins }) return null
         for (i in document.sections.indices) {
             val a = before.sections[i]
             val b = document.sections[i]
@@ -181,7 +183,7 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
                     startSection(pages, sectionIndex, section)
                 } else if (pages.isEmpty()) {
                     // Se reanuda en mitad de una sección: la página donde empieza ya existía.
-                    addPage(pages, PageBuilder(sectionIndex, section))
+                    addPage(pages, PageBuilder(sectionIndex, section, even = false))
                 }
                 for (offset in from until count) {
                     val block = section.blocks[offset]
@@ -443,7 +445,14 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
     )
 
     /** Página en construcción. [y] es donde empieza el siguiente elemento. */
-    private class PageBuilder(val sectionIndex: Int, val section: Section) {
+    private class PageBuilder(val sectionIndex: Int, private val source: Section, val even: Boolean) {
+        /** La sección tal como se ve en esta página: con márgenes simétricos, las pares los invierten. */
+        val section: Section = if (even && source.pageSetup.mirrorMargins) {
+            val margins = source.pageSetup.margins
+            source.copy(pageSetup = source.pageSetup.copy(margins = margins.copy(start = margins.end, end = margins.start)))
+        } else {
+            source
+        }
         private val setup = section.pageSetup
 
         /** Borde izquierdo y ancho de toda la hoja útil (encabezado y pie ocupan todo el ancho). */
@@ -506,12 +515,14 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
             return true
         }
 
-        fun next() = PageBuilder(sectionIndex, section)
+        fun next() = PageBuilder(sectionIndex, source, !even)
     }
 
     private fun startSection(pages: MutableList<PageBuilder>, index: Int, section: Section) {
         val current = pages.lastOrNull()
-        val page = PageBuilder(index, section)
+        // La segunda hoja, la cuarta… son las pares; una página en blanco que se adopta conserva su lugar.
+        val place = if (current != null && !current.pageHasContent) pages.lastIndex else pages.size
+        val page = PageBuilder(index, section, even = place % 2 == 1)
         // Una página que aún está en blanco adopta la sección nueva.
         if (current != null && !current.pageHasContent) pages[pages.lastIndex] = page else addPage(pages, page)
     }

@@ -202,10 +202,10 @@ class DocumentCodecTest {
     @Test
     fun avisaCuandoElModeloCambia() {
         val expected = mapOf(
-            Document::class.java to 5, Section::class.java to 10, PageSetup::class.java to 11,
+            Document::class.java to 5, Section::class.java to 10, PageSetup::class.java to 12,
             Paragraph::class.java to 6, Run::class.java to 6, Table::class.java to 7,
             TableRow::class.java to 3, TableCell::class.java to 6, Image::class.java to 16,
-            CharFormat::class.java to 12, ParagraphProperties::class.java to 17, Style::class.java to 7,
+            CharFormat::class.java to 12, ParagraphProperties::class.java to 18, Style::class.java to 7,
             StyleSheet::class.java to 3, Comment::class.java to 6, RunAnnotations::class.java to 7,
         )
         expected.forEach { (type, count) ->

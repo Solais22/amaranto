@@ -27,7 +27,7 @@ internal fun FigureTab(host: EditorHost) {
     OrderSection(host)
     ImageToolsSection(host)
     RibbonSection("Accesibilidad") {
-        RibbonRow {
+        RibbonList {
             RibbonPill(
                 "Texto alternativo",
                 onClick = { host.ui.dialog = com.amaranto.feature.editor.ui.EditorDialog.ALT_TEXT },
@@ -40,7 +40,7 @@ internal fun FigureTab(host: EditorHost) {
 @Composable
 private fun ShapeFormatSection(host: EditorHost, spec: ShapeSpec) {
     RibbonSection("Forma") {
-        RibbonRow {
+        RibbonList {
             ShapeKind.entries.forEach { kind ->
                 RibbonPill(
                     kind.label,
@@ -51,7 +51,7 @@ private fun ShapeFormatSection(host: EditorHost, spec: ShapeSpec) {
                 )
             }
         }
-        RibbonRow {
+        RibbonList {
             RibbonPill(
                 "Contorno",
                 icon = AmarantoIcons.Swatch,
@@ -139,7 +139,7 @@ private fun SizeSection(host: EditorHost) {
         }
         if (isPhoto) {
             val cropping = host.context.ui.cropMode
-            RibbonRow {
+            RibbonList {
                 RibbonPill(
                     "Recortar",
                     icon = AmarantoIcons.CropTool,
@@ -162,7 +162,7 @@ private fun resize(host: EditorHost, widthPercent: Int, heightPercent: Int) {
 @Composable
 private fun OrderSection(host: EditorHost) {
     RibbonSection("Orden") {
-        RibbonRow {
+        RibbonList {
             RibbonPill(
                 "Traer al frente",
                 icon = AmarantoIcons.BringFront,
@@ -176,7 +176,7 @@ private fun OrderSection(host: EditorHost) {
                 description = "Poner la figura detrás del texto",
             )
         }
-        RibbonRow {
+        RibbonList {
             RibbonPill(
                 "Subir una capa",
                 icon = AmarantoIcons.BringFront,

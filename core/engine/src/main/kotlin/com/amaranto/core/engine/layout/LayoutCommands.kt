@@ -230,6 +230,13 @@ internal fun layoutCommands(): List<Command> = listOf(
         val margins = args.expect<CommandArgs.PageMargins>().margins
         state.changeSetup { it.changedTo(margins = margins) }
     },
+    command(
+        "pagina.margenesSimetricos",
+        "Márgenes simétricos",
+        toggle = { if (it.section().pageSetup.mirrorMargins) ToggleState.ON else ToggleState.OFF },
+    ) { state, _ ->
+        state.updateSection { it.copy(pageSetup = it.pageSetup.copy(mirrorMargins = !it.pageSetup.mirrorMargins)) }
+    },
     command("pagina.columnas", "Columnas") { state, args ->
         val count = args.expect<CommandArgs.Number>().value
         val setup = state.pageSetup

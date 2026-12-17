@@ -74,7 +74,7 @@ internal fun StyleGallery(host: EditorHost) {
                 )
             }
         }
-        RibbonRow {
+        RibbonList {
             RibbonPill(
                 label = "Quitar estilo de carácter",
                 onClick = { host.run("estilo.quitarCaracter") },

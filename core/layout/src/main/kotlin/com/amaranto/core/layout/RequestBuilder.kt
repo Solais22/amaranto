@@ -147,6 +147,7 @@ internal object RequestBuilder {
             emptyStyle = emptyStyle,
             width = width,
             alignment = properties.alignment ?: Alignment.START,
+            rightToLeft = properties.rightToLeft == true,
             firstLineIndent = maxOf(0f, firstLine),
             otherLinesIndent = maxOf(0f, -firstLine),
             lineSpacing = spacing,

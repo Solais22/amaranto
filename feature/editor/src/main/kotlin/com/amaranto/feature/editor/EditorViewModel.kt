@@ -31,6 +31,7 @@ import com.amaranto.data.preferences.SpellLanguage
 import com.amaranto.data.word.WordTransfer
 import com.amaranto.core.engine.command.CommandArgs
 import com.amaranto.core.model.block.Image
+import com.amaranto.core.model.block.ImageTone
 import com.amaranto.core.layout.ImageFragment
 import com.amaranto.core.layout.TextFragment
 import com.amaranto.core.layout.LayoutUnits
@@ -324,7 +325,7 @@ class EditorViewModel @Inject constructor(
      * Inserta la imagen del archivo [uri] en el cursor. La imagen se guarda con el documento
      * al momento; el motor la ajusta al ancho disponible.
      */
-    fun insertImage(uri: Uri) {
+    fun insertImage(uri: Uri, scanned: Boolean = false) {
         viewModelScope.launch {
             val notice = try {
                 val picked = withContext(Dispatchers.IO) { readPicked(uri) }
@@ -334,7 +335,13 @@ class EditorViewModel @Inject constructor(
                     documents.addMedia(documentId, picked.id, picked.bytes)
                     images.put(picked.id, picked.bytes)
                     // Se supone una pantalla de 96 puntos por pulgada: 15 twips por píxel.
-                    val image = Image(picked.id, picked.size.width * TwipsPerPixel, picked.size.height * TwipsPerPixel)
+                    val plain = Image(picked.id, picked.size.width * TwipsPerPixel, picked.size.height * TwipsPerPixel)
+                    // Una hoja escaneada entra en gris y con contraste; se puede cambiar después en Figura.
+                    val image = if (scanned) {
+                        plain.copy(tone = ImageTone.GRAYSCALE, brightness = ScanBrightness, contrast = ScanContrast)
+                    } else {
+                        plain
+                    }
                     session.execute("insertar.imagen", CommandArgs.Picture(image))
                     null
                 }
@@ -673,6 +680,9 @@ class EditorViewModel @Inject constructor(
 private const val MaxImageBytes = 25 * 1024 * 1024
 
 private const val TwipsPerPixel = 15
+
+private const val ScanBrightness = 12
+private const val ScanContrast = 35
 
 private const val ProbeId = "sonda-de-dibujo"
 private const val ProbeTwips = 20

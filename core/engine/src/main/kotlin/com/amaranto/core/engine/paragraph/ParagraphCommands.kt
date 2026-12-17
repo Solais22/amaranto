@@ -177,6 +177,7 @@ internal fun paragraphCommands(): List<Command> = tabStopCommands + listOf(
     pagination("parrafo.lineasJuntas", "Mantener líneas juntas", { _, p -> p.keepLinesTogether == true }, { copy(keepLinesTogether = it) }),
     pagination("parrafo.saltoAntes", "Salto de página antes", { _, p -> p.pageBreakBefore == true }, { copy(pageBreakBefore = it) }),
     pagination("parrafo.controlViudas", "Control de viudas y huérfanas", { _, p -> p.widowControl != false }, { copy(widowControl = it) }),
+    pagination("parrafo.derechaAIzquierda", "De derecha a izquierda", { _, p -> p.rightToLeft == true }, { copy(rightToLeft = it) }),
     command("parrafo.sombreado", "Sombreado del párrafo") { state, args ->
         val color = args.expect<CommandArgs.Color>().argb
         state.updateParagraphs { it.copy(properties = it.properties.copy(shading = color)) }

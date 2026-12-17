@@ -3,4 +3,5 @@
 <paths>
     <cache-path name="pdf" path="pdf/" />
     <cache-path name="actualizaciones" path="updates/" />
+    <cache-path name="escaneos" path="escaneos/" />
 </paths>

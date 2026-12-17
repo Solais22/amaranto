@@ -406,6 +406,7 @@ object DocxWriter {
                 element("w:defaultTabStop", "w:val" to 720)
                 // Word guarda los guiones automáticos para todo el documento.
                 if (document.sections.any { it.pageSetup.hyphenation }) element("w:autoHyphenation")
+                if (document.sections.any { it.pageSetup.mirrorMargins }) element("w:mirrorMargins")
                 if (document.sections.any { it.differentOddEven }) element("w:evenAndOddHeaders")
                 element("w:compat") {
                     element(

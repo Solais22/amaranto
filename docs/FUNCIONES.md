@@ -126,7 +126,7 @@ coincide, manda la hoja de ruta.
 | ✅ | Ver una página completa |
 | ✅ | Buscador de funciones |
 | ✅ | Dibujar a mano |
-| 🔲 | Escanear documento |
-| 🔲 | Insertar ecuaciones |
-| 🔲 | Márgenes simétricos |
-| 🔲 | Párrafos de derecha a izquierda |
+| ✅ | Escanear documento |
+| ✅ | Insertar ecuaciones |
+| ✅ | Márgenes simétricos |
+| ✅ | Párrafos de derecha a izquierda |

@@ -9,7 +9,7 @@ import androidx.compose.runtime.setValue
 import com.amaranto.feature.editor.ui.ribbon.RibbonState
 
 /** Ventanas que se abren sobre el editor. */
-enum class EditorDialog { OPTIONS, RENAME, HEADER_FOOTER, MARGINS, PAPER, OUTLINE, COMMENT, LINK, TABS, NOTE, FOOTNOTE, BOOKMARKS, SOURCES, CROSSREF, LIST_FORMAT, LIST_START, STYLES, WATERMARK, OBJECTS, ALT_TEXT, READ_ALOUD, FEATURES }
+enum class EditorDialog { OPTIONS, RENAME, HEADER_FOOTER, MARGINS, PAPER, OUTLINE, COMMENT, LINK, TABS, NOTE, FOOTNOTE, BOOKMARKS, SOURCES, CROSSREF, LIST_FORMAT, LIST_START, STYLES, WATERMARK, OBJECTS, ALT_TEXT, READ_ALOUD, FEATURES, EQUATION }
 
 /** Resultado de una búsqueda o de un reemplazo, junto a lo que se buscó. */
 data class FindResult(val query: String, val message: String)
@@ -47,6 +47,9 @@ class EditorUiState {
 
     /** Abre la galería para elegir una imagen; la pantalla lo conecta con el selector. */
     var pickImage: () -> Unit = {}
+
+    /** Abre la cámara para escanear una hoja; la pantalla lo conecta. */
+    var scanDocument: () -> Unit = {}
 
     /** Abre el selector de archivos para elegir con qué documento comparar; la pantalla lo conecta. */
     var pickCompare: () -> Unit = {}

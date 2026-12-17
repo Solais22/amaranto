@@ -37,6 +37,8 @@ data class ParagraphRequest(
     /** Ancho disponible, incluidas las sangrías de línea de abajo. */
     val width: Float,
     val alignment: Alignment = Alignment.START,
+    /** Si el párrafo se escribe de derecha a izquierda. */
+    val rightToLeft: Boolean = false,
     val firstLineIndent: Float = 0f,
     val otherLinesIndent: Float = 0f,
     /** Múltiplo del interlineado sencillo. */

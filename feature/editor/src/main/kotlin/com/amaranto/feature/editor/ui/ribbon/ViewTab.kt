@@ -46,7 +46,7 @@ internal fun ViewTab(
         modifier = Modifier.padding(horizontal = GlassTokens.Space.S),
     )
     RibbonSection("Modos") {
-        RibbonRow {
+        RibbonList {
             RibbonPill(
                 "Modo lectura",
                 onClick = { host.enter(ViewMode.READING) },
@@ -62,7 +62,7 @@ internal fun ViewTab(
         }
     }
     RibbonSection("Navegación") {
-        RibbonRow {
+        RibbonList {
             RibbonPill(
                 "Panel de navegación",
                 onClick = { host.ui.dialog = EditorDialog.OUTLINE },
@@ -120,7 +120,7 @@ private fun ZoomSection(host: EditorHost) {
                     .padding(end = GlassTokens.Space.Xs),
             )
         }
-        RibbonRow {
+        RibbonList {
             RibbonPill("Ajustar al ancho", onClick = viewport::fitWidth, icon = AmarantoIcons.FitWidth)
             RibbonPill("Una página", onClick = viewport::fitPage, icon = AmarantoIcons.BlankPage)
             RibbonPill("Tamaño real", onClick = viewport::actualSize, icon = AmarantoIcons.ActualSize)

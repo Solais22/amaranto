@@ -57,6 +57,7 @@ object DocxReader {
         val context = ReadContext(styles, PropertyReader(theme, losses), losses, media, comments.keys, FootnotesReader.read(part("footnotes")))
         val evenHeaders = Ooxml.toggle(part("settings")?.child("w:evenAndOddHeaders")) == true
         val hyphenation = Ooxml.toggle(part("settings")?.child("w:autoHyphenation")) == true
+        val mirror = Ooxml.toggle(part("settings")?.child("w:mirrorMargins")) == true
 
         // `w:background` va antes del cuerpo en el archivo: se conoce cuando llega el primer bloque.
         var pageColor: Int? = null
@@ -92,7 +93,7 @@ object DocxReader {
             sections.add(
                 Section(
                     blocks = blocks.ifEmpty { listOf(Paragraph()) },
-                    pageSetup = pageSetup(settings, pageColor, hyphenation, watermark),
+                    pageSetup = pageSetup(settings, pageColor, hyphenation, watermark).copy(mirrorMargins = mirror),
                     header = header,
                     footer = footer,
                     differentFirstPage = titlePage,
