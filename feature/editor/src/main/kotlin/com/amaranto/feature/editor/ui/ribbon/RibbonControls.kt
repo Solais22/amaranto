@@ -110,6 +110,29 @@ internal fun RibbonRow(modifier: Modifier = Modifier, content: @Composable RowSc
     )
 }
 
+/** Si las píldoras ocupan todo el ancho, una debajo de otra. */
+private val LocalWidePills = androidx.compose.runtime.compositionLocalOf { false }
+
+/**
+ * Opciones de un apartado del menú: en vertical y a todo el ancho. En las pestañas sin menú
+ * se quedan en fila.
+ */
+@Composable
+internal fun RibbonList(content: @Composable () -> Unit) {
+    if (LocalRibbonMenu.current?.active != true) {
+        RibbonRow { content() }
+        return
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = GlassTokens.Space.S, vertical = GlassTokens.Space.Xs),
+        verticalArrangement = Arrangement.spacedBy(GlassTokens.Space.Xs),
+    ) {
+        androidx.compose.runtime.CompositionLocalProvider(LocalWidePills provides true, content = content)
+    }
+}
+
 /** Un grupo de controles con su rótulo. */
 @Composable
 internal fun RibbonSection(title: String, id: String = title, content: @Composable () -> Unit) {
@@ -269,8 +292,11 @@ internal fun RibbonPill(
     // Solo las píldoras cuyo rótulo no lo dice todo tienen nombre que enseñar.
     val longPress: (() -> Unit)? = if (description != null) hint::show else null
     val source = remember { MutableInteractionSource() }
+    val wide = LocalWidePills.current
+    val width = if (wide) Modifier.fillMaxWidth() else Modifier
     Box(
         modifier = modifier
+            .then(width)
             .pressClickable(
                 onClick = onClick,
                 enabled = enabled,
@@ -290,7 +316,7 @@ internal fun RibbonPill(
     ) {
         if (description != null) ButtonHint(description, hint)
         Row(
-            modifier = Modifier
+            modifier = width
                 .alpha(if (enabled) 1f else GlassTokens.Alpha.Disabled)
                 .glass(
                     shape = CircleShape,

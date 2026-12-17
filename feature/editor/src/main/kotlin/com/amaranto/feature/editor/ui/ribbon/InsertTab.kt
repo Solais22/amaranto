@@ -55,7 +55,7 @@ internal fun InsertTab(host: EditorHost) {
     TableSection(host)
     TextToTableSection(host)
     RibbonSection("Imagen") {
-        RibbonRow {
+        RibbonList {
             RibbonPill(
                 "Desde la galería",
                 onClick = host.ui.pickImage,
@@ -71,7 +71,7 @@ internal fun InsertTab(host: EditorHost) {
         }
     }
     RibbonSection("Dibujar") {
-        RibbonRow {
+        RibbonList {
             RibbonPill(
                 "Dibujar a mano",
                 onClick = host::startDrawing,
@@ -82,7 +82,7 @@ internal fun InsertTab(host: EditorHost) {
     }
     LinkSection(host)
     RibbonSection("Referencias") {
-        RibbonRow {
+        RibbonList {
             val toc = host.state("referencias.insertarIndice")
             RibbonPill(
                 "Índice",
@@ -99,7 +99,7 @@ internal fun InsertTab(host: EditorHost) {
                 enabled = update.enabled,
             )
         }
-        RibbonRow {
+        RibbonList {
             val caption = host.state("referencias.leyenda")
             RibbonPill(
                 "Leyenda de figura",
@@ -116,7 +116,7 @@ internal fun InsertTab(host: EditorHost) {
                 description = "Añadir «Tabla N» sobre la tabla actual",
             )
         }
-        RibbonRow {
+        RibbonList {
             val figures = host.state("referencias.insertarIndiceFiguras")
             RibbonPill(
                 "Índice de figuras",
@@ -179,7 +179,7 @@ internal fun InsertTab(host: EditorHost) {
     ShapesSection(host)
     TextBoxFormatSection(host)
     RibbonSection("Objetos") {
-        RibbonRow {
+        RibbonList {
             val box = host.state("insertar.cuadroTexto")
             RibbonPill(
                 "Cuadro de texto",
@@ -212,7 +212,7 @@ internal fun InsertTab(host: EditorHost) {
         }
     }
     RibbonSection("Páginas") {
-        RibbonRow {
+        RibbonList {
             val pageBreak = host.state("insertar.saltoPagina")
             RibbonPill(
                 "Salto de página",
@@ -245,7 +245,7 @@ internal fun InsertTab(host: EditorHost) {
         }
     }
     RibbonSection("Encabezado y pie") {
-        RibbonRow {
+        RibbonList {
             RibbonPill(
                 "Editar",
                 onClick = { host.ui.dialog = EditorDialog.HEADER_FOOTER },
@@ -275,7 +275,7 @@ internal fun InsertTab(host: EditorHost) {
         }
     }
     RibbonSection("Texto") {
-        RibbonRow {
+        RibbonList {
             RibbonPill(
                 "Símbolo",
                 onClick = { host.ui.ribbon.show(RibbonPage.SYMBOLS) },
@@ -295,7 +295,7 @@ internal fun InsertTab(host: EditorHost) {
 private fun TextToTableSection(host: EditorHost) {
     val state = host.state("tabla.textoATabla")
     RibbonSection("Texto a tabla · selecciona párrafos") {
-        RibbonRow {
+        RibbonList {
             RibbonPill("Tabulador", onClick = { host.run("tabla.textoATabla", CommandArgs.Text("tabulador")) }, enabled = state.enabled, description = "Convertir los párrafos seleccionados en tabla separando por tabuladores")
             RibbonPill("Punto y coma", onClick = { host.run("tabla.textoATabla", CommandArgs.Text("punto_y_coma")) }, enabled = state.enabled, description = "Convertir los párrafos seleccionados en tabla separando por punto y coma")
             RibbonPill("Coma", onClick = { host.run("tabla.textoATabla", CommandArgs.Text("coma")) }, enabled = state.enabled, description = "Convertir los párrafos seleccionados en tabla separando por comas")
@@ -310,7 +310,7 @@ private fun TableSection(host: EditorHost) {
     RibbonSection("Tabla") {
         TableGrid(ribbon)
         // El botón va junto a la cuadrícula para que se vea sin desplazar el panel.
-        RibbonRow {
+        RibbonList {
             RibbonPill(
                 "Insertar tabla",
                 onClick = {
@@ -447,7 +447,7 @@ internal fun TableToolsSection(host: EditorHost) {
         }
     }
     RibbonSection("Celdas") {
-        RibbonRow {
+        RibbonList {
             RibbonPill(
                 "Fila de encabezado",
                 onClick = { host.run("tabla.filaEncabezado") },
@@ -485,7 +485,7 @@ internal fun TableToolsSection(host: EditorHost) {
             TablePositionPill(host, "Centrada", TableAlignment.CENTER)
             TablePositionPill(host, "Derecha", TableAlignment.END)
         }
-        RibbonRow {
+        RibbonList {
             RibbonPill(
                 "Texto alrededor",
                 onClick = { host.run("tabla.textoAlrededor") },
@@ -535,7 +535,7 @@ internal fun ImageToolsSection(host: EditorHost) {
                 )
             }
         }
-        RibbonRow {
+        RibbonList {
             RibbonPill(
                 "Izquierda",
                 onClick = { host.run("imagen.alinear", CommandArgs.ImageAlign(Alignment.START)) },
@@ -579,7 +579,7 @@ internal fun ImageToolsSection(host: EditorHost) {
                 MovePill(host, "A la derecha", AmarantoIcons.MoveRight, MoveStep, 0)
             }
         }
-        RibbonRow {
+        RibbonList {
             RibbonPill(
                 "Girar a la izquierda",
                 onClick = { host.run("imagen.girar", CommandArgs.Number(270)) },
@@ -764,7 +764,7 @@ private fun TableBordersSection(host: EditorHost) {
             BorderPill(host, "Izquierdo", BorderPreset.START)
             BorderPill(host, "Derecho", BorderPreset.END)
         }
-        RibbonRow {
+        RibbonList {
             RibbonPill("Simple", { ribbon.borderStyle = BorderStyle.SINGLE }, selected = ribbon.borderStyle == BorderStyle.SINGLE, icon = AmarantoIcons.LineSingle)
             RibbonPill("Doble", { ribbon.borderStyle = BorderStyle.DOUBLE }, selected = ribbon.borderStyle == BorderStyle.DOUBLE, icon = AmarantoIcons.LineDouble)
             RibbonPill("Guiones", { ribbon.borderStyle = BorderStyle.DASHED }, selected = ribbon.borderStyle == BorderStyle.DASHED, icon = AmarantoIcons.LineDashed)
@@ -821,7 +821,7 @@ private fun LinkSection(host: EditorHost) {
     val destination = host.observe("enlace") { state.linkUnderCaret }
     val remove = host.state("insertar.quitarEnlace")
     RibbonSection("Enlace") {
-        RibbonRow {
+        RibbonList {
             RibbonPill(
                 "Insertar enlace",
                 onClick = { host.ui.dialog = EditorDialog.LINK },
@@ -933,7 +933,7 @@ private fun ShapesSection(host: EditorHost) {
                 )
             }
         }
-        RibbonRow {
+        RibbonList {
             RibbonPill(
                 "Contorno",
                 icon = AmarantoIcons.Swatch,

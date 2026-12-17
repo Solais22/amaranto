@@ -3,6 +3,10 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.74.2 · Opciones en vertical
+
+
+
 ## 0.74.1 · El panel de herramientas ya no brinca
 
 

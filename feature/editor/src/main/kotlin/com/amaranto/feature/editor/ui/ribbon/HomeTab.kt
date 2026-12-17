@@ -90,7 +90,7 @@ internal fun HomeTab(host: EditorHost) {
         }
     }
     RibbonSection("Buscar y reemplazar") {
-        RibbonRow {
+        RibbonList {
             RibbonPill(
                 "Buscar y reemplazar",
                 onClick = { host.ui.openFind(replace = true) },
@@ -149,7 +149,7 @@ private fun DropCapSection(host: EditorHost) {
 @Composable
 private fun ParagraphFrameSection(host: EditorHost) {
     RibbonSection("Marco y fondo del párrafo") {
-        RibbonRow {
+        RibbonList {
             RibbonPill(
                 "Sombreado",
                 icon = AmarantoIcons.Palette,
@@ -417,7 +417,7 @@ private fun SpecialIndentSection(host: EditorHost) {
 private fun TabsSection(host: EditorHost) {
     val count = host.observe { state.tabStops.size }
     RibbonSection("Tabuladores") {
-        RibbonRow {
+        RibbonList {
             RibbonPill(
                 "Insertar tabulador",
                 onClick = { host.run("edicion.escribirTexto", CommandArgs.Text("\t")) },

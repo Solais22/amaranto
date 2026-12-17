@@ -50,7 +50,7 @@ private fun CurrentValue(text: String) {
 internal fun LayoutTab(host: EditorHost) {
     MarginsSection(host)
     RibbonSection("Orientación") {
-        RibbonRow {
+        RibbonList {
             RibbonPill(
                 "Vertical",
                 onClick = { if (!host.run("pagina.vertical")) host.notifyIfOff("pagina.vertical") },
@@ -69,7 +69,7 @@ internal fun LayoutTab(host: EditorHost) {
     PageDecorationSection(host)
     PaperSection(host)
     RibbonSection("Saltos") {
-        RibbonRow {
+        RibbonList {
             RibbonPill(
                 "Salto de página",
                 onClick = { host.run("insertar.saltoPagina") },
