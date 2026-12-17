@@ -6,6 +6,13 @@
     <!-- Para abrir el instalador con el APK descargado (Android pide aceptarlo una vez). -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
+    <!-- Para encontrar el lector de voz del teléfono al leer un documento en voz alta. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
     <application
         android:name=".AmarantoApplication"
         android:allowBackup="true"

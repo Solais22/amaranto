@@ -116,3 +116,17 @@ coincide, manda la hoja de ruta.
 - La lógica del documento (`core/`) tiene más de 650 pruebas automáticas que corren en cada compilación.
 - La app se recorre en un emulador en GitHub Actions, y de ahí salen las [capturas](GALERIA.md).
 - Falta probarla de forma sistemática en teléfonos reales y abrir los `.docx` guardados con Microsoft Word.
+
+## Frente a Office para Android
+
+| | Función |
+|---|---|
+| ✅ | Leer en voz alta |
+| ✅ | Mostrar para revisión, y saltar entre cambios y comentarios |
+| ✅ | Ver una página completa |
+| ✅ | Buscador de funciones |
+| 🔲 | Dibujar a mano |
+| 🔲 | Escanear documento |
+| 🔲 | Insertar ecuaciones |
+| 🔲 | Márgenes simétricos |
+| 🔲 | Párrafos de derecha a izquierda |

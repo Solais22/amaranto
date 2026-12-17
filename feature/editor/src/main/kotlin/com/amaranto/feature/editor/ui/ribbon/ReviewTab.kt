@@ -34,6 +34,9 @@ import com.amaranto.core.model.review.RevisionEntry
 import com.amaranto.core.model.review.RevisionType
 import com.amaranto.core.model.review.revisions
 import com.amaranto.feature.editor.ui.EditorDialog
+import com.amaranto.feature.editor.ui.jumpTo
+import com.amaranto.feature.editor.ui.showReviewed
+import com.amaranto.core.engine.review.ReviewStop
 import com.amaranto.feature.editor.ui.EditorHost
 
 @Composable
@@ -48,6 +51,7 @@ internal fun ReviewTab(host: EditorHost) {
     }
     val pages = host.context.viewport.stack.count
 
+    ReviewToolsSections(host)
     SpellingSection(host)
     GrammarSection(host, document)
     AccessibilitySection(host, document)
@@ -69,6 +73,32 @@ internal fun ReviewTab(host: EditorHost) {
         Count("Caracteres (con espacios)", total.characters)
         Count("Caracteres (sin espacios)", total.charactersWithoutSpaces)
         Count("Párrafos", total.paragraphs)
+    }
+}
+
+/** Leer en voz alta, saltar entre cambios y comentarios, y ver el documento sin los cambios. */
+@Composable
+private fun ReviewToolsSections(host: EditorHost) {
+    RibbonSection("Leer en voz alta") {
+        RibbonRow {
+            RibbonPill("Abrir el lector", onClick = { host.ui.dialog = EditorDialog.READ_ALOUD }, icon = AmarantoIcons.Bell)
+        }
+    }
+    RibbonSection("Ir a un cambio o comentario") {
+        RibbonRow {
+            RibbonPill("Cambio anterior", onClick = { host.jumpTo(ReviewStop.CHANGE, false) }, icon = AmarantoIcons.ChevronUp)
+            RibbonPill("Cambio siguiente", onClick = { host.jumpTo(ReviewStop.CHANGE, true) }, icon = AmarantoIcons.ChevronDown)
+        }
+        RibbonRow {
+            RibbonPill("Comentario anterior", onClick = { host.jumpTo(ReviewStop.COMMENT, false) }, icon = AmarantoIcons.ChevronUp)
+            RibbonPill("Comentario siguiente", onClick = { host.jumpTo(ReviewStop.COMMENT, true) }, icon = AmarantoIcons.ChevronDown)
+        }
+    }
+    RibbonSection("Mostrar para revisión") {
+        RibbonRow {
+            RibbonPill("Sin cambios marcados", onClick = { host.showReviewed(accept = true) }, description = "Ver cómo queda si aceptas todo, sin tocar el documento")
+            RibbonPill("Original", onClick = { host.showReviewed(accept = false) }, description = "Ver cómo estaba antes de los cambios, sin tocar el documento")
+        }
     }
 }
 

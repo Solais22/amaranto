@@ -303,6 +303,22 @@ class ViewportState(
         animateZoom(target, around, MotionTokens.GeneralDamping, x)
     }
 
+    /** Aleja o acerca hasta que la página del centro de la pantalla se ve entera. */
+    fun fitPage() {
+        if (!ready) return
+        stop()
+        val index = toPage(Offset(size.width / 2f, size.height / 2f)).page
+        val setup = pages.getOrNull(index)?.setup ?: return
+        val side = with(density) { GlassTokens.Editor.TextFitPadding.toPx() }
+        val tall = ViewportMath.fitZoom(size.height.toFloat(), LayoutUnits.fromTwips(setup.height), density.density, side)
+        zoom = minOf(fit, tall).coerceIn(minZoom, ViewportMath.MaxZoom)
+        offsetY = -stack.top(index) * scale + side
+        clamp()
+        rawX = offsetX
+        rawY = offsetY
+        zoomChanges++
+    }
+
     fun actualSize() {
         stop()
         animateZoom(1f, Offset(size.width / 2f, size.height / 2f), MotionTokens.GeneralDamping)

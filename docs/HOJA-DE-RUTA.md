@@ -155,3 +155,17 @@ Orden propuesto, de mayor a menor importancia para quien escribe en el teléfono
 - [x] Referencias: índice analítico (0.56.3)
 - [x] Índice analítico: marcas propias que permiten marcar títulos y se guardan como campos XE en Word (0.56.4)
 - [x] Referencias cruzadas a títulos y leyendas, con texto o página (0.57.0)
+
+## Comparación con Office para Android (video del 2026-12-17)
+
+- [x] Leer en voz alta (0.73)
+- [x] Mostrar para revisión: sin cambios u original (0.73)
+- [x] Cambio anterior y siguiente (0.73)
+- [x] Comentario anterior y siguiente (0.73)
+- [x] Ver una página completa (0.73)
+- [x] Buscador de funciones (0.73)
+- [ ] Dibujar: pluma, marcatextos, borrador, color y grosor
+- [ ] Escanear documento con la cámara
+- [ ] Insertar ecuaciones
+- [ ] Márgenes simétricos
+- [ ] Párrafos de derecha a izquierda

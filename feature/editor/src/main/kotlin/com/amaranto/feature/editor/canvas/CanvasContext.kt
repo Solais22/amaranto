@@ -524,6 +524,9 @@ class CanvasContext(
         previewDocument(null)
     }
 
+    /** Pinta [document] en lugar del real, sin tocarlo; null vuelve al real. */
+    fun showPreview(document: Document?) = previewDocument(document)
+
     /** Tras soltar un objeto estirado, deja que su contorno vuelva con rebote a donde quedó. */
     fun releaseObjectDrag() {
         val current = ui.objectDrag ?: return

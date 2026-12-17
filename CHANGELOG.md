@@ -3,6 +3,15 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.73.0 · Leer en voz alta, revisión más cómoda y buscador de funciones
+
+- **Leer en voz alta**, en Revisar: desde el principio o desde el cursor, a tres velocidades, con la voz de tu teléfono.
+- **Mostrar para revisión**: mira el documento sin cambios marcados o en su versión original, sin modificarlo. Con Atrás vuelves a editar.
+- **Cambio anterior y siguiente**, en Revisar.
+- **Comentario anterior y siguiente**, en Revisar.
+- **Una página**: en Vista › Zoom, para ver la hoja entera.
+- **Buscador de funciones**: el botón de arriba abre «¿Qué quieres hacer?»; escribe «márgenes» o «negrita» y toca la función.
+
 ## 0.72.0 · Grupos, panel de selección, cuadrícula e iconos en los menús
 
 - **Iconos en los menús**: cada opción de Inicio, Insertar, Diseño y Disposición lleva delante un dibujo para reconocerla de un vistazo.

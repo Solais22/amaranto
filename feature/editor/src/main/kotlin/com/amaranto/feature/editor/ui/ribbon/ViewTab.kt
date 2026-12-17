@@ -122,6 +122,7 @@ private fun ZoomSection(host: EditorHost) {
         }
         RibbonRow {
             RibbonPill("Ajustar al ancho", onClick = viewport::fitWidth, icon = AmarantoIcons.FitWidth)
+            RibbonPill("Una página", onClick = viewport::fitPage, icon = AmarantoIcons.BlankPage)
             RibbonPill("Tamaño real", onClick = viewport::actualSize, icon = AmarantoIcons.ActualSize)
         }
     }
