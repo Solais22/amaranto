@@ -109,6 +109,10 @@ class RandomEditingTest {
         "referencias.citarPagina" -> CommandArgs.Text(listOf("A\t2", "B\t1", "A", "A\tx").random(random))
         "imagen.brilloContraste" -> CommandArgs.ImageAdjust(random.nextInt(-150, 150), random.nextInt(-150, 150))
         "imagen.tonoColor" -> CommandArgs.ImageToneChoice(com.amaranto.core.model.block.ImageTone.entries.random(random))
+        "tabla.reanclar", "imagen.reanclar" -> CommandArgs.Reanchor(
+            random.nextInt(editor.document.blockCount),
+            com.amaranto.core.model.style.Alignment.entries.random(random),
+        )
         "imagen.mover" -> CommandArgs.Nudge(random.nextInt(-3000, 3000), random.nextInt(-3000, 3000))
         "imagen.figura" -> CommandArgs.ShapeChange("forma-azar", com.amaranto.core.model.block.ShapeSpec("OVAL", -1, null, random.nextInt(0, 61)))
         "cuadro.modelo" -> CommandArgs.Text(listOf("frame", "plain", "note", "quote", "highlight", "zzz").random(random))
