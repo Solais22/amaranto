@@ -73,6 +73,8 @@ class ModelPool {
         alignment = value.alignment,
         look = shareOrNull(value.look),
         wrapAround = value.wrapAround,
+        altText = value.altText,
+        cellMargin = value.cellMargin,
     )
 
     private fun cell(value: TableCell): TableCell = TableCell(

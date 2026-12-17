@@ -413,7 +413,9 @@ private suspend fun AwaitPointerEventScope.dragObject(context: CanvasContext, do
         while (!released) {
             val event = if (direction == 0) awaitPointerEvent() else withTimeoutOrNull(DragScrollTick) { awaitPointerEvent() }
             if (event == null) {
-                val step = context.viewport.scrollBy(direction * GlassTokens.Editor.DragScrollStep.toPx())
+                val before = context.viewport.offsetY
+                context.viewport.scrollBy(direction * GlassTokens.Editor.DragScrollStep.toPx())
+                val step = context.viewport.offsetY - before
                 if (step == 0f) {
                     direction = 0
                 } else {
@@ -481,7 +483,7 @@ private suspend fun AwaitPointerEventScope.dragTable(
         while (!released) {
             val event = if (direction == 0) awaitPointerEvent() else withTimeoutOrNull(DragScrollTick) { awaitPointerEvent() }
             if (event == null) {
-                if (context.viewport.scrollBy(direction * GlassTokens.Editor.DragScrollStep.toPx()) == 0f) {
+                if (!context.viewport.scrollBy(direction * GlassTokens.Editor.DragScrollStep.toPx())) {
                     direction = 0
                 } else {
                     context.moveTableReanchor(drag, pointer, pointer - down.position)
