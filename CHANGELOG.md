@@ -3,6 +3,10 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.74.1 · El panel de herramientas ya no brinca
+
+
+
 ## 0.74.0 · Dibujar a mano
 
 En **Insertar › Dibujar a mano**:

@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.relocation.BringIntoViewRequester
@@ -228,7 +228,10 @@ fun Ribbon(
                         top = GlassTokens.Space.S + GlassTokens.Editor.RibbonPointerHeight,
                         end = GlassTokens.Space.S,
                         bottom = GlassTokens.Space.S,
-                    ),
+                    )
+                    // Alto fijo: el panel mide lo mismo con dos opciones que con veinte, y no
+                    // brinca al cambiar de pestaña o de apartado.
+                    .height(maxHeight + GlassTokens.Size.Touch),
             ) {
                 val page = ribbon.page
                 // El menú de la pestaña empieza en su primer nivel cada vez que se cambia de pestaña.
@@ -238,14 +241,13 @@ fun Ribbon(
                 if (page != null) PageHeader(page.title, onBack = ribbon::closePage)
                 if (submenu) PageHeader(menu.openTitle, onBack = menu::close)
                 if (pinned) HomePinned(host)
-                // Las filas fijas se descuentan: el panel mide lo mismo en todas las pestañas.
-                val scrollHeight = if (pinned) maxHeight - GlassTokens.Size.Touch else maxHeight
                 // Cada pestaña y cada subpágina empiezan arriba.
                 key(ribbon.tab, page, menu.openId) {
                     Column(
                         modifier = Modifier
+                            // Se queda con lo que dejen la cabecera o las filas fijas.
+                            .weight(1f)
                             .fillMaxWidth()
-                            .heightIn(max = scrollHeight)
                             .verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(GlassTokens.Space.S),
                     ) {
