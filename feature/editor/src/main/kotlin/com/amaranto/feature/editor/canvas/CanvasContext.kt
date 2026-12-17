@@ -81,6 +81,9 @@ class CanvasState {
     /** El modo de la hoja; en lectura no se edita y en enfoque solo destaca el párrafo actual. */
     var mode by mutableStateOf(ViewMode.EDIT)
 
+    /** Si se dibuja una cuadrícula de medio centímetro sobre las hojas. */
+    var grid by mutableStateOf(false)
+
     var menuVisible by mutableStateOf(false)
 
     /** Muestra un asa bajo el cursor, tras colocarlo con un toque. */

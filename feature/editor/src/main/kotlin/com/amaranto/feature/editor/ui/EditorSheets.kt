@@ -34,6 +34,8 @@ fun EditorSheets(
     WatermarkSheet(host)
     CommentSheet(host)
     LinkSheet(host)
+    ObjectsSheet(host)
+    AltTextSheet(host)
     TabStopsSheet(host)
     NoteSheet(host)
     SourcesSheet(host)

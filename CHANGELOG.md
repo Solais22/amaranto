@@ -3,6 +3,17 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.72.0 · Grupos, panel de selección, cuadrícula e iconos en los menús
+
+- **Iconos en los menús**: cada opción de Inicio, Insertar, Diseño y Disposición lleva delante un dibujo para reconocerla de un vistazo.
+- **Agrupar y desagrupar**: las imágenes y figuras sueltas (delante o detrás del texto) se pueden agrupar y entonces se mueven juntas. Está en Vista › Panel de selección › Agrupar o desagrupar.
+- **Panel de selección**: en Vista, una lista con todas las imágenes, figuras, tablas y cuadros de texto; toca uno para ir a él.
+- **Márgenes internos de tabla**: ninguno, estrechos, normales o amplios, en la pestaña Tabla. Se guardan en el Word.
+- **Texto alternativo** para tablas, imágenes y figuras, en las pestañas Tabla y Figura.
+- **Cuadrícula** de medio centímetro sobre la hoja, en Vista. No se imprime ni se guarda.
+- **La hoja se desplaza sola** al arrastrar una tabla o una imagen con texto alrededor hasta el borde de arriba o de abajo.
+- Arreglo: una tabla con texto alrededor ya no pierde ese ajuste al añadir filas o columnas o cambiarle el tamaño.
+
 ## 0.71.0 · Mover tablas y cuadros de texto con el dedo
 
 - **Mover tablas y cuadros de texto arrastrándolos**: toca dentro de la tabla y arrastra el cuadrito con una cruz que aparece en su esquina superior izquierda.

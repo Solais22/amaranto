@@ -32,7 +32,8 @@ coincide, manda la hoja de ruta.
 | ✅ | Texto alrededor de la tabla |
 | ✅ | Fórmulas (`=SUMA(ARRIBA)`, promedio, máximo, mínimo, contar) y conversión entre texto y tabla |
 | 🟡 | Filas que se parten entre páginas (no si la tabla tiene combinaciones verticales) |
-| 🔲 | Giro del texto, márgenes internos, texto alternativo y esquinas redondeadas |
+| ✅ | Márgenes internos y texto alternativo de tabla |
+| 🔲 | Giro del texto y esquinas redondeadas |
 | 🔲 | Tablas dentro de tablas |
 | ✅ | Arrastrar tablas y cuadros de texto a cualquier punto con reacomodo en vivo |
 
@@ -44,7 +45,7 @@ coincide, manda la hoja de ruta.
 | ✅ | Ajuste del texto alrededor, mover con el dedo, capas y alinear |
 | ✅ | Cuadros de texto y formas básicas con contorno, relleno, transparencia y grosor |
 | ✅ | Editor de colores propios y «Mis colores» |
-| 🔲 | Agrupar y desagrupar, panel de selección |
+| ✅ | Agrupar y desagrupar, panel de selección |
 | 🔲 | Más formas y degradados |
 
 ## Página y documento
@@ -55,7 +56,8 @@ coincide, manda la hoja de ruta.
 | ✅ | Color de página, marca de agua, bordes de página |
 | ✅ | Encabezado y pie, primera página distinta, pares e impares, número de página y total |
 | ✅ | Números de línea y alineación vertical |
-| 🔲 | Reglas y cuadrícula |
+| ✅ | Cuadrícula en la hoja |
+| 🔲 | Reglas |
 
 ## Referencias
 

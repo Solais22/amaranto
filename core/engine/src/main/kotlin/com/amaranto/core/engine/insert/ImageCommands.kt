@@ -133,7 +133,7 @@ private fun zCommand(id: String, title: String, move: ZMove): Command =
         state.zMoved(move)?.let { CommandResult(state.copy(document = it)) }
     }
 
-internal fun imageCommands(): List<Command> = listOf(
+internal fun imageCommands(): List<Command> = groupCommands() + listOf(
     command("insertar.imagen", "Insertar imagen", execute = ::insertImage),
     command(
         "insertar.saltoPagina",
@@ -204,7 +204,12 @@ internal fun imageCommands(): List<Command> = listOf(
             offsetX = (image.offsetX + move.dx).coerceIn(-MaxOffset, MaxOffset),
             offsetY = (image.offsetY + move.dy).coerceIn(-MaxOffset, MaxOffset),
         )
-        CommandResult(state.copy(document = state.document.replaceInContainer(at, at.localIndex, at.localIndex + 1, listOf(moved))))
+        var updated = state.document.replaceInContainer(at, at.localIndex, at.localIndex + 1, listOf(moved))
+        // Los compañeros de grupo se mueven lo mismo, en el mismo paso de deshacer.
+        if (at.cell == null && isFree(image)) {
+            updated = updated.withGroupMoved(image, at.blockIndex, move.dx, move.dy, MaxOffset)
+        }
+        CommandResult(state.copy(document = updated))
     },
     command(
         "imagen.reanclar",

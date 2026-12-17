@@ -288,7 +288,7 @@ internal class BodyWriter(
                     if (image.wrap == TextWrap.INLINE) {
                         element("wp:inline", "distT" to 0, "distB" to 0, "distL" to 0, "distR" to 0) {
                             element("wp:extent", "cx" to width, "cy" to height)
-                            element("wp:docPr", "id" to id, "name" to "Imagen $id", "descr" to image.altText)
+                            element("wp:docPr", "id" to id, "name" to drawingName(id, image), "descr" to image.altText)
                             graphic(this, image, relation, id, width, height)
                         }
                     } else {
@@ -327,7 +327,7 @@ internal class BodyWriter(
                 }
                 else -> element(wrap)
             }
-            element("wp:docPr", "id" to id, "name" to "Imagen $id", "descr" to image.altText)
+            element("wp:docPr", "id" to id, "name" to drawingName(id, image), "descr" to image.altText)
             graphic(this, image, relation, id, width, height)
         }
     }
@@ -372,6 +372,10 @@ internal class BodyWriter(
     private fun cropValue(fraction: Float): Int? =
         Math.round(fraction * Ooxml.CropUnit).takeIf { it != 0 }
 
+    /** El grupo de un objeto viaja en su nombre, que Word conserva. */
+    private fun drawingName(id: Any, image: Image): String =
+        if (image.group == 0) "Imagen $id" else "Imagen $id grupo:${image.group}"
+
     private fun table(xml: XmlWriter, table: Table) {
         xml.element("w:tbl") {
             element("w:tblPr") {
@@ -395,9 +399,10 @@ internal class BodyWriter(
                 }
                 element("w:tblLayout", "w:type" to "fixed")
                 element("w:tblCellMar") {
-                    element("w:left", "w:w" to 108, "w:type" to "dxa")
-                    element("w:right", "w:w" to 108, "w:type" to "dxa")
+                    element("w:left", "w:w" to table.cellMargin, "w:type" to "dxa")
+                    element("w:right", "w:w" to table.cellMargin, "w:type" to "dxa")
                 }
+                if (table.altText.isNotEmpty()) element("w:tblDescription", "w:val" to table.altText)
             }
             element("w:tblGrid") {
                 table.columnWidths.forEach { element("w:gridCol", "w:w" to it) }

@@ -33,13 +33,14 @@ Las fases van ordenadas por dependencia técnica. Cada versión cierra un bloque
 - [x] Mover con el dedo, «dejar aquí» y alinear (0.22)
 - [x] Asas de ancho y alto por separado en figuras; editar la forma al tocarla (0.22)
 - [x] Giro libre y capas finas (0.28)
-- [ ] Agrupar y desagrupar; panel de selección
+- [x] Agrupar y desagrupar; panel de selección (0.72)
 - [x] Selector de color visual: rueda, deslizadores R G B, anterior y actual, transparente, quitar de «Mis colores» (0.23)
 - [x] Pestaña contextual «Figura» con todas las características de la figura o imagen (0.23)
 - [x] Pestaña contextual «Tabla» con color por celda, fila, columna o tabla (0.24)
 - [x] Galería de estilos de tabla y opciones de estilo (0.25)
 - [x] Alineación horizontal de celda, tamaño de fila y columna y borrar celdas (0.26)
-- [ ] Giro del texto, márgenes internos y texto alternativo de tabla
+- [ ] Giro del texto de tabla
+- [x] Márgenes internos y texto alternativo de tabla (0.72)
 - [ ] Esquinas redondeadas de tabla
 - [x] Tablas con texto alrededor, a la izquierda o a la derecha (0.27)
 - [x] Arrastrar tablas y cuadros de texto a cualquier punto con reacomodo en vivo (0.71)
@@ -105,7 +106,8 @@ Las fases van ordenadas por dependencia técnica. Cada versión cierra un bloque
 
 ## Fase H · Interfaz y vista (0.24 y después)
 - [x] Modo lectura y modo enfoque (0.50)
-- [ ] Reglas y cuadrícula
+- [ ] Reglas
+- [x] Cuadrícula en la hoja (0.72)
 - [ ] Más idiomas de interfaz
 - [ ] Rediseño visual: guinda y tema claro
 - [ ] Combinar correspondencia, sobres y etiquetas

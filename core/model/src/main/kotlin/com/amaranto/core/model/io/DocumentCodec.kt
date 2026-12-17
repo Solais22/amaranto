@@ -74,7 +74,7 @@ object DocumentCodec {
 
     /** "AMRD". */
     private const val Magic = 0x414D5244
-    private const val Version = 24
+    private const val Version = 25
 
     /** Desde esta versión el contenido va comprimido: un documento enorme ocupaba cientos de MB. */
     private const val FirstCompressed = 14
@@ -380,6 +380,8 @@ object DocumentCodec {
             writeBoolean(look.bandedColumns)
         }
         writeBoolean(value.wrapAround)
+        text(value.altText)
+        writeInt(value.cellMargin)
     }
 
     private fun DataInputStream.table(): Table = Table(
@@ -403,6 +405,8 @@ object DocumentCodec {
             null
         },
         wrapAround = reading.get() >= 9 && readBoolean(),
+        altText = if (reading.get() >= 25) text() else "",
+        cellMargin = if (reading.get() >= 25) readInt() else Table.DefaultCellMargin,
     )
 
     private fun DataOutputStream.cell(value: TableCell) {
@@ -466,6 +470,7 @@ object DocumentCodec {
         writeInt(value.offsetX)
         writeInt(value.offsetY)
         writeInt(value.layer)
+        writeInt(value.group)
     }
 
     private fun DataInputStream.image(): Image = Image(
@@ -484,6 +489,7 @@ object DocumentCodec {
         offsetX = if (reading.get() >= 7) readInt() else 0,
         offsetY = if (reading.get() >= 7) readInt() else 0,
         layer = if (reading.get() >= 10) readInt() else 0,
+        group = if (reading.get() >= 25) readInt() else 0,
     )
 
     // --- Formato y estilos ---

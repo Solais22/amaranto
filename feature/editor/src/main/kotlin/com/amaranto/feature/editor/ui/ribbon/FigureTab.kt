@@ -26,6 +26,15 @@ internal fun FigureTab(host: EditorHost) {
     RotationSection(host)
     OrderSection(host)
     ImageToolsSection(host)
+    RibbonSection("Accesibilidad") {
+        RibbonRow {
+            RibbonPill(
+                "Texto alternativo",
+                onClick = { host.ui.dialog = com.amaranto.feature.editor.ui.EditorDialog.ALT_TEXT },
+                description = "Describir la imagen o figura para lectores de pantalla",
+            )
+        }
+    }
 }
 
 @Composable

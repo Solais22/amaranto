@@ -497,6 +497,7 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
                         else -> Alignment.START
                     },
                     altText = frame.child("wp:docPr")?.get("descr").orEmpty(),
+                    group = groupOf(frame.child("wp:docPr")?.get("name")),
                     brightness = percent(blip.child("a:lum")?.get("bright")),
                     contrast = percent(blip.child("a:lum")?.get("contrast")),
                     tone = if (blip.child("a:grayscl") != null) ImageTone.GRAYSCALE else ImageTone.NORMAL,
@@ -601,6 +602,9 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
 
     private class RawCell(val node: XmlNode, var span: Int, val merge: VerticalMerge)
 
+    private fun groupOf(name: String?): Int =
+        name?.let { Regex(""" grupo:(\d{1,6})$""").find(it) }?.groupValues?.get(1)?.toIntOrNull() ?: 0
+
     private fun table(node: XmlNode): Table? {
         val properties = node.child("w:tblPr")
         val chain = context.styles.tableChain(properties?.value("w:tblStyle"))
@@ -690,7 +694,16 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
             else -> TableAlignment.START
         }
         val wraps = floating != null && alignment != TableAlignment.CENTER
-        return Table(widths, result, alignment, wrapAround = wraps)
+        val margins = properties?.child("w:tblCellMar")
+        val margin = (margins?.child("w:left") ?: margins?.child("w:start"))
+            ?.let { Ooxml.twips(it["w:w"]) }
+            ?.coerceIn(0, Table.MaxCellMargin) ?: Table.DefaultCellMargin
+        return Table(
+            widths, result, alignment,
+            wrapAround = wraps,
+            altText = properties?.value("w:tblDescription").orEmpty(),
+            cellMargin = margin,
+        )
     }
 
     private fun rawCells(row: XmlNode): List<RawCell> {

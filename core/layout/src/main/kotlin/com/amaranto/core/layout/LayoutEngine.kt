@@ -903,8 +903,10 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
     ): CellContent {
         val source = table.cell(row, cell)
         if (source.verticalMerge == VerticalMerge.CONTINUE) return CellContent(emptyList(), 0f)
-        val inner = maxOf(1f, width - 2 * CellPadding)
-        val innerLeft = left + CellPadding
+        // El margen interno nunca se come más de la mitad de una celda estrecha.
+        val padding = minOf(LayoutUnits.fromTwips(table.cellMargin), width / 4)
+        val inner = maxOf(1f, width - 2 * padding)
+        val innerLeft = left + padding
         val pieces = ArrayList<Piece>()
         var height = 0f
         source.blocks.forEachIndexed { index, block ->

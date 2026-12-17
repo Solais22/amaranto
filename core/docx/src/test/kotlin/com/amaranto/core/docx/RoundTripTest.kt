@@ -151,6 +151,33 @@ class RoundTripTest {
     }
 
     @Test
+    fun elMargenInternoYLaDescripcionDeUnaTablaVuelvenIgual() {
+        val table = com.amaranto.core.model.block.Table(
+            listOf(3000),
+            listOf(com.amaranto.core.model.block.TableRow(listOf(com.amaranto.core.model.block.TableCell()))),
+            altText = "Ventas & gastos",
+            cellMargin = 216,
+        )
+        val result = roundTrip(Document(listOf(Section(listOf(table, text("fin"))))))
+        val back = result.document.block(0) as com.amaranto.core.model.block.Table
+        assertEquals("Ventas & gastos", back.altText)
+        assertEquals(216, back.cellMargin)
+    }
+
+    @Test
+    fun elGrupoDeUnaImagenSueltaVuelveIgual() {
+        val image = com.amaranto.core.model.block.Image(
+            "m", 2000, 1000, wrap = com.amaranto.core.model.block.TextWrap.IN_FRONT, group = 3,
+        )
+        val result = roundTrip(
+            Document(listOf(Section(listOf(image, text("fin"))))),
+            mapOf("m" to byteArrayOf(1, 2, 3)),
+        )
+        val back = result.document.blocks.filterIsInstance<com.amaranto.core.model.block.Image>().single()
+        assertEquals(3, back.group)
+    }
+
+    @Test
     fun documentoVacio() {
         val result = roundTrip(Document())
         assertSame(Document(), result.document)

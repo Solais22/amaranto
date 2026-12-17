@@ -63,10 +63,13 @@ data class Image(
     val offsetY: Int = 0,
     /** Capa entre los objetos sueltos de un mismo ajuste: los de número mayor se dibujan encima. */
     val layer: Int = 0,
+    /** Grupo al que pertenece un objeto suelto (se mueven juntos); 0 es ninguno. */
+    val group: Int = 0,
 ) : Block {
     init {
         require(brightness in -MaxAdjust..MaxAdjust && contrast in -MaxAdjust..MaxAdjust) { "Brillo y contraste van de -100 a 100" }
         require(width > 0 && height > 0) { "La imagen necesita un tamaño positivo" }
+        require(group >= 0) { "El grupo no puede ser negativo" }
         require(layer in -MaxLayer..MaxLayer) { "La capa va de -$MaxLayer a $MaxLayer" }
         require(rotationDegrees in 0..359) { "La rotación va de 0 a 359 grados" }
     }

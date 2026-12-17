@@ -55,7 +55,7 @@ fun autofitWidths(document: Document, blockIndex: Int, measurer: ParagraphMeasur
                 least = maxOf(least, need.min)
                 most = maxOf(most, need.max)
             }
-            val padding = 2 * LayoutEngine.CellPadding + Slack
+            val padding = 2 * LayoutUnits.fromTwips(table.cellMargin) + Slack
             val start = row.gridStart(c)
             val need = Need(least + padding, most + padding)
             if (cell.gridSpan == 1) {

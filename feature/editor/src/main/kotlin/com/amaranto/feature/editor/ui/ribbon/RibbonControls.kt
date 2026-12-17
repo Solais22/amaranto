@@ -144,7 +144,59 @@ internal fun RibbonSection(title: String, id: String = title, content: @Composab
     }
 }
 
-/** Fila del primer nivel del menú: el nombre de la sección y una flecha hacia su contenido. */
+/** El dibujo que acompaña a cada sección en el menú, para reconocerla de un vistazo. */
+private fun sectionIcon(title: String): ImageVector = when (title) {
+    // Inicio
+    "Copiar y pegar formato" -> AmarantoIcons.FormatCopy
+    "Buscar y reemplazar" -> AmarantoIcons.Search
+    "Saltos de página" -> AmarantoIcons.PageBreak
+    "Letra capital" -> AmarantoIcons.Capitalize
+    "Marco y fondo del párrafo" -> AmarantoIcons.BorderPreset
+    "Cambiar mayúsculas" -> AmarantoIcons.Uppercase
+    "Versalitas y espaciado" -> AmarantoIcons.Text
+    "Interlineado" -> AmarantoIcons.LineSpacing
+    "Espacio antes y después del párrafo" -> AmarantoIcons.ParagraphSpacing
+    "Sangría especial" -> AmarantoIcons.IndentSpecial
+    "Tabuladores" -> AmarantoIcons.TabStops
+    "Estilos de párrafo" -> AmarantoIcons.Styles
+    "Estilos de carácter" -> AmarantoIcons.TextColor
+    // Insertar
+    "Tabla" -> AmarantoIcons.Table
+    "Texto a tabla · selecciona párrafos" -> AmarantoIcons.TableLook
+    "Imagen" -> AmarantoIcons.Image
+    "Enlace" -> AmarantoIcons.Link
+    "Referencias" -> AmarantoIcons.Toc
+    "Objetos" -> AmarantoIcons.TextBox
+    "Páginas" -> AmarantoIcons.BlankPage
+    "Encabezado y pie" -> AmarantoIcons.Header
+    "Texto" -> AmarantoIcons.Symbol
+    "Formas", "Formato de la forma" -> AmarantoIcons.ShapeRectangle
+    "Formato del cuadro de texto" -> AmarantoIcons.BoxFrame
+    "Filas y columnas" -> AmarantoIcons.TableRowBelow
+    "Tamaño · arrastra los puntos de la tabla" -> AmarantoIcons.FitContent
+    "Seleccionar" -> AmarantoIcons.SelectAll
+    "Celdas" -> AmarantoIcons.MergeCells
+    "Posición y orden" -> AmarantoIcons.MoveFree
+    "Posición y ajuste" -> AmarantoIcons.WrapSquare
+    "Tamaño de celda" -> AmarantoIcons.EqualRows
+    "Estilos de tabla" -> AmarantoIcons.TableLook
+    "Bordes de la selección" -> AmarantoIcons.BorderPreset
+    // Diseño
+    "Juego de estilos" -> AmarantoIcons.StyleSet
+    "Espaciado entre párrafos" -> AmarantoIcons.ParagraphSpacing
+    "Color de página" -> AmarantoIcons.Palette
+    // Disposición
+    "Orientación" -> AmarantoIcons.Landscape
+    "Saltos" -> AmarantoIcons.SectionBreak
+    "Márgenes" -> AmarantoIcons.Margins
+    "Tamaño" -> AmarantoIcons.PageSize
+    "Sangría izquierda y derecha" -> AmarantoIcons.IndentIncrease
+    "Marca y borde" -> AmarantoIcons.BoxFrame
+    "Columnas" -> AmarantoIcons.TableColumnRight
+    else -> AmarantoIcons.Document
+}
+
+/** Fila del primer nivel del menú: icono, nombre de la sección y una flecha hacia su contenido. */
 @Composable
 private fun MenuRow(title: String, onClick: () -> Unit) {
     val palette = LocalGlassPalette.current
@@ -156,11 +208,19 @@ private fun MenuRow(title: String, onClick: () -> Unit) {
             .padding(horizontal = GlassTokens.Space.S),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        Icon(
+            imageVector = sectionIcon(title),
+            contentDescription = null,
+            tint = palette.content,
+            modifier = Modifier.size(GlassTokens.Size.Icon),
+        )
         Text(
             text = title,
             style = MaterialTheme.typography.bodyLarge,
             color = palette.content,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier
+                .weight(1f)
+                .padding(horizontal = GlassTokens.Space.S),
         )
         Icon(
             imageVector = AmarantoIcons.ChevronRight,

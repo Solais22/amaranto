@@ -39,6 +39,12 @@ internal fun ViewTab(
         onCheckedChange = onZoomIndicator,
         modifier = Modifier.padding(horizontal = GlassTokens.Space.S),
     )
+    ToggleRow(
+        title = "Mostrar cuadrícula",
+        checked = host.context.ui.grid,
+        onCheckedChange = { host.context.ui.grid = it },
+        modifier = Modifier.padding(horizontal = GlassTokens.Space.S),
+    )
     RibbonSection("Modos") {
         RibbonRow {
             RibbonPill(
@@ -61,6 +67,12 @@ internal fun ViewTab(
                 "Panel de navegación",
                 onClick = { host.ui.dialog = EditorDialog.OUTLINE },
                 icon = AmarantoIcons.Logs,
+            )
+            RibbonPill(
+                "Panel de selección",
+                onClick = { host.ui.dialog = EditorDialog.OBJECTS },
+                icon = AmarantoIcons.Logs,
+                description = "Ver todas las imágenes, figuras y tablas, y agruparlas",
             )
         }
     }

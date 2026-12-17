@@ -6,6 +6,7 @@ import com.amaranto.core.engine.command.CommandArgs
 import com.amaranto.core.model.block.Table
 import com.amaranto.core.model.block.TableLook
 import com.amaranto.core.model.block.TablePattern
+import com.amaranto.feature.editor.ui.EditorDialog
 import com.amaranto.feature.editor.ui.EditorHost
 
 /**
@@ -20,6 +21,42 @@ internal fun TableTab(host: EditorHost) {
     FormulaSection(host)
     ConvertSection(host)
     StyleSection(host)
+    InnerSection(host)
+}
+
+/** Márgenes internos de las celdas y descripción de la tabla. */
+@Composable
+private fun InnerSection(host: EditorHost) {
+    val current = host.observe {
+        val focus = state.selection.focus
+        if (focus.cell == null) null else (state.document.block(focus.blockIndex) as? Table)?.cellMargin
+    }
+    @Composable
+    fun Margin(label: String, twips: Int) {
+        RibbonPill(
+            label,
+            selected = current == twips,
+            onClick = { if (current != twips) host.run("tabla.margenInterno", CommandArgs.Number(twips)) },
+            description = "Espacio entre el texto y los lados de cada celda",
+        )
+    }
+    RibbonSection("Márgenes internos") {
+        RibbonRow {
+            Margin("Ninguno", 0)
+            Margin("Estrechos", 57)
+            Margin("Normales", Table.DefaultCellMargin)
+            Margin("Amplios", 216)
+        }
+    }
+    RibbonSection("Accesibilidad") {
+        RibbonRow {
+            RibbonPill(
+                "Texto alternativo",
+                onClick = { host.ui.dialog = EditorDialog.ALT_TEXT },
+                description = "Describir la tabla para lectores de pantalla",
+            )
+        }
+    }
 }
 
 /** Fórmulas rápidas: escriben el resultado en la celda del cursor (texto fijo, no se recalcula). */

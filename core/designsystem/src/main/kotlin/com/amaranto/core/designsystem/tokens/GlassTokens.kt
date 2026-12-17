@@ -302,6 +302,13 @@ object GlassTokens {
         /** Puntos para cambiar el tamaño y recortar una imagen. */
         val ImageGripRadius = 6.dp
         val ImageGripTouch = 22.dp
+        /** Franja, junto al borde de arriba o de abajo, donde un arrastre desplaza la hoja. */
+        val DragScrollBand = 56.dp
+        /** Cuánto se desplaza la hoja en cada paso de ese desplazamiento automático. */
+        val DragScrollStep = 6.dp
+        /** Grosor y opacidad de las líneas de la cuadrícula de la hoja. */
+        val GridStroke = 0.5.dp
+        const val GridAlpha = 0.12f
         val TableDotOffset = 12.dp
         val TableDotTouch = 18.dp
         /** Cuánto fuera de una línea de la tabla se puede tocar para arrastrarla. */

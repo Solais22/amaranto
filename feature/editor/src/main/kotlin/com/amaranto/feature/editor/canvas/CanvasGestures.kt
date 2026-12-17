@@ -380,6 +380,19 @@ private suspend fun AwaitPointerEventScope.dragImage(
     if (released) context.finishImageDrag(last)
 }
 
+/** Cada cuántos milisegundos avanza la hoja con el dedo quieto junto a un borde. */
+private const val DragScrollTick = 16L
+
+/** Hacia dónde debe correr la hoja con el dedo en [y]: 1 arriba, -1 abajo, 0 quieta. */
+private fun AwaitPointerEventScope.scrollDirection(context: CanvasContext, y: Float): Int {
+    val band = GlassTokens.Editor.DragScrollBand.toPx()
+    return when {
+        y < band -> 1
+        y > context.viewport.size.height - band -> -1
+        else -> 0
+    }
+}
+
 /**
  * Mueve libremente el objeto seleccionado con el dedo. Si se suelta sin haberse movido solo se
  * abre su menú; si se movió, el menú ofrece dejarlo ahí o alinearlo.
@@ -393,16 +406,34 @@ private suspend fun AwaitPointerEventScope.dragObject(context: CanvasContext, do
     var moved = false
     var released = false
     var last: ObjectDrag? = null
+    var pointer = down.position
+    var scrolled = 0f
+    var direction = 0
     try {
         while (!released) {
-            val event = awaitPointerEvent()
+            val event = if (direction == 0) awaitPointerEvent() else withTimeoutOrNull(DragScrollTick) { awaitPointerEvent() }
+            if (event == null) {
+                val step = context.viewport.scrollBy(direction * GlassTokens.Editor.DragScrollStep.toPx())
+                if (step == 0f) {
+                    direction = 0
+                } else {
+                    scrolled -= step
+                    val current = ObjectDrag(page, fragment, pointer - down.position + Offset(0f, scrolled))
+                    context.moveReanchor(current, pointer)
+                    last = current
+                }
+                continue
+            }
             // Un segundo dedo cancela: sirve para arrepentirse.
             if (event.changes.count { it.pressed } > 1) break
             val change = event.changes.firstOrNull { it.id == down.id } ?: break
             change.consume()
             released = !change.pressed
-            val delta = change.position - down.position
-            if (delta.getDistance() > viewConfiguration.touchSlop) moved = true
+            pointer = change.position
+            val finger = pointer - down.position
+            if (finger.getDistance() > viewConfiguration.touchSlop) moved = true
+            direction = if (moved && reanchoring && !released) scrollDirection(context, pointer.y) else 0
+            val delta = finger + Offset(0f, scrolled)
             if (moved) {
                 val current = ObjectDrag(page, fragment, delta)
                 if (reanchoring) context.moveReanchor(current, change.position) else context.moveObjectDrag(current)
@@ -444,15 +475,27 @@ private suspend fun AwaitPointerEventScope.dragTable(
     val moving = drag.grip == TableGrip.Move
     var moved = false
     var released = false
+    var pointer = down.position
+    var direction = 0
     try {
         while (!released) {
-            val event = awaitPointerEvent()
+            val event = if (direction == 0) awaitPointerEvent() else withTimeoutOrNull(DragScrollTick) { awaitPointerEvent() }
+            if (event == null) {
+                if (context.viewport.scrollBy(direction * GlassTokens.Editor.DragScrollStep.toPx()) == 0f) {
+                    direction = 0
+                } else {
+                    context.moveTableReanchor(drag, pointer, pointer - down.position)
+                }
+                continue
+            }
             // Un segundo dedo cancela: sirve para arrepentirse.
             if (event.changes.count { it.pressed } > 1) break
             val change = event.changes.firstOrNull { it.id == down.id } ?: break
             change.consume()
             released = !change.pressed
+            pointer = change.position
             val delta = change.position - down.position
+            direction = if (moved && moving && !released) scrollDirection(context, pointer.y) else 0
             // Soltar sin haberse movido no cambia nada.
             if (delta.getDistance() > viewConfiguration.touchSlop) moved = true
             if (!moved) continue

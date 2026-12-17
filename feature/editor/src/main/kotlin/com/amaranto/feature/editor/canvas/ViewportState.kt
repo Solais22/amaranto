@@ -192,6 +192,16 @@ class ViewportState(
         rawZoom = zoom
     }
 
+    /** Desplaza la hoja [dy] píxeles sin pasarse de sus límites; devuelve lo que se movió de verdad. */
+    fun scrollBy(dy: Float): Float {
+        val vertical = rangeY(scale)
+        val before = offsetY
+        val target = (before + dy).coerceIn(vertical.start, maxOf(vertical.start, vertical.endInclusive))
+        offsetY = target
+        rawY = target
+        return target - before
+    }
+
     fun drag(delta: Offset) {
         val horizontal = rangeX(scale)
         val vertical = rangeY(scale)

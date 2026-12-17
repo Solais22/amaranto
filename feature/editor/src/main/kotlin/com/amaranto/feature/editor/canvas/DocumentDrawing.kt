@@ -72,6 +72,7 @@ fun DrawScope.drawDocument(context: CanvasContext, layout: DocumentLayout, accen
             for (rect in selected) {
                 drawRect(accent.copy(alpha = GlassTokens.Editor.SelectionAlpha), rect.topLeft, rect.size)
             }
+            if (context.ui.grid) drawSheetGrid(layout.pages[index], scale)
             drawGrammarWaves(context, layout, index, scale)
             if (context.ui.mode == ViewMode.FOCUS) drawFocusDim(context, layout, index)
             val stroke = GlassTokens.Editor.ComposingStroke.toPx() / scale
@@ -107,6 +108,27 @@ fun DrawScope.drawDocument(context: CanvasContext, layout: DocumentLayout, accen
             place.center,
             style = Stroke(GlassTokens.Editor.CaretWidth.toPx()),
         )
+    }
+}
+
+/** Twips entre dos líneas de la cuadrícula: medio centímetro. */
+private const val GridStepTwips = 283
+
+private fun DrawScope.drawSheetGrid(page: PageLayout, scale: Float) {
+    val width = LayoutUnits.fromTwips(page.setup.width)
+    val height = LayoutUnits.fromTwips(page.setup.height)
+    val step = LayoutUnits.fromTwips(GridStepTwips)
+    val stroke = GlassTokens.Editor.GridStroke.toPx() / scale
+    val color = GlassTokens.Colors.PaperInk.copy(alpha = GlassTokens.Editor.GridAlpha)
+    var x = step
+    while (x < width) {
+        drawLine(color, Offset(x, 0f), Offset(x, height), strokeWidth = stroke)
+        x += step
+    }
+    var y = step
+    while (y < height) {
+        drawLine(color, Offset(0f, y), Offset(width, y), strokeWidth = stroke)
+        y += step
     }
 }
 

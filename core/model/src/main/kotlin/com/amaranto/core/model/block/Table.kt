@@ -97,12 +97,17 @@ data class Table(
     val look: TableLook? = null,
     /** El texto rodea la tabla: queda a un lado y el texto sigue a su lado (solo con alineación izquierda o derecha). */
     val wrapAround: Boolean = false,
+    /** Descripción de la tabla para lectores de pantalla. */
+    val altText: String = "",
+    /** Espacio, en twips, entre el texto y los lados izquierdo y derecho de cada celda. */
+    val cellMargin: Int = DefaultCellMargin,
 ) : Block {
     val columnCount: Int get() = columnWidths.size
 
     init {
         require(columnWidths.isNotEmpty() && columnWidths.all { it > 0 }) { "Columnas no válidas" }
         require(rows.isNotEmpty()) { "La tabla necesita filas" }
+        require(cellMargin in 0..MaxCellMargin) { "Margen interno no válido" }
         rows.forEachIndexed { r, row ->
             require(row.cells.sumOf { it.gridSpan } == columnCount) { "La fila $r no cubre la cuadrícula" }
             row.cells.forEachIndexed { c, cell ->
@@ -119,11 +124,15 @@ data class Table(
     fun cell(row: Int, cell: Int): TableCell = rows[row].cells[cell]
 
     /** La misma tabla con otras columnas y filas, conservando su posición en la página. */
-    fun rebuilt(widths: List<Int>, newRows: List<TableRow>): Table = Table(widths, newRows, alignment)
+    fun rebuilt(widths: List<Int>, newRows: List<TableRow>): Table = copy(columnWidths = widths, rows = newRows)
 
     companion object {
         /** Alto de las filas de una tabla nueva (unos 8 mm): se pueden tocar con el dedo. */
         const val NewRowHeight = 440
+
+        /** El margen interno de Word cuando no se dice otro. */
+        const val DefaultCellMargin = 108
+        const val MaxCellMargin = 1440
 
         fun create(rowCount: Int, columnCount: Int, totalWidth: Int): Table {
             require(rowCount in 1..500 && columnCount in 1..63) { "Tamaño de tabla no válido" }
