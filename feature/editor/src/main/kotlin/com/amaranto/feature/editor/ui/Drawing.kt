@@ -216,7 +216,7 @@ fun DrawToolbar(draw: DrawState, onDone: () -> Unit, onCancel: () -> Unit) {
                         Modifier
                             .size(GlassTokens.Size.Icon)
                             .clip(CircleShape)
-                            .pressClickable { if (marker) draw.markerColor = value else draw.color = value }
+                            .pressClickable(onClick = { if (marker) draw.markerColor = value else draw.color = value })
                             .semantics { contentDescription = "Color" },
                     ) {
                         Canvas(Modifier.fillMaxSize()) { drawCircle(Color(value)) }
