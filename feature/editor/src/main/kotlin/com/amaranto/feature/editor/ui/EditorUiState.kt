@@ -22,6 +22,26 @@ class EditorUiState {
 
     val ribbon = RibbonState()
 
+    /** El dibujo a mano en curso; null si no se está dibujando. */
+    var draw by mutableStateOf<DrawState?>(null)
+
+    /** Pone los trazos en el documento; la pantalla lo conecta con el modelo. */
+    var insertDrawing: (List<InkStroke>, (Boolean) -> Unit) -> Unit = { _, done -> done(false) }
+
+    fun finishDrawing() {
+        val current = draw ?: return
+        if (current.saving) return
+        if (current.strokes.isEmpty()) {
+            draw = null
+            return
+        }
+        current.saving = true
+        insertDrawing(current.strokes) { done ->
+            current.saving = false
+            if (done) draw = null
+        }
+    }
+
     /** Comentario al que se responde en la ventana de comentarios; null si es uno nuevo. */
     var commentTarget by mutableStateOf<Int?>(null)
 

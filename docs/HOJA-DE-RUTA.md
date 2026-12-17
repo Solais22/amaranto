@@ -164,7 +164,7 @@ Orden propuesto, de mayor a menor importancia para quien escribe en el teléfono
 - [x] Comentario anterior y siguiente (0.73)
 - [x] Ver una página completa (0.73)
 - [x] Buscador de funciones (0.73)
-- [ ] Dibujar: pluma, marcatextos, borrador, color y grosor
+- [x] Dibujar: pluma, marcatextos, borrador, color y grosor (0.74)
 - [ ] Escanear documento con la cámara
 - [ ] Insertar ecuaciones
 - [ ] Márgenes simétricos

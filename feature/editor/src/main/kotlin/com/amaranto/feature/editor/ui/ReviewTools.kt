@@ -140,6 +140,7 @@ private val Features: List<Feature> = listOf(
     command("Reducir sangría", "parrafo.reducirSangria", AmarantoIcons.IndentDecrease),
     command("Salto de página", "insertar.saltoPagina", AmarantoIcons.PageBreak),
     command("Página en blanco", "insertar.paginaEnBlanco", AmarantoIcons.BlankPage),
+    Feature("Dibujar a mano", AmarantoIcons.Pen) { startDrawing() },
     dialog("Enlace o vínculo", EditorDialog.LINK, AmarantoIcons.Link),
     dialog("Encabezado y pie de página", EditorDialog.HEADER_FOOTER, AmarantoIcons.Header),
     dialog("Márgenes", EditorDialog.MARGINS, AmarantoIcons.Margins),

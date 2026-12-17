@@ -56,6 +56,25 @@ private fun insertImage(state: EditorState, args: CommandArgs): CommandResult {
     return CommandResult(base.copy(document = placed.document, selection = selection, typingFormat = null))
 }
 
+/** Pone los dibujos a mano en su sitio, todos en un mismo paso de deshacer. */
+private fun insertDrawings(state: EditorState, args: CommandArgs): CommandResult? {
+    val items = args.expect<CommandArgs.Drawings>().items
+    if (items.isEmpty()) return null
+    var document = state.document
+    // De atrás hacia delante, para que cada índice siga apuntando a su bloque.
+    for ((after, image) in items.sortedByDescending { it.first }) {
+        val index = (after + 1).coerceIn(0, document.blockCount)
+        document = document.replaceBlocks(index, index, listOf(image))
+    }
+    fun shifted(position: DocPosition): DocPosition {
+        var index = position.blockIndex
+        for (after in items.map { it.first }.sorted()) if (after < index) index++
+        return position.copy(blockIndex = index)
+    }
+    val selection = Selection(shifted(state.selection.anchor), shifted(state.selection.focus))
+    return CommandResult(state.copy(document = document, selection = selection, typingFormat = null))
+}
+
 /**
  * Deja una página vacía donde está el cursor, con el cursor en ella: lo que había después
  * pasa a la página siguiente.
@@ -135,6 +154,7 @@ private fun zCommand(id: String, title: String, move: ZMove): Command =
 
 internal fun imageCommands(): List<Command> = groupCommands() + listOf(
     command("insertar.imagen", "Insertar imagen", execute = ::insertImage),
+    command("insertar.dibujo", "Dibujar") { state, args -> insertDrawings(state, args) },
     command(
         "insertar.saltoPagina",
         "Salto de página",

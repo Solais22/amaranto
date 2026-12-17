@@ -747,14 +747,15 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
 
     private fun placeImage(pages: MutableList<PageBuilder>, image: Image, position: DocPosition) {
         var page = pages.last()
-        var size = fit(image, page.contentWidth, page.contentHeight)
-        if (page.y + size.second > page.limit + Tolerance && page.hasContent) {
+        val free = image.wrap == TextWrap.BEHIND || image.wrap == TextWrap.IN_FRONT
+        // Una imagen suelta no ocupa sitio: puede llegar a los márgenes y nunca abre otra página.
+        var size = if (free) fit(image, page.pageWidth, page.sheetHeight) else fit(image, page.contentWidth, page.contentHeight)
+        if (!free && page.y + size.second > page.limit + Tolerance && page.hasContent) {
             page = newPage(pages)
             size = fit(image, page.contentWidth, page.contentHeight)
         }
         val (width, height) = size
         val left = page.contentLeft + alignedOffset(image, page.contentWidth, width)
-        val free = image.wrap == TextWrap.BEHIND || image.wrap == TextWrap.IN_FRONT
         // Una imagen suelta se corre lo que pidió, sin salirse de la columna ni de la hoja.
         val dx = if (free) LayoutUnits.fromTwips(image.offsetX) else 0f
         val dy = if (free) LayoutUnits.fromTwips(image.offsetY) else 0f

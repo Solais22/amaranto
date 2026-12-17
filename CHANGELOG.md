@@ -3,6 +3,19 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.74.0 · Dibujar a mano
+
+En **Insertar › Dibujar a mano**:
+
+- **Pluma** para escribir o dibujar con el dedo.
+- **Marcatextos** semitransparente.
+- **Línea recta** para subrayar o trazar derecho.
+- **Borrador**, que quita el trazo que toques.
+- **Ocho colores y tres grosores**.
+- **Deshacer y rehacer** trazos, y **Mover hoja** para desplazarte sin rayar.
+
+Al tocar **Listo**, el dibujo queda como imagen delante del texto: se puede mover, cambiar de tamaño y se guarda en Word.
+
 ## 0.73.0 · Leer en voz alta, revisión más cómoda y buscador de funciones
 
 - **Leer en voz alta**, en Revisar: desde el principio o desde el cursor, a tres velocidades, con la voz de tu teléfono.

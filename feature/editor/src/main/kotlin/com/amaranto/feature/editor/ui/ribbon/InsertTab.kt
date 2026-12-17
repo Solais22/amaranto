@@ -70,6 +70,16 @@ internal fun InsertTab(host: EditorHost) {
             )
         }
     }
+    RibbonSection("Dibujar") {
+        RibbonRow {
+            RibbonPill(
+                "Dibujar a mano",
+                onClick = host::startDrawing,
+                icon = AmarantoIcons.Pen,
+                description = "Pluma, marcatextos, línea recta y borrador sobre la hoja",
+            )
+        }
+    }
     LinkSection(host)
     RibbonSection("Referencias") {
         RibbonRow {

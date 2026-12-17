@@ -386,6 +386,19 @@ object AmarantoIcons {
             moveTo(8.5f, 11.5f); lineTo(15.5f, 11.5f)
         }
     }
+    val Pen by lazy {
+        icon("Pen") {
+            moveTo(4f, 20f); lineTo(5.2f, 15.5f); lineTo(16f, 4.7f); lineTo(19.3f, 8f); lineTo(8.5f, 18.8f); close()
+            moveTo(13.5f, 7.2f); lineTo(16.8f, 10.5f)
+        }
+    }
+    val Eraser by lazy {
+        icon("Eraser") {
+            moveTo(8f, 19f); lineTo(3.5f, 14.5f); lineTo(13.5f, 4.5f); lineTo(20.5f, 11.5f); lineTo(13f, 19f); close()
+            moveTo(8.5f, 9.5f); lineTo(15.5f, 16.5f)
+            moveTo(8f, 19f); lineTo(20f, 19f)
+        }
+    }
     val Highlighter by lazy {
         icon("Highlighter") {
             moveTo(9f, 13f); lineTo(16f, 3.5f); lineTo(20f, 6.5f); lineTo(13f, 16f); close()

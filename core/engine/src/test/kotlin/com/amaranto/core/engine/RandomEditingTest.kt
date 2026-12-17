@@ -97,6 +97,7 @@ class RandomEditingTest {
         "tabla.estiloTabla" -> CommandArgs.StyleChoice(TableStyle.entries.random(random))
         "tabla.modeloBordes" -> CommandArgs.BorderChoice(BorderPreset.entries.random(random))
         "insertar.imagen" -> CommandArgs.Picture(Image("m", 500, 500))
+        "insertar.dibujo" -> CommandArgs.Drawings(listOf(-1 to Image("d", 400, 400)))
         "imagen.redimensionar" -> CommandArgs.Size(200, 200)
         "imagen.deformar" -> CommandArgs.ImageShape(300, 150, Crop(left = 0.1f))
         "imagen.escalar" -> CommandArgs.Number(random.nextInt(1, 500))

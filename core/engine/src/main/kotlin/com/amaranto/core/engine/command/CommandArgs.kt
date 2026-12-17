@@ -45,6 +45,9 @@ sealed interface CommandArgs {
     /** Medidas nuevas de una tabla, en twips. Las filas que no están en [rowHeights] no cambian. */
     data class TableShape(val columnWidths: List<Int>, val rowHeights: Map<Int, Int> = emptyMap()) : CommandArgs
     data class Picture(val image: Image) : CommandArgs
+
+    /** Dibujos hechos a mano: cada imagen va justo después del bloque indicado (-1 es al principio). */
+    data class Drawings(val items: List<Pair<Int, Image>>) : CommandArgs
     data class Size(val width: Int, val height: Int) : CommandArgs
     data class Cropping(val crop: Crop) : CommandArgs
 

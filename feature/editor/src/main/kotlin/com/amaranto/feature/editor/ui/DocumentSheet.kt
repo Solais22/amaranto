@@ -160,6 +160,7 @@ fun DocumentSheet(
                         drawDocument(context, current, palette.accent, caretOn)
                     },
             )
+            ui.draw?.let { DrawLayer(it, context.viewport) }
             val message = when {
                 loadState == LoadState.MISSING -> "Este documento ya no existe"
                 loadState == LoadState.UNREADABLE ->

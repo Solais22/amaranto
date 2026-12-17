@@ -27,6 +27,14 @@ class EditorHost(
     val session: EditorSession get() = context.session
 
     /** Cambia entre editar, leer y escribir con enfoque. */
+    /** Empieza a dibujar a mano sobre la hoja. */
+    fun startDrawing() {
+        enter(ViewMode.EDIT)
+        context.input.hideKeyboard()
+        ui.dialog = null
+        ui.draw = DrawState()
+    }
+
     fun enter(mode: ViewMode) {
         val canvas = context.ui
         canvas.menuVisible = false

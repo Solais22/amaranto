@@ -31,6 +31,12 @@ import com.amaranto.data.preferences.SpellLanguage
 import com.amaranto.data.word.WordTransfer
 import com.amaranto.core.engine.command.CommandArgs
 import com.amaranto.core.model.block.Image
+import com.amaranto.core.layout.ImageFragment
+import com.amaranto.core.layout.TextFragment
+import com.amaranto.core.layout.LayoutUnits
+import com.amaranto.core.model.block.TextWrap
+import com.amaranto.feature.editor.media.InkPicture
+import com.amaranto.feature.editor.ui.InkStroke
 import com.amaranto.feature.editor.export.PageImageExporter
 import com.amaranto.feature.editor.export.PdfExporter
 import com.amaranto.feature.editor.media.ImageStore
@@ -374,6 +380,68 @@ class EditorViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Pone en el documento lo dibujado a mano: una imagen suelta por página, delante del texto y
+     * en el mismo sitio donde se trazó. [done] recibe si se pudo.
+     */
+    fun insertDrawing(strokes: List<InkStroke>, done: (Boolean) -> Unit) {
+        viewModelScope.launch {
+            val document = session.state.document
+            val placed = try {
+                if (loadState != LoadState.READY) null else placeDrawing(document, strokes)
+            } catch (error: IOException) {
+                AppLog.e("Dibujo", "No se pudo guardar el dibujo", error)
+                null
+            }
+            val inserted = placed != null && session.state.document === document &&
+                session.execute("insertar.dibujo", CommandArgs.Drawings(placed))
+            if (!inserted) exportNotice = "No se pudo poner el dibujo en esta página. Intenta otra vez."
+            done(inserted)
+        }
+    }
+
+    private suspend fun placeDrawing(document: Document, strokes: List<InkStroke>): List<Pair<Int, Image>>? {
+        val full = withContext(layoutDispatcher) { engine.layout(document) }
+        val result = ArrayList<Pair<Int, Image>>()
+        for ((page, ink) in strokes.groupBy { it.page }) {
+            val fragments = full.pages.getOrNull(page)?.fragments ?: return null
+            val blocks = fragments.filterIsInstance<TextFragment>()
+                .filter { it.position.cell == null }
+                .map { it.position.blockIndex }
+                .distinct()
+            val candidates = (blocks.take(MaxAnchorTries) + blocks.takeLast(MaxAnchorTries) +
+                listOfNotNull(blocks.firstOrNull()?.minus(1)) + (document.blocks.size - 1)).distinct()
+            val picture = withContext(Dispatchers.Default) { InkPicture.render(ink) }
+            var found: Pair<Int, Image>? = null
+            for (after in candidates) {
+                // Se prueba con un punto diminuto para saber dónde cae una imagen puesta ahí.
+                val probe = Image(ProbeId, ProbeTwips, ProbeTwips, wrap = TextWrap.IN_FRONT)
+                val index = (after + 1).coerceIn(0, document.blockCount)
+                val trial = withContext(layoutDispatcher) {
+                    engine.layout(document.replaceBlocks(index, index, listOf(probe)))
+                }
+                val at = trial.pages.getOrNull(page)?.fragments
+                    ?.filterIsInstance<ImageFragment>()
+                    ?.firstOrNull { it.image.mediaId == ProbeId } ?: continue
+                val id = "dibujo-" + java.util.UUID.randomUUID().toString().take(12)
+                documents.addMedia(documentId, id, picture.bytes)
+                images.put(id, picture.bytes)
+                found = after to Image(
+                    id,
+                    maxOf(1, LayoutUnits.toTwips(picture.width)),
+                    maxOf(1, LayoutUnits.toTwips(picture.height)),
+                    wrap = TextWrap.IN_FRONT,
+                    altText = "Dibujo a mano",
+                    offsetX = LayoutUnits.toTwips(picture.left - at.bounds.left),
+                    offsetY = LayoutUnits.toTwips(picture.top - at.bounds.top),
+                )
+                break
+            }
+            result.add(found ?: return null)
+        }
+        return result
+    }
+
     /** Vuelve a dibujar la forma seleccionada con otro contorno o relleno, sin cambiar su tamaño. */
     fun restyleShape(spec: ShapeSpec) {
         viewModelScope.launch {
@@ -605,3 +673,7 @@ class EditorViewModel @Inject constructor(
 private const val MaxImageBytes = 25 * 1024 * 1024
 
 private const val TwipsPerPixel = 15
+
+private const val ProbeId = "sonda-de-dibujo"
+private const val ProbeTwips = 20
+private const val MaxAnchorTries = 3

@@ -229,8 +229,9 @@ fun EditorScreen(
     // Atrás cierra una cosa cada vez: el menú, la búsqueda, la bandeja o las herramientas.
     val toolsOpen = if (keyboardOpen) ribbon.tray != null else ribbon.expanded
     val mode = canvas.ui.mode
-    BackHandler(enabled = mode != ViewMode.EDIT || ui.findVisible || canvas.ui.menuVisible || toolsOpen) {
+    BackHandler(enabled = ui.draw != null || mode != ViewMode.EDIT || ui.findVisible || canvas.ui.menuVisible || toolsOpen) {
         when {
+            ui.draw != null -> ui.finishDrawing()
             mode != ViewMode.EDIT -> host.enter(ViewMode.EDIT)
             canvas.ui.menuVisible -> canvas.ui.menuVisible = false
             ui.findVisible -> ui.closeFind()
@@ -258,6 +259,7 @@ fun EditorScreen(
             }
         }
         ui.insertShape = viewModel::insertShape
+        ui.insertDrawing = viewModel::insertDrawing
         ui.restyleShape = viewModel::restyleShape
         ui.pasteImage = viewModel::pasteClipboardImage
         ui.pickImage = {
@@ -366,7 +368,7 @@ fun EditorScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 AnimatedVisibility(
-                    visible = mode != ViewMode.FOCUS,
+                    visible = mode != ViewMode.FOCUS && ui.draw == null,
                     enter = expandVertically(
                         settings.motionSpring(visibilityThreshold = IntSize.VisibilityThreshold),
                     ) + fadeIn(settings.fadeSpec()),
@@ -430,7 +432,7 @@ fun EditorScreen(
                 )
                 AnimatedVisibility(
                     // Con el teclado escribiendo en la búsqueda, la píldora no tiene sentido.
-                    visible = keyboardOpen && ui.documentFocused && mode != ViewMode.READING,
+                    visible = keyboardOpen && ui.documentFocused && mode != ViewMode.READING && ui.draw == null,
                     enter = expandVertically(
                         settings.motionSpring(visibilityThreshold = IntSize.VisibilityThreshold),
                     ) + fadeIn(settings.fadeSpec()),
@@ -447,8 +449,11 @@ fun EditorScreen(
                         onHideKeyboard = input::hideKeyboard,
                     )
                 }
+                ui.draw?.let { draw ->
+                    com.amaranto.feature.editor.ui.DrawToolbar(draw, onDone = ui::finishDrawing, onCancel = { ui.draw = null })
+                }
                 AnimatedVisibility(
-                    visible = !keyboardOpen && mode == ViewMode.EDIT,
+                    visible = !keyboardOpen && mode == ViewMode.EDIT && ui.draw == null,
                     enter = expandVertically(
                         settings.motionSpring(visibilityThreshold = IntSize.VisibilityThreshold),
                     ) + fadeIn(settings.fadeSpec()),
