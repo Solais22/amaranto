@@ -7,6 +7,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import com.amaranto.core.engine.input.ReanchorMath
 import com.amaranto.core.engine.insert.wrapsText
+import com.amaranto.core.engine.table.canReanchorTable
+import com.amaranto.core.model.block.TableAlignment
 import com.amaranto.core.model.Document
 import com.amaranto.core.model.block.Paragraph
 import com.amaranto.core.model.style.Alignment
@@ -66,7 +68,7 @@ class TableDrag(val geometry: TableGeometry, val grip: TableGrip, val onDot: Boo
     fun accepts(delta: Offset): Boolean = when (grip) {
         is TableGrip.Column -> abs(delta.x) >= abs(delta.y)
         is TableGrip.Row -> abs(delta.y) >= abs(delta.x)
-        TableGrip.Corner -> true
+        TableGrip.Corner, TableGrip.Move -> true
     }
 }
 
@@ -472,6 +474,50 @@ class CanvasContext(
     /** Si se arrepiente (segundo dedo), nada cambia y el texto vuelve a su sitio. */
     fun cancelReanchor() {
         reanchor = null
+        previewDocument(null)
+    }
+
+    /**
+     * Sigue al dedo que arrastra el asa de mover de una tabla: el párrafo lo da lo que hay bajo el
+     * dedo y el lado, hacia dónde queda el centro de la tabla. El texto se acomoda en vivo.
+     * [delta] es lo recorrido desde que se tocó, en píxeles.
+     */
+    fun moveTableReanchor(drag: TableDrag, pointer: Offset, delta: Offset) {
+        val current = layout() ?: return
+        if (!viewport.ready || !session.state.canReanchorTable()) return
+        val from = session.state.selection.focus.blockIndex
+        if (from != drag.geometry.blockIndex) return
+        val table = drag.geometry.table
+        val starting = when (table.alignment) {
+            TableAlignment.START -> Alignment.START
+            TableAlignment.END -> Alignment.END
+            TableAlignment.CENTER -> Alignment.CENTER
+        }
+        val before = reanchor ?: ReanchorPlan(from, starting)
+        val point = viewport.toPage(pointer)
+        val page = current.pages.getOrNull(point.page) ?: return
+        val center = (drag.geometry.edges.first() + drag.geometry.edges.last()) / 2 + viewport.toUnits(delta.x)
+        val align = ObjectDragMath.sideFor(center / LayoutUnits.fromTwips(page.setup.width), SideShare)
+        var dest = before.dest
+        val hit = current.positionAt(point.page, point.x, point.y)
+        if (hit != null && hit.cell == null) {
+            // Lo que se ve ya tiene la tabla en su sitio provisional: se vuelve al índice original.
+            val original = ReanchorMath.originalIndex(hit.blockIndex, from, before.dest)
+            // Solo delante de un párrafo: así la tabla nunca queda como último bloque.
+            if (original != from && session.state.document.block(original) is Paragraph) {
+                dest = ReanchorMath.destinationBefore(original, from)
+            }
+        }
+        if (dest == before.dest && align == before.align && reanchor != null) return
+        reanchor = ReanchorPlan(dest, align)
+        previewDocument(session.previewTableReanchor(dest, align))
+    }
+
+    /** Al soltar: la tabla queda donde se enseñó, como un solo paso de deshacer. */
+    fun finishTableReanchor() {
+        val plan = reanchor
+        reanchor = null
+        if (plan != null) session.execute("tabla.reanclar", CommandArgs.Reanchor(plan.dest, plan.align))
         previewDocument(null)
     }
 

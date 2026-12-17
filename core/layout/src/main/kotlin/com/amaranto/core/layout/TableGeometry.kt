@@ -23,6 +23,9 @@ sealed interface TableGrip {
 
     /** Esquina inferior derecha: cambia el tamaño de toda la tabla. */
     data object Corner : TableGrip
+
+    /** Esquina superior izquierda: lleva la tabla entera a otro lugar del documento. */
+    data object Move : TableGrip
 }
 
 /** [onDot] distingue el punto dibujado de la propia línea de la tabla. */
@@ -86,13 +89,15 @@ class TableGeometry(
 
     /**
      * Puntos de arrastre de la página [page], separados [offset] de la tabla: uno sobre cada
-     * línea vertical, uno a la izquierda de cada fila y la esquina al final de la tabla.
+     * línea vertical, uno a la izquierda de cada fila, la esquina al final de la tabla y, donde
+     * empieza, el asa para moverla.
      */
     fun dots(page: Int, offset: Float): List<Pair<TableGrip, LayoutPoint>> {
         val shown = rowsOn(page)
         if (shown.isEmpty()) return emptyList()
         val result = ArrayList<Pair<TableGrip, LayoutPoint>>()
         val top = shown.first().top - offset
+        if (shown.first().row == 0) result.add(TableGrip.Move to LayoutPoint(edges.first() - offset, top))
         for (line in 1..table.columnCount) result.add(TableGrip.Column(line) to LayoutPoint(edges[line], top))
         for (box in shown) result.add(TableGrip.Row(box.row) to LayoutPoint(edges.first() - offset, box.bottom))
         val last = shown.last()
@@ -110,9 +115,9 @@ class TableGeometry(
         val dot = dots(page, offset)
             .map { (grip, point) -> Triple(grip, abs(point.x - x), abs(point.y - y)) }
             .filter { it.second <= dotReach && it.third <= dotReach }
-            // La esquina gana: es la única forma de cambiar toda la tabla.
+            // Las esquinas ganan: son la única forma de cambiar o mover toda la tabla.
             .minWithOrNull(
-                compareBy<Triple<TableGrip, Float, Float>> { it.first != TableGrip.Corner }
+                compareBy<Triple<TableGrip, Float, Float>> { it.first != TableGrip.Corner && it.first != TableGrip.Move }
                     .thenBy { it.second * it.second + it.third * it.third },
             )
         if (dot != null) return TableHit(dot.first, onDot = true)
@@ -143,6 +148,7 @@ class TableGeometry(
     fun drag(grip: TableGrip, dx: Float, dy: Float): TableResize = when (grip) {
         is TableGrip.Column -> result(dragColumn(grip.line, LayoutUnits.toTwips(dx)), emptyMap())
         is TableGrip.Row -> result(shownWidths, dragRow(grip.row, dy))
+        TableGrip.Move -> result(shownWidths, emptyMap())
         TableGrip.Corner -> result(scaleWidth(LayoutUnits.toTwips(dx)), scaleHeight(dy))
     }
 

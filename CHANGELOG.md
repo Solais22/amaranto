@@ -3,6 +3,13 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.71.0 · Mover tablas y cuadros de texto con el dedo
+
+- **Mover tablas y cuadros de texto arrastrándolos**: toca dentro de la tabla y arrastra el cuadrito con una cruz que aparece en su esquina superior izquierda.
+- El **texto se acomoda en vivo** mientras arrastras: la tabla pasa delante del párrafo que tienes bajo el dedo.
+- Llevada **a la izquierda o a la derecha** queda de ese lado con el texto alrededor (si es lo bastante estrecha); **al centro** queda sola entre párrafos.
+- Todo el movimiento es **un solo paso de deshacer**, y un segundo dedo lo cancela.
+
 ## 0.70.0 · Orden de los objetos como en Word y LibreOffice
 
 - Las imágenes y figuras sueltas forman **una sola pila con el texto en medio**, como en Word, LibreOffice y WordCraft: lo que queda por debajo del texto está detrás y lo que queda por encima, delante.

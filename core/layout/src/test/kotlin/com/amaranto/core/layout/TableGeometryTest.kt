@@ -102,8 +102,28 @@ class TableGeometryTest {
         // En medio de una celda, o fuera de la tabla, no hay nada.
         assertNull(hit(200f, 90f))
         assertNull(hit(850f, 700f))
-        assertEquals(3 + 3 + 1, geometry.dots(0, 30f).size)
+        assertEquals(3 + 3 + 2, geometry.dots(0, 30f).size)
         assertTrue(geometry.dots(1, 30f).isEmpty())
+    }
+
+    @Test
+    fun `el asa de mover esta solo donde empieza la tabla`() {
+        val geometry = geometry(table())
+        assertEquals(
+            TableHit(TableGrip.Move, onDot = true),
+            geometry.hitAt(0, 12f, 12f, offset = 30f, dotReach = 25f, lineReach = 20f),
+        )
+        val split = TableGeometry(
+            0, table(), listOf(40f, 440f, 840f, 1240f),
+            listOf(
+                TableRowBox(0, 0, 640f, 740f, 40f),
+                TableRowBox(1, 1, 40f, 140f, 40f),
+                TableRowBox(2, 1, 140f, 240f, 40f),
+            ),
+            pageWidthTwips = 6000, pageHeight = 800f,
+        )
+        assertTrue(split.dots(0, 30f).any { it.first == TableGrip.Move })
+        assertTrue(split.dots(1, 30f).none { it.first == TableGrip.Move })
     }
 
     @Test

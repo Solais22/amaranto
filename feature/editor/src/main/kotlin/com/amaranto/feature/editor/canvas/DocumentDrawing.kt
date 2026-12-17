@@ -220,12 +220,18 @@ private fun DrawScope.drawTableControls(context: CanvasContext, accent: Color) {
     for (page in viewport.visiblePages()) {
         if (page >= viewport.stack.count) break
         if (drag != null) {
+            // Al mover la tabla no hay guía: la vista previa del documento ya enseña dónde queda.
+            if (drag.grip == TableGrip.Move) continue
             drawTableGuide(context, drag, page, accent)
             continue
         }
         for ((grip, point) in geometry.dots(page, offset)) {
             val center = viewport.toScreen(page, point.x, point.y)
-            drawTableDot(center, radius, accent, square = grip == TableGrip.Corner)
+            if (grip == TableGrip.Move) {
+                drawTableMoveHandle(center, radius, accent)
+            } else {
+                drawTableDot(center, radius, accent, square = grip == TableGrip.Corner)
+            }
         }
     }
 }
@@ -261,6 +267,7 @@ private fun DrawScope.drawTableGuide(context: CanvasContext, drag: TableDrag, pa
             if (index < 0) return
             LayoutPoint(left - offset, lines[index + 1])
         }
+        TableGrip.Move -> return
         TableGrip.Corner -> {
             if (rows.last().row != drag.geometry.table.rows.lastIndex) return
             LayoutPoint(right + offset, lines.last() + offset)
@@ -268,6 +275,15 @@ private fun DrawScope.drawTableGuide(context: CanvasContext, drag: TableDrag, pa
     }
     val center = viewport.toScreen(page, point.x, point.y)
     drawTableDot(center, radius, accent, square = drag.grip == TableGrip.Corner)
+}
+
+/** El asa de mover: un cuadro con una cruz. */
+private fun DrawScope.drawTableMoveHandle(center: Offset, radius: Float, accent: Color) {
+    drawTableDot(center, radius, accent, square = true)
+    val arm = radius * 2 / 3
+    val stroke = GlassTokens.Editor.TableGuideStroke.toPx()
+    drawLine(GlassTokens.Colors.Paper, center - Offset(arm, 0f), center + Offset(arm, 0f), strokeWidth = stroke)
+    drawLine(GlassTokens.Colors.Paper, center - Offset(0f, arm), center + Offset(0f, arm), strokeWidth = stroke)
 }
 
 private fun DrawScope.drawTableDot(center: Offset, radius: Float, accent: Color, square: Boolean) {

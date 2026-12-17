@@ -13,6 +13,7 @@ import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.input.pointer.util.addPointerInputChange
 import com.amaranto.core.designsystem.tokens.GlassTokens
+import com.amaranto.core.layout.TableGrip
 import com.amaranto.core.model.position.DocPosition
 import com.amaranto.core.engine.command.CommandArgs
 import com.amaranto.core.model.position.Selection
@@ -439,6 +440,9 @@ private suspend fun AwaitPointerEventScope.dragTable(
     val ui = context.ui
     ui.menuVisible = false
     ui.tableDrag = drag
+    // El asa de la esquina superior no cambia medidas: lleva la tabla a otro párrafo y de lado.
+    val moving = drag.grip == TableGrip.Move
+    var moved = false
     var released = false
     try {
         while (!released) {
@@ -450,10 +454,14 @@ private suspend fun AwaitPointerEventScope.dragTable(
             released = !change.pressed
             val delta = change.position - down.position
             // Soltar sin haberse movido no cambia nada.
-            if (delta.getDistance() > viewConfiguration.touchSlop) context.moveTableDrag(drag, delta)
+            if (delta.getDistance() > viewConfiguration.touchSlop) moved = true
+            if (!moved) continue
+            if (moving) context.moveTableReanchor(drag, change.position, delta) else context.moveTableDrag(drag, delta)
         }
     } finally {
         ui.tableDrag = null
+        if (moving && !released) context.cancelReanchor()
     }
-    if (released) context.finishTableDrag(drag)
+    if (!released) return
+    if (moving) context.finishTableReanchor() else context.finishTableDrag(drag)
 }

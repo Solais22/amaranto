@@ -4,6 +4,7 @@ import com.amaranto.core.engine.Editor
 import com.amaranto.core.engine.EditorState
 import com.amaranto.core.engine.command.CommandArgs
 import com.amaranto.core.engine.insert.reanchored
+import com.amaranto.core.engine.table.tableReanchored
 import com.amaranto.core.model.Document
 import com.amaranto.core.model.block.Paragraph
 import com.amaranto.core.model.position.DocPosition
@@ -56,6 +57,10 @@ class EditorSession(val editor: Editor) {
      */
     fun previewReanchor(dest: Int, align: Alignment): Document? =
         editor.state.reanchored(dest, align)?.document
+
+    /** Cómo quedaría el documento con la tabla actual llevada a [dest], sin tocar el real. */
+    fun previewTableReanchor(dest: Int, align: Alignment): Document? =
+        editor.state.tableReanchored(dest, align)?.document
 
     /** Palabra que el teclado aún está componiendo; se dibuja subrayada. */
     var composing: OffsetRange? = null

@@ -34,7 +34,7 @@ coincide, manda la hoja de ruta.
 | 🟡 | Filas que se parten entre páginas (no si la tabla tiene combinaciones verticales) |
 | 🔲 | Giro del texto, márgenes internos, texto alternativo y esquinas redondeadas |
 | 🔲 | Tablas dentro de tablas |
-| 🔲 | Arrastrar tablas a cualquier punto con reacomodo en vivo |
+| ✅ | Arrastrar tablas y cuadros de texto a cualquier punto con reacomodo en vivo |
 
 ## Imágenes y objetos
 

@@ -431,6 +431,10 @@ internal fun tableCommands(): List<Command> = textBoxCommands() + listOf(
     tableCommand("tabla.ordenarDescendente", "Ordenar Z-A", enabled = { it.table.canSort() }) { state, context, _ ->
         state.reshaped(context, context.table.sortedByColumn(context.region.left, false) ?: return@tableCommand null)
     },
+    command("tabla.reanclar", "Mover tabla", enabled = { it.canReanchorTable() }) { state, args ->
+        val move = args.expect<CommandArgs.Reanchor>()
+        state.tableReanchored(move.dest, move.align)?.let { CommandResult(it) }
+    },
     tableCommand("tabla.subir", "Subir tabla", enabled = { it.blockIndex > 0 }) { state, context, _ ->
         state.movedTable(context, -1)
     },
