@@ -104,9 +104,9 @@ private fun FormulaSection(host: EditorHost) {
 private fun ConvertSection(host: EditorHost) {
     RibbonSection("Tabla a texto") {
         RibbonList {
-            RibbonPill("Con tabulador", onClick = { host.run("tabla.tablaATexto", CommandArgs.Text("tabulador")) }, description = "Convertir la tabla en texto separado por tabuladores, icon = AmarantoIcons.TabInsert)
-            RibbonPill("Con punto y coma", onClick = { host.run("tabla.tablaATexto", CommandArgs.Text("punto_y_coma")) }, description = "Convertir la tabla en texto separado por punto y coma, icon = AmarantoIcons.SepSemicolon)
-            RibbonPill("Con coma", onClick = { host.run("tabla.tablaATexto", CommandArgs.Text("coma")) }, description = "Convertir la tabla en texto separado por comas, icon = AmarantoIcons.SepComma)
+            RibbonPill("Con tabulador", onClick = { host.run("tabla.tablaATexto", CommandArgs.Text("tabulador")) }, description = "Convertir la tabla en texto separado por tabuladores", icon = AmarantoIcons.TabInsert)
+            RibbonPill("Con punto y coma", onClick = { host.run("tabla.tablaATexto", CommandArgs.Text("punto_y_coma")) }, description = "Convertir la tabla en texto separado por punto y coma", icon = AmarantoIcons.SepSemicolon)
+            RibbonPill("Con coma", onClick = { host.run("tabla.tablaATexto", CommandArgs.Text("coma")) }, description = "Convertir la tabla en texto separado por comas", icon = AmarantoIcons.SepComma)
         }
     }
 }

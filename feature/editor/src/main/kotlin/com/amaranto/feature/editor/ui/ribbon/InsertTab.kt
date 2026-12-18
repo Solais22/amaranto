@@ -312,9 +312,9 @@ private fun TextToTableSection(host: EditorHost) {
     val state = host.state("tabla.textoATabla")
     RibbonSection("Texto a tabla · selecciona párrafos") {
         RibbonList {
-            RibbonPill("Tabulador", onClick = { host.run("tabla.textoATabla", CommandArgs.Text("tabulador")) }, enabled = state.enabled, description = "Convertir los párrafos seleccionados en tabla separando por tabuladores, icon = AmarantoIcons.TabInsert)
-            RibbonPill("Punto y coma", onClick = { host.run("tabla.textoATabla", CommandArgs.Text("punto_y_coma")) }, enabled = state.enabled, description = "Convertir los párrafos seleccionados en tabla separando por punto y coma, icon = AmarantoIcons.SepSemicolon)
-            RibbonPill("Coma", onClick = { host.run("tabla.textoATabla", CommandArgs.Text("coma")) }, enabled = state.enabled, description = "Convertir los párrafos seleccionados en tabla separando por comas, icon = AmarantoIcons.SepComma)
+            RibbonPill("Tabulador", onClick = { host.run("tabla.textoATabla", CommandArgs.Text("tabulador")) }, enabled = state.enabled, description = "Convertir los párrafos seleccionados en tabla separando por tabuladores", icon = AmarantoIcons.TabInsert)
+            RibbonPill("Punto y coma", onClick = { host.run("tabla.textoATabla", CommandArgs.Text("punto_y_coma")) }, enabled = state.enabled, description = "Convertir los párrafos seleccionados en tabla separando por punto y coma", icon = AmarantoIcons.SepSemicolon)
+            RibbonPill("Coma", onClick = { host.run("tabla.textoATabla", CommandArgs.Text("coma")) }, enabled = state.enabled, description = "Convertir los párrafos seleccionados en tabla separando por comas", icon = AmarantoIcons.SepComma)
         }
     }
 }

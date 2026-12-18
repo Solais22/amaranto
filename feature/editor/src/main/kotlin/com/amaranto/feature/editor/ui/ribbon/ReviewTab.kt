@@ -96,8 +96,8 @@ private fun ReviewToolsSections(host: EditorHost) {
     }
     RibbonSection("Mostrar para revisión") {
         RibbonList {
-            RibbonPill("Sin cambios marcados", onClick = { host.showReviewed(accept = true) }, description = "Ver cómo queda si aceptas todo, sin tocar el documento, icon = AmarantoIcons.NoMarkup)
-            RibbonPill("Original", onClick = { host.showReviewed(accept = false) }, description = "Ver cómo estaba antes de los cambios, sin tocar el documento, icon = AmarantoIcons.OriginalDoc)
+            RibbonPill("Sin cambios marcados", onClick = { host.showReviewed(accept = true) }, description = "Ver cómo queda si aceptas todo, sin tocar el documento", icon = AmarantoIcons.NoMarkup)
+            RibbonPill("Original", onClick = { host.showReviewed(accept = false) }, description = "Ver cómo estaba antes de los cambios, sin tocar el documento", icon = AmarantoIcons.OriginalDoc)
         }
     }
 }
@@ -352,7 +352,7 @@ private fun GrammarSection(host: EditorHost, document: Document) {
                 if (suggestion != null) {
                     RibbonPill("Aplicar: «$suggestion»", onClick = { apply(item, suggestion) })
                 }
-                RibbonPill("Ir al texto", onClick = { select(item), icon = AmarantoIcons.ChevronRight)
+                RibbonPill("Ir al texto", onClick = { select(item) }, icon = AmarantoIcons.ChevronRight)
                 RibbonPill(
                     "Omitir",
                     onClick = {
@@ -469,7 +469,7 @@ private fun AccessibilitySection(host: EditorHost, document: Document) {
             NoteLine("$label · ${issue.message}")
             NoteLine(issue.fix)
             RibbonList {
-                RibbonPill("Ir allí", onClick = { goTo(issue), icon = AmarantoIcons.ChevronRight)
+                RibbonPill("Ir allí", onClick = { goTo(issue) }, icon = AmarantoIcons.ChevronRight)
             }
         }
     }
