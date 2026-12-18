@@ -15,6 +15,7 @@ import com.amaranto.core.model.page.MarginPreset
 import com.amaranto.core.model.page.Margins
 import com.amaranto.core.model.page.Orientation
 import com.amaranto.core.model.page.PageSize
+import com.amaranto.core.model.page.PaperStyle
 import com.amaranto.core.model.style.SpacingPreset
 import com.amaranto.core.model.style.StyleSet
 import kotlin.test.Test
@@ -64,16 +65,15 @@ class PageAndDesignCommandsTest {
     @Test
     fun `el estilo de fondo de la hoja se cambia y se deshace`() {
         val editor = editor("hola")
-        val style = com.amaranto.core.model.page.PaperStyle
-        assertEquals(style.PLAIN, editor.setup.paperStyle)
+        assertEquals(PaperStyle.PLAIN, editor.setup.paperStyle)
         assertTrue(editor.execute("pagina.fondoCuadriculado"))
-        assertEquals(style.GRID, editor.setup.paperStyle)
+        assertEquals(PaperStyle.GRID, editor.setup.paperStyle)
         assertTrue(editor.execute("pagina.fondoMilimetrico"))
-        assertEquals(style.MILLIMETER, editor.setup.paperStyle)
+        assertEquals(PaperStyle.MILLIMETER, editor.setup.paperStyle)
         assertTrue(editor.execute("pagina.fondoLiso"))
-        assertEquals(style.PLAIN, editor.setup.paperStyle)
+        assertEquals(PaperStyle.PLAIN, editor.setup.paperStyle)
         editor.execute("edicion.deshacer")
-        assertEquals(style.MILLIMETER, editor.setup.paperStyle)
+        assertEquals(PaperStyle.MILLIMETER, editor.setup.paperStyle)
     }
 
     @Test
