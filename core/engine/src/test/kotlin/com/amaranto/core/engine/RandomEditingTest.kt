@@ -136,13 +136,14 @@ class RandomEditingTest {
         "parrafo.sangriaEspecial" -> CommandArgs.Text(SpecialIndent.entries.random(random).name)
         "diseno.espaciadoParrafo" -> CommandArgs.Text(SpacingPreset.entries.random(random).name)
         "diseno.conjuntoEstilos" -> CommandArgs.Text(StyleSet.entries.random(random).name)
+        "hoja.mover" -> CommandArgs.Number(listOf(-1, 1).random(random))
         else -> CommandArgs.None
     }
 
     /** Comandos que necesitan argumentos preparados y se prueban aparte. */
     private val excluded = setOf(
         "seleccion.fijar", "edicion.deshacer", "edicion.rehacer", "estilo.crear", "estilo.actualizar", "imagen.recortar", "imagen.ajusteTexto",
-        "tabla.bordes", "pagina.configurarPagina", "revision.aceptar", "revision.rechazar", "revision.responderComentario",
+        "tabla.bordes", "pagina.configurarPagina", "hoja.insertar", "pagina.configurarHoja", "pagina.restablecer", "revision.aceptar", "revision.rechazar", "revision.responderComentario",
         "revision.resolverComentario", "revision.borrarComentario", "revision.proteger", "revision.quitarProteccion", "revision.comparar", "referencias.agregarFuente", "referencias.quitarFuente", "referencias.citarFuente", "referencias.marcarEntrada", "referencias.referenciaCruzada",
     )
 

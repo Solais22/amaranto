@@ -22,9 +22,9 @@ private const val SnippetLength = 22
 /** Una hoja de la lista: su rótulo y el número de su primer bloque. */
 private data class SheetEntry(val label: String, val firstBlock: Int)
 
-private fun EditorHost.sheetEntries(): List<SheetEntry> {
+private fun com.amaranto.core.engine.input.EditorSession.sheetEntries(): List<SheetEntry> {
     var first = 0
-    return session.state.document.sections.mapIndexed { index, section ->
+    return state.document.sections.mapIndexed { index, section ->
         val text = section.blocks.filterIsInstance<Paragraph>().map { it.text.trim() }.firstOrNull { it.isNotEmpty() }.orEmpty()
         val snippet = if (text.length > SnippetLength) text.take(SnippetLength).trimEnd() + "…" else text
         val entry = SheetEntry(if (snippet.isEmpty()) "Hoja ${index + 1}" else "Hoja ${index + 1} · $snippet", first)
