@@ -1,7 +1,7 @@
 # Única fuente de versiones del proyecto. Comprobadas el 27 de noviembre de 2026.
 [versions]
 agp = "9.5.1"
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 ksp = "2.3.14"
 composeBom = "2026.11.01"
 activity = "1.13.0"
