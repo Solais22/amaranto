@@ -42,7 +42,9 @@ import com.amaranto.feature.editor.export.PageImageExporter
 import com.amaranto.feature.editor.export.PdfExporter
 import com.amaranto.feature.editor.media.ImageStore
 import com.amaranto.core.model.block.ShapeSpec
+import com.amaranto.core.engine.insert.ImageMeasures
 import com.amaranto.core.engine.insert.selectedPicture
+import com.amaranto.feature.editor.media.PageFinder
 import com.amaranto.feature.editor.media.PixelSize
 import com.amaranto.feature.editor.media.ShapeKind
 import com.amaranto.feature.editor.media.ShapePicture
@@ -338,7 +340,13 @@ class EditorViewModel @Inject constructor(
                     val plain = Image(picked.id, picked.size.width * TwipsPerPixel, picked.size.height * TwipsPerPixel)
                     // Una hoja escaneada entra en gris y con contraste; se puede cambiar después en Figura.
                     val image = if (scanned) {
-                        plain.copy(tone = ImageTone.GRAYSCALE, brightness = ScanBrightness, contrast = ScanContrast)
+                        val toned = plain.copy(tone = ImageTone.GRAYSCALE, brightness = ScanBrightness, contrast = ScanContrast)
+                        // Se recortan los bordes de la mesa si se distingue la hoja.
+                        val page = withContext(Dispatchers.Default) {
+                            images.bitmapBlocking(picked.id)?.let(PageFinder::crop)
+                        }
+                        val shape = page?.let { ImageMeasures.cropTo(toned, it) }
+                        if (shape == null) toned else toned.copy(width = shape.width, height = shape.height, crop = shape.crop)
                     } else {
                         plain
                     }

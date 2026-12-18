@@ -184,3 +184,7 @@ Orden propuesto, de mayor a menor importancia para quien escribe en el teléfono
 - [x] Ajustar una imagen al ancho del texto, a la mitad o a un tercio (0.78)
 - [x] Tamaños de foto impresa: 10×15, 13×18, 9×13 y carné (0.78)
 - [x] Ángulo de giro exacto de una imagen (0.78)
+- [x] El escáner recorta solo los bordes de la mesa (0.79)
+- [x] Detectar y recortar la hoja en cualquier foto (0.79)
+- [x] Números de centímetros en la regla (0.79)
+- [x] Aviso de que las figuras no se recortan y campo de ángulo limpio (0.79)

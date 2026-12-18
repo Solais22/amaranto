@@ -77,6 +77,13 @@ class ImageMeasuresTest {
     }
 
     @Test
+    fun `recortar con fracciones deja solo esa parte`() {
+        val shape = assertNotNull(ImageMeasures.cropTo(image, Crop(0.25f, 0.1f, 0.25f, 0.1f)))
+        assertEquals(1000, shape.width)
+        assertEquals(800, shape.height)
+    }
+
+    @Test
     fun `un tamano demasiado pequeno se rechaza`() {
         assertNull(ImageMeasures.resize(image, 10, 500))
         assertNotNull(ImageMeasures.resize(image, 567, 567))

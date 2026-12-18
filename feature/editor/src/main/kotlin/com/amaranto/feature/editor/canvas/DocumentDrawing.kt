@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.nativeCanvas
@@ -116,6 +117,9 @@ fun DrawScope.drawDocument(context: CanvasContext, layout: DocumentLayout, accen
 private const val CentimeterTwips = 567
 
 /** Marcas de una regla en el borde de arriba y de la izquierda: cada medio cm, más larga cada cm y cada 5. */
+/** Ancho mínimo en píxeles de un centímetro para escribirle su número a la regla. */
+private const val RulerNumberMinPixels = 26f
+
 private fun DrawScope.drawSheetRuler(page: PageLayout, scale: Float) {
     val width = LayoutUnits.fromTwips(page.setup.width)
     val height = LayoutUnits.fromTwips(page.setup.height)
@@ -123,6 +127,13 @@ private fun DrawScope.drawSheetRuler(page: PageLayout, scale: Float) {
     val stroke = GlassTokens.Editor.GridStroke.toPx() / scale * 1.5f
     val color = GlassTokens.Colors.PaperInk.copy(alpha = 0.55f)
     val unit = LayoutUnits.fromTwips(CentimeterTwips) * 0.3f
+    // Los números de cada centímetro solo se escriben si caben con el zoom actual.
+    val numbered = LayoutUnits.fromTwips(CentimeterTwips) * scale > RulerNumberMinPixels
+    val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        this.color = android.graphics.Color.argb(150, 40, 40, 40)
+        textSize = unit * 1.1f
+        textAlign = android.graphics.Paint.Align.CENTER
+    }
     var index = 1
     while (index * half < maxOf(width, height)) {
         val length = when {
@@ -131,6 +142,11 @@ private fun DrawScope.drawSheetRuler(page: PageLayout, scale: Float) {
             else -> unit
         }
         val at = index * half
+        if (index % 2 == 0 && numbered) {
+            val label = (index / 2).toString()
+            drawContext.canvas.nativeCanvas.drawText(label, at, length + paint.textSize, paint)
+            drawContext.canvas.nativeCanvas.drawText(label, length + paint.textSize * 0.2f, at + paint.textSize * 0.35f, paint)
+        }
         if (at < width) drawLine(color, Offset(at, 0f), Offset(at, length), strokeWidth = stroke)
         if (at < height) drawLine(color, Offset(0f, at), Offset(length, at), strokeWidth = stroke)
         index++

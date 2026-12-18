@@ -65,6 +65,15 @@ object ImageMeasures {
         return CommandArgs.ImageShape(width, height, cut.crop)
     }
 
+    /** Deja de la imagen entera solo lo que marcan las [crop] fracciones, a la misma escala. */
+    fun cropTo(image: Image, crop: Crop): CommandArgs.ImageShape? {
+        val whole = uncrop(image) ?: return null
+        val width = (whole.width * (1f - crop.left - crop.right)).roundToInt()
+        val height = (whole.height * (1f - crop.top - crop.bottom)).roundToInt()
+        if (width < MinSide || height < MinSide) return null
+        return CommandArgs.ImageShape(width, height, crop)
+    }
+
     /** Quita el recorte y devuelve la imagen entera con la misma escala que tenía. */
     fun uncrop(image: Image): CommandArgs.ImageShape? {
         if (image.shape != null) return null

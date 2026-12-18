@@ -140,3 +140,6 @@ coincide, manda la hoja de ruta.
 | ✅ | Ajustar imagen al ancho del texto |
 | ✅ | Tamaños de foto impresa |
 | ✅ | Ángulo de giro exacto de una imagen |
+| ✅ | Escáner con recorte automático de la hoja |
+| ✅ | Detectar y recortar la hoja en una foto |
+| ✅ | Números en la regla |

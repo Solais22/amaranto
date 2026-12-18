@@ -3,6 +3,13 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.79.0 · El escáner encuentra la hoja
+
+- **Escáner que recorta**: al escanear, si se distingue la hoja sobre la mesa, se quitan los bordes que sobran.
+- **Detectar la hoja** en cualquier foto: en Figura, Medidas en centímetros, "Detectar y recortar la hoja".
+- **Regla con números**: cada centímetro lleva su número cuando el zoom deja espacio.
+- La hoja de medidas avisa que las figuras no se recortan, y el ángulo de giro tiene su propio campo.
+
 ## 0.78.0 · Regla y fotos a su medida
 
 - **Regla en centímetros** (pestaña Vista): marcas en el borde de arriba y de la izquierda de cada hoja, más largas cada centímetro y cada 5.

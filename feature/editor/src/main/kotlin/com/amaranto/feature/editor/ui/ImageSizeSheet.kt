@@ -8,6 +8,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.input.KeyboardType
+import com.amaranto.core.designsystem.components.GlassTextField
+import com.amaranto.feature.editor.media.PageFinder
 import com.amaranto.core.designsystem.components.GlassChip
 import com.amaranto.core.designsystem.components.GlassSheet
 import com.amaranto.core.designsystem.icons.AmarantoIcons
@@ -57,6 +60,7 @@ fun ImageSizeSheet(host: EditorHost) {
                 dismiss()
             }
         }
+        if (image.shape != null) SheetNote("Las figuras no se recortan: se estiran")
         SheetNote("Ahora mide ${Measures.cmText(image.width)} × ${Measures.cmText(image.height)} cm")
 
         val width = remember { field(image.width) }
@@ -88,7 +92,8 @@ fun ImageSizeSheet(host: EditorHost) {
 
         SheetNote("Ángulo de giro (grados)")
         val angle = remember { TextFieldState("${image.rotationDegrees}") }
-        MeasureRow("Ángulo", angle, "Ahora", TextFieldState("${image.rotationDegrees}"))
+        GlassTextField(angle, "Ángulo", keyboardType = KeyboardType.Number)
+        SheetNote("Ahora está a ${image.rotationDegrees}°")
         SheetAction(AmarantoIcons.RotateReset, "Girar a este ángulo", {
             val target = angle.text.toString().trim().replace(',', '.').toDoubleOrNull()
             if (target == null) {
@@ -97,6 +102,14 @@ fun ImageSizeSheet(host: EditorHost) {
                 host.run("imagen.girar", CommandArgs.Number(target.toInt() - image.rotationDegrees))
                 dismiss()
             }
+        })
+
+        SheetNote("Detectar la hoja en la foto y recortar lo que sobra")
+        SheetAction(AmarantoIcons.Scan, "Detectar y recortar la hoja", {
+            val whole = ImageMeasures.uncrop(image)
+            val page = host.context.images.bitmapBlocking(image.mediaId)?.let(PageFinder::crop)
+            val shape = if (whole == null || page == null) null else ImageMeasures.cropTo(image, page)
+            if (shape == null) error = "No se distingue una hoja en esta foto" else apply(shape)
         })
 
         SheetNote("Quitar de cada lado")
