@@ -21,6 +21,15 @@ fun EquationSheet(host: EditorHost) {
     ) {
         val field = remember { TextFieldState() }
         GlassTextField(field, "Ej. x^2 + sqrt(9) <= pi")
+        for (row in Keys.chunked(5)) {
+            androidx.compose.foundation.layout.Row(
+                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(com.amaranto.core.designsystem.tokens.GlassTokens.Space.Xs),
+            ) {
+                for (key in row) {
+                    com.amaranto.core.designsystem.components.GlassChip(key, selected = false, onClick = { field.edit { append(key) } })
+                }
+            }
+        }
         val result = Equations.format(field.text.toString())
         if (result.isBlank()) {
             SheetNote("Potencia: x^2 · Subíndice: H_2O · Raíz: sqrt · Griegas: pi, alfa, beta · Signos: <=, >=, !=, +-, ->")
@@ -33,3 +42,6 @@ fun EquationSheet(host: EditorHost) {
         }
     }
 }
+
+/** Signos de uso común que se agregan con un toque al final de la ecuación. */
+private val Keys = listOf("π", "√", "∑", "∫", "∞", "±", "×", "÷", "≤", "≥", "≠", "≈", "°", "²", "³", "½", "α", "β", "θ", "Δ")

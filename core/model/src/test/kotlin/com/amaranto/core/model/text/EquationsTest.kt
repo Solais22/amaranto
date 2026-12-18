@@ -19,6 +19,13 @@ class EquationsTest {
     }
 
     @Test
+    fun fraccionesComunes() {
+        assertEquals("½ + ¾", Equations.format("1/2 + 3/4"))
+        assertEquals("7/9", Equations.format("7/9"))
+        assertEquals("30°", Equations.format("30grados"))
+    }
+
+    @Test
     fun loQueNoTieneSignoSeQuedaIgual() {
         assertEquals("x^(abc)", Equations.format("x^(abc)"))
         assertEquals("pico", Equations.format("pico"))

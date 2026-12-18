@@ -200,4 +200,10 @@ internal fun shapeIcon(kind: ShapeKind) = when (kind) {
     ShapeKind.TRIANGLE -> AmarantoIcons.ShapeTriangle
     ShapeKind.LINE -> AmarantoIcons.ShapeLine
     ShapeKind.ARROW -> AmarantoIcons.ShapeArrow
+    ShapeKind.DOUBLE_ARROW -> AmarantoIcons.ShapeDoubleArrow
+    ShapeKind.DIAMOND -> AmarantoIcons.ShapeDiamond
+    ShapeKind.PENTAGON -> AmarantoIcons.ShapePentagon
+    ShapeKind.HEXAGON -> AmarantoIcons.ShapeHexagon
+    ShapeKind.STAR -> AmarantoIcons.ShapeStar
+    ShapeKind.CROSS -> AmarantoIcons.ShapeCross
 }

@@ -601,6 +601,38 @@ object AmarantoIcons {
             moveTo(4f, 9f); lineTo(4f, 15f)
         }
     }
+    val ShapeDoubleArrow by lazy {
+        icon("ShapeDoubleArrow") {
+            moveTo(4f, 12f); lineTo(20f, 12f)
+            moveTo(9f, 7f); lineTo(4f, 12f); lineTo(9f, 17f)
+            moveTo(15f, 7f); lineTo(20f, 12f); lineTo(15f, 17f)
+        }
+    }
+    val ShapeDiamond by lazy {
+        icon("ShapeDiamond") {
+            moveTo(12f, 3f); lineTo(21f, 12f); lineTo(12f, 21f); lineTo(3f, 12f); close()
+            moveTo(12f, 9f); lineTo(12f, 15f)
+        }
+    }
+    val ShapePentagon by lazy {
+        icon("ShapePentagon") {
+            moveTo(12f, 3f); lineTo(21f, 10f); lineTo(17.5f, 20.5f); lineTo(6.5f, 20.5f); lineTo(3f, 10f); close()
+            moveTo(12f, 9f); lineTo(12f, 14f)
+        }
+    }
+    val ShapeHexagon by lazy {
+        icon("ShapeHexagon") {
+            moveTo(7f, 4f); lineTo(17f, 4f); lineTo(22f, 12f); lineTo(17f, 20f); lineTo(7f, 20f); lineTo(2f, 12f); close()
+            moveTo(9f, 12f); lineTo(15f, 12f)
+        }
+    }
+    val ShapeStar by lazy { icon("ShapeStar") { star() } }
+    val ShapeCross by lazy {
+        icon("ShapeCross") {
+            moveTo(9f, 3f); lineTo(15f, 3f); lineTo(15f, 9f); lineTo(21f, 9f); lineTo(21f, 15f); lineTo(15f, 15f)
+            lineTo(15f, 21f); lineTo(9f, 21f); lineTo(9f, 15f); lineTo(3f, 15f); lineTo(3f, 9f); lineTo(9f, 9f); close()
+        }
+    }
     val Swatch by lazy { icon("Swatch", filled = true) { circle(12f, 12f, 7f) } }
 
     // --- Objetos ---

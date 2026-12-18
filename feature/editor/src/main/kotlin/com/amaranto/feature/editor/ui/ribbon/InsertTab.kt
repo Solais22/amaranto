@@ -935,14 +935,7 @@ private fun ShapesSection(host: EditorHost) {
             com.amaranto.feature.editor.media.ShapeKind.entries.forEach { kind ->
                 RibbonPill(
                     kind.label,
-                    icon = when (kind) {
-                        com.amaranto.feature.editor.media.ShapeKind.RECTANGLE -> AmarantoIcons.ShapeRectangle
-                        com.amaranto.feature.editor.media.ShapeKind.ROUNDED -> AmarantoIcons.ShapeRounded
-                        com.amaranto.feature.editor.media.ShapeKind.OVAL -> AmarantoIcons.ShapeOval
-                        com.amaranto.feature.editor.media.ShapeKind.TRIANGLE -> AmarantoIcons.ShapeTriangle
-                        com.amaranto.feature.editor.media.ShapeKind.LINE -> AmarantoIcons.ShapeLine
-                        com.amaranto.feature.editor.media.ShapeKind.ARROW -> AmarantoIcons.ShapeArrow
-                    },
+                    icon = shapeIcon(kind),
                     onClick = { host.ui.insertShape(spec.copy(kind = kind.name)) },
                     enabled = enabled,
                     description = "Insertar ${kind.label.lowercase()} en el cursor",

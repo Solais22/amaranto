@@ -156,6 +156,11 @@ Orden propuesto, de mayor a menor importancia para quien escribe en el teléfono
 - [x] Índice analítico: marcas propias que permiten marcar títulos y se guardan como campos XE en Word (0.56.4)
 - [x] Referencias cruzadas a títulos y leyendas, con texto o página (0.57.0)
 
+## Después de la 0.75
+
+- [x] Más formas: rombo, pentágono, hexágono, estrella, cruz y flecha doble (0.76)
+- [x] Teclado de signos y fracciones en ecuaciones (0.76)
+
 ## Comparación con Office para Android (video del 2026-12-17)
 
 - [x] Leer en voz alta (0.73)

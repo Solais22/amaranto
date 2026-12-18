@@ -3,6 +3,13 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.76.0 · Más formas y ecuaciones más completas
+
+- **Seis formas nuevas**, en Insertar › Formas: rombo, pentágono, hexágono, estrella, cruz y flecha doble. Se les cambia color, relleno y grosor como a las demás.
+- **Teclado de signos en las ecuaciones**: π, √, ∑, ∫, ∞, ±, ≤, ≥, ≠, letras griegas y más, con un toque.
+- **Fracciones comunes**: escribe `1/2` o `3/4` y salen ½ y ¾.
+- **Más palabras**: `grados`, `flecha`, `aprox`, `paratodo`, `existe`, `union`, `angulo`…
+
 ## 0.75.0 · Escanear, ecuaciones y márgenes de libro
 
 - **Escanear documento**, en Insertar › Imagen: toma la foto de una hoja y entra en blanco y negro, con más contraste.

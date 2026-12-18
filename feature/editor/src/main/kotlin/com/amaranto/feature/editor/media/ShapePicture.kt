@@ -16,6 +16,12 @@ enum class ShapeKind(val label: String, val isLine: Boolean) {
     TRIANGLE("Triángulo", false),
     LINE("Línea", true),
     ARROW("Flecha", true),
+    DOUBLE_ARROW("Flecha doble", true),
+    DIAMOND("Rombo", false),
+    PENTAGON("Pentágono", false),
+    HEXAGON("Hexágono", false),
+    STAR("Estrella", false),
+    CROSS("Cruz", false),
 }
 
 /**
@@ -23,6 +29,33 @@ enum class ShapeKind(val label: String, val isLine: Boolean) {
  * además se guarda como imagen PNG con el documento para que viaje en Word.
  */
 object ShapePicture {
+    /** Cuánto se mete cada punta interior de la estrella respecto a las exteriores. */
+    private const val StarInner = 0.42f
+
+    /**
+     * Un polígono de [sides] vértices dentro de [area], el primero a [start] grados. Con
+     * [inner] menor que 1, los vértices impares se acercan al centro (estrella).
+     */
+    private fun polygon(
+        canvas: Canvas,
+        area: RectF,
+        sides: Int,
+        start: Double,
+        inner: Float,
+        paint: ((Paint) -> Unit, (Paint) -> Unit) -> Unit,
+    ) {
+        val path = Path()
+        for (i in 0 until sides) {
+            val angle = Math.toRadians(start + 360.0 * i / sides)
+            val reach = if (i % 2 == 1) inner else 1f
+            val x = area.centerX() + (area.width() / 2f) * reach * Math.cos(angle).toFloat()
+            val y = area.centerY() + (area.height() / 2f) * reach * Math.sin(angle).toFloat()
+            if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+        }
+        path.close()
+        paint({ canvas.drawPath(path, it) }, { canvas.drawPath(path, it) })
+    }
+
     private const val Width = 960
     private const val BoxHeight = 640
     private const val LineHeight = 160
@@ -109,6 +142,32 @@ object ShapePicture {
                     close()
                 }
                 shape({ canvas.drawPath(path, it) }, { canvas.drawPath(path, it) })
+            }
+            ShapeKind.DIAMOND -> polygon(canvas, area, 4, 0.0, 1f, ::shape)
+            ShapeKind.PENTAGON -> polygon(canvas, area, 5, -90.0, 1f, ::shape)
+            ShapeKind.HEXAGON -> polygon(canvas, area, 6, 0.0, 1f, ::shape)
+            ShapeKind.STAR -> polygon(canvas, area, 10, -90.0, StarInner, ::shape)
+            ShapeKind.CROSS -> {
+                val x1 = area.left + area.width() / 3f
+                val x2 = area.right - area.width() / 3f
+                val y1 = area.top + area.height() / 3f
+                val y2 = area.bottom - area.height() / 3f
+                val path = Path().apply {
+                    moveTo(x1, area.top); lineTo(x2, area.top); lineTo(x2, y1); lineTo(area.right, y1)
+                    lineTo(area.right, y2); lineTo(x2, y2); lineTo(x2, area.bottom); lineTo(x1, area.bottom)
+                    lineTo(x1, y2); lineTo(area.left, y2); lineTo(area.left, y1); lineTo(x1, y1); close()
+                }
+                shape({ canvas.drawPath(path, it) }, { canvas.drawPath(path, it) })
+            }
+            ShapeKind.DOUBLE_ARROW -> {
+                val y = area.centerY()
+                if (hasStroke) {
+                    canvas.drawLine(area.left, y, area.right, y, line)
+                    canvas.drawLine(area.right - head, y - head, area.right, y, line)
+                    canvas.drawLine(area.right - head, y + head, area.right, y, line)
+                    canvas.drawLine(area.left + head, y - head, area.left, y, line)
+                    canvas.drawLine(area.left + head, y + head, area.left, y, line)
+                }
             }
             ShapeKind.LINE -> if (hasStroke) canvas.drawLine(area.left, area.centerY(), area.right, area.centerY(), line)
             ShapeKind.ARROW -> {
