@@ -13,6 +13,7 @@ import com.amaranto.core.model.block.FieldType
 import com.amaranto.core.model.block.VerticalAlign
 import com.amaranto.core.model.block.Paragraph
 import com.amaranto.core.model.block.Run
+import com.amaranto.core.model.Document
 import com.amaranto.core.model.page.HeaderFooter
 import com.amaranto.core.model.position.DocPosition
 import com.amaranto.core.model.page.Margins
@@ -202,7 +203,65 @@ private fun sectionBreak(state: EditorState): CommandResult? {
     return CommandResult(base.copy(document = updated, selection = Selection(DocPosition(at, 0)), typingFormat = null))
 }
 
-internal fun layoutCommands(): List<Command> = listOf(
+/** El número del primer bloque de la sección [index]. */
+private fun Document.firstBlockOf(index: Int): Int = sections.take(index).sumOf { it.blocks.size }
+
+private fun CommandArgs.SheetSettings.applyTo(setup: PageSetup): PageSetup? =
+    setup.changedTo(size = size, orientation = orientation, margins = margins)
+
+private fun EditorState.updateSheets(allSheets: Boolean, change: (PageSetup) -> PageSetup?): CommandResult? {
+    val current = document.sectionIndexOf(selection.focus.blockIndex)
+    val sections = document.sections.toMutableList()
+    for (index in sections.indices) {
+        if (!allSheets && index != current) continue
+        val setup = change(sections[index].pageSetup) ?: return null
+        sections[index] = sections[index].copy(pageSetup = setup)
+    }
+    return CommandResult(copy(document = document.copy(sections = sections)))
+}
+
+private fun sheetCommands(): List<Command> = listOf(
+    command("hoja.insertar", "Insertar hoja nueva") { state, args ->
+        val sheet = args.expect<CommandArgs.NewSheet>()
+        val document = state.document
+        val current = document.sectionIndexOf(state.selection.focus.blockIndex)
+        val base = document.sections[current]
+        val setup = base.pageSetup.changedTo(size = sheet.size, orientation = sheet.orientation) ?: return@command null
+        val created = base.copy(blocks = listOf(BodyParagraph()), pageSetup = setup, differentFirstPage = false)
+        val at = when (sheet.place) {
+            CommandArgs.SheetPlace.BEFORE -> current
+            CommandArgs.SheetPlace.AFTER -> current + 1
+            CommandArgs.SheetPlace.END -> document.sections.size
+        }
+        val sections = document.sections.toMutableList().also { it.add(at, created) }
+        val updated = document.copy(sections = sections)
+        CommandResult(state.copy(document = updated, selection = Selection(DocPosition(updated.firstBlockOf(at), 0)), typingFormat = null))
+    },
+    command("hoja.mover", "Mover hoja (-1 sube, 1 baja)") { state, args ->
+        val offset = args.expect<CommandArgs.Number>().value
+        val document = state.document
+        val from = document.sectionIndexOf(state.selection.focus.blockIndex)
+        val to = from + offset
+        if (offset == 0 || to !in document.sections.indices) return@command null
+        val sections = document.sections.toMutableList()
+        sections.add(to, sections.removeAt(from))
+        val updated = document.copy(sections = sections)
+        CommandResult(state.copy(document = updated, selection = Selection(DocPosition(updated.firstBlockOf(to), 0)), typingFormat = null))
+    },
+    command("pagina.configurarHoja", "Configurar hoja") { state, args ->
+        val settings = args.expect<CommandArgs.SheetSettings>()
+        state.updateSheets(settings.allSheets) { settings.applyTo(it) }
+    },
+    command("pagina.restablecer", "Restablecer la hoja") { state, args ->
+        val reset = args.expect<CommandArgs.SheetReset>()
+        val default = PageSetup()
+        state.updateSheets(reset.allSheets) {
+            it.changedTo(size = default.size, orientation = default.orientation, margins = default.margins)?.copy(color = null)
+        }
+    },
+)
+
+internal fun layoutCommands(): List<Command> = sheetCommands() + listOf(
     command(
         "pagina.saltoSeccion",
         "Salto de sección",

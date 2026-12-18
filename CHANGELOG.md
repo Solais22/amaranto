@@ -3,6 +3,15 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.81.0 · Hojas a tu manera
+
+- **Insertar nueva hoja** (pestaña Disposición): eliges antes la orientación, el papel y el lugar (después de la actual, al final o antes) y luego la insertas.
+- **Reorganizar hojas**: lista de las hojas del documento; toca una para ir a ella y sube o baja la que estés viendo.
+- **Configurar hoja**: márgenes, orientación y papel de la hoja activa, con "Solo esta hoja" o "Todo el documento" y el botón "Aplicar cambios".
+- **Restablecer valores predeterminados**: carta, vertical y márgenes normales.
+
+Una hoja es una sección: abre una página nueva y puede tener su propio papel. Si su texto no cabe, sigue en la página siguiente.
+
 ## 0.80.0 · Papel cuadriculado impreso
 
 - **Imprimir la cuadrícula** (pestaña Vista): sale en el papel al imprimir, en el PDF y en las imágenes de página, detrás del texto.

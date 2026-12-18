@@ -146,3 +146,7 @@ coincide, manda la hoja de ruta.
 | ✅ | Imprimir la cuadrícula (PDF, impresión e imágenes) |
 | ✅ | Papel milimétrico |
 | ✅ | Color del papel cuadriculado |
+| ✅ | Insertar hoja nueva |
+| ✅ | Reorganizar hojas |
+| ✅ | Configurar hoja activa o todo el documento |
+| ✅ | Restablecer la hoja |

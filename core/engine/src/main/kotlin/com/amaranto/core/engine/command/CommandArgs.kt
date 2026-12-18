@@ -12,6 +12,8 @@ import com.amaranto.core.model.block.Crop
 import com.amaranto.core.model.block.Image
 import com.amaranto.core.model.block.TextWrap
 import com.amaranto.core.model.page.Margins
+import com.amaranto.core.model.page.Orientation
+import com.amaranto.core.model.page.PageSize
 import com.amaranto.core.model.page.PageSetup
 import com.amaranto.core.model.position.DocRange
 import com.amaranto.core.model.position.Selection
@@ -24,6 +26,20 @@ sealed interface CommandArgs {
     data object None : CommandArgs
     data class Text(val value: String) : CommandArgs
     data class Number(val value: Int) : CommandArgs
+
+    /** Una hoja nueva: dónde va respecto a la hoja del cursor, su orientación y su papel. */
+    data class NewSheet(val place: SheetPlace, val orientation: Orientation, val size: PageSize) : CommandArgs
+
+    /** Lo que se cambia a la hoja del cursor, o a todas si [allSheets]. */
+    data class SheetSettings(
+        val margins: Margins,
+        val orientation: Orientation,
+        val size: PageSize,
+        val allSheets: Boolean,
+    ) : CommandArgs
+
+    /** Devuelve papel, orientación y márgenes a los de siempre en la hoja del cursor, o en todas. */
+    data class SheetReset(val allSheets: Boolean) : CommandArgs
 
     /** Un número de página por cada título del índice, en orden. Los calcula quien pagina. */
     data class PageList(val pages: List<Int>) : CommandArgs
@@ -98,3 +114,6 @@ sealed interface CommandArgs {
 /** Obtiene los argumentos con el tipo esperado o falla con un mensaje claro. */
 inline fun <reified T : CommandArgs> CommandArgs.expect(): T =
     requireNotNull(this as? T) { "Se esperaban argumentos ${T::class.simpleName} y llegaron $this" }
+
+/** Dónde se inserta una hoja nueva respecto a la hoja donde está el cursor. */
+enum class SheetPlace { BEFORE, AFTER, END }

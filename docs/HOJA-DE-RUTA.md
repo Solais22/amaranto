@@ -191,3 +191,7 @@ Orden propuesto, de mayor a menor importancia para quien escribe en el teléfono
 - [x] Imprimir y exportar la cuadrícula como papel cuadriculado (0.80)
 - [x] Papel milimétrico: cuadros de 1 mm (0.80)
 - [x] Color del papel cuadriculado: gris, azul o verde (0.80)
+- [x] Insertar hoja nueva con orientación, papel y lugar (0.81)
+- [x] Reorganizar hojas: subir y bajar (0.81)
+- [x] Configurar la hoja activa: solo esta hoja o todo el documento (0.81)
+- [x] Restablecer papel, orientación y márgenes (0.81)
