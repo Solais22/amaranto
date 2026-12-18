@@ -16,6 +16,7 @@ import com.amaranto.core.designsystem.tokens.GlassTokens
 import com.amaranto.core.engine.command.CommandArgs
 import com.amaranto.core.engine.insert.ImageMeasures
 import com.amaranto.core.engine.insert.selectedPicture
+import com.amaranto.core.engine.layout.pageSetup
 import com.amaranto.core.model.block.Image
 import com.amaranto.core.model.page.Measures
 
