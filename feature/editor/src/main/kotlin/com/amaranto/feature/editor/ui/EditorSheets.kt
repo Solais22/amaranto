@@ -26,9 +26,11 @@ fun EditorSheets(
     onSavePageImage: () -> Unit,
     onSaveAllImages: () -> Unit,
     onSharePdf: () -> Unit,
+    manualSave: Boolean,
+    onSaveNow: () -> Unit,
     onPrint: () -> Unit,
 ) {
-    OptionsSheet(host, onSaveAsWord, onSaveAsPdf, onSaveAsText, onSaveAsMarkdown, onSaveAsHtml, onSaveAsRtf, onSaveAsOdt, onSavePageImage, onSaveAllImages, onSharePdf, onPrint)
+    OptionsSheet(host, onSaveAsWord, onSaveAsPdf, onSaveAsText, onSaveAsMarkdown, onSaveAsHtml, onSaveAsRtf, onSaveAsOdt, onSavePageImage, onSaveAllImages, onSharePdf, manualSave, onSaveNow, onPrint)
     RenameSheet(host.ui, title, onRename)
     HeaderFooterSheet(host)
     WatermarkSheet(host)
@@ -69,6 +71,8 @@ private fun OptionsSheet(
     onSavePageImage: () -> Unit,
     onSaveAllImages: () -> Unit,
     onSharePdf: () -> Unit,
+    manualSave: Boolean,
+    onSaveNow: () -> Unit,
     onPrint: () -> Unit,
 ) {
     val ui = host.ui
@@ -84,6 +88,7 @@ private fun OptionsSheet(
         if (host.state("edicion.rehacer").enabled) {
             SheetAction(AmarantoIcons.Redo, "Rehacer", closing { session.execute("edicion.rehacer") })
         }
+        if (manualSave) SheetAction(AmarantoIcons.Save, "Guardar ahora", closing(onSaveNow))
         SheetAction(AmarantoIcons.Edit, "Cambiar nombre", { ui.dialog = EditorDialog.RENAME })
         SheetAction(AmarantoIcons.Save, "Guardar como Word (.docx)", closing(onSaveAsWord))
         SheetAction(AmarantoIcons.Save, "Guardar como PDF", closing(onSaveAsPdf))

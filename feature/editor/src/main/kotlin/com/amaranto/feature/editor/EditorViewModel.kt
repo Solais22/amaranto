@@ -192,16 +192,38 @@ class EditorViewModel @Inject constructor(
     fun discardChanges() {
         val base = baseline ?: return
         discarded = true
-        saver.changed(base)
-        saver.flush()
+        if (manualSave.value) {
+            // En guardado manual no se escribió nada: basta con tirar lo pendiente.
+            saver.discard()
+        } else {
+            saver.changed(base)
+            saver.flush()
+        }
     }
 
     /** Si lo que se ve ya está escrito en el teléfono. */
     val saveStatus: StateFlow<SaveStatus> = saver.status
 
-    /** Guarda sin esperar: al salir del documento o de la app. */
+    /** Guarda sin esperar, porque la persona lo pidió (Ctrl+S, «Guardar» al salir). */
     fun saveNow() {
+        // Lo guardado pasa a ser el punto de partida: «No guardar» ya no lo toca.
+        if (loadState == LoadState.READY && baseline != null) baseline = session.state.document
         saver.flush()
+    }
+
+    /** Guarda al salir del editor o de la app; con guardado manual no escribe nada por su cuenta. */
+    fun saveOnLeave() {
+        if (!manualSave.value) saver.flush()
+    }
+
+    /** Los cambios solo se escriben al guardar a mano. */
+    val manualSave: StateFlow<Boolean> = preferences.editing
+        .map { it.manualSave }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    init {
+        // El guardador sigue el interruptor de Ajustes.
+        viewModelScope.launch { manualSave.collect { manual -> saver.automatic = !manual } }
     }
 
     fun rename(title: String) {
@@ -634,6 +656,15 @@ class EditorViewModel @Inject constructor(
         viewModelScope.launch { preferences.updateEditing { it.copy(zoomIndicator = shown) } }
     }
 
+    /** El panel de navegación va a la derecha. */
+    val navigationRight: StateFlow<Boolean> = preferences.editing
+        .map { it.navigationRight }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    fun setNavigationRight(right: Boolean) {
+        viewModelScope.launch { preferences.updateEditing { it.copy(navigationRight = right) } }
+    }
+
     /** Subir y bajar de línea necesita saber dónde se cortaron las líneas. */
     val lineNavigator: LineNavigator = object : LineNavigator {
         override fun lineStart(position: DocPosition): DocPosition =
@@ -673,7 +704,7 @@ class EditorViewModel @Inject constructor(
                 val result = ready ?: withContext(layoutDispatcher) { engine.layout(document) }
                 mutableLayout.value = result
                 // La paginación llega después: si cambió el número de páginas, se anota.
-                if (!discarded && result.pages.size != savedPages && document === session.state.document) {
+                if (!discarded && saver.automatic && result.pages.size != savedPages && document === session.state.document) {
                     saver.changed(document)
                 }
             }
@@ -716,7 +747,7 @@ class EditorViewModel @Inject constructor(
     }
 
     override fun onCleared() {
-        saver.flush()
+        saveOnLeave()
     }
 }
 

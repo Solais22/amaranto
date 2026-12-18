@@ -27,6 +27,9 @@ data class Margins(val top: Int = 1440, val bottom: Int = 1440, val start: Int =
     }
 }
 
+/** Cómo se ve el papel de una hoja, aparte de su color. */
+enum class PaperStyle { PLAIN, RULED, GRID, DOTS, MILLIMETER }
+
 data class PageSetup(
     val size: PageSize = PageSize.LETTER,
     val orientation: Orientation = Orientation.PORTRAIT,
@@ -49,6 +52,8 @@ data class PageSetup(
     val hyphenation: Boolean = false,
     /** Márgenes simétricos, como un libro: en las hojas pares se intercambian el izquierdo y el derecho. */
     val mirrorMargins: Boolean = false,
+    /** Dibujo del papel detrás del contenido: liso, rayado, cuadriculado, de puntos o milimétrico. */
+    val paperStyle: PaperStyle = PaperStyle.PLAIN,
 ) {
     val width: Int get() = if (orientation == Orientation.PORTRAIT) size.width else size.height
     val height: Int get() = if (orientation == Orientation.PORTRAIT) size.height else size.width

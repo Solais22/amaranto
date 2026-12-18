@@ -154,3 +154,7 @@ coincide, manda la hoja de ruta.
 | ✅ | Guardar o descartar cambios al salir |
 | ✅ | Fijar o quitar el Sugerido de Inicio |
 | ✅ | Accesos rápidos en Inicio |
+| ✅ | Panel de navegación flotante y movible de lado |
+| ✅ | Edición cómoda con el teléfono en horizontal |
+| ✅ | Estilo de fondo de la hoja (rayado, cuadriculado, puntos, milimétrico) |
+| ✅ | Guardar a mano |

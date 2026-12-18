@@ -62,6 +62,21 @@ class PageAndDesignCommandsTest {
     }
 
     @Test
+    fun `el estilo de fondo de la hoja se cambia y se deshace`() {
+        val editor = editor("hola")
+        val style = com.amaranto.core.model.page.PaperStyle
+        assertEquals(style.PLAIN, editor.setup.paperStyle)
+        assertTrue(editor.execute("pagina.fondoCuadriculado"))
+        assertEquals(style.GRID, editor.setup.paperStyle)
+        assertTrue(editor.execute("pagina.fondoMilimetrico"))
+        assertEquals(style.MILLIMETER, editor.setup.paperStyle)
+        assertTrue(editor.execute("pagina.fondoLiso"))
+        assertEquals(style.PLAIN, editor.setup.paperStyle)
+        editor.execute("edicion.deshacer")
+        assertEquals(style.MILLIMETER, editor.setup.paperStyle)
+    }
+
+    @Test
     fun `la letra capital se pone y se quita`() {
         val editor = editor("hola")
         assertTrue(editor.execute("parrafo.letraCapital", CommandArgs.Number(3)))

@@ -12,6 +12,7 @@ import com.amaranto.core.model.block.Border
 import com.amaranto.core.model.block.BorderStyle
 import com.amaranto.core.model.block.FieldType
 import com.amaranto.core.model.block.VerticalAlign
+import com.amaranto.core.model.page.PaperStyle
 import com.amaranto.core.model.block.Paragraph
 import com.amaranto.core.model.block.Run
 import com.amaranto.core.model.Document
@@ -117,6 +118,14 @@ private fun verticalAlign(id: String, title: String, value: VerticalAlign): Comm
     toggle = { if (it.section().pageSetup.verticalAlign == value) ToggleState.ON else ToggleState.OFF },
 ) { state, _ ->
     state.updateSection { it.copy(pageSetup = it.pageSetup.copy(verticalAlign = value)) }
+}
+
+private fun paperStyle(id: String, title: String, value: PaperStyle): Command = command(
+    id,
+    title,
+    toggle = { if (it.section().pageSetup.paperStyle == value) ToggleState.ON else ToggleState.OFF },
+) { state, _ ->
+    state.updateSection { it.copy(pageSetup = it.pageSetup.copy(paperStyle = value)) }
 }
 
 private fun Paragraph.isPageNumber() = runs.any { it.field == FieldType.PAGE_NUMBER }
@@ -346,6 +355,11 @@ internal fun layoutCommands(): List<Command> = sheetCommands() + listOf(
     verticalAlign("pagina.verticalArriba", "Contenido arriba", VerticalAlign.TOP),
     verticalAlign("pagina.verticalCentro", "Contenido centrado en la hoja", VerticalAlign.CENTER),
     verticalAlign("pagina.verticalAbajo", "Contenido abajo", VerticalAlign.BOTTOM),
+    paperStyle("pagina.fondoLiso", "Papel liso", PaperStyle.PLAIN),
+    paperStyle("pagina.fondoRayado", "Papel rayado", PaperStyle.RULED),
+    paperStyle("pagina.fondoCuadriculado", "Papel cuadriculado", PaperStyle.GRID),
+    paperStyle("pagina.fondoPuntos", "Papel de puntos", PaperStyle.DOTS),
+    paperStyle("pagina.fondoMilimetrico", "Papel milimétrico", PaperStyle.MILLIMETER),
     command(
         "pagina.guiones",
         "Guiones al final de línea",

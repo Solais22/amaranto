@@ -3,6 +3,15 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.83.0 · El teléfono en horizontal, fondos de hoja y guardar a mano
+
+- **Teléfono en horizontal**: el panel de Navegación ya no ocupa un tercio de la pantalla. Flota sobre la hoja: se abre con el botón de la barra o deslizando desde el borde, y se cierra deslizándolo hacia el borde, tocando fuera o eligiendo un título.
+- **Panel a izquierda o derecha**: el botón de las dos flechas del panel lo cambia de lado y la elección se recuerda. También sirve en pantallas anchas, donde el panel queda fijo.
+- **Más hoja al escribir**: en horizontal la barra superior es más delgada y, con el teclado abierto, se oculta junto con el panel para que se vea el texto. El modo enfoque sigue ocultando todo.
+- **Estilo de fondo de la hoja**: papel liso, rayado, cuadriculado, de puntos o milimétrico, en **Disposición**. Se guarda en el documento, se ve en pantalla y sale en el PDF y en las imágenes.
+- **Guardar a mano**: en **Ajustes → Edición**. Con el interruptor puesto, el documento no se escribe mientras editas: se guarda con «Guardar ahora» (menú ⋮) o Ctrl+S, o con «Guardar» al salir. «No guardar» no deja rastro.
+- **Aviso al volver**: con guardado a mano, al regresar a la app se recuerda si quedaron cambios sin guardar.
+
 ## 0.82.0 · Abrir para leer, guardar al salir
 
 - **Solo lectura al abrir**: un documento que ya existe se abre para leer, sin teclado ni herramientas. Toca **Editar** para escribir o **Leer** para el modo lectura. Los documentos recién creados se abren listos para escribir.

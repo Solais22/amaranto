@@ -240,6 +240,28 @@ private fun PageDecorationSection(host: EditorHost) {
                 )
             }
             RibbonDivider()
+            listOf(
+                Triple("Papel liso", "pagina.fondoLiso", "Hoja sin dibujo de fondo"),
+                Triple("Papel rayado", "pagina.fondoRayado", "Líneas horizontales como en un cuaderno"),
+                Triple("Papel cuadriculado", "pagina.fondoCuadriculado", "Cuadros de medio centímetro"),
+                Triple("Papel de puntos", "pagina.fondoPuntos", "Puntos cada medio centímetro"),
+                Triple("Papel milimétrico", "pagina.fondoMilimetrico", "Milímetros, con una línea marcada cada centímetro"),
+            ).forEach { (name, command, help) ->
+                RibbonPill(
+                    name,
+                    icon = when (command) {
+                        "pagina.fondoLiso" -> AmarantoIcons.PaperPlain
+                        "pagina.fondoRayado" -> AmarantoIcons.PaperRuled
+                        "pagina.fondoCuadriculado" -> AmarantoIcons.PaperGridIcon
+                        "pagina.fondoPuntos" -> AmarantoIcons.PaperDots
+                        else -> AmarantoIcons.PaperMillimeter
+                    },
+                    onClick = { host.run(command) },
+                    selected = host.state(command).toggle == ToggleState.ON,
+                    description = help,
+                )
+            }
+            RibbonDivider()
             listOf("Sin borde", "Borde fino", "Borde medio", "Borde grueso").forEachIndexed { index, name ->
                 RibbonPill(
                     name,

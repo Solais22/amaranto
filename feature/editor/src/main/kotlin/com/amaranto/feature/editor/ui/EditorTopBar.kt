@@ -48,6 +48,7 @@ fun EditorTopBar(
     onRename: () -> Unit,
     onMore: () -> Unit,
     viewOnly: Boolean = false,
+    onNavigation: (() -> Unit)? = null,
 ) {
     val palette = LocalGlassPalette.current
     Row(
@@ -93,6 +94,7 @@ fun EditorTopBar(
                 )
             }
         }
+        if (onNavigation != null) BarButton(AmarantoIcons.Toc, "Navegación", onClick = onNavigation)
         BarButton(AmarantoIcons.Search, "Buscar", onClick = { host.ui.openFind() })
         BarButton(AmarantoIcons.Info, "¿Qué quieres hacer?", onClick = { host.ui.dialog = EditorDialog.FEATURES })
         BarButton(AmarantoIcons.FitWidth, "Ajustar al ancho", onClick = host.context.viewport::fitWidth)

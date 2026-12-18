@@ -385,6 +385,8 @@ private fun DrawScope.drawPage(
         size = Size(page.width, page.height),
         cornerRadius = CornerRadius(corner, corner),
     )
+    // El dibujo del papel (rayas, cuadros, puntos) va sobre el color y bajo todo lo demás.
+    drawContext.canvas.nativeCanvas.let { com.amaranto.feature.editor.export.PaperPattern.draw(it, page.setup, page.width, page.height) }
     // La marca de agua va detrás del contenido.
     page.setup.watermark?.let { drawWatermark(it, page.width, page.height) }
     for (fragment in page.fragments) {

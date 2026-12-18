@@ -51,6 +51,24 @@ fun EditingScreen(
                 )
             }
         }
+        item(key = "guardado") {
+            GlassCard {
+                ToggleRow(
+                    title = "Guardar a mano",
+                    checked = current.manualSave,
+                    onCheckedChange = { value -> viewModel.update { it.copy(manualSave = value) } },
+                )
+            }
+        }
+        item(key = "nota-guardado") {
+            Text(
+                text = "Con «Guardar a mano» el documento no se escribe mientras editas: se guarda con " +
+                    "Ctrl+S o al elegir «Guardar» al salir. Si Android cierra la app antes, los cambios " +
+                    "sin guardar se pierden.",
+                style = MaterialTheme.typography.bodySmall,
+                color = secondary,
+            )
+        }
         item(key = "rotulo-idioma") { SectionLabel("Idioma del documento") }
         SpellLanguage.entries.forEach { language ->
             item(key = language.name) {

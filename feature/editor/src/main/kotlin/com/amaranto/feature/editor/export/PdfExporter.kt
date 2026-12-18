@@ -54,6 +54,7 @@ object PdfExporter {
         val fill = Paint().apply { style = Paint.Style.FILL }
         fill.color = page.setup.color ?: White
         canvas.drawRect(0f, 0f, page.width, page.height, fill)
+        PaperPattern.draw(canvas, page.setup, page.width, page.height)
         if (grid != null) PaperGrid.draw(canvas, page, grid)
         for (fragment in page.fragments) {
             when (fragment) {

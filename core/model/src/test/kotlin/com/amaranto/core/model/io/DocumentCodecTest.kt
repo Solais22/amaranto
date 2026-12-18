@@ -123,7 +123,7 @@ class DocumentCodecTest {
 
     @Test
     fun laMarcaDeAguaYElBordeDePaginaSobreviven() {
-        val setup = PageSetup(watermark = "BORRADOR", lineNumbers = true, hyphenation = true, verticalAlign = VerticalAlign.CENTER, pageBorder = Border(BorderStyle.SINGLE, 12, 0xFF112233.toInt()))
+        val setup = PageSetup(watermark = "BORRADOR", lineNumbers = true, hyphenation = true, verticalAlign = VerticalAlign.CENTER, paperStyle = com.amaranto.core.model.page.PaperStyle.DOTS, pageBorder = Border(BorderStyle.SINGLE, 12, 0xFF112233.toInt()))
         val document = Document(listOf(Section(listOf(Paragraph(listOf(Run("x")))), setup)))
         assertEquals(document, DocumentCodec.decode(DocumentCodec.encode(document)))
         val plain = Document(listOf(Section(listOf(Paragraph(listOf(Run("x")))), PageSetup())))
@@ -202,7 +202,7 @@ class DocumentCodecTest {
     @Test
     fun avisaCuandoElModeloCambia() {
         val expected = mapOf(
-            Document::class.java to 5, Section::class.java to 10, PageSetup::class.java to 12,
+            Document::class.java to 5, Section::class.java to 10, PageSetup::class.java to 13,
             Paragraph::class.java to 6, Run::class.java to 6, Table::class.java to 7,
             TableRow::class.java to 3, TableCell::class.java to 6, Image::class.java to 16,
             CharFormat::class.java to 12, ParagraphProperties::class.java to 18, Style::class.java to 7,

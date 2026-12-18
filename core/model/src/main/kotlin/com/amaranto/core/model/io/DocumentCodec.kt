@@ -32,6 +32,7 @@ import com.amaranto.core.model.page.HeaderFooter
 import com.amaranto.core.model.page.Margins
 import com.amaranto.core.model.page.Orientation
 import com.amaranto.core.model.page.PageSetup
+import com.amaranto.core.model.page.PaperStyle
 import com.amaranto.core.model.page.PageSize
 import com.amaranto.core.model.page.Section
 import com.amaranto.core.model.references.SubjectIndex
@@ -74,7 +75,7 @@ object DocumentCodec {
 
     /** "AMRD". */
     private const val Magic = 0x414D5244
-    private const val Version = 26
+    private const val Version = 27
 
     /** Desde esta versión el contenido va comprimido: un documento enorme ocupaba cientos de MB. */
     private const val FirstCompressed = 14
@@ -273,6 +274,7 @@ object DocumentCodec {
         enum(value.verticalAlign)
         writeBoolean(value.hyphenation)
         writeBoolean(value.mirrorMargins)
+        enum(value.paperStyle)
     }
 
     private fun DataInputStream.pageSetup(): PageSetup = PageSetup(
@@ -292,6 +294,7 @@ object DocumentCodec {
         verticalAlign = if (reading.get() >= 19) enum<VerticalAlign>() else VerticalAlign.TOP,
         hyphenation = reading.get() >= 20 && readBoolean(),
         mirrorMargins = reading.get() >= 26 && readBoolean(),
+        paperStyle = if (reading.get() >= 27) enum<PaperStyle>() else PaperStyle.PLAIN,
     )
 
     // --- Bloques ---

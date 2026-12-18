@@ -26,6 +26,10 @@ class AutoSaver<T : Any>(
     private var pending: T? = null
     private var timer: Job? = null
 
+    /** Con false el guardado es manual: los cambios esperan a [flush] o se tiran con [discard]. */
+    @Volatile
+    var automatic: Boolean = true
+
     private val mutableStatus = MutableStateFlow(SaveStatus.SAVED)
     val status: StateFlow<SaveStatus> = mutableStatus.asStateFlow()
 
@@ -33,7 +37,15 @@ class AutoSaver<T : Any>(
     fun changed(value: T) {
         pending = value
         if (mutableStatus.value != SaveStatus.SAVING) mutableStatus.value = SaveStatus.UNSAVED
-        schedule()
+        if (automatic) schedule()
+    }
+
+    /** Tira lo que estaba pendiente: lo ya escrito se queda como está. */
+    fun discard() {
+        timer?.cancel()
+        timer = null
+        pending = null
+        if (mutableStatus.value != SaveStatus.SAVING) mutableStatus.value = SaveStatus.SAVED
     }
 
     /** Guarda ya, sin esperar: al salir del documento o al pasar la app a segundo plano. */
@@ -70,7 +82,7 @@ class AutoSaver<T : Any>(
             mutableStatus.value = SaveStatus.SAVED
         } else {
             mutableStatus.value = SaveStatus.UNSAVED
-            schedule()
+            if (automatic) schedule()
         }
     }
 }

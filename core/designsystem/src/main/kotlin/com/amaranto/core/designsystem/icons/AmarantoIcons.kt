@@ -899,6 +899,35 @@ object AmarantoIcons {
             roundRect(10f, 3f, 11f, 11f, 1.5f); roundRect(3f, 10f, 11f, 11f, 1.5f); moveTo(8.5f, 15f); lineTo(8.5f, 18f); moveTo(7f, 16.5f); lineTo(8.5f, 18f); lineTo(10f, 16.5f)
         }
     }
+    val PaperPlain by lazy { icon("PaperPlain") { roundRect(5f, 3f, 14f, 18f, 1.5f) } }
+    val PaperRuled by lazy {
+        icon("PaperRuled") {
+            roundRect(5f, 3f, 14f, 18f, 1.5f); moveTo(8f, 8f); lineTo(16f, 8f); moveTo(8f, 12f); lineTo(16f, 12f); moveTo(8f, 16f); lineTo(16f, 16f)
+        }
+    }
+    val PaperGridIcon by lazy {
+        icon("PaperGridIcon") {
+            roundRect(5f, 3f, 14f, 18f, 1.5f); moveTo(5f, 9f); lineTo(19f, 9f); moveTo(5f, 15f); lineTo(19f, 15f); moveTo(12f, 3f); lineTo(12f, 21f)
+        }
+    }
+    val PaperDots by lazy {
+        icon("PaperDots") {
+            roundRect(5f, 3f, 14f, 18f, 1.5f)
+            circle(9f, 8f, 0.6f); circle(15f, 8f, 0.6f); circle(9f, 12f, 0.6f); circle(15f, 12f, 0.6f); circle(9f, 16f, 0.6f); circle(15f, 16f, 0.6f)
+        }
+    }
+    val PaperMillimeter by lazy {
+        icon("PaperMillimeter") {
+            roundRect(5f, 3f, 14f, 18f, 1.5f); moveTo(5f, 7f); lineTo(8f, 7f); moveTo(5f, 11f); lineTo(8f, 11f); moveTo(5f, 15f); lineTo(8f, 15f)
+            moveTo(9f, 3f); lineTo(9f, 6f); moveTo(13f, 3f); lineTo(13f, 6f); moveTo(17f, 3f); lineTo(17f, 6f)
+        }
+    }
+    val SwapSides by lazy {
+        icon("SwapSides") {
+            moveTo(4f, 8f); lineTo(20f, 8f); moveTo(16f, 4.5f); lineTo(20f, 8f); lineTo(16f, 11.5f)
+            moveTo(20f, 16f); lineTo(4f, 16f); moveTo(8f, 12.5f); lineTo(4f, 16f); lineTo(8f, 19.5f)
+        }
+    }
     val Equation by lazy {
         icon("Equation") {
             moveTo(5f, 8f); lineTo(19f, 8f); moveTo(9f, 8f); lineTo(8f, 18f); moveTo(15f, 8f); curveTo(15f, 14f, 15f, 17f, 17.5f, 18f)

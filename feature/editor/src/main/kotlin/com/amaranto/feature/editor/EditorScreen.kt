@@ -5,6 +5,16 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.unit.dp
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.expandVertically
@@ -13,6 +23,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.rememberSplineBasedDecay
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Row
@@ -102,6 +114,15 @@ import com.amaranto.feature.editor.ui.ribbon.Ribbon
 import com.amaranto.feature.editor.ui.ribbon.RibbonTab
 import kotlinx.coroutines.delay
 
+/** Alto (en dp) por debajo del cual un teléfono apaisado cuenta como pantalla baja. */
+private const val PhoneLandscapeMaxHeightDp = 480
+
+/** Ancho de la franja del borde que, al deslizarla hacia dentro, abre el panel de navegación. */
+private val NavigationEdgeWidth = 18.dp
+
+/** Lo que hay que deslizar para abrir o cerrar el panel de navegación. */
+private val NavigationSwipe = 56.dp
+
 /** Aviso de Ctrl+S: no hace falta guardar a mano. */
 private const val SaveNotice = "Los cambios se guardan solos"
 
@@ -173,7 +194,7 @@ fun EditorScreen(
         }
         input.onSave = {
             viewModel.saveNow()
-            ui.notify(SaveNotice)
+            ui.notify(if (viewModel.manualSave.value) "Guardado" else SaveNotice)
         }
     }
     LaunchedEffect(input, autocorrect) { input.autocorrect = autocorrect }
@@ -196,7 +217,7 @@ fun EditorScreen(
         onDispose {
             session.removeListener(listener)
             keyboard?.hide()
-            viewModel.saveNow()
+            viewModel.saveOnLeave()
         }
     }
 
@@ -212,7 +233,13 @@ fun EditorScreen(
     }
 
     // Al dejar la app, Android puede cerrarla en cualquier momento.
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.saveNow() }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.saveOnLeave() }
+    // Con guardado manual, al volver a la app se recuerda lo que sigue sin guardar.
+    LifecycleEventEffect(Lifecycle.Event.ON_START) {
+        if (viewModel.manualSave.value && viewModel.hasUnsavedChanges()) {
+            ui.notify("Hay cambios sin guardar")
+        }
+    }
 
     // La paginación o el hueco cambiaron: se recalculan los límites de la hoja. Se observa sin
     // volver a componer la pantalla, porque la paginación cambia con cada tecla.
@@ -232,6 +259,16 @@ fun EditorScreen(
     val imeInsets = WindowInsets.ime
     val keyboardOpen by remember(density) { derivedStateOf { imeInsets.getBottom(density) > 0 } }
     val ribbon = ui.ribbon
+
+    // Un teléfono apaisado tiene muy poca altura: el panel de navegación flota y las barras se encogen.
+    val configuration = LocalConfiguration.current
+    val phoneLandscape = configuration.screenWidthDp > configuration.screenHeightDp &&
+        configuration.screenHeightDp < PhoneLandscapeMaxHeightDp
+    val navigationRight by viewModel.navigationRight.collectAsStateWithLifecycle()
+    var navigationOpen by rememberSaveable { mutableStateOf(false) }
+    val swapNavigationSide = { viewModel.setNavigationRight(!navigationRight) }
+    // Con el teclado abierto o fuera de ese caso, el panel flotante se cierra.
+    LaunchedEffect(keyboardOpen, phoneLandscape) { if (keyboardOpen || !phoneLandscape) navigationOpen = false }
 
     // La bandeja de la píldora no sobrevive al teclado.
     LaunchedEffect(keyboardOpen) { if (!keyboardOpen) ribbon.tray = null }
@@ -253,10 +290,11 @@ fun EditorScreen(
     // Un documento abierto para leer no escribe: el motor lo sabe por este mismo interruptor.
     SideEffect { viewModel.session.editor.readOnly = canvas.ui.viewOnly || mode == ViewMode.READING }
     BackHandler(
-        enabled = ui.draw != null || mode != ViewMode.EDIT || ui.findVisible || canvas.ui.menuVisible ||
-            toolsOpen || !canvas.ui.viewOnly,
+        enabled = navigationOpen || ui.draw != null || mode != ViewMode.EDIT || ui.findVisible ||
+            canvas.ui.menuVisible || toolsOpen || !canvas.ui.viewOnly,
     ) {
         when {
+            navigationOpen -> navigationOpen = false
             ui.draw != null -> ui.finishDrawing()
             mode != ViewMode.EDIT -> host.enter(ViewMode.EDIT)
             canvas.ui.menuVisible -> canvas.ui.menuVisible = false
@@ -400,8 +438,8 @@ fun EditorScreen(
                 .backdropSource(backdrop),
         ) {
             GlassBackground(Modifier.matchParentSize())
-            // En una pantalla ancha el esquema queda fijo junto a la hoja.
-            val pane = currentWidthClass() == WidthClass.WIDE && mode != ViewMode.FOCUS
+            // En una pantalla ancha el esquema queda fijo junto a la hoja (en un teléfono apaisado flota).
+            val pane = currentWidthClass() == WidthClass.WIDE && !phoneLandscape && mode != ViewMode.FOCUS
             Row(
                 modifier = Modifier
                     .fillMaxSize()
@@ -409,7 +447,7 @@ fun EditorScreen(
                     // El hueco inferior sigue al teclado cuadro a cuadro, sin saltos.
                     .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime)),
             ) {
-            if (pane) NavigationPane(host)
+            if (pane && !navigationRight) NavigationPane(host, false, false, swapNavigationSide, {})
             Column(
                 modifier = Modifier
                     .weight(1f)
@@ -417,7 +455,7 @@ fun EditorScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 AnimatedVisibility(
-                    visible = mode != ViewMode.FOCUS && ui.draw == null,
+                    visible = mode != ViewMode.FOCUS && ui.draw == null && !(keyboardOpen && phoneLandscape),
                     enter = expandVertically(
                         settings.motionSpring(visibilityThreshold = IntSize.VisibilityThreshold),
                     ) + fadeIn(settings.fadeSpec()),
@@ -434,8 +472,9 @@ fun EditorScreen(
                             input.hideKeyboard()
                             ui.dialog = EditorDialog.RENAME
                         },
-                        compact = keyboardOpen,
+                        compact = keyboardOpen || phoneLandscape,
                         onBack = requestBack,
+                        onNavigation = if (phoneLandscape) ({ navigationOpen = !navigationOpen }) else null,
                         viewOnly = canvas.ui.viewOnly,
                         onMore = {
                             canvas.ui.menuVisible = false
@@ -518,6 +557,18 @@ fun EditorScreen(
                     )
                 }
             }
+            if (pane && navigationRight) NavigationPane(host, true, false, swapNavigationSide, {})
+            }
+            if (phoneLandscape && mode != ViewMode.FOCUS) {
+                FloatingNavigation(
+                    host = host,
+                    open = navigationOpen,
+                    right = navigationRight,
+                    swipeEnabled = !keyboardOpen && ui.draw == null,
+                    onOpen = { navigationOpen = true },
+                    onClose = { navigationOpen = false },
+                    onSwapSide = swapNavigationSide,
+                )
             }
         }
         BackdropConsumer(backdrop) {
@@ -618,6 +669,11 @@ fun EditorScreen(
                     }
                 },
                 onSharePdf = viewModel::sharePdf,
+                manualSave = viewModel.manualSave.collectAsStateWithLifecycle().value,
+                onSaveNow = {
+                    viewModel.saveNow()
+                    ui.notify("Guardado")
+                },
                 onPrint = viewModel::printPdf,
             )
             ExitDialog(
@@ -641,3 +697,92 @@ fun EditorScreen(
 private const val PdfMimeType = "application/pdf"
 private const val PngMimeType = "image/png"
 private const val ZipMimeType = "application/zip"
+
+/**
+ * El panel de navegación de un teléfono apaisado: flota sobre la hoja, se abre con el botón de la
+ * barra o deslizando desde el borde de su lado, y se cierra deslizándolo hacia ese borde o tocando
+ * fuera. Debe ir dentro de un cuadro que ocupe toda la pantalla.
+ */
+@Composable
+private fun BoxScope.FloatingNavigation(
+    host: EditorHost,
+    open: Boolean,
+    right: Boolean,
+    swipeEnabled: Boolean,
+    onOpen: () -> Unit,
+    onClose: () -> Unit,
+    onSwapSide: () -> Unit,
+) {
+    val density = LocalDensity.current
+    val threshold = with(density) { NavigationSwipe.toPx() }
+    // Hacia dónde se desliza para abrir: de izquierda a derecha si el panel está a la izquierda.
+    val towardInside = if (right) -1f else 1f
+    val side = if (right) Alignment.CenterEnd else Alignment.CenterStart
+
+    if (!open && swipeEnabled) {
+        Box(
+            Modifier
+                .align(side)
+                .fillMaxHeight()
+                .width(NavigationEdgeWidth)
+                .pointerInput(right) {
+                    var dragged = 0f
+                    detectHorizontalDragGestures(
+                        onDragStart = { dragged = 0f },
+                        onDragEnd = { dragged = 0f },
+                        onDragCancel = { dragged = 0f },
+                    ) { _, amount ->
+                        dragged += amount * towardInside
+                        if (dragged > threshold) {
+                            dragged = 0f
+                            onOpen()
+                        }
+                    }
+                },
+        )
+    }
+    if (open) {
+        // Tocar fuera del panel lo cierra.
+        Box(
+            Modifier
+                .fillMaxSize()
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = onClose,
+                ),
+        )
+    }
+    AnimatedVisibility(
+        visible = open,
+        modifier = Modifier.align(side),
+        enter = slideInHorizontally { full -> if (right) full else -full },
+        exit = slideOutHorizontally { full -> if (right) full else -full },
+    ) {
+        NavigationPane(
+            host = host,
+            right = right,
+            overlay = true,
+            onSwapSide = onSwapSide,
+            onClose = onClose,
+            modifier = Modifier
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .pointerInput(right) {
+                    var dragged = 0f
+                    detectHorizontalDragGestures(
+                        onDragStart = { dragged = 0f },
+                        onDragEnd = { dragged = 0f },
+                        onDragCancel = { dragged = 0f },
+                    ) { _, amount ->
+                        // Hacia el borde de su lado: cierra.
+                        dragged -= amount * towardInside
+                        if (dragged > threshold) {
+                            dragged = 0f
+                            onClose()
+                        }
+                    }
+                },
+        )
+    }
+}
