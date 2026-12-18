@@ -45,6 +45,21 @@ internal fun ViewTab(
         onCheckedChange = { host.context.ui.grid = it },
         modifier = Modifier.padding(horizontal = GlassTokens.Space.S),
     )
+    if (host.context.ui.grid) {
+        RibbonSection("Cuadrícula") {
+            RibbonList {
+                for ((label, twips) in listOf("Cada cuadro: 0,25 cm" to 142, "Cada cuadro: 0,5 cm" to 283, "Cada cuadro: 1 cm" to 567)) {
+                    RibbonPill(
+                        label,
+                        icon = AmarantoIcons.Grid,
+                        onClick = { host.context.ui.gridStep = twips },
+                        selected = host.context.ui.gridStep == twips,
+                        description = "En la hoja a tamaño real; cada centímetro entero va con una línea más fuerte",
+                    )
+                }
+            }
+        }
+    }
     RibbonSection("Modos") {
         RibbonList {
             RibbonPill(

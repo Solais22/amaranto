@@ -149,6 +149,12 @@ private fun SizeSection(host: EditorHost) {
                     selected = cropping,
                     description = "Con el recorte activo, arrastrar un lado de la foto la recorta; sin él, la estira",
                 )
+                RibbonPill(
+                    "Medidas en centímetros",
+                    icon = AmarantoIcons.Ruler,
+                    onClick = { host.ui.dialog = com.amaranto.feature.editor.ui.EditorDialog.IMAGE_SIZE },
+                    description = "Recortar por centímetros, a una proporción o dar un tamaño exacto",
+                )
             }
         }
     }

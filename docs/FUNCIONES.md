@@ -130,3 +130,9 @@ coincide, manda la hoja de ruta.
 | ✅ | Insertar ecuaciones |
 | ✅ | Márgenes simétricos |
 | ✅ | Párrafos de derecha a izquierda |
+| ✅ | Recortar imágenes por centímetros |
+| ✅ | Tamaño exacto de imagen en centímetros |
+| ✅ | Recortar a una proporción |
+| ✅ | Quitar el recorte de una imagen |
+| ✅ | Tamaño de los cuadros de la cuadrícula |
+| ✅ | Cuadrícula con línea fuerte cada centímetro |

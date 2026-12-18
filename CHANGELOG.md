@@ -3,6 +3,15 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.77.0 · Medidas reales para tus imágenes
+
+- **Medidas en centímetros** (pestaña Figura, con una foto seleccionada): una hoja donde escribes cuánto quitar por la izquierda, derecha, arriba y abajo, y la foto se recorta justo eso.
+- **Tamaño exacto**: ancho y alto de la imagen en centímetros.
+- **Recortar a una proporción**: 1:1, 4:3, 3:4, 16:9 o 3:2, dejando el centro de la foto.
+- **Quitar el recorte**: devuelve la foto entera con la misma escala.
+- **Cuadrícula a tu medida**: cada cuadro puede medir 0,25, 0,5 o 1 cm en la hoja a tamaño real.
+- **Línea fuerte cada centímetro** en la cuadrícula, para contar medidas de un vistazo.
+
 ## 0.76.1 · Iconos que sí dicen lo que hacen
 
 

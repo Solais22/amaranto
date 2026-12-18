@@ -81,8 +81,11 @@ class CanvasState {
     /** El modo de la hoja; en lectura no se edita y en enfoque solo destaca el párrafo actual. */
     var mode by mutableStateOf(ViewMode.EDIT)
 
-    /** Si se dibuja una cuadrícula de medio centímetro sobre las hojas. */
+    /** Si se dibuja una cuadrícula sobre las hojas. */
     var grid by mutableStateOf(false)
+
+    /** Lo que mide cada cuadro de la cuadrícula, en twips: 283 son medio centímetro. */
+    var gridStep by mutableStateOf(283)
 
     var menuVisible by mutableStateOf(false)
 

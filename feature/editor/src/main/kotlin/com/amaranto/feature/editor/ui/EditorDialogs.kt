@@ -53,7 +53,7 @@ import com.amaranto.core.model.page.Measures
 import com.amaranto.core.model.position.Selection
 import com.amaranto.feature.editor.ui.ribbon.NoRoomNotice
 
-private const val BadNumber = "Escribe números en centímetros, por ejemplo 2,5"
+internal const val BadNumber = "Escribe números en centímetros, por ejemplo 2,5"
 
 /** Texto pequeño dentro de una ventana: rótulos y avisos. */
 @Composable
@@ -68,7 +68,7 @@ internal fun SheetNote(text: String, modifier: Modifier = Modifier) {
 
 /** El motivo por el que no se pudo aplicar; se anuncia al aparecer. */
 @Composable
-private fun SheetError(message: String?) {
+internal fun SheetError(message: String?) {
     if (message != null) SheetNote(message, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
 }
 
@@ -571,7 +571,7 @@ fun TabStopsSheet(host: EditorHost) {
 
 /** Dos campos de medida, uno al lado del otro. */
 @Composable
-private fun MeasureRow(
+internal fun MeasureRow(
     firstLabel: String,
     first: TextFieldState,
     secondLabel: String,
@@ -593,13 +593,13 @@ private fun MeasureRow(
     }
 }
 
-private fun field(twips: Int) = TextFieldState(Measures.cmText(twips))
+internal fun field(twips: Int) = TextFieldState(Measures.cmText(twips))
 
 /**
  * Lo escrito, en twips. Si el campo no se tocó conserva [original]: los centímetros van
  * redondeados y convertirlos de vuelta cambiaría un poco la medida.
  */
-private fun TextFieldState.twips(original: Int): Int? {
+internal fun TextFieldState.twips(original: Int): Int? {
     val written = text.toString()
     return if (written == Measures.cmText(original)) original else Measures.parseCm(written)
 }

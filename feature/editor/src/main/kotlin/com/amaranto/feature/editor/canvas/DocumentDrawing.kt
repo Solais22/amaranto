@@ -72,7 +72,7 @@ fun DrawScope.drawDocument(context: CanvasContext, layout: DocumentLayout, accen
             for (rect in selected) {
                 drawRect(accent.copy(alpha = GlassTokens.Editor.SelectionAlpha), rect.topLeft, rect.size)
             }
-            if (context.ui.grid) drawSheetGrid(layout.pages[index], scale)
+            if (context.ui.grid) drawSheetGrid(layout.pages[index], scale, context.ui.gridStep)
             drawGrammarWaves(context, layout, index, scale)
             if (context.ui.mode == ViewMode.FOCUS) drawFocusDim(context, layout, index)
             val stroke = GlassTokens.Editor.ComposingStroke.toPx() / scale
@@ -111,24 +111,32 @@ fun DrawScope.drawDocument(context: CanvasContext, layout: DocumentLayout, accen
     }
 }
 
-/** Twips entre dos líneas de la cuadrícula: medio centímetro. */
-private const val GridStepTwips = 283
+/** Twips de un centímetro: las líneas de cada centímetro entero se marcan más fuerte. */
+private const val CentimeterTwips = 567
 
-private fun DrawScope.drawSheetGrid(page: PageLayout, scale: Float) {
+private fun DrawScope.drawSheetGrid(page: PageLayout, scale: Float, stepTwips: Int) {
     val width = LayoutUnits.fromTwips(page.setup.width)
     val height = LayoutUnits.fromTwips(page.setup.height)
-    val step = LayoutUnits.fromTwips(GridStepTwips)
+    val step = LayoutUnits.fromTwips(stepTwips)
+    val perCentimeter = (CentimeterTwips.toFloat() / stepTwips).let { Math.round(it).coerceAtLeast(1) }
+    val strong = GlassTokens.Colors.PaperInk.copy(alpha = GlassTokens.Editor.GridAlpha * 2.2f)
     val stroke = GlassTokens.Editor.GridStroke.toPx() / scale
     val color = GlassTokens.Colors.PaperInk.copy(alpha = GlassTokens.Editor.GridAlpha)
+    var index = 1
     var x = step
     while (x < width) {
-        drawLine(color, Offset(x, 0f), Offset(x, height), strokeWidth = stroke)
-        x += step
+        val major = index % perCentimeter == 0
+        drawLine(if (major) strong else color, Offset(x, 0f), Offset(x, height), strokeWidth = if (major) stroke * 2f else stroke)
+        index++
+        x = step * index
     }
+    index = 1
     var y = step
     while (y < height) {
-        drawLine(color, Offset(0f, y), Offset(width, y), strokeWidth = stroke)
-        y += step
+        val major = index % perCentimeter == 0
+        drawLine(if (major) strong else color, Offset(0f, y), Offset(width, y), strokeWidth = if (major) stroke * 2f else stroke)
+        index++
+        y = step * index
     }
 }
 
