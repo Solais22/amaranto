@@ -7,7 +7,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.amaranto.core.designsystem.icons.AmarantoIcons
 import com.amaranto.core.engine.command.CommandArgs
-import com.amaranto.core.engine.command.CommandArgs.SheetPlace
+import com.amaranto.core.engine.command.SheetPlace
 import com.amaranto.core.model.block.Paragraph
 import com.amaranto.core.model.page.MarginPreset
 import com.amaranto.core.model.page.Orientation

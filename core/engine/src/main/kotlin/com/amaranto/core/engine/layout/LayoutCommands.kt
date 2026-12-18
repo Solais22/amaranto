@@ -4,6 +4,7 @@ import com.amaranto.core.engine.EditorState
 import com.amaranto.core.engine.command.Command
 import com.amaranto.core.engine.command.CommandArgs
 import com.amaranto.core.engine.command.CommandResult
+import com.amaranto.core.engine.command.SheetPlace
 import com.amaranto.core.engine.command.ToggleState
 import com.amaranto.core.engine.command.command
 import com.amaranto.core.engine.command.expect
@@ -229,9 +230,9 @@ private fun sheetCommands(): List<Command> = listOf(
         val setup = base.pageSetup.changedTo(size = sheet.size, orientation = sheet.orientation) ?: return@command null
         val created = base.copy(blocks = listOf(BodyParagraph()), pageSetup = setup, differentFirstPage = false)
         val at = when (sheet.place) {
-            CommandArgs.SheetPlace.BEFORE -> current
-            CommandArgs.SheetPlace.AFTER -> current + 1
-            CommandArgs.SheetPlace.END -> document.sections.size
+            SheetPlace.BEFORE -> current
+            SheetPlace.AFTER -> current + 1
+            SheetPlace.END -> document.sections.size
         }
         val sections = document.sections.toMutableList().also { it.add(at, created) }
         val updated = document.copy(sections = sections)

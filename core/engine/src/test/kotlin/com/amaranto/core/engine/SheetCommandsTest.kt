@@ -1,7 +1,7 @@
 package com.amaranto.core.engine
 
 import com.amaranto.core.engine.command.CommandArgs
-import com.amaranto.core.engine.command.CommandArgs.SheetPlace
+import com.amaranto.core.engine.command.SheetPlace
 import com.amaranto.core.engine.layout.pageSetup
 import com.amaranto.core.model.page.Margins
 import com.amaranto.core.model.page.Orientation
