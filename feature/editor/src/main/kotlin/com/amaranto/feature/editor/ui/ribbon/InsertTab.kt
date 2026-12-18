@@ -136,21 +136,21 @@ internal fun InsertTab(host: EditorHost) {
             val figures = host.state("referencias.insertarIndiceFiguras")
             RibbonPill(
                 "Índice de figuras",
-                icon = AmarantoIcons.Toc,
+                icon = AmarantoIcons.TocFigures,
                 onClick = {
                     host.run("referencias.insertarIndiceFiguras", CommandArgs.Figures("Figura", host.context.figuresPages("Figura")))
                 },
                 enabled = figures.enabled,
                 description = "Listar las leyendas «Figura N» con su página, o regenerar la lista que ya existe",
-            )
+            
             val mark = host.state("referencias.marcarEntrada")
             RibbonPill(
                 "Marcar entrada",
-                icon = AmarantoIcons.Logs,
+                icon = AmarantoIcons.IndexMark,
                 onClick = { host.run("referencias.marcarEntrada") },
                 enabled = mark.enabled,
                 description = "Selecciona un término y márcalo para el índice analítico",
-            )
+            
             val unmark = host.state("referencias.quitarEntrada")
             RibbonPill(
                 "Quitar entrada",
@@ -162,34 +162,34 @@ internal fun InsertTab(host: EditorHost) {
             val subject = host.state("referencias.insertarIndiceAnalitico")
             RibbonPill(
                 "Índice analítico",
-                icon = AmarantoIcons.Toc,
+                icon = AmarantoIcons.IndexMark,
                 onClick = { host.run("referencias.insertarIndiceAnalitico", CommandArgs.PageList(host.context.subjectPages())) },
                 enabled = subject.enabled,
                 description = "Listar en orden alfabético los términos marcados con sus páginas, o regenerar la lista",
-            )
+            
             val cross = host.state("referencias.referenciaCruzada")
             RibbonPill(
                 "Referencia cruzada",
-                icon = AmarantoIcons.Logs,
+                icon = AmarantoIcons.CrossRef,
                 onClick = { host.ui.dialog = EditorDialog.CROSSREF },
                 enabled = cross.enabled,
                 description = "Citar un título o una leyenda del documento, por su texto o por su página",
-            )
+            
             RibbonPill(
                 "Citas y bibliografía",
-                icon = AmarantoIcons.EndNote,
+                icon = AmarantoIcons.Citation,
                 onClick = { host.ui.dialog = EditorDialog.SOURCES },
                 description = "Añadir fuentes, citarlas en el texto con enlace y mantener la bibliografía ordenada",
-            )
+            
             RibbonPill(
                 "Índice de tablas",
-                icon = AmarantoIcons.Toc,
+                icon = AmarantoIcons.TocTables,
                 onClick = {
                     host.run("referencias.insertarIndiceFiguras", CommandArgs.Figures("Tabla", host.context.figuresPages("Tabla")))
                 },
                 enabled = figures.enabled,
                 description = "Listar las leyendas «Tabla N» con su página, o regenerar la lista que ya existe",
-            )
+            
         }
     }
     ShapesSection(host)
@@ -213,18 +213,18 @@ internal fun InsertTab(host: EditorHost) {
             )
             RibbonPill(
                 "Marcador",
-                icon = AmarantoIcons.Logs,
+                icon = AmarantoIcons.Bookmark,
                 onClick = { host.ui.dialog = EditorDialog.BOOKMARKS },
                 enabled = true,
                 description = "Poner nombre a un texto para volver a él o citar su página",
-            )
+            
             RibbonPill(
                 "Nota al pie",
-                icon = AmarantoIcons.EndNote,
+                icon = AmarantoIcons.Footnote,
                 onClick = { host.ui.dialog = EditorDialog.FOOTNOTE },
                 enabled = host.state("referencias.notaAlPie").enabled,
                 description = "Poner un número en el texto y la nota al pie de esa misma página",
-            )
+            
         }
     }
     RibbonSection("Páginas") {
@@ -256,7 +256,7 @@ internal fun InsertTab(host: EditorHost) {
                 "Quitar salto de sección",
                 onClick = { host.run("pagina.quitarSaltoSeccion") },
                 enabled = remove.enabled,
-                icon = AmarantoIcons.SectionBreak,
+                icon = AmarantoIcons.Reject,
             )
         }
     }
@@ -312,9 +312,9 @@ private fun TextToTableSection(host: EditorHost) {
     val state = host.state("tabla.textoATabla")
     RibbonSection("Texto a tabla · selecciona párrafos") {
         RibbonList {
-            RibbonPill("Tabulador", onClick = { host.run("tabla.textoATabla", CommandArgs.Text("tabulador")) }, enabled = state.enabled, description = "Convertir los párrafos seleccionados en tabla separando por tabuladores")
-            RibbonPill("Punto y coma", onClick = { host.run("tabla.textoATabla", CommandArgs.Text("punto_y_coma")) }, enabled = state.enabled, description = "Convertir los párrafos seleccionados en tabla separando por punto y coma")
-            RibbonPill("Coma", onClick = { host.run("tabla.textoATabla", CommandArgs.Text("coma")) }, enabled = state.enabled, description = "Convertir los párrafos seleccionados en tabla separando por comas")
+            RibbonPill("Tabulador", onClick = { host.run("tabla.textoATabla", CommandArgs.Text("tabulador")) }, enabled = state.enabled, description = "Convertir los párrafos seleccionados en tabla separando por tabuladores, icon = AmarantoIcons.TabInsert)
+            RibbonPill("Punto y coma", onClick = { host.run("tabla.textoATabla", CommandArgs.Text("punto_y_coma")) }, enabled = state.enabled, description = "Convertir los párrafos seleccionados en tabla separando por punto y coma, icon = AmarantoIcons.SepSemicolon)
+            RibbonPill("Coma", onClick = { host.run("tabla.textoATabla", CommandArgs.Text("coma")) }, enabled = state.enabled, description = "Convertir los párrafos seleccionados en tabla separando por comas, icon = AmarantoIcons.SepComma)
         }
     }
 }
@@ -719,7 +719,11 @@ private fun AlignPill(host: EditorHost, label: String, align: VerticalAlign) {
         onClick = { host.run("tabla.alineacionVertical", CommandArgs.CellAlign(align)) },
         enabled = host.state("tabla.alineacionVertical").enabled,
         description = "Alinear el contenido de la celda: $label",
-        icon = AmarantoIcons.VerticalAlign,
+        icon = when (align) {
+            VerticalAlign.TOP -> AmarantoIcons.VTop
+            VerticalAlign.CENTER -> AmarantoIcons.VCenter
+            VerticalAlign.BOTTOM -> AmarantoIcons.VBottom
+        },
     )
 }
 
@@ -812,7 +816,16 @@ private fun BorderPill(host: EditorHost, label: String, preset: BorderPreset) {
         },
         enabled = host.state("tabla.modeloBordes").enabled,
         description = "Bordes: $label",
-        icon = AmarantoIcons.BorderPreset,
+        icon = when (preset) {
+            BorderPreset.ALL -> AmarantoIcons.BorderAll
+            BorderPreset.NONE -> AmarantoIcons.BorderNone
+            BorderPreset.OUTER -> AmarantoIcons.BorderOuter
+            BorderPreset.INNER -> AmarantoIcons.BorderInner
+            BorderPreset.TOP -> AmarantoIcons.BorderTop
+            BorderPreset.BOTTOM -> AmarantoIcons.BorderBottom
+            BorderPreset.START -> AmarantoIcons.BorderLeft
+            BorderPreset.END -> AmarantoIcons.BorderRight
+        },
     )
 }
 
@@ -945,11 +958,11 @@ private fun ShapesSection(host: EditorHost) {
         RibbonList {
             RibbonPill(
                 "Contorno",
-                icon = AmarantoIcons.Swatch,
+                icon = AmarantoIcons.StrokeColor,
                 iconTint = if (spec.strokeWidth > 0) androidx.compose.ui.graphics.Color(spec.stroke) else null,
                 onClick = { host.ui.ribbon.show(RibbonPage.SHAPE_STROKE) },
                 description = "Color del contorno de la forma",
-            )
+            
             RibbonPill(
                 "Relleno",
                 icon = AmarantoIcons.Swatch,

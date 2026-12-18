@@ -35,6 +35,12 @@ private fun InnerSection(host: EditorHost) {
     fun Margin(label: String, twips: Int) {
         RibbonPill(
             label,
+            icon = when (twips) {
+                0 -> AmarantoIcons.PadNone
+                57 -> AmarantoIcons.PadNarrow
+                216 -> AmarantoIcons.PadWide
+                else -> AmarantoIcons.PadNormal
+            },
             selected = current == twips,
             onClick = { if (current != twips) host.run("tabla.margenInterno", CommandArgs.Number(twips)) },
             description = "Espacio entre el texto y los lados de cada celda",
@@ -54,6 +60,7 @@ private fun InnerSection(host: EditorHost) {
                 "Texto alternativo",
                 onClick = { host.ui.dialog = EditorDialog.ALT_TEXT },
                 description = "Describir la tabla para lectores de pantalla",
+                icon = AmarantoIcons.AltText,
             )
         }
     }
@@ -97,9 +104,9 @@ private fun FormulaSection(host: EditorHost) {
 private fun ConvertSection(host: EditorHost) {
     RibbonSection("Tabla a texto") {
         RibbonList {
-            RibbonPill("Con tabulador", onClick = { host.run("tabla.tablaATexto", CommandArgs.Text("tabulador")) }, description = "Convertir la tabla en texto separado por tabuladores")
-            RibbonPill("Con punto y coma", onClick = { host.run("tabla.tablaATexto", CommandArgs.Text("punto_y_coma")) }, description = "Convertir la tabla en texto separado por punto y coma")
-            RibbonPill("Con coma", onClick = { host.run("tabla.tablaATexto", CommandArgs.Text("coma")) }, description = "Convertir la tabla en texto separado por comas")
+            RibbonPill("Con tabulador", onClick = { host.run("tabla.tablaATexto", CommandArgs.Text("tabulador")) }, description = "Convertir la tabla en texto separado por tabuladores, icon = AmarantoIcons.TabInsert)
+            RibbonPill("Con punto y coma", onClick = { host.run("tabla.tablaATexto", CommandArgs.Text("punto_y_coma")) }, description = "Convertir la tabla en texto separado por punto y coma, icon = AmarantoIcons.SepSemicolon)
+            RibbonPill("Con coma", onClick = { host.run("tabla.tablaATexto", CommandArgs.Text("coma")) }, description = "Convertir la tabla en texto separado por comas, icon = AmarantoIcons.SepComma)
         }
     }
 }

@@ -31,7 +31,14 @@ internal fun DesignTab(host: EditorHost) {
                     label = option.label,
                     onClick = { host.run("diseno.espaciadoParrafo", CommandArgs.Text(option.name)) },
                     selected = option.name == spacing,
-                    icon = AmarantoIcons.ParagraphSpacing,
+                    icon = when (option) {
+                        SpacingPreset.DEFAULT -> AmarantoIcons.SpacingDefault
+                        SpacingPreset.NONE -> AmarantoIcons.SpacingNone
+                        SpacingPreset.COMPACT -> AmarantoIcons.SpacingCompact
+                        SpacingPreset.OPEN -> AmarantoIcons.SpacingOpen
+                        SpacingPreset.RELAXED -> AmarantoIcons.SpacingRelaxed
+                        SpacingPreset.DOUBLE -> AmarantoIcons.SpacingDouble
+                    },
                 )
             }
         }

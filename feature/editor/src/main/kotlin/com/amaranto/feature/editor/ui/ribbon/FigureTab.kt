@@ -32,6 +32,7 @@ internal fun FigureTab(host: EditorHost) {
                 "Texto alternativo",
                 onClick = { host.ui.dialog = com.amaranto.feature.editor.ui.EditorDialog.ALT_TEXT },
                 description = "Describir la imagen o figura para lectores de pantalla",
+                icon = AmarantoIcons.AltText,
             )
         }
     }
@@ -54,11 +55,11 @@ private fun ShapeFormatSection(host: EditorHost, spec: ShapeSpec) {
         RibbonList {
             RibbonPill(
                 "Contorno",
-                icon = AmarantoIcons.Swatch,
+                icon = AmarantoIcons.StrokeColor,
                 iconTint = if (spec.strokeWidth > 0) Color(spec.stroke) else null,
                 onClick = { host.ui.ribbon.show(RibbonPage.SHAPE_STROKE) },
                 description = "Color del contorno de la figura",
-            )
+            
             RibbonPill(
                 "Relleno",
                 icon = AmarantoIcons.Swatch,
@@ -109,6 +110,7 @@ private fun RotationSection(host: EditorHost) {
                 onClick = { host.run("imagen.girar", CommandArgs.Number(-degrees)) },
                 enabled = degrees != 0,
                 description = "Devolver el objeto a su posición original",
+                icon = AmarantoIcons.RotateReset,
             )
         }
     }
@@ -179,16 +181,16 @@ private fun OrderSection(host: EditorHost) {
         RibbonList {
             RibbonPill(
                 "Subir una capa",
-                icon = AmarantoIcons.BringFront,
+                icon = AmarantoIcons.Forward,
                 onClick = { host.run("imagen.capaArriba") },
                 description = "Poner el objeto encima de otros objetos sueltos",
-            )
+            
             RibbonPill(
                 "Bajar una capa",
-                icon = AmarantoIcons.SendBack,
+                icon = AmarantoIcons.Backward,
                 onClick = { host.run("imagen.capaAbajo") },
                 description = "Poner el objeto debajo de otros objetos sueltos",
-            )
+            
         }
     }
 }

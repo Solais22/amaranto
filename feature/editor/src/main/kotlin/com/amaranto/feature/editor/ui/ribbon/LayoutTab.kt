@@ -70,10 +70,10 @@ internal fun LayoutTab(host: EditorHost) {
             RibbonPill(
                 "Márgenes simétricos",
                 onClick = { host.run("pagina.margenesSimetricos") },
-                icon = AmarantoIcons.Margins,
+                icon = AmarantoIcons.MirrorMargins,
                 selected = host.state("pagina.margenesSimetricos").toggle == ToggleState.ON,
                 description = "Como en un libro: en las hojas pares se intercambian el margen izquierdo y el derecho",
-            )
+            
         }
     }
     ColumnsSection(host)
@@ -114,7 +114,11 @@ private fun MarginsSection(host: EditorHost) {
                         }
                     },
                     selected = option == preset,
-                    icon = AmarantoIcons.Margins,
+                    icon = when (option) {
+                        MarginPreset.NARROW -> AmarantoIcons.PadNarrow
+                        MarginPreset.NORMAL, MarginPreset.MODERATE -> AmarantoIcons.PadNormal
+                        MarginPreset.WIDE -> AmarantoIcons.PadWide
+                    },
                 )
             }
             RibbonPill(
@@ -198,24 +202,24 @@ private fun PageDecorationSection(host: EditorHost) {
             RibbonPill(
                 "Marca de agua",
                 onClick = { host.ui.dialog = EditorDialog.WATERMARK },
-                icon = AmarantoIcons.Document,
+                icon = AmarantoIcons.Watermark,
                 selected = watermark != null,
                 description = "Texto en diagonal detrás de cada hoja",
-            )
+            
             RibbonPill(
                 "Guiones",
                 onClick = { host.run("pagina.guiones") },
-                icon = AmarantoIcons.Document,
+                icon = AmarantoIcons.Hyphen,
                 selected = host.state("pagina.guiones").toggle == ToggleState.ON,
                 description = "Parte las palabras largas con guion al final de la línea",
-            )
+            
             RibbonPill(
                 "Números de línea",
                 onClick = { host.run("pagina.numerosLinea") },
-                icon = AmarantoIcons.Document,
+                icon = AmarantoIcons.LineNumbers,
                 selected = host.state("pagina.numerosLinea").toggle == ToggleState.ON,
                 description = "Numera las líneas en el margen, desde 1 en cada hoja",
-            )
+            
             RibbonDivider()
             listOf(
                 Triple("Contenido arriba", "pagina.verticalArriba", "El contenido empieza arriba de la hoja"),
@@ -224,6 +228,11 @@ private fun PageDecorationSection(host: EditorHost) {
             ).forEach { (name, command, help) ->
                 RibbonPill(
                     name,
+                    icon = when (command) {
+                        "pagina.verticalArriba" -> AmarantoIcons.VTop
+                        "pagina.verticalCentro" -> AmarantoIcons.VCenter
+                        else -> AmarantoIcons.VBottom
+                    },
                     onClick = { host.run(command) },
                     selected = host.state(command).toggle == ToggleState.ON,
                     description = help,
@@ -233,6 +242,7 @@ private fun PageDecorationSection(host: EditorHost) {
             listOf("Sin borde", "Borde fino", "Borde medio", "Borde grueso").forEachIndexed { index, name ->
                 RibbonPill(
                     name,
+                    icon = listOf(AmarantoIcons.BorderNone, AmarantoIcons.BorderThin, AmarantoIcons.BorderMedium, AmarantoIcons.BorderThick)[index],
                     onClick = { host.run("pagina.bordePagina", CommandArgs.Number(index)) },
                     selected = level == index,
                     description = "Marco alrededor de la hoja",

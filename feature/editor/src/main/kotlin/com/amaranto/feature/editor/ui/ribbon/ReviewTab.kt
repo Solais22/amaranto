@@ -81,7 +81,7 @@ internal fun ReviewTab(host: EditorHost) {
 private fun ReviewToolsSections(host: EditorHost) {
     RibbonSection("Leer en voz alta") {
         RibbonList {
-            RibbonPill("Abrir el lector", onClick = { host.ui.dialog = EditorDialog.READ_ALOUD }, icon = AmarantoIcons.Bell)
+            RibbonPill("Abrir el lector", onClick = { host.ui.dialog = EditorDialog.READ_ALOUD }, icon = AmarantoIcons.Speaker
         }
     }
     RibbonSection("Ir a un cambio o comentario") {
@@ -96,8 +96,8 @@ private fun ReviewToolsSections(host: EditorHost) {
     }
     RibbonSection("Mostrar para revisión") {
         RibbonList {
-            RibbonPill("Sin cambios marcados", onClick = { host.showReviewed(accept = true) }, description = "Ver cómo queda si aceptas todo, sin tocar el documento")
-            RibbonPill("Original", onClick = { host.showReviewed(accept = false) }, description = "Ver cómo estaba antes de los cambios, sin tocar el documento")
+            RibbonPill("Sin cambios marcados", onClick = { host.showReviewed(accept = true) }, description = "Ver cómo queda si aceptas todo, sin tocar el documento, icon = AmarantoIcons.NoMarkup)
+            RibbonPill("Original", onClick = { host.showReviewed(accept = false) }, description = "Ver cómo estaba antes de los cambios, sin tocar el documento, icon = AmarantoIcons.OriginalDoc)
         }
     }
 }
@@ -352,7 +352,7 @@ private fun GrammarSection(host: EditorHost, document: Document) {
                 if (suggestion != null) {
                     RibbonPill("Aplicar: «$suggestion»", onClick = { apply(item, suggestion) })
                 }
-                RibbonPill("Ir al texto", onClick = { select(item) })
+                RibbonPill("Ir al texto", onClick = { select(item), icon = AmarantoIcons.ChevronRight)
                 RibbonPill(
                     "Omitir",
                     onClick = {
@@ -375,9 +375,9 @@ private fun CompareSection(host: EditorHost) {
             RibbonPill(
                 label = "Comparar con un archivo",
                 onClick = host.ui.pickCompare,
-                icon = AmarantoIcons.Document,
+                icon = AmarantoIcons.Compare,
                 description = "Marca como cambios las diferencias de texto con otro documento",
-            )
+            
         }
     }
 }
@@ -402,9 +402,9 @@ private fun ProtectionSection(host: EditorHost, document: Document) {
                         host.run("revision.proteger", CommandArgs.Text(password.text.toString()))
                         password.edit { replace(0, length, "") }
                     },
-                    icon = AmarantoIcons.Check,
+                    icon = AmarantoIcons.Lock,
                     description = "Impide cambiar el documento hasta que se quite la protección",
-                )
+                
             }
         } else {
             NoteLine(
@@ -431,9 +431,9 @@ private fun ProtectionSection(host: EditorHost, document: Document) {
                             host.ui.notify("La contraseña no es correcta")
                         }
                     },
-                    icon = AmarantoIcons.Check,
+                    icon = AmarantoIcons.Unlock,
                     description = "Vuelve a permitir los cambios",
-                )
+                
             }
         }
     }
@@ -454,8 +454,8 @@ private fun AccessibilitySection(host: EditorHost, document: Document) {
                 label = "Revisar accesibilidad",
                 onClick = { found = com.amaranto.core.model.review.AccessibilityChecker.check(document) },
                 description = "Busca imágenes sin descripción, tablas sin encabezado, títulos mal ordenados y texto difícil de leer",
-                icon = AmarantoIcons.SpellCheck,
-            )
+                icon = AmarantoIcons.Accessibility,
+            
         }
         val list = found ?: return@RibbonSection
         if (list.isEmpty()) NoteLine("No se encontraron problemas de accesibilidad.")
@@ -469,7 +469,7 @@ private fun AccessibilitySection(host: EditorHost, document: Document) {
             NoteLine("$label · ${issue.message}")
             NoteLine(issue.fix)
             RibbonList {
-                RibbonPill("Ir allí", onClick = { goTo(issue) })
+                RibbonPill("Ir allí", onClick = { goTo(issue), icon = AmarantoIcons.ChevronRight)
             }
         }
     }

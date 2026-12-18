@@ -3,6 +3,10 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.76.1 · Iconos que sí dicen lo que hacen
+
+
+
 ## 0.76.0 · Más formas y ecuaciones más completas
 
 - **Seis formas nuevas**, en Insertar › Formas: rombo, pentágono, hexágono, estrella, cruz y flecha doble. Se les cambia color, relleno y grosor como a las demás.

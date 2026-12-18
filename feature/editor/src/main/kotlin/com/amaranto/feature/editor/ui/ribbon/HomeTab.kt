@@ -137,6 +137,12 @@ private fun DropCapSection(host: EditorHost) {
             listOf(0 to "Ninguna", 2 to "2 líneas", 3 to "3 líneas", 4 to "4 líneas").forEach { (lines, name) ->
                 RibbonPill(
                     name,
+                    icon = when (lines) {
+                        0 -> AmarantoIcons.Close
+                        2 -> AmarantoIcons.Lines2
+                        3 -> AmarantoIcons.Lines3
+                        else -> AmarantoIcons.Lines4
+                    },
                     onClick = { host.run("parrafo.letraCapital", CommandArgs.Number(lines)) },
                     selected = current == lines,
                     description = if (lines == 0) "Quitar la letra capital" else "La primera letra del párrafo ocupa $lines líneas",
@@ -174,6 +180,13 @@ private fun ParagraphFrameSection(host: EditorHost) {
 private fun FrameChoice(host: EditorHost, label: String, border: Border?) {
     RibbonPill(
         label,
+        icon = when {
+            border == null -> AmarantoIcons.BorderNone
+            border.style == BorderStyle.DOUBLE -> AmarantoIcons.BorderMedium
+            border.style == BorderStyle.DASHED -> AmarantoIcons.LineDashed
+            border.widthEighthPoints >= 6 -> AmarantoIcons.BorderThick
+            else -> AmarantoIcons.BorderThin
+        },
         onClick = { host.run("parrafo.borde", CommandArgs.ParagraphBorder(border)) },
         description = "Marco alrededor del párrafo: ${label.lowercase()}",
     )
@@ -220,6 +233,12 @@ private fun LetterSpacingSection(host: EditorHost) {
             LetterSpacings.forEach { (label, value) ->
                 RibbonPill(
                     label = label,
+                    icon = when {
+                        value < 0 -> AmarantoIcons.LetterTight
+                        value == 0 -> AmarantoIcons.LetterNormal
+                        value <= 20 -> AmarantoIcons.LetterWide
+                        else -> AmarantoIcons.LetterWider
+                    },
                     selected = current == value,
                     onClick = { host.run("formato.espaciadoCaracteres", CommandArgs.Number(value)) },
                     description = "Espacio entre letras: ${label.lowercase()}",
