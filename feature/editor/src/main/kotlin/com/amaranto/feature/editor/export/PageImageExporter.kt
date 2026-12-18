@@ -23,9 +23,9 @@ object PageImageExporter {
     private const val MaxSide = 4096
 
     /** Escribe la página [pageIndex] de [layout] como PNG en [out]; devuelve false si no existe. */
-    fun writePage(layout: DocumentLayout, pageIndex: Int, images: ImageStore, out: OutputStream): Boolean {
+    fun writePage(layout: DocumentLayout, pageIndex: Int, images: ImageStore, out: OutputStream, grid: PaperGrid? = null): Boolean {
         if (pageIndex !in layout.pages.indices) return false
-        val bitmap = render(layout, pageIndex, images)
+        val bitmap = render(layout, pageIndex, images, grid)
         try {
             if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)) throw IOException("No se pudo crear la imagen")
         } finally {
@@ -35,13 +35,13 @@ object PageImageExporter {
     }
 
     /** Escribe todas las páginas como PNG numerados dentro de un ZIP; devuelve cuántas. */
-    fun writeAll(layout: DocumentLayout, images: ImageStore, out: OutputStream): Int {
+    fun writeAll(layout: DocumentLayout, images: ImageStore, out: OutputStream, grid: PaperGrid? = null): Int {
         val zip = ZipOutputStream(out)
         val digits = layout.pages.size.toString().length.coerceAtLeast(2)
         layout.pages.indices.forEach { index ->
             zip.putNextEntry(ZipEntry("pagina-" + (index + 1).toString().padStart(digits, '0') + ".png"))
             // Bitmap.compress no cierra el flujo, así que el ZIP sigue abierto entre páginas.
-            val bitmap = render(layout, index, images)
+            val bitmap = render(layout, index, images, grid)
             try {
                 if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, zip)) throw IOException("No se pudo crear la imagen")
             } finally {
@@ -53,7 +53,7 @@ object PageImageExporter {
         return layout.pages.size
     }
 
-    private fun render(layout: DocumentLayout, pageIndex: Int, images: ImageStore): Bitmap {
+    private fun render(layout: DocumentLayout, pageIndex: Int, images: ImageStore, grid: PaperGrid?): Bitmap {
         val page = layout.pages[pageIndex]
         val points = Scale / LayoutUnits.PerPoint
         var factor = points
@@ -64,7 +64,7 @@ object PageImageExporter {
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         canvas.scale(width / page.width, height / page.height)
-        PdfExporter.drawPage(canvas, page, images)
+        PdfExporter.drawPage(canvas, page, images, grid)
         return bitmap
     }
 }

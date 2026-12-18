@@ -3,6 +3,14 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.80.0 · Papel cuadriculado impreso
+
+- **Imprimir la cuadrícula** (pestaña Vista): sale en el papel al imprimir, en el PDF y en las imágenes de página, detrás del texto.
+- **Mismos cuadros que en pantalla**: 1 mm (milimétrico), 0,25, 0,5 o 1 cm, con una línea más fuerte cada centímetro.
+- **Color a elegir**: gris de cuaderno, azul o verde.
+- La cuadrícula de pantalla y la impresa se controlan por separado: puedes imprimirla sin verla, o verla sin imprimirla.
+- También está en el buscador de funciones.
+
 ## 0.79.0 · El escáner encuentra la hoja
 
 - **Escáner que recorta**: al escanear, si se distingue la hoja sobre la mesa, se quitan los bordes que sobran.

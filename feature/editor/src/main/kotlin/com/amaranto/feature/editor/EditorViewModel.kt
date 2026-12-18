@@ -39,6 +39,7 @@ import com.amaranto.core.model.block.TextWrap
 import com.amaranto.feature.editor.media.InkPicture
 import com.amaranto.feature.editor.ui.InkStroke
 import com.amaranto.feature.editor.export.PageImageExporter
+import com.amaranto.feature.editor.export.PaperGrid
 import com.amaranto.feature.editor.export.PdfExporter
 import com.amaranto.feature.editor.media.ImageStore
 import com.amaranto.core.model.block.ShapeSpec
@@ -523,13 +524,13 @@ class EditorViewModel @Inject constructor(
 
     /** Guarda la página [page] (desde 0) como imagen PNG en el archivo [uri]. */
     fun exportPageImage(uri: Uri, page: Int) = exportImages(uri) { layout, out ->
-        if (PageImageExporter.writePage(layout, page, images, out)) "Página ${page + 1} guardada como imagen"
+        if (PageImageExporter.writePage(layout, page, images, out, paperGrid)) "Página ${page + 1} guardada como imagen"
         else "Esa página ya no existe"
     }
 
     /** Guarda todas las páginas como imágenes PNG dentro de un ZIP en el archivo [uri]. */
     fun exportAllPageImages(uri: Uri) = exportImages(uri) { layout, out ->
-        val count = PageImageExporter.writeAll(layout, images, out)
+        val count = PageImageExporter.writeAll(layout, images, out, paperGrid)
         if (count == 1) "Guardada 1 página como imagen" else "Guardadas $count páginas como imágenes"
     }
 
@@ -556,6 +557,10 @@ class EditorViewModel @Inject constructor(
 
     /** Prepara el PDF para enviarlo a otra app. */
     fun sharePdf() = prepareAndRun { pdfAction = PdfAction.Share(it.file, it.name) }
+
+    /** El papel cuadriculado que se imprime y se exporta; null si no se pidió. La pantalla lo actualiza. */
+    @Volatile
+    var paperGrid: PaperGrid? = null
 
     /** Prepara el PDF para el diálogo de impresión de Android. */
     fun printPdf() = prepareAndRun { pdfAction = PdfAction.Print(it.file, it.name, it.pages) }
@@ -585,7 +590,7 @@ class EditorViewModel @Inject constructor(
             val folder = File(context.cacheDir, "pdf").apply { mkdirs() }
             folder.listFiles()?.forEach { it.delete() }
             val file = File(folder, name)
-            val pages = file.outputStream().use { PdfExporter.write(engine.layout(document), images, it) }
+            val pages = file.outputStream().use { PdfExporter.write(engine.layout(document), images, it, paperGrid) }
             MadePdf(file, name, pages)
         }
     }

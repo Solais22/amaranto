@@ -69,6 +69,7 @@ import com.amaranto.core.model.io.Html
 import com.amaranto.core.model.io.Rtf
 import com.amaranto.data.word.WordNames
 import com.amaranto.feature.editor.export.PdfNames
+import com.amaranto.feature.editor.export.PaperGrid
 import com.amaranto.feature.editor.export.PdfPrintAdapter
 import android.content.Context
 import androidx.activity.result.PickVisualMediaRequest
@@ -151,6 +152,12 @@ fun EditorScreen(
         ui.customColors.onChange = { prefs.edit().putString("propios", it.joinToString(",")).apply() }
     }
     val host = remember(canvas, ui) { EditorHost(canvas, ui, { viewModel.revision }, input.clipboard) }
+    val printGrid = canvas.ui.printGrid
+    val printGridStep = canvas.ui.gridStep
+    val printInk = canvas.ui.printInk
+    SideEffect {
+        viewModel.paperGrid = if (printGrid) PaperGrid(printGridStep, PaperGrid.Inks[printInk.coerceIn(0, PaperGrid.Inks.lastIndex)]) else null
+    }
     val focusRequester = remember { FocusRequester() }
     var canvasSize by remember { mutableStateOf(IntSize.Zero) }
 

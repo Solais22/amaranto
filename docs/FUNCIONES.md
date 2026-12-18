@@ -143,3 +143,6 @@ coincide, manda la hoja de ruta.
 | ✅ | Escáner con recorte automático de la hoja |
 | ✅ | Detectar y recortar la hoja en una foto |
 | ✅ | Números en la regla |
+| ✅ | Imprimir la cuadrícula (PDF, impresión e imágenes) |
+| ✅ | Papel milimétrico |
+| ✅ | Color del papel cuadriculado |

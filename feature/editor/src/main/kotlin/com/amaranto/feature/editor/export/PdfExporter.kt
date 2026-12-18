@@ -30,7 +30,7 @@ object PdfExporter {
     private const val White = 0xFFFFFFFF.toInt()
 
     /** Escribe [layout] en [out]; devuelve el número de páginas. No cierra [out]. */
-    fun write(layout: DocumentLayout, images: ImageStore, out: OutputStream): Int {
+    fun write(layout: DocumentLayout, images: ImageStore, out: OutputStream, grid: PaperGrid? = null): Int {
         val pdf = PdfDocument()
         try {
             layout.pages.forEachIndexed { index, page ->
@@ -39,7 +39,7 @@ object PdfExporter {
                 val sheet = pdf.startPage(PdfDocument.PageInfo.Builder(width, height, index + 1).create())
                 // Las medidas de la maquetación se llevan a puntos.
                 sheet.canvas.scale(width / page.width, height / page.height)
-                drawPage(sheet.canvas, page, images)
+                drawPage(sheet.canvas, page, images, grid)
                 pdf.finishPage(sheet)
             }
             pdf.writeTo(out)
@@ -50,10 +50,11 @@ object PdfExporter {
     }
 
     /** Dibuja una página en unidades de maquetación; la usan el PDF y las imágenes. */
-    internal fun drawPage(canvas: Canvas, page: PageLayout, images: ImageStore) {
+    internal fun drawPage(canvas: Canvas, page: PageLayout, images: ImageStore, grid: PaperGrid? = null) {
         val fill = Paint().apply { style = Paint.Style.FILL }
         fill.color = page.setup.color ?: White
         canvas.drawRect(0f, 0f, page.width, page.height, fill)
+        if (grid != null) PaperGrid.draw(canvas, page, grid)
         for (fragment in page.fragments) {
             when (fragment) {
                 is CellFragment -> drawCell(canvas, fragment)

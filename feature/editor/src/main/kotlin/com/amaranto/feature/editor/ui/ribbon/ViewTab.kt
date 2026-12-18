@@ -51,10 +51,16 @@ internal fun ViewTab(
         onCheckedChange = { host.context.ui.grid = it },
         modifier = Modifier.padding(horizontal = GlassTokens.Space.S),
     )
-    if (host.context.ui.grid) {
+    ToggleRow(
+        title = "Imprimir la cuadrícula",
+        checked = host.context.ui.printGrid,
+        onCheckedChange = { host.context.ui.printGrid = it },
+        modifier = Modifier.padding(horizontal = GlassTokens.Space.S),
+    )
+    if (host.context.ui.grid || host.context.ui.printGrid) {
         RibbonSection("Cuadrícula") {
             RibbonList {
-                for ((label, twips) in listOf("Cada cuadro: 0,25 cm" to 142, "Cada cuadro: 0,5 cm" to 283, "Cada cuadro: 1 cm" to 567)) {
+                for ((label, twips) in listOf("Milimétrico: 1 mm" to 57, "Cada cuadro: 0,25 cm" to 142, "Cada cuadro: 0,5 cm" to 283, "Cada cuadro: 1 cm" to 567)) {
                     RibbonPill(
                         label,
                         icon = AmarantoIcons.Grid,
@@ -62,6 +68,17 @@ internal fun ViewTab(
                         selected = host.context.ui.gridStep == twips,
                         description = "En la hoja a tamaño real; cada centímetro entero va con una línea más fuerte",
                     )
+                }
+                if (host.context.ui.printGrid) {
+                    for ((index, ink) in com.amaranto.feature.editor.export.PaperGrid.Inks.withIndex()) {
+                        RibbonPill(
+                            "Impresa en ${ink.name.lowercase()}",
+                            icon = AmarantoIcons.Swatch,
+                            onClick = { host.context.ui.printInk = index },
+                            selected = host.context.ui.printInk == index,
+                            description = "El color de las líneas al imprimir o exportar",
+                        )
+                    }
                 }
             }
         }

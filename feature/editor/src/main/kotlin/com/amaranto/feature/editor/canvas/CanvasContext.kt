@@ -90,6 +90,12 @@ class CanvasState {
     /** Si se dibuja una regla en centímetros en el borde de arriba y de la izquierda de cada hoja. */
     var ruler by mutableStateOf(false)
 
+    /** Si la cuadrícula también sale al imprimir y al exportar, con los mismos cuadros. */
+    var printGrid by mutableStateOf(false)
+
+    /** El color del papel cuadriculado impreso: un lugar de la lista de tintas. */
+    var printInk by mutableStateOf(1)
+
     var menuVisible by mutableStateOf(false)
 
     /** Muestra un asa bajo el cursor, tras colocarlo con un toque. */
