@@ -73,7 +73,7 @@ internal fun LayoutTab(host: EditorHost) {
                 icon = AmarantoIcons.MirrorMargins,
                 selected = host.state("pagina.margenesSimetricos").toggle == ToggleState.ON,
                 description = "Como en un libro: en las hojas pares se intercambian el margen izquierdo y el derecho",
-            
+            )
         }
     }
     ColumnsSection(host)
@@ -205,21 +205,21 @@ private fun PageDecorationSection(host: EditorHost) {
                 icon = AmarantoIcons.Watermark,
                 selected = watermark != null,
                 description = "Texto en diagonal detrás de cada hoja",
-            
+            )
             RibbonPill(
                 "Guiones",
                 onClick = { host.run("pagina.guiones") },
                 icon = AmarantoIcons.Hyphen,
                 selected = host.state("pagina.guiones").toggle == ToggleState.ON,
                 description = "Parte las palabras largas con guion al final de la línea",
-            
+            )
             RibbonPill(
                 "Números de línea",
                 onClick = { host.run("pagina.numerosLinea") },
                 icon = AmarantoIcons.LineNumbers,
                 selected = host.state("pagina.numerosLinea").toggle == ToggleState.ON,
                 description = "Numera las líneas en el margen, desde 1 en cada hoja",
-            
+            )
             RibbonDivider()
             listOf(
                 Triple("Contenido arriba", "pagina.verticalArriba", "El contenido empieza arriba de la hoja"),

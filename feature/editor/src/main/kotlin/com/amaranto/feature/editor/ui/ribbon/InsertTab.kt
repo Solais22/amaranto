@@ -142,7 +142,7 @@ internal fun InsertTab(host: EditorHost) {
                 },
                 enabled = figures.enabled,
                 description = "Listar las leyendas «Figura N» con su página, o regenerar la lista que ya existe",
-            
+            )
             val mark = host.state("referencias.marcarEntrada")
             RibbonPill(
                 "Marcar entrada",
@@ -150,7 +150,7 @@ internal fun InsertTab(host: EditorHost) {
                 onClick = { host.run("referencias.marcarEntrada") },
                 enabled = mark.enabled,
                 description = "Selecciona un término y márcalo para el índice analítico",
-            
+            )
             val unmark = host.state("referencias.quitarEntrada")
             RibbonPill(
                 "Quitar entrada",
@@ -166,7 +166,7 @@ internal fun InsertTab(host: EditorHost) {
                 onClick = { host.run("referencias.insertarIndiceAnalitico", CommandArgs.PageList(host.context.subjectPages())) },
                 enabled = subject.enabled,
                 description = "Listar en orden alfabético los términos marcados con sus páginas, o regenerar la lista",
-            
+            )
             val cross = host.state("referencias.referenciaCruzada")
             RibbonPill(
                 "Referencia cruzada",
@@ -174,13 +174,13 @@ internal fun InsertTab(host: EditorHost) {
                 onClick = { host.ui.dialog = EditorDialog.CROSSREF },
                 enabled = cross.enabled,
                 description = "Citar un título o una leyenda del documento, por su texto o por su página",
-            
+            )
             RibbonPill(
                 "Citas y bibliografía",
                 icon = AmarantoIcons.Citation,
                 onClick = { host.ui.dialog = EditorDialog.SOURCES },
                 description = "Añadir fuentes, citarlas en el texto con enlace y mantener la bibliografía ordenada",
-            
+            )
             RibbonPill(
                 "Índice de tablas",
                 icon = AmarantoIcons.TocTables,
@@ -189,7 +189,7 @@ internal fun InsertTab(host: EditorHost) {
                 },
                 enabled = figures.enabled,
                 description = "Listar las leyendas «Tabla N» con su página, o regenerar la lista que ya existe",
-            
+            )
         }
     }
     ShapesSection(host)
@@ -217,14 +217,14 @@ internal fun InsertTab(host: EditorHost) {
                 onClick = { host.ui.dialog = EditorDialog.BOOKMARKS },
                 enabled = true,
                 description = "Poner nombre a un texto para volver a él o citar su página",
-            
+            )
             RibbonPill(
                 "Nota al pie",
                 icon = AmarantoIcons.Footnote,
                 onClick = { host.ui.dialog = EditorDialog.FOOTNOTE },
                 enabled = host.state("referencias.notaAlPie").enabled,
                 description = "Poner un número en el texto y la nota al pie de esa misma página",
-            
+            )
         }
     }
     RibbonSection("Páginas") {
@@ -962,7 +962,7 @@ private fun ShapesSection(host: EditorHost) {
                 iconTint = if (spec.strokeWidth > 0) androidx.compose.ui.graphics.Color(spec.stroke) else null,
                 onClick = { host.ui.ribbon.show(RibbonPage.SHAPE_STROKE) },
                 description = "Color del contorno de la forma",
-            
+            )
             RibbonPill(
                 "Relleno",
                 icon = AmarantoIcons.Swatch,

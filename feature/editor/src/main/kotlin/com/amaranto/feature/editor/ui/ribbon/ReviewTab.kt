@@ -81,7 +81,7 @@ internal fun ReviewTab(host: EditorHost) {
 private fun ReviewToolsSections(host: EditorHost) {
     RibbonSection("Leer en voz alta") {
         RibbonList {
-            RibbonPill("Abrir el lector", onClick = { host.ui.dialog = EditorDialog.READ_ALOUD }, icon = AmarantoIcons.Speaker
+            RibbonPill("Abrir el lector", onClick = { host.ui.dialog = EditorDialog.READ_ALOUD }, icon = AmarantoIcons.Speaker)
         }
     }
     RibbonSection("Ir a un cambio o comentario") {
@@ -377,7 +377,7 @@ private fun CompareSection(host: EditorHost) {
                 onClick = host.ui.pickCompare,
                 icon = AmarantoIcons.Compare,
                 description = "Marca como cambios las diferencias de texto con otro documento",
-            
+            )
         }
     }
 }
@@ -404,7 +404,7 @@ private fun ProtectionSection(host: EditorHost, document: Document) {
                     },
                     icon = AmarantoIcons.Lock,
                     description = "Impide cambiar el documento hasta que se quite la protección",
-                
+                )
             }
         } else {
             NoteLine(
@@ -433,7 +433,7 @@ private fun ProtectionSection(host: EditorHost, document: Document) {
                     },
                     icon = AmarantoIcons.Unlock,
                     description = "Vuelve a permitir los cambios",
-                
+                )
             }
         }
     }
@@ -455,7 +455,7 @@ private fun AccessibilitySection(host: EditorHost, document: Document) {
                 onClick = { found = com.amaranto.core.model.review.AccessibilityChecker.check(document) },
                 description = "Busca imágenes sin descripción, tablas sin encabezado, títulos mal ordenados y texto difícil de leer",
                 icon = AmarantoIcons.Accessibility,
-            
+            )
         }
         val list = found ?: return@RibbonSection
         if (list.isEmpty()) NoteLine("No se encontraron problemas de accesibilidad.")

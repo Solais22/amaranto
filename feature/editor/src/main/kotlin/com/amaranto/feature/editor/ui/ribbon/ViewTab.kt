@@ -52,7 +52,7 @@ internal fun ViewTab(
                 onClick = { host.enter(ViewMode.READING) },
                 icon = AmarantoIcons.Reading,
                 description = "Lee sin editar: se esconden las herramientas y el teclado",
-            
+            )
             RibbonPill(
                 "Modo enfoque",
                 onClick = { host.enter(ViewMode.FOCUS) },
@@ -67,13 +67,13 @@ internal fun ViewTab(
                 "Panel de navegación",
                 onClick = { host.ui.dialog = EditorDialog.OUTLINE },
                 icon = AmarantoIcons.NavPane,
-            
+            )
             RibbonPill(
                 "Panel de selección",
                 onClick = { host.ui.dialog = EditorDialog.OBJECTS },
                 icon = AmarantoIcons.SelectionPane,
                 description = "Ver todas las imágenes, figuras y tablas, y agruparlas",
-            
+            )
         }
     }
 }
