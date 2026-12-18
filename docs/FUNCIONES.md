@@ -136,3 +136,7 @@ coincide, manda la hoja de ruta.
 | ✅ | Quitar el recorte de una imagen |
 | ✅ | Tamaño de los cuadros de la cuadrícula |
 | ✅ | Cuadrícula con línea fuerte cada centímetro |
+| ✅ | Regla en centímetros en la hoja |
+| ✅ | Ajustar imagen al ancho del texto |
+| ✅ | Tamaños de foto impresa |
+| ✅ | Ángulo de giro exacto de una imagen |

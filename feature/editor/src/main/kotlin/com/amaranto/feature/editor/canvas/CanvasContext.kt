@@ -87,6 +87,9 @@ class CanvasState {
     /** Lo que mide cada cuadro de la cuadrícula, en twips: 283 son medio centímetro. */
     var gridStep by mutableStateOf(283)
 
+    /** Si se dibuja una regla en centímetros en el borde de arriba y de la izquierda de cada hoja. */
+    var ruler by mutableStateOf(false)
+
     var menuVisible by mutableStateOf(false)
 
     /** Muestra un asa bajo el cursor, tras colocarlo con un toque. */

@@ -3,6 +3,14 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.78.0 · Regla y fotos a su medida
+
+- **Regla en centímetros** (pestaña Vista): marcas en el borde de arriba y de la izquierda de cada hoja, más largas cada centímetro y cada 5.
+- **Ajustar al ancho**: una imagen al ancho de todo el texto, a la mitad o a un tercio, sin deformarla.
+- **Fotos impresas**: 10×15, 13×18, 9×13 y tamaño carné; recorta el centro y deja la medida exacta.
+- **Ángulo exacto**: escribe los grados a los que quieres la imagen.
+- La regla también aparece en el buscador de funciones.
+
 ## 0.77.0 · Medidas reales para tus imágenes
 
 - **Medidas en centímetros** (pestaña Figura, con una foto seleccionada): una hoja donde escribes cuánto quitar por la izquierda, derecha, arriba y abajo, y la foto se recorta justo eso.

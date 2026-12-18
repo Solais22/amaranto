@@ -62,6 +62,21 @@ class ImageMeasuresTest {
     }
 
     @Test
+    fun `ajustar al ancho conserva la proporcion`() {
+        val shape = assertNotNull(ImageMeasures.fitWidth(image, 1000))
+        assertEquals(1000, shape.width)
+        assertEquals(500, shape.height)
+    }
+
+    @Test
+    fun `llenar un tamano recorta el centro y lo deja exacto`() {
+        val shape = assertNotNull(ImageMeasures.fill(image, 850, 1275))
+        assertEquals(850, shape.width)
+        assertEquals(1275, shape.height)
+        assertTrue(shape.crop.left > 0f && shape.crop.top == 0f)
+    }
+
+    @Test
     fun `un tamano demasiado pequeno se rechaza`() {
         assertNull(ImageMeasures.resize(image, 10, 500))
         assertNotNull(ImageMeasures.resize(image, 567, 567))

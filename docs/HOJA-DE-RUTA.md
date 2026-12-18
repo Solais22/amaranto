@@ -180,3 +180,7 @@ Orden propuesto, de mayor a menor importancia para quien escribe en el teléfono
 - [x] Quitar el recorte de una imagen (0.77)
 - [x] Tamaño de los cuadros de la cuadrícula (0.77)
 - [x] Líneas más fuertes en cada centímetro de la cuadrícula (0.77)
+- [x] Regla en centímetros en los bordes de la hoja (0.78)
+- [x] Ajustar una imagen al ancho del texto, a la mitad o a un tercio (0.78)
+- [x] Tamaños de foto impresa: 10×15, 13×18, 9×13 y carné (0.78)
+- [x] Ángulo de giro exacto de una imagen (0.78)

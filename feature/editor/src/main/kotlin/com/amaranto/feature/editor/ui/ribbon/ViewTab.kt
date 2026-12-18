@@ -40,6 +40,12 @@ internal fun ViewTab(
         modifier = Modifier.padding(horizontal = GlassTokens.Space.S),
     )
     ToggleRow(
+        title = "Mostrar regla en centímetros",
+        checked = host.context.ui.ruler,
+        onCheckedChange = { host.context.ui.ruler = it },
+        modifier = Modifier.padding(horizontal = GlassTokens.Space.S),
+    )
+    ToggleRow(
         title = "Mostrar cuadrícula",
         checked = host.context.ui.grid,
         onCheckedChange = { host.context.ui.grid = it },

@@ -50,6 +50,21 @@ object ImageMeasures {
         }
     }
 
+    /** Deja la imagen a un ancho dado, con la altura que le toque para no deformarla. */
+    fun fitWidth(image: Image, width: Int): CommandArgs.ImageShape? {
+        if (image.shape != null && width < MinSide) return null
+        val height = (image.height.toLong() * width / image.width).toInt()
+        return resize(image, width, height)
+    }
+
+    /** Llena un tamaño exacto, como el de una foto impresa: recorta el centro y la ajusta. */
+    fun fill(image: Image, width: Int, height: Int): CommandArgs.ImageShape? {
+        if (width < MinSide || height < MinSide) return null
+        if (image.shape != null) return resize(image, width, height)
+        val cut = toAspect(image, width, height) ?: return null
+        return CommandArgs.ImageShape(width, height, cut.crop)
+    }
+
     /** Quita el recorte y devuelve la imagen entera con la misma escala que tenía. */
     fun uncrop(image: Image): CommandArgs.ImageShape? {
         if (image.shape != null) return null

@@ -73,6 +73,7 @@ fun DrawScope.drawDocument(context: CanvasContext, layout: DocumentLayout, accen
                 drawRect(accent.copy(alpha = GlassTokens.Editor.SelectionAlpha), rect.topLeft, rect.size)
             }
             if (context.ui.grid) drawSheetGrid(layout.pages[index], scale, context.ui.gridStep)
+            if (context.ui.ruler) drawSheetRuler(layout.pages[index], scale)
             drawGrammarWaves(context, layout, index, scale)
             if (context.ui.mode == ViewMode.FOCUS) drawFocusDim(context, layout, index)
             val stroke = GlassTokens.Editor.ComposingStroke.toPx() / scale
@@ -113,6 +114,28 @@ fun DrawScope.drawDocument(context: CanvasContext, layout: DocumentLayout, accen
 
 /** Twips de un centímetro: las líneas de cada centímetro entero se marcan más fuerte. */
 private const val CentimeterTwips = 567
+
+/** Marcas de una regla en el borde de arriba y de la izquierda: cada medio cm, más larga cada cm y cada 5. */
+private fun DrawScope.drawSheetRuler(page: PageLayout, scale: Float) {
+    val width = LayoutUnits.fromTwips(page.setup.width)
+    val height = LayoutUnits.fromTwips(page.setup.height)
+    val half = LayoutUnits.fromTwips(CentimeterTwips) / 2f
+    val stroke = GlassTokens.Editor.GridStroke.toPx() / scale * 1.5f
+    val color = GlassTokens.Colors.PaperInk.copy(alpha = 0.55f)
+    val unit = LayoutUnits.fromTwips(CentimeterTwips) * 0.3f
+    var index = 1
+    while (index * half < maxOf(width, height)) {
+        val length = when {
+            index % 10 == 0 -> unit * 2.2f
+            index % 2 == 0 -> unit * 1.4f
+            else -> unit
+        }
+        val at = index * half
+        if (at < width) drawLine(color, Offset(at, 0f), Offset(at, length), strokeWidth = stroke)
+        if (at < height) drawLine(color, Offset(0f, at), Offset(length, at), strokeWidth = stroke)
+        index++
+    }
+}
 
 private fun DrawScope.drawSheetGrid(page: PageLayout, scale: Float, stepTwips: Int) {
     val width = LayoutUnits.fromTwips(page.setup.width)

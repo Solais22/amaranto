@@ -22,6 +22,14 @@ import com.amaranto.core.model.page.Measures
 /** Proporciones que se ofrecen para recortar el centro de una foto. */
 private val Ratios = listOf("1:1" to (1 to 1), "4:3" to (4 to 3), "3:4" to (3 to 4), "16:9" to (16 to 9), "3:2" to (3 to 2))
 
+/** Tamaños de foto impresa, en centímetros: ancho por alto. */
+private val PrintSizes = listOf(
+    "10×15" to (10.0 to 15.0),
+    "13×18" to (13.0 to 18.0),
+    "9×13" to (9.0 to 13.0),
+    "Carné 2,5×3" to (2.5 to 3.0),
+)
+
 private const val NoFit = "Esa medida no cabe en la imagen"
 
 /** Medir, recortar por centímetros y dar un tamaño exacto a la imagen seleccionada. */
@@ -57,6 +65,37 @@ fun ImageSizeSheet(host: EditorHost) {
             val w = width.twips(image.width)
             val h = height.twips(image.height)
             if (w == null || h == null) error = BadNumber else apply(ImageMeasures.resize(image, w, h))
+        })
+
+        SheetNote("Ajustar al ancho")
+        val setup = host.session.state.pageSetup
+        val textWidth = setup.size.width - setup.margins.start - setup.margins.end
+        Row(horizontalArrangement = Arrangement.spacedBy(GlassTokens.Space.Xs)) {
+            for ((label, parts) in listOf("Todo el texto" to 1, "Mitad" to 2, "Un tercio" to 3)) {
+                GlassChip(label, selected = false, onClick = { apply(ImageMeasures.fitWidth(image, textWidth / parts)) })
+            }
+        }
+
+        SheetNote("Tamaño de foto impresa (recorta el centro)")
+        Row(horizontalArrangement = Arrangement.spacedBy(GlassTokens.Space.Xs)) {
+            for ((label, size) in PrintSizes) {
+                GlassChip(label, selected = false, onClick = {
+                    apply(ImageMeasures.fill(image, Measures.twipsFromCm(size.first), Measures.twipsFromCm(size.second)))
+                })
+            }
+        }
+
+        SheetNote("Ángulo de giro (grados)")
+        val angle = remember { TextFieldState("${image.rotationDegrees}") }
+        MeasureRow("Ángulo", angle, "Ahora", TextFieldState("${image.rotationDegrees}"))
+        SheetAction(AmarantoIcons.RotateReset, "Girar a este ángulo", {
+            val target = angle.text.toString().trim().replace(',', '.').toDoubleOrNull()
+            if (target == null) {
+                error = "Escribe los grados, por ejemplo 15"
+            } else {
+                host.run("imagen.girar", CommandArgs.Number(target.toInt() - image.rotationDegrees))
+                dismiss()
+            }
         })
 
         SheetNote("Quitar de cada lado")
