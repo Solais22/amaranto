@@ -142,3 +142,34 @@ private fun ModeItem(label: String, icon: ImageVector, description: String, onCl
         }
     }
 }
+
+/** La barra de un documento abierto para leer: pasar a Editar o al modo lectura. */
+@Composable
+fun ViewOnlyBar(visible: Boolean, onEdit: () -> Unit, onRead: () -> Unit) {
+    val settings = LocalGlassSettings.current
+    val palette = LocalGlassPalette.current
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+        AnimatedVisibility(
+            visible = visible,
+            enter = fadeIn(settings.fadeSpec()) + slideInVertically(settings.motionSpring()) { it },
+            exit = fadeOut(settings.fadeSpec()) + slideOutVertically(settings.motionSpring()) { it },
+        ) {
+            Row(
+                modifier = Modifier
+                    .navigationBarsPadding()
+                    .padding(bottom = GlassTokens.Space.S)
+                    .semantics { paneTitle = "Documento en solo lectura" }
+                    .glass(
+                        shape = CircleShape,
+                        elevation = GlassElevation.Floating,
+                        tint = palette.sheet.copy(alpha = GlassTokens.Alpha.SheetTint),
+                    )
+                    .padding(horizontal = GlassTokens.Space.Xs),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                ModeItem("Editar", AmarantoIcons.Edit, "Editar el documento", onEdit)
+                ModeItem("Leer", AmarantoIcons.Reading, "Abrir en modo lectura", onRead)
+            }
+        }
+    }
+}

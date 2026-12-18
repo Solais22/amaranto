@@ -96,6 +96,9 @@ class CanvasState {
     /** El color del papel cuadriculado impreso: un lugar de la lista de tintas. */
     var printInk by mutableStateOf(1)
 
+    /** El documento se abrió para leer: no se escribe ni sale el teclado hasta tocar Editar. */
+    var viewOnly by mutableStateOf(false)
+
     var menuVisible by mutableStateOf(false)
 
     /** Muestra un asa bajo el cursor, tras colocarlo con un toque. */

@@ -53,6 +53,7 @@ class StoredDocumentRepository(
         // Primero el contenido: una ficha nunca queda sin su documento.
         store.write(record.id, DocumentCodec.encode(templateContent(template)))
         index.put(record)
+        FreshDocuments.mark(record.id)
         record.id
     }
 

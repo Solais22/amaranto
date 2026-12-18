@@ -3,6 +3,15 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.82.0 · Abrir para leer, guardar al salir
+
+- **Solo lectura al abrir**: un documento que ya existe se abre para leer, sin teclado ni herramientas. Toca **Editar** para escribir o **Leer** para el modo lectura. Los documentos recién creados se abren listos para escribir.
+- **Aviso al salir**: si cambiaste algo, al volver atrás pregunta «Se realizaron modificaciones en el documento antes de salir. ¿Desea guardarlas?» con Guardar, No guardar y Cancelar. «No guardar» devuelve el documento a como estaba al empezar a editar.
+- **Sugerido a tu gusto**: el menú de la tarjeta permite abrirlo, fijar un documento como sugerido, dejar de fijarlo o quitarlo de Inicio (se vuelve a mostrar desde el menú).
+- **Accesos rápidos en Inicio**: En blanco, Abrir Word, Favoritos y Plantillas, en lugar de repetir las plantillas que ya tiene su pestaña.
+- **Ocho recientes** en Inicio en vez de cinco.
+- La barra superior dice «Solo lectura» mientras no editas.
+
 ## 0.81.0 · Hojas a tu manera
 
 - **Insertar nueva hoja** (pestaña Disposición): eliges antes la orientación, el papel y el lugar (después de la actual, al final o antes) y luego la insertas.

@@ -51,6 +51,7 @@ class InMemoryDocumentRepository(
         )
         val content = templateContent(template).takeIf { template != TemplateKind.Blank }
         entries.update { it + Entry(summary, content = content) }
+        FreshDocuments.mark(summary.id)
         return summary.id
     }
 

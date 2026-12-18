@@ -11,6 +11,10 @@ data class HomeUiState(
     val favoritesOnly: Boolean = false,
     /** Documento destacado: el último modificado. */
     val featured: DocumentSummary? = null,
+    /** El Sugerido es uno que el usuario fijó. */
+    val featuredPinned: Boolean = false,
+    /** El usuario quitó el Sugerido: la tarjeta no se enseña. */
+    val featuredHidden: Boolean = false,
     val recents: List<DocumentSummary> = emptyList(),
     /** Resultados cuando hay búsqueda o filtro; nulo en la vista normal. */
     val results: List<DocumentSummary>? = null,

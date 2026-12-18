@@ -150,3 +150,7 @@ coincide, manda la hoja de ruta.
 | ✅ | Reorganizar hojas |
 | ✅ | Configurar hoja activa o todo el documento |
 | ✅ | Restablecer la hoja |
+| ✅ | Abrir documentos en solo lectura |
+| ✅ | Guardar o descartar cambios al salir |
+| ✅ | Fijar o quitar el Sugerido de Inicio |
+| ✅ | Accesos rápidos en Inicio |

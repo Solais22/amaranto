@@ -36,11 +36,12 @@ import com.amaranto.core.designsystem.tokens.GlassTokens
 import com.amaranto.core.ui.DocumentListRow
 import com.amaranto.data.format.DateLabels
 import com.amaranto.data.model.DocumentSummary
+import com.amaranto.data.model.TemplateKind
 import java.time.ZoneId
 
 private const val RecentOrigin = "inicio-recientes"
 
-private enum class HomeSheet { None, Menu, Notifications, Filters }
+private enum class HomeSheet { None, Menu, Notifications, Filters, Suggested }
 
 @Composable
 fun HomeScreen(
@@ -130,6 +131,12 @@ fun HomeScreen(
                     sheet = HomeSheet.None
                     onOpenWordFile()
                 })
+                if (state.featuredHidden) {
+                    SheetAction(AmarantoIcons.Reading, "Volver a mostrar el sugerido", onClick = {
+                        sheet = HomeSheet.None
+                        viewModel.showFeatured()
+                    })
+                }
                 SheetAction(AmarantoIcons.Grid, "Biblioteca", onClick = {
                     sheet = HomeSheet.None
                     onOpenLibrary()
@@ -142,6 +149,33 @@ fun HomeScreen(
                     sheet = HomeSheet.None
                     onOpenSettings()
                 })
+            }
+            GlassSheet(
+                visible = sheet == HomeSheet.Suggested,
+                title = "Sugerido",
+                onDismiss = { sheet = HomeSheet.None },
+            ) {
+                state.featured?.let { featured ->
+                    SheetAction(AmarantoIcons.Reading, "Abrir ${featured.title}", onClick = {
+                        sheet = HomeSheet.None
+                        onOpenDocument(featured.id, FeaturedOrigin)
+                    })
+                    if (state.featuredPinned) {
+                        SheetAction(AmarantoIcons.Unlock, "Dejar de fijar: sugerir el último que edité", onClick = {
+                            sheet = HomeSheet.None
+                            viewModel.unpinFeatured()
+                        })
+                    } else {
+                        SheetAction(AmarantoIcons.Lock, "Fijar este documento como sugerido", onClick = {
+                            sheet = HomeSheet.None
+                            viewModel.pinFeatured(featured.id)
+                        })
+                    }
+                    SheetAction(AmarantoIcons.Close, "Quitar el sugerido de Inicio", onClick = {
+                        sheet = HomeSheet.None
+                        viewModel.hideFeatured(featured.id)
+                    })
+                }
             }
             GlassSheet(
                 visible = sheet == HomeSheet.Notifications,
@@ -211,15 +245,29 @@ fun HomeScreen(
                         document = featured,
                         detail = "${DateLabels.relative(featured.updatedAt, state.now, zone)} · " +
                             DateLabels.pages(featured.pageCount),
+                        pinned = state.featuredPinned,
                         onOpen = { onOpenDocument(featured.id, FeaturedOrigin) },
+                        onMenu = { sheet = HomeSheet.Suggested },
                     )
                 }
             }
             item(key = "titulo-plantillas") {
-                SectionHeader("Plantillas", actionLabel = "Ver todo", onAction = onOpenTemplates)
+                SectionHeader("Empezar")
             }
-            item(key = "plantillas") {
-                TemplateShortcuts(onCreate = viewModel::create, modifier = Modifier.fillMaxWidth())
+            item(key = "accesos") {
+                QuickActions(
+                    actions = listOf(
+                        QuickAction("En blanco", AmarantoIcons.Plus, "Crear un documento en blanco") {
+                            viewModel.create(TemplateKind.Blank)
+                        },
+                        QuickAction("Abrir Word", AmarantoIcons.FolderOpen, "Abrir un archivo de Word", onOpenWordFile),
+                        QuickAction("Favoritos", AmarantoIcons.Star, "Ver solo los favoritos") {
+                            viewModel.onFavoritesOnlyChange(true)
+                        },
+                        QuickAction("Plantillas", AmarantoIcons.Document, "Ver todas las plantillas", onOpenTemplates),
+                    ),
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
             if (state.recents.isNotEmpty()) {
                 item(key = "titulo-recientes") {

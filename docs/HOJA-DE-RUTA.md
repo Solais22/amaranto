@@ -195,3 +195,8 @@ Orden propuesto, de mayor a menor importancia para quien escribe en el teléfono
 - [x] Reorganizar hojas: subir y bajar (0.81)
 - [x] Configurar la hoja activa: solo esta hoja o todo el documento (0.81)
 - [x] Restablecer papel, orientación y márgenes (0.81)
+- [x] Los documentos se abren en solo lectura, con Editar (0.82)
+- [x] Aviso al salir con cambios: Guardar, No guardar o Cancelar (0.82)
+- [x] Menú del Sugerido: abrir, fijar y quitar (0.82)
+- [x] Inicio: accesos rápidos en lugar de las plantillas repetidas (0.82)
+- [x] Inicio: ocho recientes en vez de cinco (0.82)

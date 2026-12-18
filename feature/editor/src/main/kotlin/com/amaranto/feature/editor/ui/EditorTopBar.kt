@@ -47,6 +47,7 @@ fun EditorTopBar(
     onBack: () -> Unit,
     onRename: () -> Unit,
     onMore: () -> Unit,
+    viewOnly: Boolean = false,
 ) {
     val palette = LocalGlassPalette.current
     Row(
@@ -83,7 +84,7 @@ fun EditorTopBar(
             )
             if (!compact && status != null) {
                 Text(
-                    text = status.label,
+                    text = if (viewOnly) "Solo lectura" else status.label,
                     style = MaterialTheme.typography.bodySmall,
                     color = palette.contentSecondary,
                     maxLines = 1,

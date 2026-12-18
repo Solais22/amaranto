@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-private const val RecentCount = 5
+private const val RecentCount = 8
 private const val StopTimeoutMillis = 5_000L
 
 private data class HomeInput(
@@ -29,7 +29,7 @@ private data class HomeInput(
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val documents: DocumentRepository,
-    preferences: PreferencesRepository,
+    private val preferences: PreferencesRepository,
 ) : ViewModel() {
 
     private val input = MutableStateFlow(HomeInput())
@@ -37,13 +37,19 @@ class HomeViewModel @Inject constructor(
     val uiState: StateFlow<HomeUiState> =
         combine(documents.documents, preferences.profile, input) { all, profile, current ->
             val filtering = current.query.isNotBlank() || current.favoritesOnly
+            val pinned = all.firstOrNull { it.id == profile.suggestedPinned }
+            val suggested = pinned ?: all.firstOrNull()
+            val hidden = suggested != null && suggested.id == profile.suggestedHidden
+            val shown = suggested.takeUnless { hidden }
             HomeUiState(
                 loaded = true,
                 name = profile.name,
                 query = current.query,
                 favoritesOnly = current.favoritesOnly,
-                featured = all.firstOrNull(),
-                recents = all.drop(1).take(RecentCount),
+                featured = shown,
+                featuredPinned = pinned != null && !hidden,
+                featuredHidden = hidden,
+                recents = all.filter { it.id != shown?.id }.take(RecentCount),
                 results = if (filtering) {
                     all.matching(current.query).filter { !current.favoritesOnly || it.favorite }
                 } else {
@@ -64,6 +70,28 @@ class HomeViewModel @Inject constructor(
             val id = documents.create(template)
             input.update { it.copy(documentToOpen = id) }
         }
+    }
+
+    /** Deja [id] como el Sugerido hasta que se suelte. */
+    fun pinFeatured(id: String) {
+        viewModelScope.launch {
+            preferences.updateProfile { it.copy(suggestedPinned = id, suggestedHidden = "") }
+        }
+    }
+
+    /** Vuelve a sugerir el último documento modificado. */
+    fun unpinFeatured() {
+        viewModelScope.launch { preferences.updateProfile { it.copy(suggestedPinned = "") } }
+    }
+
+    /** Quita la tarjeta de Sugerido de Inicio. */
+    fun hideFeatured(id: String) {
+        viewModelScope.launch { preferences.updateProfile { it.copy(suggestedHidden = id) } }
+    }
+
+    /** Vuelve a enseñar la tarjeta de Sugerido. */
+    fun showFeatured() {
+        viewModelScope.launch { preferences.updateProfile { it.copy(suggestedHidden = "") } }
     }
 
     fun onDocumentOpened() = input.update { it.copy(documentToOpen = null) }

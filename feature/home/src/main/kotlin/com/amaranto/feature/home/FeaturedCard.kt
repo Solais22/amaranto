@@ -43,7 +43,9 @@ internal const val FeaturedOrigin = "inicio-destacado"
 internal fun FeaturedCard(
     document: DocumentSummary,
     detail: String,
+    pinned: Boolean,
     onOpen: () -> Unit,
+    onMenu: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     GlassCard(
@@ -74,7 +76,20 @@ internal fun FeaturedCard(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(GlassTokens.Space.S),
                 ) {
-                    GlassBadge("Sugerido", color = GlassTokens.Colors.OnDark)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        GlassBadge(if (pinned) "Fijado" else "Sugerido", color = GlassTokens.Colors.OnDark)
+                        GlassIconButton(
+                            icon = AmarantoIcons.More,
+                            description = "Opciones del sugerido",
+                            onClick = onMenu,
+                            size = GlassTokens.Size.RoundButtonSmall,
+                            elevation = GlassElevation.Flat,
+                        )
+                    }
                     Text(
                         text = document.title,
                         style = MaterialTheme.typography.headlineLarge,
@@ -89,8 +104,8 @@ internal fun FeaturedCard(
                         modifier = Modifier.padding(top = GlassTokens.Space.S),
                     )
                     GlassIconButton(
-                        icon = AmarantoIcons.Edit,
-                        description = "Editar ${document.title}",
+                        icon = AmarantoIcons.Reading,
+                        description = "Abrir ${document.title}",
                         onClick = onOpen,
                         accented = true,
                         elevation = GlassElevation.Flat,

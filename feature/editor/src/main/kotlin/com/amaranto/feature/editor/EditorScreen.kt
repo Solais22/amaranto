@@ -82,7 +82,9 @@ import com.amaranto.feature.editor.canvas.CanvasState
 import com.amaranto.feature.editor.proof.LiveGrammar
 import com.amaranto.feature.editor.canvas.ViewMode
 import com.amaranto.feature.editor.ui.FocusExit
+import com.amaranto.feature.editor.ui.ExitDialog
 import com.amaranto.feature.editor.ui.ReadingBar
+import com.amaranto.feature.editor.ui.ViewOnlyBar
 import com.amaranto.feature.editor.canvas.ViewportState
 import com.amaranto.feature.editor.input.InputController
 import com.amaranto.feature.editor.input.SystemClipboard
@@ -137,7 +139,8 @@ fun EditorScreen(
     val viewport = remember { ViewportState(scope, decay) }
     val canvas = remember(input) {
         CanvasContext(
-            viewModel.session, input, viewport, CanvasState(), viewModel.screenMeasurer, viewModel.images,
+            viewModel.session, input, viewport, CanvasState().also { it.viewOnly = !viewModel.startsEditable },
+            viewModel.screenMeasurer, viewModel.images,
             previewDocument = viewModel::previewDocument,
         ) {
             viewModel.layout.value
@@ -242,14 +245,25 @@ fun EditorScreen(
         screen.keepScreenOn = mode == ViewMode.READING
         onDispose { screen.keepScreenOn = false }
     }
-    BackHandler(enabled = ui.draw != null || mode != ViewMode.EDIT || ui.findVisible || canvas.ui.menuVisible || toolsOpen) {
+    // Quien edita no sale sin que se le pregunte por los cambios.
+    var confirmExit by remember { mutableStateOf(false) }
+    val requestBack = {
+        if (viewModel.hasUnsavedChanges()) confirmExit = true else onBack()
+    }
+    // Un documento abierto para leer no escribe: el motor lo sabe por este mismo interruptor.
+    SideEffect { viewModel.session.editor.readOnly = canvas.ui.viewOnly || mode == ViewMode.READING }
+    BackHandler(
+        enabled = ui.draw != null || mode != ViewMode.EDIT || ui.findVisible || canvas.ui.menuVisible ||
+            toolsOpen || !canvas.ui.viewOnly,
+    ) {
         when {
             ui.draw != null -> ui.finishDrawing()
             mode != ViewMode.EDIT -> host.enter(ViewMode.EDIT)
             canvas.ui.menuVisible -> canvas.ui.menuVisible = false
             ui.findVisible -> ui.closeFind()
-            keyboardOpen -> ribbon.tray = null
-            else -> ribbon.back()
+            keyboardOpen && ribbon.tray != null -> ribbon.tray = null
+            toolsOpen -> ribbon.back()
+            else -> requestBack()
         }
     }
 
@@ -421,7 +435,8 @@ fun EditorScreen(
                             ui.dialog = EditorDialog.RENAME
                         },
                         compact = keyboardOpen,
-                        onBack = onBack,
+                        onBack = requestBack,
+                        viewOnly = canvas.ui.viewOnly,
                         onMore = {
                             canvas.ui.menuVisible = false
                             input.hideKeyboard()
@@ -488,7 +503,7 @@ fun EditorScreen(
                     com.amaranto.feature.editor.ui.DrawToolbar(draw, onDone = ui::finishDrawing, onCancel = { ui.draw = null })
                 }
                 AnimatedVisibility(
-                    visible = !keyboardOpen && mode == ViewMode.EDIT && ui.draw == null,
+                    visible = !keyboardOpen && mode == ViewMode.EDIT && ui.draw == null && !canvas.ui.viewOnly,
                     enter = expandVertically(
                         settings.motionSpring(visibilityThreshold = IntSize.VisibilityThreshold),
                     ) + fadeIn(settings.fadeSpec()),
@@ -507,6 +522,15 @@ fun EditorScreen(
         }
         BackdropConsumer(backdrop) {
             ReadingBar(host, visible = mode == ViewMode.READING)
+            ViewOnlyBar(
+                visible = canvas.ui.viewOnly && mode == ViewMode.EDIT && viewModel.loadState == LoadState.READY,
+                onEdit = {
+                    canvas.ui.viewOnly = false
+                    viewModel.beginEditing()
+                    host.enter(ViewMode.EDIT)
+                },
+                onRead = { host.enter(ViewMode.READING) },
+            )
             FocusExit(onClick = { host.enter(ViewMode.EDIT) }, visible = mode == ViewMode.FOCUS)
             ContextMenu(
                 context = canvas,
@@ -595,6 +619,20 @@ fun EditorScreen(
                 },
                 onSharePdf = viewModel::sharePdf,
                 onPrint = viewModel::printPdf,
+            )
+            ExitDialog(
+                visible = confirmExit,
+                onSave = {
+                    confirmExit = false
+                    viewModel.saveNow()
+                    onBack()
+                },
+                onDiscard = {
+                    confirmExit = false
+                    viewModel.discardChanges()
+                    onBack()
+                },
+                onCancel = { confirmExit = false },
             )
         }
     }

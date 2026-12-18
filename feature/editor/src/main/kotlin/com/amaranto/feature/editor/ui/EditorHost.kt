@@ -40,7 +40,7 @@ class EditorHost(
         canvas.menuVisible = false
         canvas.caretHandle = false
         canvas.mode = mode
-        session.editor.readOnly = mode == ViewMode.READING
+        session.editor.readOnly = mode == ViewMode.READING || canvas.viewOnly
         // Una vista «sin cambios» u «original» termina al volver a editar.
         if (mode != ViewMode.READING) context.showPreview(null)
         if (mode == ViewMode.READING) context.input.hideKeyboard()

@@ -22,6 +22,9 @@ internal object PreferencesCodec {
     private val Bounce = booleanPreferencesKey("apariencia.rebote")
     private val IconAccent = booleanPreferencesKey("apariencia.icono_acento")
 
+    private val SuggestedPinned = stringPreferencesKey("inicio.sugerido_fijado")
+    private val SuggestedHidden = stringPreferencesKey("inicio.sugerido_oculto")
+
     private val Autocorrect = booleanPreferencesKey("edicion.autocorreccion")
     private val SmartTyping = booleanPreferencesKey("edicion.escrituraInteligente")
     private val SpellCheck = booleanPreferencesKey("edicion.corrector")
@@ -85,12 +88,16 @@ internal object PreferencesCodec {
             name = preferences[Name]?.takeIf { it.isNotBlank() && it != OldPlaceholderName }
                 ?: defaults.name,
             supportBarDismissed = preferences[SupportDismissed] ?: defaults.supportBarDismissed,
+            suggestedPinned = preferences[SuggestedPinned] ?: defaults.suggestedPinned,
+            suggestedHidden = preferences[SuggestedHidden] ?: defaults.suggestedHidden,
         )
     }
 
     fun writeProfile(target: MutablePreferences, value: ProfilePreferences) {
         target[Name] = value.name.trim()
         target[SupportDismissed] = value.supportBarDismissed
+        target[SuggestedPinned] = value.suggestedPinned
+        target[SuggestedHidden] = value.suggestedHidden
     }
 
     /** Relleno que las primeras versiones llegaban a guardar como si fuera un nombre. */

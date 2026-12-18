@@ -24,6 +24,7 @@ import com.amaranto.core.layout.ParagraphMeasurer
 import com.amaranto.core.model.Document
 import com.amaranto.core.model.position.DocPosition
 import com.amaranto.data.documents.AutoSaver
+import com.amaranto.data.documents.FreshDocuments
 import com.amaranto.data.documents.DocumentRepository
 import com.amaranto.data.documents.SaveStatus
 import com.amaranto.data.preferences.PreferencesRepository
@@ -164,6 +165,35 @@ class EditorViewModel @Inject constructor(
         val pages = pageCount()
         documents.saveContent(documentId, document, pages)
         savedPages = pages
+    }
+
+    /** Si el documento nació hace un momento: se abre listo para escribir y no en solo lectura. */
+    val startsEditable: Boolean = FreshDocuments.consume(documentId)
+
+    /** El documento tal como estaba al empezar a editar; con él se sabe si hay cambios y se puede descartar. */
+    private var baseline: Document? = null
+
+    /** Tras descartar, ya no se guarda nada más de esta sesión. */
+    private var discarded = false
+
+    /** Se empieza a editar: lo que haya ahora es el punto de partida de los cambios. */
+    fun beginEditing() {
+        if (loadState == LoadState.READY) baseline = session.state.document
+    }
+
+    /** Si hay cambios desde que se empezó a editar. */
+    fun hasUnsavedChanges(): Boolean {
+        val base = baseline ?: return false
+        val now = session.state.document
+        return now !== base && now != base
+    }
+
+    /** Vuelve el documento a como estaba al empezar a editar. */
+    fun discardChanges() {
+        val base = baseline ?: return
+        discarded = true
+        saver.changed(base)
+        saver.flush()
     }
 
     /** Si lo que se ve ya está escrito en el teléfono. */
@@ -643,7 +673,7 @@ class EditorViewModel @Inject constructor(
                 val result = ready ?: withContext(layoutDispatcher) { engine.layout(document) }
                 mutableLayout.value = result
                 // La paginación llega después: si cambió el número de páginas, se anota.
-                if (result.pages.size != savedPages && document === session.state.document) {
+                if (!discarded && result.pages.size != savedPages && document === session.state.document) {
                     saver.changed(document)
                 }
             }
@@ -659,6 +689,7 @@ class EditorViewModel @Inject constructor(
                     // Las imágenes ya no se cargan aquí: cada una se lee al dibujarla por primera vez.
                     session.open(content)
                     pending.value = session.state.document
+                    if (startsEditable) baseline = session.state.document
                     loadState = LoadState.READY
                     AppLog.i("Editor", "Documento abierto: ${session.state.document.sections.sumOf { it.blocks.size }} bloques, ${savedPages} páginas")
                 }

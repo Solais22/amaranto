@@ -234,7 +234,7 @@ private fun tap(context: CanvasContext, at: Offset, target: TapTarget, count: In
         ui.menuVisible = count > 1
         ui.caretHandle = count == 1
     }
-    context.input.showKeyboard()
+    if (!ui.viewOnly) context.input.showKeyboard()
     return false
 }
 
