@@ -157,6 +157,9 @@ def main(apk, signed_apk=None):
     tap("Documento sin título")
     time.sleep(3)
     alive("al reabrir el documento")
+    # Un documento que ya existía se abre para leer: hay que tocar Editar.
+    find("Solo lectura")
+    tap("Editar")
     find("Guardado")
 
     # Escribir y salir de la app sin esperar: debe guardarse al pasar a segundo plano.
@@ -310,7 +313,7 @@ def word_tour():
     show("Archivo de Word abierto")
     find("Se abrió con cambios")
     tap("Entendido")
-    find("Guardado")
+    find("Solo lectura")
     files = saved_files()
     assert len(files) == 2, f"Se esperaban dos documentos: {files}"
     contents = [saved_text(f) for f in files]
@@ -376,6 +379,8 @@ def signed_check(apk):
     tap("Documento sin título")
     time.sleep(3)
     alive("al reabrir en el APK firmado")
+    find("Solo lectura")
+    tap("Editar")
     find("Guardado")
     show("APK firmado")
     print("APK firmado: correcto")
