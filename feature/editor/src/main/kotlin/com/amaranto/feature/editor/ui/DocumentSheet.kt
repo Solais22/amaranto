@@ -36,6 +36,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -154,6 +156,8 @@ fun DocumentSheet(
                             haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                         }
                     }
+                    // Sobre la hoja, el puntero del ratón es el de texto.
+                    .pointerHoverIcon(PointerIcon.Text)
                     // La rueda del ratón: desplaza, y con Ctrl hace zoom.
                     .pointerInput(context) { mouseWheel(context) }
                     .semantics { contentDescription = "Hoja del documento" }

@@ -3,6 +3,14 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.85.0 · Clic derecho y selección con el ratón
+
+- **Clic derecho**: sobre el texto abre el menú de texto (copiar, cortar, pegar, seleccionar todo y formato); sobre una imagen o figura la selecciona y abre su menú de objeto (mover, capas, alinear y ajuste). Si haces clic derecho dentro de una selección, esta se conserva.
+- **Arrastrar para seleccionar**: con el ratón, pulsa el botón izquierdo sobre el texto y arrastra; la selección sigue al puntero y, al soltar, aparece el menú de texto. Sobre una imagen o fuera del texto, arrastrar sigue desplazando la hoja.
+- **Puntero de texto**: sobre la hoja, el puntero del ratón es el de texto.
+- **Sin pulsación larga con el ratón**: mantener el botón quieto ya no selecciona una palabra por sorpresa.
+- **Guía de atajos al día**: Ajustes → Atajos de teclado explica el arrastre y el clic derecho.
+
 ## 0.84.0 · Atajos de teclado y ratón
 
 - **Atajos de teclado** en **Ajustes**: la lista está dividida en General, Edición, Formato, Párrafo, Moverse y seleccionar, Vista y Ratón. Cada atajo tiene sus teclas dibujadas y un cuadro con su imagen.

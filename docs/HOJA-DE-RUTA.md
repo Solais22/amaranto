@@ -209,3 +209,7 @@ Orden propuesto, de mayor a menor importancia para quien escribe en el teléfono
 - [x] Ajustes → Atajos de teclado: lista por apartados con imagen y detalle de cada atajo (0.84)
 - [x] Atajos nuevos: Ctrl+Intro (salto de página), Ctrl+P (imprimir) y Ctrl con +, − y 0 (zoom) (0.84)
 - [x] Rueda del ratón: desplaza la hoja y, con Ctrl, hace zoom (0.84)
+- [x] Clic derecho: menú de texto, menú de objeto en imágenes y figuras (0.85)
+- [x] Arrastrar con el ratón para seleccionar texto (0.85)
+- [x] Puntero de texto del ratón sobre la hoja (0.85)
+- [x] La guía de atajos incluye arrastrar y clic derecho (0.85)

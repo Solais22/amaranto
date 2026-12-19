@@ -161,3 +161,5 @@ coincide, manda la hoja de ruta.
 | ✅ | Guía de atajos de teclado y ratón en Ajustes |
 | ✅ | Salto de página, imprimir y zoom con teclado |
 | ✅ | Rueda del ratón para desplazar y hacer zoom |
+| ✅ | Clic derecho con menú de texto y de objeto |
+| ✅ | Seleccionar arrastrando con el ratón |

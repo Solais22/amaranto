@@ -8,6 +8,8 @@ import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerInputChange
+import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.util.VelocityTracker
@@ -18,7 +20,7 @@ import com.amaranto.core.model.position.DocPosition
 import com.amaranto.core.engine.command.CommandArgs
 import com.amaranto.core.model.position.Selection
 
-private enum class Decision { TAP, MOVE, TABLE, OBJECT, CANCEL }
+private enum class Decision { TAP, MOVE, SELECT, TABLE, OBJECT, CANCEL }
 
 /** Lo que señaló el primer toque de una serie, tal como estaba la hoja en ese momento. */
 private data class TapTarget(val position: DocPosition?, val onText: Boolean)
@@ -69,6 +71,14 @@ suspend fun PointerInputScope.documentGestures(context: CanvasContext, onLongPre
         val down = awaitFirstDown(requireUnconsumed = false)
         down.consume()
         val viewport = context.viewport
+        val mouse = down.type == PointerType.Mouse
+        // El botón derecho del ratón abre el menú de lo que hay bajo el puntero.
+        if (mouse && currentEvent.buttons.isSecondaryPressed) {
+            taps.reset()
+            viewport.stop()
+            contextClick(context, down.position)
+            return@awaitEachGesture
+        }
         val follows = taps.continues(
             down,
             viewConfiguration.doubleTapTimeoutMillis,
@@ -121,8 +131,12 @@ suspend fun PointerInputScope.documentGestures(context: CanvasContext, onLongPre
         val body = !follows && context.freeImageBodyAt(down.position)
 
         var released = down
+        // Con el ratón, arrastrar sobre el texto selecciona; sobre una imagen o fuera del texto, desplaza.
+        val mouseSelects = mouse && context.imageAt(down.position) == null && context.positionAt(down.position) != null
+        // El ratón no tiene pulsación larga: mantener el botón quieto no hace nada.
+        val longPress = if (mouse) Long.MAX_VALUE else viewConfiguration.longPressTimeoutMillis
         // withTimeoutOrNull devuelve null cuando se agota el tiempo: es una pulsación larga.
-        val decision = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+        val decision = withTimeoutOrNull(longPress) {
             var result: Decision? = null
             while (result == null) {
                 val event = awaitPointerEvent()
@@ -139,6 +153,7 @@ suspend fun PointerInputScope.documentGestures(context: CanvasContext, onLongPre
                         when {
                             body -> Decision.OBJECT
                             table?.accepts(change.position - down.position) == true -> Decision.TABLE
+                            mouseSelects -> Decision.SELECT
                             else -> Decision.MOVE
                         }
                     else -> null
@@ -166,6 +181,11 @@ suspend fun PointerInputScope.documentGestures(context: CanvasContext, onLongPre
             Decision.MOVE -> {
                 taps.reset()
                 moveSheet(context, down)
+            }
+            Decision.SELECT -> {
+                taps.reset()
+                mouseSelect(context, down)
+                if (wasMoving) settle(viewport)
             }
             Decision.OBJECT -> {
                 taps.reset()
@@ -276,6 +296,53 @@ private suspend fun AwaitPointerEventScope.moveSheet(context: CanvasContext, dow
         }
         viewport.endGesture(velocity)
     }
+}
+
+/**
+ * Clic derecho: coloca el cursor (o selecciona la imagen) bajo el puntero y abre el menú que
+ * corresponde: el de objeto sobre una imagen o figura y el de texto en cualquier otro sitio.
+ */
+private fun contextClick(context: CanvasContext, at: Offset) {
+    val ui = context.ui
+    val session = context.session
+    context.input.focus()
+    val picture = context.imageAt(at)
+    if (picture != null) {
+        if (context.selectedImage()?.second?.position != picture) context.selectImage(picture)
+        ui.objectMode = ObjectMenuMode.MAIN
+        ui.caretHandle = false
+        ui.menuVisible = true
+        context.input.hideKeyboard()
+        return
+    }
+    val position = context.positionAt(at) ?: return
+    val selection = session.state.selection
+    // Un clic derecho dentro de lo seleccionado respeta la selección; fuera de ella, mueve el cursor.
+    val inside = !selection.isCollapsed && position >= selection.start && position <= selection.end
+    if (!inside) session.tap(position, 1)
+    ui.caretHandle = false
+    ui.menuVisible = true
+}
+
+/** Arrastrar con el ratón: la selección va desde donde se pulsó hasta donde está el puntero. */
+private suspend fun AwaitPointerEventScope.mouseSelect(context: CanvasContext, down: PointerInputChange) {
+    val ui = context.ui
+    val session = context.session
+    ui.menuVisible = false
+    ui.caretHandle = false
+    context.input.focus()
+    val anchor = context.positionAt(down.position) ?: return
+    session.tap(anchor, 1)
+    while (true) {
+        val event = awaitPointerEvent()
+        val change = event.changes.firstOrNull { it.id == down.id } ?: break
+        change.consume()
+        if (!change.pressed) break
+        val target = context.positionAt(change.position) ?: continue
+        session.select(Selection(anchor, target))
+    }
+    // Al soltar, el menú de texto queda a la mano igual que tras una pulsación larga.
+    ui.menuVisible = !session.state.selection.isCollapsed
 }
 
 /** Selecciona la palabra bajo el dedo; si se arrastra, la selección se extiende. */

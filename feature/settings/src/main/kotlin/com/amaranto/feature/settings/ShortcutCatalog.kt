@@ -252,6 +252,24 @@ internal val ShortcutCatalog: List<Shortcut> by lazy {
             steps = listOf("Conecta un ratón.", "Haz clic en el texto para colocar el cursor.", "Haz doble o triple clic para seleccionar."),
             tip = "Después de seleccionar, Ctrl y C copia y Ctrl y B pone negrita.",
         ),
+        Shortcut(
+            id = "arrastrar", group = ShortcutGroup.Raton, title = "Arrastrar para seleccionar",
+            summary = "Selecciona texto con el botón pulsado",
+            combos = listOf(listOf("Arrastrar")), icon = AmarantoIcons.SelectAll, tile = 4,
+            what = "Pulsa el botón izquierdo sobre el texto y mueve el puntero sin soltar: la selección va " +
+                "desde donde empezaste hasta donde estés. Al soltar aparece el menú de texto.",
+            steps = listOf("Conecta un ratón.", "Pulsa el botón izquierdo al principio de lo que quieres seleccionar.", "Arrastra hasta el final y suelta."),
+            tip = "Si empiezas a arrastrar sobre una imagen o fuera del texto, la hoja se desplaza en vez de seleccionar.",
+        ),
+        Shortcut(
+            id = "clicDerecho", group = ShortcutGroup.Raton, title = "Clic derecho",
+            summary = "Abre el menú de lo que hay bajo el puntero",
+            combos = listOf(listOf("Clic derecho")), icon = AmarantoIcons.Mouse, tile = 2,
+            what = "Sobre el texto abre el menú de texto: copiar, cortar, pegar, seleccionar todo y formato. " +
+                "Sobre una imagen o figura la selecciona y abre el menú de objeto: mover, capas, alinear y ajuste.",
+            steps = listOf("Conecta un ratón.", "Coloca el puntero sobre el texto o sobre una imagen.", "Pulsa el botón derecho y elige una opción."),
+            tip = "Si ya hay un texto seleccionado y haces clic derecho dentro de él, la selección se conserva.",
+        ),
     )
 }
 
