@@ -200,7 +200,7 @@ class KeysTest {
         assertEquals(KeyOutcome.FIND, session.key(EditorKey.F, ctrl = true))
         assertEquals(KeyOutcome.SAVE, session.key(EditorKey.S, ctrl = true))
         assertEquals(KeyOutcome.IGNORED, session.key(EditorKey.A))
-        assertEquals(KeyOutcome.IGNORED, session.key(EditorKey.ENTER, ctrl = true))
+        assertEquals(KeyOutcome.IGNORED, session.key(EditorKey.TAB, ctrl = true))
         assertEquals(KeyOutcome.HANDLED, session.key(EditorKey.Z, ctrl = true))
     }
 
