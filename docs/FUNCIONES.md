@@ -1,6 +1,6 @@
 # Qué hace Amaranto y qué falta
 
-Última revisión: versión 0.57.0. Este cuadro sale de la [hoja de ruta](HOJA-DE-RUTA.md); si algo no
+Última revisión: versión 0.86.0 (solo se tocaron las filas de reglas; el resto sale de la 0.57). Este cuadro sale de la [hoja de ruta](HOJA-DE-RUTA.md); si algo no
 coincide, manda la hoja de ruta.
 
 ✅ funciona · 🟡 funciona con límites · 🔲 todavía no
@@ -57,7 +57,7 @@ coincide, manda la hoja de ruta.
 | ✅ | Encabezado y pie, primera página distinta, pares e impares, número de página y total |
 | ✅ | Números de línea y alineación vertical |
 | ✅ | Cuadrícula en la hoja |
-| 🔲 | Reglas |
+| ✅ | Reglas |
 
 ## Referencias
 

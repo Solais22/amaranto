@@ -315,6 +315,14 @@ private fun contextClick(context: CanvasContext, at: Offset) {
         context.input.hideKeyboard()
         return
     }
+    // Fuera del texto (márgenes, espacios vacíos o el gris de alrededor) el menú es el de la hoja.
+    if (!context.isOnText(at, GlassTokens.Editor.TextTouchSlack.toPx())) {
+        ui.menuVisible = false
+        ui.caretHandle = false
+        // Un documento abierto solo para leer no cambia la hoja.
+        if (!ui.viewOnly) ui.pageMenu()
+        return
+    }
     val position = context.positionAt(at) ?: return
     val selection = session.state.selection
     // Un clic derecho dentro de lo seleccionado respeta la selección; fuera de ella, mueve el cursor.
@@ -333,12 +341,27 @@ private suspend fun AwaitPointerEventScope.mouseSelect(context: CanvasContext, d
     context.input.focus()
     val anchor = context.positionAt(down.position) ?: return
     session.tap(anchor, 1)
+    var pointer = down.position
+    var direction = 0
     while (true) {
-        val event = awaitPointerEvent()
+        // Con el puntero en el borde, la hoja se desplaza sola aunque el ratón esté quieto.
+        val event = if (direction == 0) awaitPointerEvent() else withTimeoutOrNull(DragScrollTick) { awaitPointerEvent() }
+        if (event == null) {
+            val before = context.viewport.offsetY
+            context.viewport.scrollBy(direction * GlassTokens.Editor.DragScrollStep.toPx())
+            if (context.viewport.offsetY == before) {
+                direction = 0
+            } else {
+                context.positionAt(pointer)?.let { session.select(Selection(anchor, it)) }
+            }
+            continue
+        }
         val change = event.changes.firstOrNull { it.id == down.id } ?: break
         change.consume()
         if (!change.pressed) break
-        val target = context.positionAt(change.position) ?: continue
+        pointer = change.position
+        direction = scrollDirection(context, pointer.y)
+        val target = context.positionAt(pointer) ?: continue
         session.select(Selection(anchor, target))
     }
     // Al soltar, el menú de texto queda a la mano igual que tras una pulsación larga.

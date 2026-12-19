@@ -47,6 +47,7 @@ import com.amaranto.core.model.block.ShapeSpec
 import com.amaranto.core.engine.insert.ImageMeasures
 import com.amaranto.core.engine.insert.selectedPicture
 import com.amaranto.feature.editor.media.PageFinder
+import com.amaranto.feature.editor.media.RecoveryDraft
 import com.amaranto.feature.editor.media.PixelSize
 import com.amaranto.feature.editor.media.ShapeKind
 import com.amaranto.feature.editor.media.ShapePicture
@@ -183,6 +184,36 @@ class EditorViewModel @Inject constructor(
     /** Tras descartar, ya no se guarda nada más de esta sesión. */
     private var discarded = false
 
+    /** Copia de lo escrito en la sesión anterior y que no llegó a guardarse. */
+    private val recovery = RecoveryDraft(context, documentId)
+
+    /** El documento guardado tal como se abrió, para saber qué cambia al recuperar la copia. */
+    private var loadedContent: Document? = null
+
+    /** La copia sin guardar que se ofrece recuperar al abrir; null si no hay o ya se decidió. */
+    var recoveredDraft by mutableStateOf<Document?>(null)
+        private set
+
+    /** Recupera la copia: se abre para escribir y lo recuperado cuenta como cambios sin guardar. */
+    fun restoreRecovery() {
+        val draft = recoveredDraft ?: return
+        recoveredDraft = null
+        viewOnly = false
+        baseline = loadedContent
+        session.open(draft)
+        pending.value = draft
+    }
+
+    /** Tira la copia sin guardar. */
+    fun discardRecovery() {
+        recoveredDraft = null
+        clearRecovery()
+    }
+
+    private fun clearRecovery() {
+        saveScope.launch { withContext(Dispatchers.IO) { recovery.clear() } }
+    }
+
     /** Se empieza a editar: lo que haya ahora es el punto de partida de los cambios. */
     fun beginEditing() {
         viewOnly = false
@@ -200,6 +231,7 @@ class EditorViewModel @Inject constructor(
     fun discardChanges() {
         val base = baseline ?: return
         discarded = true
+        clearRecovery()
         if (manualSave.value) {
             // En guardado manual no se escribió nada: basta con tirar lo pendiente.
             saver.discard()
@@ -217,11 +249,31 @@ class EditorViewModel @Inject constructor(
         // Lo guardado pasa a ser el punto de partida: «No guardar» ya no lo toca.
         if (loadState == LoadState.READY && baseline != null) baseline = session.state.document
         saver.flush()
+        if (recoveredDraft == null) clearRecovery()
     }
 
     /** Guarda al salir del editor o de la app; con guardado manual no escribe nada por su cuenta. */
     fun saveOnLeave() {
-        if (!manualSave.value) saver.flush()
+        if (!manualSave.value) {
+            saver.flush()
+            if (recoveredDraft == null) clearRecovery()
+            return
+        }
+        // Con guardado manual, Android puede cerrar la app en segundo plano: se deja una copia aparte.
+        // Mientras se decide qué hacer con la copia anterior no se toca.
+        if (loadState != LoadState.READY || discarded || recoveredDraft != null) return
+        val document = session.state.document
+        if (!hasUnsavedChanges()) {
+            clearRecovery()
+            return
+        }
+        saveScope.launch {
+            try {
+                withContext(Dispatchers.IO) { recovery.write(document) }
+            } catch (error: IOException) {
+                AppLog.e("Editor", "No se pudo guardar la copia de recuperación", error)
+            }
+        }
     }
 
     /** Los cambios solo se escriben al guardar a mano. */
@@ -729,7 +781,10 @@ class EditorViewModel @Inject constructor(
                     session.open(content)
                     pending.value = session.state.document
                     if (startsEditable) baseline = session.state.document
+                    loadedContent = content
                     loadState = LoadState.READY
+                    val draft = withContext(Dispatchers.IO) { recovery.read() }
+                    if (draft != null && draft != content) recoveredDraft = draft else if (draft != null) clearRecovery()
                     AppLog.i("Editor", "Documento abierto: ${session.state.document.sections.sumOf { it.blocks.size }} bloques, ${savedPages} páginas")
                 }
             } catch (error: IOException) {

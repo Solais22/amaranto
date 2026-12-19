@@ -12,6 +12,7 @@ import com.amaranto.core.model.block.Border
 import com.amaranto.core.model.block.BorderStyle
 import com.amaranto.core.model.page.PageSetup
 import com.amaranto.core.model.page.PageSize
+import com.amaranto.core.model.page.PaperStyle
 import com.amaranto.core.model.page.Section
 
 /**
@@ -164,11 +165,30 @@ object DocxReader {
         if (blocks.isNotEmpty() || last != null || sections.isEmpty()) close(last, blocks)
 
         val used = comments.filterKeys { it in context.usedComments }
+        val papers = paperStyles(pkg)
+        val styled = if (papers.isEmpty()) {
+            sections
+        } else {
+            sections.mapIndexed { index, section ->
+                val style = papers.getOrNull(index) ?: return@mapIndexed section
+                section.copy(pageSetup = section.pageSetup.copy(paperStyle = style))
+            }
+        }
         return DocxImport(
-            document = Footnotes.renumber(Document(sections, styles.sheet, numbering, used)),
+            document = Footnotes.renumber(Document(styled, styles.sheet, numbering, used)),
             media = media.files,
             losses = losses.messages(),
         )
+    }
+
+    /** El estilo de fondo de cada sección, si el archivo lo trae en su propiedad propia. */
+    private fun paperStyles(pkg: DocxPackage): List<PaperStyle> {
+        val target = pkg.relationships("").firstOrNull { it.type == "custom-properties" && !it.external }?.target
+            ?: return emptyList()
+        val property = pkg.xml(target)?.children
+            ?.firstOrNull { it["name"] == DocxWriter.PaperStyleProperty } ?: return emptyList()
+        val value = property.children.firstOrNull()?.text.orEmpty()
+        return value.split(',').map { name -> PaperStyle.entries.firstOrNull { it.name == name } ?: PaperStyle.PLAIN }
     }
 
     private fun pageSetup(settings: XmlNode?, color: Int?, hyphenation: Boolean = false, watermark: String? = null): PageSetup {

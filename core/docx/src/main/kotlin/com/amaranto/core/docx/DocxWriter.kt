@@ -3,6 +3,7 @@ package com.amaranto.core.docx
 import com.amaranto.core.model.Document
 import com.amaranto.core.model.block.Paragraph
 import com.amaranto.core.model.block.Table
+import com.amaranto.core.model.page.PaperStyle
 import com.amaranto.core.model.page.HeaderFooter
 import com.amaranto.core.model.page.Orientation
 import com.amaranto.core.model.page.Section
@@ -24,6 +25,9 @@ object DocxWriter {
     }
 
     private const val Package = "http://schemas.openxmlformats.org/package/2006"
+
+    /** Nombre de la propiedad personalizada con el estilo de fondo de cada sección. */
+    internal const val PaperStyleProperty = "AmarantoFondoHoja"
     private const val Office = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
     private const val CommentsExtendedType = "http://schemas.microsoft.com/office/2011/relationships/commentsExtended"
     private const val ContentPrefix = "application/vnd.openxmlformats-officedocument.wordprocessingml."
@@ -92,9 +96,11 @@ object DocxWriter {
             settings()
             if (document.numbering.abstracts.isNotEmpty()) numbering()
             if (ids.isNotEmpty()) comments(ids)
-            relationships()
+            val custom = paperStyles()
+            relationships(custom)
             core()
-            contentTypes()
+            if (custom) customProperties()
+            contentTypes(custom)
         }
 
         /** Textos de las notas al pie, en el orden en que se escriben; su número en Word es su posición. */
@@ -509,7 +515,7 @@ object DocxWriter {
             link(CommentsExtendedType, "commentsExtended.xml")
         }
 
-        private fun relationships() {
+        private fun relationships(custom: Boolean) {
             fun write(path: String, list: List<Link>) {
                 val bytes = XmlWriter.document("Relationships", "xmlns" to "$Package/relationships") {
                     list.forEach {
@@ -528,8 +534,30 @@ object DocxWriter {
                 listOf(
                     Link("rId1", "$Office/officeDocument", "word/document.xml"),
                     Link("rId2", "$Package/relationships/metadata/core-properties", "docProps/core.xml"),
-                ),
+                ) + if (custom) listOf(Link("rId3", "$Office/custom-properties", "docProps/custom.xml")) else emptyList(),
             )
+        }
+
+        /** Word no tiene papel rayado ni cuadriculado de fondo: el estilo viaja en una propiedad propia. */
+        private fun paperStyles(): Boolean = document.sections.any { it.pageSetup.paperStyle != PaperStyle.PLAIN }
+
+        private fun customProperties() {
+            val value = document.sections.joinToString(",") { it.pageSetup.paperStyle.name }
+            val bytes = XmlWriter.document(
+                "Properties",
+                "xmlns" to "http://schemas.openxmlformats.org/officeDocument/2006/custom-properties",
+                "xmlns:vt" to "http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes",
+            ) {
+                element(
+                    "property",
+                    "fmtid" to "{D5CDD505-2E9C-101B-9397-08002B2CF9AE}",
+                    "pid" to 2,
+                    "name" to PaperStyleProperty,
+                ) {
+                    element("vt:lpwstr") { text(value) }
+                }
+            }
+            put("docProps/custom.xml", bytes)
         }
 
         private fun core() {
@@ -543,7 +571,7 @@ object DocxWriter {
             put("docProps/core.xml", bytes)
         }
 
-        private fun contentTypes() {
+        private fun contentTypes(custom: Boolean) {
             val bytes = XmlWriter.document("Types", "xmlns" to "$Package/content-types") {
                 fun default(extension: String, type: String) {
                     element("Default", "Extension" to extension, "ContentType" to type)
@@ -558,6 +586,13 @@ object DocxWriter {
                     "PartName" to "/docProps/core.xml",
                     "ContentType" to "application/vnd.openxmlformats-package.core-properties+xml",
                 )
+                if (custom) {
+                    element(
+                        "Override",
+                        "PartName" to "/docProps/custom.xml",
+                        "ContentType" to "application/vnd.openxmlformats-officedocument.custom-properties+xml",
+                    )
+                }
             }
             put("[Content_Types].xml", bytes)
         }

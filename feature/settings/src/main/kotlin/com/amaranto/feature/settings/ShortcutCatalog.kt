@@ -257,7 +257,8 @@ internal val ShortcutCatalog: List<Shortcut> by lazy {
             summary = "Selecciona texto con el botón pulsado",
             combos = listOf(listOf("Arrastrar")), icon = AmarantoIcons.SelectAll, tile = 4,
             what = "Pulsa el botón izquierdo sobre el texto y mueve el puntero sin soltar: la selección va " +
-                "desde donde empezaste hasta donde estés. Al soltar aparece el menú de texto.",
+                "desde donde empezaste hasta donde estés. Si llevas el puntero al borde de arriba o de abajo, " +
+                "la hoja se desplaza sola. Al soltar aparece el menú de texto.",
             steps = listOf("Conecta un ratón.", "Pulsa el botón izquierdo al principio de lo que quieres seleccionar.", "Arrastra hasta el final y suelta."),
             tip = "Si empiezas a arrastrar sobre una imagen o fuera del texto, la hoja se desplaza en vez de seleccionar.",
         ),
@@ -266,7 +267,8 @@ internal val ShortcutCatalog: List<Shortcut> by lazy {
             summary = "Abre el menú de lo que hay bajo el puntero",
             combos = listOf(listOf("Clic derecho")), icon = AmarantoIcons.Mouse, tile = 2,
             what = "Sobre el texto abre el menú de texto: copiar, cortar, pegar, seleccionar todo y formato. " +
-                "Sobre una imagen o figura la selecciona y abre el menú de objeto: mover, capas, alinear y ajuste.",
+                "Sobre una imagen o figura la selecciona y abre el menú de objeto: mover, capas, alinear y ajuste. " +
+                "Fuera del texto (márgenes o espacios vacíos) abre el menú de la hoja: orientación, márgenes, fondo y salto de página.",
             steps = listOf("Conecta un ratón.", "Coloca el puntero sobre el texto o sobre una imagen.", "Pulsa el botón derecho y elige una opción."),
             tip = "Si ya hay un texto seleccionado y haces clic derecho dentro de él, la selección se conserva.",
         ),

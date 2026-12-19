@@ -53,6 +53,7 @@ fun EditorSheets(
     ColorEditorSheet(host)
     MarginsSheet(host)
     PaperSheet(host)
+    PageMenuSheet(host)
     OutlineSheet(host)
     StylesSheet(host)
 }

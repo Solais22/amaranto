@@ -46,7 +46,7 @@ fun ShortcutsScreen(onBack: () -> Unit, onOpen: (String) -> Unit) {
                     Text(
                         text = "Conecta un teclado físico por Bluetooth o cable para usar combinaciones " +
                             "rápidas, y un ratón para desplazarte y hacer zoom. En un teclado de Mac, " +
-                            "usa la tecla Control donde dice Ctrl.",
+                            "la tecla Cmd o la tecla Control sirven donde dice Ctrl.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = palette.content,
                     )

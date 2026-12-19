@@ -78,6 +78,9 @@ class TableDrag(val geometry: TableGeometry, val grip: TableGrip, val onDot: Boo
 enum class ViewMode { EDIT, READING, FOCUS }
 
 class CanvasState {
+    /** Abre el menú de la hoja (clic derecho fuera del texto); la pantalla lo conecta con su ventana. */
+    var pageMenu: () -> Unit = {}
+
     /** El modo de la hoja; en lectura no se edita y en enfoque solo destaca el párrafo actual. */
     var mode by mutableStateOf(ViewMode.EDIT)
 

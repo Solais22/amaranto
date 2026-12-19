@@ -162,6 +162,15 @@ def main(apk, signed_apk=None):
     tap("Editar")
     find("Guardado")
 
+    # Girar el teléfono no debe devolver el documento a solo lectura (fallo de la 0.85).
+    adb("shell", "settings", "put", "system", "accelerometer_rotation", "0")
+    for rotation in ("1", "0"):
+        adb("shell", "settings", "put", "system", "user_rotation", rotation)
+        time.sleep(3)
+        alive("al girar el teléfono")
+        assert not has("Solo lectura"), "Al girar el teléfono el documento volvió a solo lectura"
+    print("Girar el teléfono conserva la edición: correcto")
+
     # Escribir y salir de la app sin esperar: debe guardarse al pasar a segundo plano.
     tap("Hoja del documento")
     adb("shell", "input", "text", "Adios")

@@ -61,16 +61,18 @@ class HardwareKeys(
      */
     fun handle(event: KeyEvent): KeyOutcome {
         val key = editorKey(event.keyCode)
-        val shortcut = key != null && (event.isCtrlPressed || !key.isLetter)
+        // La tecla Cmd de un teclado de Mac cuenta como Ctrl.
+        val control = event.isCtrlPressed || event.isMetaPressed
+        val shortcut = key != null && (control || !key.isLetter)
         if (event.action != KeyEvent.ACTION_DOWN) {
             // Al soltar se consume lo mismo que se atendió al pulsar.
             return if (shortcut || event.unicodeChar != 0) KeyOutcome.HANDLED else KeyOutcome.IGNORED
         }
         if (key != null && shortcut) {
             accent = 0
-            return session.press(KeyStroke(key, event.isCtrlPressed, event.isShiftPressed), clipboard, lines)
+            return session.press(KeyStroke(key, control, event.isShiftPressed), clipboard, lines)
         }
-        if (event.isCtrlPressed || event.isMetaPressed) return KeyOutcome.IGNORED
+        if (control) return KeyOutcome.IGNORED
         var character = event.unicodeChar
         if (character == 0) return KeyOutcome.IGNORED
         if (character and KeyCharacterMap.COMBINING_ACCENT != 0) {

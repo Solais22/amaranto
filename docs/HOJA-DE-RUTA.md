@@ -45,12 +45,13 @@ Las fases van ordenadas por dependencia técnica. Cada versión cierra un bloque
 - [x] Tablas con texto alrededor, a la izquierda o a la derecha (0.27)
 - [x] Arrastrar tablas y cuadros de texto a cualquier punto con reacomodo en vivo (0.71)
 - [x] Objetos arrastrados fuera de la hoja se estiran con resistencia y vuelven con rebote; flotantes no crecen más allá de su hoja (0.63)
-- [ ] Más formas y degradados
+- [x] Más formas (0.76)
+- [ ] Degradados en formas
 
 ## Fase C · Texto y párrafo completos (0.26)
 - [x] Bordes y sombreado de párrafo, mayúsculas como formato (0.29)
 - [x] Versalitas y espaciado de caracteres
-- [ ] Listas multinivel, fijar valor y formatos propios
+- [x] Listas multinivel, fijar valor y formatos propios (0.47)
 - [x] Galería de estilos con vista previa y estilos de carácter (0.51)
 - [ ] Conjuntos de estilos y temas
 - [x] Comillas inteligentes, raya, puntos suspensivos y símbolos al escribir (0.30)
@@ -76,11 +77,11 @@ Las fases van ordenadas por dependencia técnica. Cada versión cierra un bloque
 
 ## Fase E · Referencias (0.21)
 - [x] Notas al pie reales con renumeración automática
-- [ ] Referencias cruzadas
+- [x] Referencias cruzadas (0.57)
 - [x] Números de página en el índice
 - [x] Tabla de figuras
 - [x] Citas y bibliografía
-- [ ] Índice analítico
+- [x] Índice analítico (0.56.3)
 
 ## Fase F · Revisión (0.22)
 - [x] Gramática con reglas propias en español (0.49)
@@ -106,7 +107,7 @@ Las fases van ordenadas por dependencia técnica. Cada versión cierra un bloque
 
 ## Fase H · Interfaz y vista (0.24 y después)
 - [x] Modo lectura y modo enfoque (0.50)
-- [ ] Reglas
+- [x] Reglas (0.78)
 - [x] Cuadrícula en la hoja (0.72)
 - [ ] Más idiomas de interfaz
 - [ ] Rediseño visual: guinda y tema claro
@@ -214,3 +215,11 @@ Orden propuesto, de mayor a menor importancia para quien escribe en el teléfono
 - [x] Puntero de texto del ratón sobre la hoja (0.85)
 - [x] La guía de atajos incluye arrastrar y clic derecho (0.85)
 - [x] Girar el teléfono mantiene el documento en modo edición (0.85.1)
+
+## Ratón, teclado y recuperación (0.86)
+- [x] Autodesplazamiento de la hoja al arrastrar una selección con el ratón hasta el borde (0.86)
+- [x] Menú de la hoja con clic derecho fuera del texto: orientación, márgenes, fondo y salto de página (0.86)
+- [x] La tecla Cmd de un teclado de Mac cuenta como Ctrl (0.86)
+- [x] El estilo de fondo de la hoja se guarda en Word y vuelve al abrir (0.86)
+- [x] Copia de recuperación con «Guardar a mano» si Android cierra la app (0.86)
+- [x] Prueba en el emulador de que girar el teléfono no vuelve a solo lectura (0.86)

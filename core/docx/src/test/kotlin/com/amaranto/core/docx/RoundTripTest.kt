@@ -25,6 +25,7 @@ import com.amaranto.core.model.page.HeaderFooter
 import com.amaranto.core.model.page.Margins
 import com.amaranto.core.model.page.Orientation
 import com.amaranto.core.model.page.PageSetup
+import com.amaranto.core.model.page.PaperStyle
 import com.amaranto.core.model.page.PageSize
 import com.amaranto.core.model.page.Section
 import com.amaranto.core.model.review.Comment
@@ -86,6 +87,27 @@ class RoundTripTest {
     }
 
     private fun text(value: String, format: CharFormat = CharFormat()) = Paragraph(listOf(Run(value, format)))
+
+    @Test
+    fun elEstiloDeFondoDeCadaSeccionVuelveDeWord() {
+        val document = Document(
+            listOf(
+                Section(listOf(text("uno")), PageSetup(paperStyle = PaperStyle.GRID)),
+                Section(listOf(text("dos")), PageSetup()),
+                Section(listOf(text("tres")), PageSetup(paperStyle = PaperStyle.MILLIMETER)),
+            ),
+        )
+        val result = roundTrip(document)
+        assertEquals(
+            listOf(PaperStyle.GRID, PaperStyle.PLAIN, PaperStyle.MILLIMETER),
+            result.document.sections.map { it.pageSetup.paperStyle },
+        )
+        // Un documento sin fondo no lleva la propiedad personalizada.
+        val plain = DocxWriter.write(Document(listOf(Section(listOf(text("a"))))), emptyMap(), "x")
+        assertTrue(java.util.zip.ZipInputStream(plain.inputStream()).use { zip ->
+            generateSequence { zip.nextEntry }.none { it.name == "docProps/custom.xml" }
+        })
+    }
 
     @Test
     fun lasEntradasDelIndiceConservanSuEnlaceInternoAlVolver() {

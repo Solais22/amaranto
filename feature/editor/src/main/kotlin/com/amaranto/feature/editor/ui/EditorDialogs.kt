@@ -26,6 +26,9 @@ import com.amaranto.core.designsystem.icons.AmarantoIcons
 import com.amaranto.core.designsystem.theme.LocalGlassPalette
 import com.amaranto.core.designsystem.tokens.GlassTokens
 import com.amaranto.core.engine.command.CommandArgs
+import com.amaranto.core.model.page.MarginPreset
+import com.amaranto.core.model.page.Orientation
+import com.amaranto.core.model.page.PaperStyle
 import com.amaranto.core.engine.layout.differentFirstPage
 import com.amaranto.core.engine.layout.differentOddEven
 import com.amaranto.core.engine.layout.evenFooterText
@@ -714,4 +717,49 @@ fun OutlineSheet(host: EditorHost) {
 internal fun EditorHost.goTo(heading: Heading) {
     session.select(Selection(heading.position))
     context.layout()?.caret(heading.position)?.let(context.viewport::showAtTop)
+}
+
+/**
+ * El menú de la hoja, que abre el clic derecho fuera del texto: orientación, márgenes, fondo y
+ * salto de página sin ir a la cinta.
+ */
+@Composable
+fun PageMenuSheet(host: EditorHost) {
+    val ui = host.ui
+    val dismiss = { ui.dialog = null }
+    GlassSheet(visible = ui.dialog == EditorDialog.PAGE_MENU, title = "Hoja", onDismiss = dismiss) {
+        val orientation = host.observe { state.pageSetup.orientation }
+        val margins = host.observe { state.pageSetup.margins }
+        val paper = host.observe { state.pageSetup.paperStyle }
+        SheetNote("Orientación")
+        SheetAction(AmarantoIcons.Portrait, "Vertical", {
+            if (!host.run("pagina.vertical")) ui.notify(NoRoomNotice)
+        }, selected = orientation == Orientation.PORTRAIT)
+        SheetAction(AmarantoIcons.Landscape, "Horizontal", {
+            if (!host.run("pagina.horizontal")) ui.notify(NoRoomNotice)
+        }, selected = orientation == Orientation.LANDSCAPE)
+        SheetNote("Márgenes")
+        MarginPreset.entries.forEach { option ->
+            SheetAction(AmarantoIcons.PadNormal, option.label, {
+                val changed = host.run("pagina.margenes", CommandArgs.PageMargins(option.margins))
+                if (!changed && host.session.state.pageSetup.margins != option.margins) ui.notify(NoRoomNotice)
+            }, selected = option.margins == margins)
+        }
+        SheetAction(AmarantoIcons.Edit, "Personalizados…", { ui.dialog = EditorDialog.MARGINS })
+        SheetNote("Fondo de la hoja")
+        listOf(
+            Triple("Papel liso", "pagina.fondoLiso", PaperStyle.PLAIN),
+            Triple("Papel rayado", "pagina.fondoRayado", PaperStyle.RULED),
+            Triple("Papel cuadriculado", "pagina.fondoCuadriculado", PaperStyle.GRID),
+            Triple("Papel de puntos", "pagina.fondoPuntos", PaperStyle.DOTS),
+            Triple("Papel milimétrico", "pagina.fondoMilimetrico", PaperStyle.MILLIMETER),
+        ).forEach { (label, command, style) ->
+            SheetAction(AmarantoIcons.PaperGridIcon, label, { host.run(command) }, selected = paper == style)
+        }
+        SheetNote("Insertar")
+        SheetAction(AmarantoIcons.PageBreak, "Salto de página", {
+            host.run("insertar.saltoPagina")
+            dismiss()
+        })
+    }
 }

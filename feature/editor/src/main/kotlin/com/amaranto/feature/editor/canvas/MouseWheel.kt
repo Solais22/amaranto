@@ -3,6 +3,7 @@ package com.amaranto.feature.editor.canvas
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.isCtrlPressed
+import androidx.compose.ui.input.pointer.isMetaPressed
 import androidx.compose.ui.geometry.Offset
 import com.amaranto.core.designsystem.tokens.GlassTokens
 import kotlin.math.pow
@@ -24,7 +25,7 @@ suspend fun PointerInputScope.mouseWheel(context: CanvasContext) {
             val notches = change.scrollDelta.y
             if (notches == 0f) continue
             val viewport = context.viewport
-            if (event.keyboardModifiers.isCtrlPressed) {
+            if (event.keyboardModifiers.isCtrlPressed || event.keyboardModifiers.isMetaPressed) {
                 // Hacia arriba (negativo) acerca.
                 viewport.stop()
                 viewport.pinch(WheelZoomPerNotch.pow(-notches), change.position, Offset.Zero)

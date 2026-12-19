@@ -95,6 +95,7 @@ import com.amaranto.feature.editor.proof.LiveGrammar
 import com.amaranto.feature.editor.canvas.ViewMode
 import com.amaranto.feature.editor.ui.FocusExit
 import com.amaranto.feature.editor.ui.ExitDialog
+import com.amaranto.feature.editor.ui.RecoveryDialog
 import com.amaranto.feature.editor.ui.ReadingBar
 import com.amaranto.feature.editor.ui.ViewOnlyBar
 import com.amaranto.feature.editor.canvas.ViewportState
@@ -187,6 +188,7 @@ fun EditorScreen(
 
     SideEffect {
         viewport.settings = settings
+        canvas.ui.pageMenu = { ui.dialog = EditorDialog.PAGE_MENU }
         input.onFocusNeeded = { focusRequester.requestFocus() }
         input.onFind = {
             canvas.ui.menuVisible = false
@@ -677,6 +679,14 @@ fun EditorScreen(
                     ui.notify("Guardado")
                 },
                 onPrint = viewModel::printPdf,
+            )
+            RecoveryDialog(
+                visible = viewModel.recoveredDraft != null,
+                onRestore = {
+                    canvas.ui.viewOnly = false
+                    viewModel.restoreRecovery()
+                },
+                onDiscard = viewModel::discardRecovery,
             )
             ExitDialog(
                 visible = confirmExit,
