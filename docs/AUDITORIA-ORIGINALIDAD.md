@@ -1,4 +1,4 @@
-# Auditoría de originalidad (0.52)
+# Auditoría de originalidad (0.52 y revisión 0.53–0.86)
 
 Revisión hecha sobre el repositorio en la versión 0.52. Solo recoge lo que se pudo comprobar en los archivos.
 
@@ -18,7 +18,19 @@ Las que declara `gradle/libs.versions.toml`: AndroidX y Jetpack Compose (Apache 
 Carlito, Arimo e Inter (`core/designsystem/src/main/res/font`). Los metadatos de cada archivo declaran SIL Open Font License 1.1 y los textos de la licencia están en `licencias/`.
 - **Hallazgo corregido en la 0.52:** las tres familias no figuraban en `THIRD-PARTY-NOTICES.md` (sí en `NOTICE`). Ya están.
 
-## Límites de esta auditoría
+## Revisión de la 0.53 a la 0.86
+Hecha sobre el repositorio en la 0.86.0. Solo recoge lo comprobado en los archivos.
+- **Dependencias:** `gradle/libs.versions.toml` no cambió desde la 0.53. No entró ninguna biblioteca nueva.
+- **Binarios:** el único `.jar` versionado es `gradle/wrapper/gradle-wrapper.jar` (Gradle, Apache 2.0). No hay `.aar` ni `.so`.
+- **Recursos nuevos:** los iconos de lanzador por color son vectores XML propios del proyecto. No se añadieron letras, diccionarios ni imágenes externas.
+- **Cabeceras y créditos:** ningún `.kt` ni `.kts` lleva cabecera de copyright o licencia de terceros. Las únicas menciones a WordCraft, Word o LibreOffice son el crédito de Acerca de y dos comentarios que dicen cómo se comporta el orden de apilado.
+- **Formatos:** el .docx, .odt, .rtf y HTML siguen siendo lectores y escritores propios. La propiedad `AmarantoFondoHoja` (0.86) es un nombre propio dentro de `docProps/custom.xml`.
+
+### Lo que sigue sin comprobarse
+- No hay comparación automática del código contra otros proyectos. Hace falta una herramienta de detección de similitud y acceso al código de WordCraft, que esta sesión no pudo descargar.
+- Sigue sin verificarse la licencia de las dependencias transitivas de Gradle.
+
+## Límites de la auditoría original
 - No se comparó el código línea a línea contra proyectos externos con una herramienta; se apoya en el historial del proyecto y en las notas de versión.
 - No se verificó la licencia de las dependencias transitivas que Gradle trae de las bibliotecas anteriores.
 - No es asesoramiento jurídico.
