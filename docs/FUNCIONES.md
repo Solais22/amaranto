@@ -108,7 +108,7 @@ coincide, manda la hoja de ruta.
 | ✅ | Actualizaciones desde GitHub, registro de actividad y copia de seguridad |
 | 🔲 | Más idiomas de interfaz (hoy solo español) |
 | 🔲 | Rediseño visual con color guinda |
-| 🔲 | Combinar correspondencia, sobres y etiquetas |
+| ✅ | Combinar correspondencia, sobres y etiquetas (desde .csv) |
 | 🔲 | Versión de escritorio |
 
 ## Qué está comprobado

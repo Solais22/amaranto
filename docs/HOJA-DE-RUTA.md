@@ -111,7 +111,7 @@ Las fases van ordenadas por dependencia técnica. Cada versión cierra un bloque
 - [x] Cuadrícula en la hoja (0.72)
 - [ ] Más idiomas de interfaz
 - [ ] Rediseño visual: guinda y tema claro
-- [ ] Combinar correspondencia, sobres y etiquetas
+- [x] Combinar correspondencia, sobres y etiquetas (0.87: datos .csv; xlsx y contactos pendientes)
 - [ ] Versión de escritorio
 
 ## Siguiente según la auditoría contra WordCraft (2026-12-09)

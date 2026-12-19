@@ -330,7 +330,18 @@ fun EditorScreen(
     val comparePicker = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument(),
     ) { uri -> uri?.let(viewModel::compareWith) }
+    val mergePicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri -> uri?.let { viewModel.loadMergeData(it) { name, table -> ui.merge.load(name, table) } } }
     SideEffect {
+        ui.pickMergeData = {
+            try {
+                mergePicker.launch(arrayOf("text/csv", "text/comma-separated-values", "text/plain", "application/vnd.ms-excel"))
+            } catch (_: ActivityNotFoundException) {
+                ui.notify("Este teléfono no tiene un selector de archivos")
+            }
+        }
+        ui.createMerge = viewModel::createMerge
         ui.pickCompare = {
             try {
                 comparePicker.launch(arrayOf("*/*"))

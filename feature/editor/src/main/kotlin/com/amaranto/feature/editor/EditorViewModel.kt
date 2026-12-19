@@ -25,6 +25,10 @@ import com.amaranto.core.model.Document
 import com.amaranto.core.model.position.DocPosition
 import com.amaranto.data.documents.AutoSaver
 import com.amaranto.data.documents.FreshDocuments
+import com.amaranto.core.model.merge.Csv
+import com.amaranto.core.model.merge.DataTable
+import com.amaranto.core.model.merge.MailMerge
+import com.amaranto.core.model.merge.MergeJob
 import com.amaranto.data.documents.DocumentRepository
 import com.amaranto.data.documents.SaveStatus
 import com.amaranto.data.preferences.PreferencesRepository
@@ -437,6 +441,81 @@ class EditorViewModel @Inject constructor(
     }
 
     /**
+     * Lee el archivo de datos (.csv) de una combinación de correspondencia y se lo da a [done] con su
+     * nombre. Si no se puede leer o está vacío, lo dice con un aviso.
+     */
+    fun loadMergeData(uri: Uri, done: (String, DataTable) -> Unit) {
+        viewModelScope.launch {
+            val failure = try {
+                val loaded = withContext(Dispatchers.IO) { readMergeData(uri) }
+                if (loaded.second.headers.isEmpty() || loaded.second.size == 0) {
+                    "El archivo no tiene registros: la primera fila son los nombres de las columnas"
+                } else {
+                    done(loaded.first, loaded.second)
+                    if (loaded.second.truncated) "Se leyeron los primeros ${Csv.MaxRecords} registros" else null
+                }
+            } catch (error: IOException) {
+                AppLog.e("Editor", "Fallo de archivo", error)
+                error.message ?: "No se pudo leer el archivo de datos"
+            } catch (error: SecurityException) {
+                AppLog.e("Editor", "Sin permiso para leer", error)
+                "No hay permiso para leer ese archivo"
+            }
+            if (failure != null) exportNotice = failure
+        }
+    }
+
+    private fun readMergeData(uri: Uri): Pair<String, DataTable> {
+        if (uri.scheme != "content") throw IOException("Ese archivo no se puede abrir desde aquí")
+        val bytes = context.contentResolver.openInputStream(uri)?.use { stream ->
+            val out = java.io.ByteArrayOutputStream()
+            val buffer = ByteArray(64 * 1024)
+            while (true) {
+                val read = stream.read(buffer)
+                if (read < 0) break
+                if (out.size() + read > MaxMergeBytes) throw IOException("El archivo de datos es demasiado grande")
+                out.write(buffer, 0, read)
+            }
+            out.toByteArray()
+        } ?: throw IOException("No se pudo leer el archivo de datos")
+        // Los CSV de Excel en español suelen venir en Windows-1252, no en UTF-8.
+        val utf8 = String(bytes, Charsets.UTF_8)
+        val text = if ('\uFFFD' in utf8) String(bytes, charset("windows-1252")) else utf8
+        val name = context.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
+            ?.use { if (it.moveToFirst()) it.getString(0) else null }
+        return (name ?: "datos.csv") to Csv.parse(text)
+    }
+
+    /**
+     * Crea con los datos [table] un documento nuevo a partir de este (cartas, etiquetas o sobres). Va a
+     * la lista de documentos; el que se está editando no cambia.
+     */
+    fun createMerge(job: MergeJob, table: DataTable) {
+        viewModelScope.launch {
+            exportNotice = try {
+                if (loadState != LoadState.READY) {
+                    "El documento todavía se está preparando"
+                } else {
+                    val template = session.state.document
+                    val result = withContext(Dispatchers.Default) { MailMerge.create(template, table, job) }
+                    val media = HashMap<String, ByteArray>()
+                    for (id in MailMerge.mediaIds(result)) documents.mediaItem(documentId, id)?.let { media[id] = it }
+                    val kind = when (job) {
+                        is MergeJob.Letters -> "cartas"
+                        is MergeJob.LabelSheets -> "etiquetas"
+                        is MergeJob.Envelopes -> "sobres"
+                    }
+                    val name = "${title.value.ifBlank { "Documento" }} ($kind)"
+                    documents.add(name, result, media)
+                    "Creado «$name» en tus documentos"
+                }
+            } catch (error: IllegalArgumentException) {
+                error.message ?: "No se pudo combinar"
+            }
+        }
+    }
+
+    /**
      * Inserta la imagen del archivo [uri] en el cursor. La imagen se guarda con el documento
      * al momento; el motor la ajusta al ancho disponible.
      */
@@ -816,6 +895,9 @@ class EditorViewModel @Inject constructor(
 
 /** Las fotos de un teléfono pesan varios MB; más de esto no se acepta. */
 private const val MaxImageBytes = 25 * 1024 * 1024
+
+/** Tamaño máximo del archivo de datos de una combinación. */
+private const val MaxMergeBytes = 20 * 1024 * 1024
 
 private const val TwipsPerPixel = 15
 

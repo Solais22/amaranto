@@ -54,6 +54,7 @@ fun EditorSheets(
     MarginsSheet(host)
     PaperSheet(host)
     PageMenuSheet(host)
+    MergeSheet(host)
     OutlineSheet(host)
     StylesSheet(host)
 }
@@ -102,6 +103,7 @@ private fun OptionsSheet(
         SheetAction(AmarantoIcons.Save, "Guardar todas las páginas como imágenes (.zip)", closing(onSaveAllImages))
         SheetAction(AmarantoIcons.Share, "Compartir como PDF", closing(onSharePdf))
         SheetAction(AmarantoIcons.Print, "Imprimir", closing(onPrint))
+        SheetAction(AmarantoIcons.Mail, "Combinar correspondencia", { ui.dialog = EditorDialog.MERGE })
         SheetAction(AmarantoIcons.Search, "Buscar y reemplazar", closing { ui.openFind(replace = true) })
         SheetAction(
             AmarantoIcons.SelectAll,

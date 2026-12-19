@@ -9,7 +9,7 @@ import androidx.compose.runtime.setValue
 import com.amaranto.feature.editor.ui.ribbon.RibbonState
 
 /** Ventanas que se abren sobre el editor. */
-enum class EditorDialog { OPTIONS, RENAME, HEADER_FOOTER, MARGINS, PAPER, OUTLINE, COMMENT, LINK, TABS, NOTE, FOOTNOTE, BOOKMARKS, SOURCES, CROSSREF, LIST_FORMAT, LIST_START, STYLES, WATERMARK, OBJECTS, ALT_TEXT, READ_ALOUD, FEATURES, EQUATION, IMAGE_SIZE, PAGE_MENU }
+enum class EditorDialog { OPTIONS, RENAME, HEADER_FOOTER, MARGINS, PAPER, OUTLINE, COMMENT, LINK, TABS, NOTE, FOOTNOTE, BOOKMARKS, SOURCES, CROSSREF, LIST_FORMAT, LIST_START, STYLES, WATERMARK, OBJECTS, ALT_TEXT, READ_ALOUD, FEATURES, EQUATION, IMAGE_SIZE, PAGE_MENU, MERGE }
 
 /** Resultado de una búsqueda o de un reemplazo, junto a lo que se buscó. */
 data class FindResult(val query: String, val message: String)
@@ -53,6 +53,15 @@ class EditorUiState {
 
     /** Abre el selector de archivos para elegir con qué documento comparar; la pantalla lo conecta. */
     var pickCompare: () -> Unit = {}
+
+    /** Datos y elecciones de la combinación de correspondencia. */
+    val merge = MergeUiState()
+
+    /** Abre el selector de archivos para elegir los datos (.csv) de la combinación; la pantalla lo conecta. */
+    var pickMergeData: () -> Unit = {}
+
+    /** Crea el documento combinado (cartas, etiquetas o sobres) en la lista de documentos; la pantalla lo conecta. */
+    var createMerge: (com.amaranto.core.model.merge.MergeJob, com.amaranto.core.model.merge.DataTable) -> Unit = { _, _ -> }
 
     /** Inserta la imagen copiada en el portapapeles del sistema. */
     var pasteImage: () -> Unit = {}

@@ -146,6 +146,7 @@ private val Features: List<Feature> = listOf(
     command("Márgenes simétricos", "pagina.margenesSimetricos", AmarantoIcons.Margins),
     command("Párrafo de derecha a izquierda", "parrafo.derechaAIzquierda", AmarantoIcons.AlignEnd),
     dialog("Enlace o vínculo", EditorDialog.LINK, AmarantoIcons.Link),
+    dialog("Combinar correspondencia, etiquetas y sobres", EditorDialog.MERGE, AmarantoIcons.Mail),
     dialog("Encabezado y pie de página", EditorDialog.HEADER_FOOTER, AmarantoIcons.Header),
     dialog("Márgenes", EditorDialog.MARGINS, AmarantoIcons.Margins),
     dialog("Tamaño de hoja", EditorDialog.PAPER, AmarantoIcons.PageSize),

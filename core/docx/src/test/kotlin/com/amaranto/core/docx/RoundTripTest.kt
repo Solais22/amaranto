@@ -110,6 +110,34 @@ class RoundTripTest {
     }
 
     @Test
+    fun lasEtiquetasYLosSobresCombinadosSobrevivenAlFormato() {
+        val data = com.amaranto.core.model.merge.Csv.parse("n,c\nAna,Morelia\nLuis,Mérida\nEva,Puebla\n")
+        val template = Document(listOf(Section(listOf(text("«n»"), text("«c»")))))
+        val labels = com.amaranto.core.model.merge.MailMerge.create(
+            template,
+            data,
+            com.amaranto.core.model.merge.MergeJob.LabelSheets(
+                com.amaranto.core.model.merge.LabelLayout("t", 2, 2),
+                com.amaranto.core.model.page.PageSize.A4,
+                skip = 1,
+            ),
+        )
+        val back = roundTrip(labels).document
+        assertEquals(labels.plainText(), back.plainText())
+        assertEquals(labels.sections.single().pageSetup.margins, back.sections.single().pageSetup.margins)
+
+        val envelopes = com.amaranto.core.model.merge.MailMerge.create(
+            template,
+            data,
+            com.amaranto.core.model.merge.MergeJob.Envelopes(com.amaranto.core.model.merge.EnvelopeSize.DL, "Yo\nAquí"),
+        )
+        val returned = roundTrip(envelopes).document.sections.single().pageSetup
+        assertEquals(com.amaranto.core.model.page.Orientation.LANDSCAPE, returned.orientation)
+        assertEquals(12472, returned.width)
+        assertEquals(envelopes.plainText(), roundTrip(envelopes).document.plainText())
+    }
+
+    @Test
     fun lasEntradasDelIndiceConservanSuEnlaceInternoAlVolver() {
         val titulo = RunAnnotations(bookmark = "_Toc1")
         val entrada = RunAnnotations(link = "#_Toc1")
