@@ -302,7 +302,7 @@ private suspend fun AwaitPointerEventScope.moveSheet(context: CanvasContext, dow
  * Clic derecho: coloca el cursor (o selecciona la imagen) bajo el puntero y abre el menú que
  * corresponde: el de objeto sobre una imagen o figura y el de texto en cualquier otro sitio.
  */
-private fun contextClick(context: CanvasContext, at: Offset) {
+private fun AwaitPointerEventScope.contextClick(context: CanvasContext, at: Offset) {
     val ui = context.ui
     val session = context.session
     context.input.focus()
