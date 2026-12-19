@@ -3,6 +3,10 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.85.1 · Girar el teléfono ya no bloquea la edición
+
+
+
 ## 0.85.0 · Clic derecho y selección con el ratón
 
 - **Clic derecho**: sobre el texto abre el menú de texto (copiar, cortar, pegar, seleccionar todo y formato); sobre una imagen o figura la selecciona y abre su menú de objeto (mover, capas, alinear y ajuste). Si haces clic derecho dentro de una selección, esta se conserva.

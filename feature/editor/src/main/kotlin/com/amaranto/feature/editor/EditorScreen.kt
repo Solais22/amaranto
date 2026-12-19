@@ -160,7 +160,7 @@ fun EditorScreen(
     val viewport = remember { ViewportState(scope, decay) }
     val canvas = remember(input) {
         CanvasContext(
-            viewModel.session, input, viewport, CanvasState().also { it.viewOnly = !viewModel.startsEditable },
+            viewModel.session, input, viewport, CanvasState().also { it.viewOnly = viewModel.viewOnly },
             viewModel.screenMeasurer, viewModel.images,
             previewDocument = viewModel::previewDocument,
         ) {

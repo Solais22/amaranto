@@ -213,3 +213,4 @@ Orden propuesto, de mayor a menor importancia para quien escribe en el teléfono
 - [x] Arrastrar con el ratón para seleccionar texto (0.85)
 - [x] Puntero de texto del ratón sobre la hoja (0.85)
 - [x] La guía de atajos incluye arrastrar y clic derecho (0.85)
+- [x] Girar el teléfono mantiene el documento en modo edición (0.85.1)

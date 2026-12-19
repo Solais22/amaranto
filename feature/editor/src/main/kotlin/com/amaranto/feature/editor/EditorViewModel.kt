@@ -170,6 +170,13 @@ class EditorViewModel @Inject constructor(
     /** Si el documento nació hace un momento: se abre listo para escribir y no en solo lectura. */
     val startsEditable: Boolean = FreshDocuments.consume(documentId)
 
+    /**
+     * Si el documento sigue abierto solo para leer. Vive aquí y no en la pantalla para que girar
+     * el teléfono no vuelva a bloquearlo.
+     */
+    var viewOnly by mutableStateOf(!startsEditable)
+        private set
+
     /** El documento tal como estaba al empezar a editar; con él se sabe si hay cambios y se puede descartar. */
     private var baseline: Document? = null
 
@@ -178,6 +185,7 @@ class EditorViewModel @Inject constructor(
 
     /** Se empieza a editar: lo que haya ahora es el punto de partida de los cambios. */
     fun beginEditing() {
+        viewOnly = false
         if (loadState == LoadState.READY) baseline = session.state.document
     }
 
