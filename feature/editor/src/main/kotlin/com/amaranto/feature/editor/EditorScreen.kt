@@ -196,6 +196,8 @@ fun EditorScreen(
             viewModel.saveNow()
             ui.notify(if (viewModel.manualSave.value) "Guardado" else SaveNotice)
         }
+        input.onPrint = viewModel::printPdf
+        input.onZoom = { step -> if (step == 0) viewport.actualSize() else viewport.zoomStep(step) }
     }
     LaunchedEffect(input, autocorrect) { input.autocorrect = autocorrect }
     LaunchedEffect(viewModel, smartTyping) { viewModel.session.smartTyping = smartTyping }

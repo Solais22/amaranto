@@ -158,3 +158,6 @@ coincide, manda la hoja de ruta.
 | ✅ | Edición cómoda con el teléfono en horizontal |
 | ✅ | Estilo de fondo de la hoja (rayado, cuadriculado, puntos, milimétrico) |
 | ✅ | Guardar a mano |
+| ✅ | Guía de atajos de teclado y ratón en Ajustes |
+| ✅ | Salto de página, imprimir y zoom con teclado |
+| ✅ | Rueda del ratón para desplazar y hacer zoom |

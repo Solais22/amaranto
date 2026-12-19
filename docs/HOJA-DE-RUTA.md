@@ -206,3 +206,6 @@ Orden propuesto, de mayor a menor importancia para quien escribe en el teléfono
 - [x] Estilo de fondo de la hoja: liso, rayado, cuadriculado, de puntos y milimétrico (0.83)
 - [x] Guardar a mano (opcional) con «Guardar ahora» (0.83)
 - [x] Aviso de cambios sin guardar al volver a la app (0.83)
+- [x] Ajustes → Atajos de teclado: lista por apartados con imagen y detalle de cada atajo (0.84)
+- [x] Atajos nuevos: Ctrl+Intro (salto de página), Ctrl+P (imprimir) y Ctrl con +, − y 0 (zoom) (0.84)
+- [x] Rueda del ratón: desplaza la hoja y, con Ctrl, hace zoom (0.84)

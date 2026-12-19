@@ -6,6 +6,8 @@ import com.amaranto.feature.editor.DocumentIdArgument
 
 internal const val OriginArgument = "origin"
 
+internal const val ShortcutIdArgument = "atajo"
+
 internal object Routes {
     const val Home = "home"
     const val Library = "library"
@@ -14,6 +16,11 @@ internal object Routes {
 
     const val Appearance = "settings/appearance"
     const val Editing = "settings/editing"
+    const val Shortcuts = "settings/shortcuts"
+    private const val ShortcutBase = "settings/shortcuts"
+    const val ShortcutDetail = "$ShortcutBase/{$ShortcutIdArgument}"
+
+    fun shortcut(id: String): String = "$ShortcutBase/${Uri.encode(id)}"
     const val Saving = "settings/saving"
     const val Backup = "settings/backup"
     const val Logs = "settings/logs"

@@ -19,6 +19,7 @@ private fun editorKey(keyCode: Int): EditorKey? = when (keyCode) {
     KeyEvent.KEYCODE_I -> EditorKey.I
     KeyEvent.KEYCODE_J -> EditorKey.J
     KeyEvent.KEYCODE_L -> EditorKey.L
+    KeyEvent.KEYCODE_P -> EditorKey.P
     KeyEvent.KEYCODE_R -> EditorKey.R
     KeyEvent.KEYCODE_S -> EditorKey.S
     KeyEvent.KEYCODE_U -> EditorKey.U
@@ -26,6 +27,9 @@ private fun editorKey(keyCode: Int): EditorKey? = when (keyCode) {
     KeyEvent.KEYCODE_X -> EditorKey.X
     KeyEvent.KEYCODE_Y -> EditorKey.Y
     KeyEvent.KEYCODE_Z -> EditorKey.Z
+    KeyEvent.KEYCODE_PLUS, KeyEvent.KEYCODE_EQUALS, KeyEvent.KEYCODE_NUMPAD_ADD -> EditorKey.PLUS
+    KeyEvent.KEYCODE_MINUS, KeyEvent.KEYCODE_NUMPAD_SUBTRACT -> EditorKey.MINUS
+    KeyEvent.KEYCODE_0, KeyEvent.KEYCODE_NUMPAD_0 -> EditorKey.ZERO
     KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> EditorKey.ENTER
     KeyEvent.KEYCODE_TAB -> EditorKey.TAB
     KeyEvent.KEYCODE_DEL -> EditorKey.BACKSPACE
@@ -39,7 +43,8 @@ private fun editorKey(keyCode: Int): EditorKey? = when (keyCode) {
     else -> null
 }
 
-private val EditorKey.isLetter: Boolean get() = name.length == 1
+/** Las letras, el más, el menos y el cero solo cuentan como atajo con Ctrl: sin él se escriben. */
+private val EditorKey.isLetter: Boolean get() = name.length == 1 || this == EditorKey.PLUS || this == EditorKey.MINUS || this == EditorKey.ZERO
 
 /** Traduce las pulsaciones de un teclado físico a acciones del editor. */
 class HardwareKeys(

@@ -64,6 +64,25 @@ class KeysTest {
     }
 
     @Test
+    fun `control mas menos cero e imprimir los resuelve la interfaz`() {
+        val session = session("hola")
+        assertEquals(KeyOutcome.ZOOM_IN, session.key(EditorKey.PLUS, ctrl = true))
+        assertEquals(KeyOutcome.ZOOM_OUT, session.key(EditorKey.MINUS, ctrl = true))
+        assertEquals(KeyOutcome.ZOOM_RESET, session.key(EditorKey.ZERO, ctrl = true))
+        assertEquals(KeyOutcome.PRINT, session.key(EditorKey.P, ctrl = true))
+        // Sin Ctrl no son atajos: el motor no los atiende.
+        assertEquals(KeyOutcome.IGNORED, session.key(EditorKey.PLUS))
+    }
+
+    @Test
+    fun `control intro mete un salto de pagina`() {
+        val session = session("hola")
+        session.cursorAt(0, 2)
+        assertEquals(KeyOutcome.HANDLED, session.key(EditorKey.ENTER, ctrl = true))
+        assertEquals(1, session.state.document.sections[0].blocks.count { it === com.amaranto.core.model.block.PageBreak })
+    }
+
+    @Test
     fun `con control las flechas saltan palabras`() {
         val session = session("uno, dos tres")
         session.cursorAt(0, 0)

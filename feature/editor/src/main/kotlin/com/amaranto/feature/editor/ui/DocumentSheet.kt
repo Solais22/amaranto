@@ -62,6 +62,7 @@ import com.amaranto.feature.editor.LoadState
 import com.amaranto.feature.editor.canvas.CanvasContext
 import com.amaranto.feature.editor.canvas.ViewportState
 import com.amaranto.feature.editor.canvas.documentGestures
+import com.amaranto.feature.editor.canvas.mouseWheel
 import com.amaranto.feature.editor.canvas.drawDocument
 import com.amaranto.feature.editor.input.documentInput
 import kotlinx.coroutines.delay
@@ -153,6 +154,8 @@ fun DocumentSheet(
                             haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                         }
                     }
+                    // La rueda del ratón: desplaza, y con Ctrl hace zoom.
+                    .pointerInput(context) { mouseWheel(context) }
                     .semantics { contentDescription = "Hoja del documento" }
                     .drawBehind {
                         revision()

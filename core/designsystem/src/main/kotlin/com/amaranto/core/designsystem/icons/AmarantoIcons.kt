@@ -899,6 +899,18 @@ object AmarantoIcons {
             roundRect(10f, 3f, 11f, 11f, 1.5f); roundRect(3f, 10f, 11f, 11f, 1.5f); moveTo(8.5f, 15f); lineTo(8.5f, 18f); moveTo(7f, 16.5f); lineTo(8.5f, 18f); lineTo(10f, 16.5f)
         }
     }
+    val Keyboard by lazy {
+        icon("Keyboard") {
+            roundRect(2f, 6f, 20f, 12f, 2.5f)
+            circle(6f, 10f, 0.5f); circle(10f, 10f, 0.5f); circle(14f, 10f, 0.5f); circle(18f, 10f, 0.5f)
+            moveTo(7f, 14.5f); lineTo(17f, 14.5f)
+        }
+    }
+    val Mouse by lazy {
+        icon("Mouse") {
+            roundRect(7f, 3f, 10f, 18f, 5f); moveTo(12f, 3f); lineTo(12f, 9.5f); moveTo(7f, 9.5f); lineTo(17f, 9.5f)
+        }
+    }
     val PaperPlain by lazy { icon("PaperPlain") { roundRect(5f, 3f, 14f, 18f, 1.5f) } }
     val PaperRuled by lazy {
         icon("PaperRuled") {

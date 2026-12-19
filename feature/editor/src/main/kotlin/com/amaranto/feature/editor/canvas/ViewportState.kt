@@ -24,6 +24,7 @@ import com.amaranto.core.layout.PageLayout
 import com.amaranto.core.layout.PageStack
 import com.amaranto.core.layout.ViewportMath
 import kotlin.math.abs
+import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
@@ -33,6 +34,9 @@ import kotlinx.coroutines.launch
 private const val MaxBounceVelocity = 4_000f
 
 private const val ZoomTolerance = 0.01f
+
+/** Cada paso de Ctrl y + o - acerca o aleja un 10 %. */
+private const val ZoomStepFactor = 1.1f
 
 /** Cuánto puede alejarse de los límites el zoom pedido por los dedos, antes de la goma. */
 private const val RawZoomSlack = 4f
@@ -330,6 +334,13 @@ class ViewportState(
         stop()
         val target = (percent / 100f).coerceIn(minZoom, ViewportMath.MaxZoom)
         animateZoom(target, Offset(size.width / 2f, size.height / 2f), MotionTokens.GeneralDamping)
+    }
+
+    /** Acerca ([direction] 1) o aleja (-1) un paso, como con Ctrl y + o -. */
+    fun zoomStep(direction: Int) {
+        if (!ready) return
+        val percent = (zoom * 100f * if (direction > 0) ZoomStepFactor else 1f / ZoomStepFactor).roundToInt()
+        zoomTo(percent)
     }
 
     /** Pone el zoom en [percent] al instante, para seguir al dedo en el deslizador. */

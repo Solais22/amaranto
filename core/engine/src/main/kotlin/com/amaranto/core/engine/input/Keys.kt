@@ -11,14 +11,15 @@ import com.amaranto.core.model.text.Graphemes
 
 /** Teclas de un teclado físico que el editor atiende. Las demás escriben texto. */
 enum class EditorKey {
-    A, B, C, E, F, I, J, L, R, S, U, V, X, Y, Z,
+    A, B, C, E, F, I, J, L, P, R, S, U, V, X, Y, Z,
+    PLUS, MINUS, ZERO,
     ENTER, TAB, BACKSPACE, DELETE, LEFT, RIGHT, UP, DOWN, HOME, END,
 }
 
 data class KeyStroke(val key: EditorKey, val ctrl: Boolean = false, val shift: Boolean = false)
 
-/** [FIND] y [SAVE] los resuelve la interfaz. */
-enum class KeyOutcome { HANDLED, IGNORED, FIND, SAVE }
+/** [FIND], [SAVE], [PRINT] y los zooms los resuelve la interfaz. */
+enum class KeyOutcome { HANDLED, IGNORED, FIND, SAVE, PRINT, ZOOM_IN, ZOOM_OUT, ZOOM_RESET }
 
 /** Posición alcanzada al moverse en vertical y la columna que hay que recordar. */
 data class LineMove(val position: DocPosition, val goalX: Float)
@@ -71,6 +72,11 @@ private fun EditorSession.pressWithControl(stroke: KeyStroke, clipboard: PlainCl
         EditorKey.J -> execute("parrafo.justificar")
         EditorKey.F -> return KeyOutcome.FIND
         EditorKey.S -> return KeyOutcome.SAVE
+        EditorKey.P -> return KeyOutcome.PRINT
+        EditorKey.PLUS -> return KeyOutcome.ZOOM_IN
+        EditorKey.MINUS -> return KeyOutcome.ZOOM_OUT
+        EditorKey.ZERO -> return KeyOutcome.ZOOM_RESET
+        EditorKey.ENTER -> execute("insertar.saltoPagina")
         EditorKey.LEFT -> moveHorizontally(-1, byWord = true, extend = shift)
         EditorKey.RIGHT -> moveHorizontally(1, byWord = true, extend = shift)
         EditorKey.HOME -> moveTo(state.document.startPosition, shift)

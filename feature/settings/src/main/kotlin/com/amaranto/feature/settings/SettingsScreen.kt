@@ -44,6 +44,7 @@ private data class Entry(
 fun SettingsScreen(
     onOpenAppearance: () -> Unit,
     onOpenEditing: () -> Unit,
+    onOpenShortcuts: () -> Unit,
     onOpenSaving: () -> Unit,
     onOpenBackup: () -> Unit,
     onOpenLogs: () -> Unit,
@@ -61,6 +62,7 @@ fun SettingsScreen(
             listOf(
                 Entry(AmarantoIcons.Palette, "Apariencia", "Estilo, colores y animaciones", onOpenAppearance),
                 Entry(AmarantoIcons.Text, "Edición", "Autocorrección, idioma y ortografía", onOpenEditing),
+                Entry(AmarantoIcons.Keyboard, "Atajos de teclado", "Combinaciones para teclado y ratón", onOpenShortcuts),
             ),
         )
         add(

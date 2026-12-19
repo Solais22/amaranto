@@ -38,6 +38,12 @@ class InputController(
     /** Pide a la interfaz confirmar el guardado (Ctrl+S). */
     var onSave: () -> Unit = {}
 
+    /** Ctrl+P: imprimir. */
+    var onPrint: () -> Unit = {}
+
+    /** Ctrl y + o -: acerca (1) o aleja (-1); Ctrl 0 (0) vuelve al tamaño real. */
+    var onZoom: (Int) -> Unit = {}
+
     /** Pide a la interfaz el foco del documento. */
     var onFocusNeeded: () -> Unit = {}
 
@@ -160,6 +166,22 @@ class InputController(
         }
         KeyOutcome.SAVE -> {
             onSave()
+            true
+        }
+        KeyOutcome.PRINT -> {
+            onPrint()
+            true
+        }
+        KeyOutcome.ZOOM_IN -> {
+            onZoom(1)
+            true
+        }
+        KeyOutcome.ZOOM_OUT -> {
+            onZoom(-1)
+            true
+        }
+        KeyOutcome.ZOOM_RESET -> {
+            onZoom(0)
             true
         }
         KeyOutcome.HANDLED -> true

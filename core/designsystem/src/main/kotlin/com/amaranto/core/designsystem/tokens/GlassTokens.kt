@@ -216,6 +216,15 @@ object GlassTokens {
         val TabletContentWidth = 840.dp
         /** Ancho del panel de navegación fijo. */
         val NavPaneWidth = 300.dp
+        /** Cuadro con la imagen de cada atajo en la lista de atajos. */
+        val ShortcutTile = 72.dp
+        /** Cuadro grande de la pantalla de detalle de un atajo. */
+        val ShortcutHero = 160.dp
+        /** Icono dentro del cuadro de la lista y del cuadro grande. */
+        val ShortcutTileIcon = 36.dp
+        val ShortcutHeroIcon = 76.dp
+        /** Alto y ancho mínimo de una tecla dibujada. */
+        val KeyCap = 36.dp
         val ProfileCircle = 56.dp
         val DialogMaxWidth = 400.dp
         val DialogIcon = 72.dp
@@ -318,6 +327,9 @@ object GlassTokens {
         /** Cuánto crece el punto que se está arrastrando. */
         const val TableDotGrabbed = 1.4f
         val RevealMargin = 32.dp
+
+        /** Lo que baja o sube la hoja cada muesca de la rueda del ratón. */
+        val WheelStep = 56.dp
         val MagnifierWidth = 144.dp
         val MagnifierHeight = 56.dp
         val MagnifierLift = 64.dp

@@ -39,6 +39,8 @@ import com.amaranto.app.update.WhatsNewScreen
 import com.amaranto.feature.settings.AboutScreen
 import com.amaranto.feature.settings.AppearanceScreen
 import com.amaranto.feature.settings.EditingScreen
+import com.amaranto.feature.settings.ShortcutDetailScreen
+import com.amaranto.feature.settings.ShortcutsScreen
 import com.amaranto.feature.settings.LogsScreen
 import com.amaranto.feature.settings.PendingSection
 import com.amaranto.feature.settings.SettingsScreen
@@ -150,6 +152,7 @@ private fun NavGraphBuilder.settingsGraph(
         SettingsScreen(
             onOpenAppearance = { open(Routes.Appearance) },
             onOpenEditing = { open(Routes.Editing) },
+            onOpenShortcuts = { open(Routes.Shortcuts) },
             onOpenSaving = { open(Routes.Saving) },
             onOpenBackup = { open(Routes.Backup) },
             onOpenLogs = { open(Routes.Logs) },
@@ -167,6 +170,21 @@ private fun NavGraphBuilder.settingsGraph(
     }
     screen(Routes.Editing, bottomPadding) {
         EditingScreen(onBack = rememberBack(navController))
+    }
+    screen(Routes.Shortcuts, bottomPadding) {
+        ShortcutsScreen(
+            onBack = rememberBack(navController),
+            onOpen = { id -> open(Routes.shortcut(id)) },
+        )
+    }
+    composable(
+        route = Routes.ShortcutDetail,
+        arguments = listOf(navArgument(ShortcutIdArgument) { type = NavType.StringType }),
+    ) { entry ->
+        val id = remember(entry) { entry.arguments?.getString(ShortcutIdArgument).orEmpty() }
+        ScreenLocals(bottomPadding(Routes.ShortcutDetail)) {
+            ShortcutDetailScreen(id = id, onBack = rememberBack(navController))
+        }
     }
     screen(Routes.Saving, bottomPadding) {
         StageNoticeScreen(PendingSection.Saving, onBack = rememberBack(navController))

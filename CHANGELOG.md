@@ -3,6 +3,14 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.84.0 · Atajos de teclado y ratón
+
+- **Atajos de teclado** en **Ajustes**: la lista está dividida en General, Edición, Formato, Párrafo, Moverse y seleccionar, Vista y Ratón. Cada atajo tiene sus teclas dibujadas y un cuadro con su imagen.
+- **Detalle de cada atajo**: al tocarlo se abre otra pantalla con qué hace, cómo funciona paso a paso, un consejo útil y sus variaciones.
+- **Atajos nuevos**: Ctrl+Intro inserta un salto de página, Ctrl+P imprime y Ctrl con + o − acerca y aleja la hoja (Ctrl+0 vuelve al tamaño real).
+- **Rueda del ratón**: con un ratón conectado, la rueda desplaza la hoja y, con Ctrl pulsado, hace zoom alrededor del puntero.
+- La guía solo incluye atajos que la app entiende de verdad.
+
 ## 0.83.0 · El teléfono en horizontal, fondos de hoja y guardar a mano
 
 - **Teléfono en horizontal**: el panel de Navegación ya no ocupa un tercio de la pantalla. Flota sobre la hoja: se abre con el botón de la barra o deslizando desde el borde, y se cierra deslizándolo hacia el borde, tocando fuera o eligiendo un título.
