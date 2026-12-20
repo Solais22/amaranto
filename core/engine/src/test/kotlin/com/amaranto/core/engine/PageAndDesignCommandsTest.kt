@@ -2,6 +2,7 @@ package com.amaranto.core.engine
 
 import com.amaranto.core.engine.command.CommandArgs
 import com.amaranto.core.engine.design.spacingPreset
+import com.amaranto.core.engine.design.colorTheme
 import com.amaranto.core.engine.design.styleSet
 import com.amaranto.core.engine.layout.footerText
 import com.amaranto.core.engine.layout.headerText
@@ -244,6 +245,35 @@ class PageAndDesignCommandsTest {
         assertEquals("Times New Roman", heading.fontFamily)
         assertEquals(StyleSet.CLASSIC.headingColor, heading.color)
         assertTrue(heading.bold == true, "el juego de estilos conserva la negrita del título")
+    }
+
+    @Test
+    fun `cada tema de color se reconoce y cambia los titulos sin tocar la letra`() {
+        val editor = editor("hola")
+        assertEquals(com.amaranto.core.model.style.ColorTheme.BLUE, editor.state.colorTheme)
+        editor.run("diseno.conjuntoEstilos", "CLASSIC")
+        for (theme in com.amaranto.core.model.style.ColorTheme.entries.reversed()) {
+            editor.run("diseno.temaColor", theme.name)
+            assertEquals(theme, editor.state.colorTheme)
+        }
+        editor.run("diseno.temaColor", "FOREST")
+        val styles = editor.document.styles
+        fun color(style: String) = styles.resolveCharFormat(editor.paragraph(0).markFormat, null, style).color
+        val forest = com.amaranto.core.model.style.ColorTheme.FOREST
+        assertEquals(forest.accent, color("Heading3"))
+        assertEquals(forest.titleColor, color("Title"))
+        assertEquals(forest.subtitleColor, color("Subtitle"))
+        // El título grande es más oscuro que el acento y el subtítulo está entre el acento y el gris.
+        assertTrue((forest.titleColor and 0xFF) <= (forest.accent and 0xFF) && (forest.titleColor ushr 8 and 0xFF) < (forest.accent ushr 8 and 0xFF))
+        assertEquals("Times New Roman", styles.resolveCharFormat(editor.paragraph(0).markFormat, null, "Heading1").fontFamily)
+        editor.execute("edicion.deshacer")
+        assertEquals(com.amaranto.core.model.style.ColorTheme.BLUE, editor.state.colorTheme)
+    }
+
+    @Test
+    fun `los juegos de estilos nuevos usan letras y colores distintos`() {
+        assertEquals(StyleSet.entries.size, StyleSet.entries.map { Triple(it.bodyFont, it.headingFont, it.headingColor) }.toSet().size)
+        assertTrue(StyleSet.entries.map { it.name }.containsAll(listOf("MODERN", "ACADEMIC", "WARM")))
     }
 
     @Test

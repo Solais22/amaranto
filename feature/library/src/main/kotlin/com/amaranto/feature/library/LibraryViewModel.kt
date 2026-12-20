@@ -1,11 +1,14 @@
 package com.amaranto.feature.library
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.amaranto.data.documents.DocumentRepository
+import com.amaranto.data.documents.ExternalOrigins
 import com.amaranto.data.documents.matching
 import com.amaranto.data.model.TemplateKind
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.Instant
 import javax.inject.Inject
 import kotlinx.coroutines.Job
@@ -35,7 +38,11 @@ private data class LibraryInput(
 @HiltViewModel
 class LibraryViewModel @Inject constructor(
     private val documents: DocumentRepository,
+    @ApplicationContext private val context: Context,
 ) : ViewModel() {
+
+    /** Los documentos que llegaron de otra app y siguen protegidos. */
+    fun externalOriginals(): Set<String> = ExternalOrigins(context).all()
 
     private val input = MutableStateFlow(LibraryInput())
     private var undoTimer: Job? = null

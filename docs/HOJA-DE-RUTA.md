@@ -53,7 +53,7 @@ Las fases van ordenadas por dependencia técnica. Cada versión cierra un bloque
 - [x] Versalitas y espaciado de caracteres
 - [x] Listas multinivel, fijar valor y formatos propios (0.47)
 - [x] Galería de estilos con vista previa y estilos de carácter (0.51)
-- [ ] Conjuntos de estilos y temas
+- [x] Conjuntos de estilos y temas (0.89: 8 temas de color y 3 juegos nuevos)
 - [x] Comillas inteligentes, raya, puntos suspensivos y símbolos al escribir (0.30)
 - [x] Autocorrección de palabras: erratas comunes, dos mayúsculas iniciales y mayúscula de oración (0.64)
 - [x] Imágenes con texto alrededor: al arrastrarlas cambian de párrafo y de lado y el texto se acomoda en vivo, como en Office (0.65)
@@ -111,7 +111,7 @@ Las fases van ordenadas por dependencia técnica. Cada versión cierra un bloque
 - [x] Cuadrícula en la hoja (0.72)
 - [ ] Más idiomas de interfaz
 - [ ] Rediseño visual: guinda y tema claro
-- [x] Combinar correspondencia, sobres y etiquetas (0.87: datos .csv; xlsx y contactos pendientes)
+- [x] Combinar correspondencia, sobres y etiquetas (0.87: datos .csv; 0.89: también Excel .xlsx; contactos pendientes)
 - [ ] Versión de escritorio
 
 ## Siguiente según la auditoría contra WordCraft (2026-12-09)

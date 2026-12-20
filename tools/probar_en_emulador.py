@@ -354,6 +354,13 @@ def word_tour():
     show("Abierto desde fuera")
     find("Se abrió con cambios")
     tap("Entendido")
+    # Lo que llega de otra app se abre protegido: editar pide aceptar la copia (0.89).
+    find("Solo lectura")
+    tap("Editar")
+    find("Editar una copia")
+    show("Original protegido")
+    tap("Ahora no")
+    find("Solo lectura")
     assert len(saved_files()) == 3, f"Se esperaban tres documentos: {saved_files()}"
 
     # Desde el menú de un documento en la biblioteca.

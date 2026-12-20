@@ -7,6 +7,7 @@ import com.amaranto.core.engine.command.CommandResult
 import com.amaranto.core.engine.command.command
 import com.amaranto.core.engine.command.expect
 import com.amaranto.core.model.style.CharFormat
+import com.amaranto.core.model.style.ColorTheme
 import com.amaranto.core.model.style.SpacingPreset
 import com.amaranto.core.model.style.Style
 import com.amaranto.core.model.style.StyleSet
@@ -38,6 +39,13 @@ val EditorState.styleSet: StyleSet?
             it.bodyFont == body.fontFamily && it.headingFont == heading.fontFamily &&
                 it.headingColor == heading.color
         }
+    }
+
+/** El tema de color de los títulos del documento, o null si tienen otros colores. */
+val EditorState.colorTheme: ColorTheme?
+    get() {
+        val heading = document.styles.resolveCharFormat(CharFormat(), null, HeadingStyles.first())
+        return ColorTheme.entries.firstOrNull { it.accent == heading.color }
     }
 
 private fun EditorState.withStyles(changed: List<Style>): CommandResult? {
@@ -79,6 +87,22 @@ private fun applyStyleSet(state: EditorState, args: CommandArgs): CommandResult?
     return state.withStyles(changed)
 }
 
+private fun applyColorTheme(state: EditorState, args: CommandArgs): CommandResult? {
+    val name = args.expect<CommandArgs.Text>().value
+    val theme = requireNotNull(ColorTheme.entries.firstOrNull { it.name == name }) {
+        "Tema de color desconocido: $name"
+    }
+    val styles = state.document.styles
+    val changed = buildList {
+        styles["Title"]?.let { add(it.copy(charFormat = it.charFormat.copy(color = theme.titleColor))) }
+        styles["Subtitle"]?.let { add(it.copy(charFormat = it.charFormat.copy(color = theme.subtitleColor))) }
+        HeadingStyles.mapNotNull { styles[it] }.forEach {
+            add(it.copy(charFormat = it.charFormat.copy(color = theme.accent)))
+        }
+    }
+    return state.withStyles(changed)
+}
+
 internal fun designCommands(): List<Command> = listOf(
     command(
         "diseno.espaciadoParrafo",
@@ -91,5 +115,11 @@ internal fun designCommands(): List<Command> = listOf(
         "Juego de estilos",
         values = { setOf(it.styleSet?.name.orEmpty()) },
         execute = ::applyStyleSet,
+    ),
+    command(
+        "diseno.temaColor",
+        "Tema de color",
+        values = { setOf(it.colorTheme?.name.orEmpty()) },
+        execute = ::applyColorTheme,
     ),
 )

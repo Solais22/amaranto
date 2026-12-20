@@ -1,15 +1,18 @@
 package com.amaranto.app.word
 
+import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.amaranto.data.documents.DocumentRepository
+import com.amaranto.data.documents.ExternalOrigins
 import com.amaranto.core.docx.ShapeMedia
 import com.amaranto.core.model.log.AppLog
 import com.amaranto.feature.editor.media.ShapePicture
 import com.amaranto.data.word.WordTransfer
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.IOException
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -42,17 +45,23 @@ class WordViewModel @Inject constructor(
     private val savedState: SavedStateHandle,
     private val transfer: WordTransfer,
     private val documents: DocumentRepository,
+    @ApplicationContext private val context: Context,
 ) : ViewModel() {
 
     private val state = MutableStateFlow(WordUiState())
     val uiState: StateFlow<WordUiState> = state.asStateFlow()
 
-    fun open(uri: Uri) {
+    /**
+     * Abre el archivo [uri]. Con [external] llegó de otra app: el documento queda protegido y se abre solo
+     * para leer hasta que se acepte editar la copia.
+     */
+    fun open(uri: Uri, external: Boolean = false) {
         if (state.value.busy != null) return
         state.value = WordUiState(busy = "Abriendo el archivo…")
         viewModelScope.launch {
             state.value = try {
                 val opened = transfer.open(uri)
+                if (external) ExternalOrigins(context).mark(opened.documentId)
                 AppLog.i("Word", "Archivo abierto; avisos: ${opened.warnings.size}")
                 val notice = opened.warnings.takeIf { it.isNotEmpty() }?.let {
                     WordNotice(

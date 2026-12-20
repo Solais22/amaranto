@@ -25,11 +25,13 @@ import com.amaranto.core.model.Document
 import com.amaranto.core.model.position.DocPosition
 import com.amaranto.data.documents.AutoSaver
 import com.amaranto.data.documents.FreshDocuments
+import com.amaranto.core.docx.XlsxReader
 import com.amaranto.core.model.merge.Csv
 import com.amaranto.core.model.merge.DataTable
 import com.amaranto.core.model.merge.MailMerge
 import com.amaranto.core.model.merge.MergeJob
 import com.amaranto.data.documents.DocumentRepository
+import com.amaranto.data.documents.ExternalOrigins
 import com.amaranto.data.documents.SaveStatus
 import com.amaranto.data.preferences.PreferencesRepository
 import com.amaranto.data.preferences.SpellLanguage
@@ -181,6 +183,21 @@ class EditorViewModel @Inject constructor(
      */
     var viewOnly by mutableStateOf(!startsEditable)
         private set
+
+    private val origins = ExternalOrigins(context)
+
+    /**
+     * Si el documento llegó de otra app y sigue protegido: no se edita hasta que la persona acepte
+     * trabajar con la copia de Amaranto (el archivo original no se toca nunca).
+     */
+    var isExternalOriginal by mutableStateOf(origins.isMarked(documentId))
+        private set
+
+    /** Se acepta editar la copia: el documento deja de estar protegido. */
+    fun acceptEditingCopy() {
+        origins.clear(documentId)
+        isExternalOriginal = false
+    }
 
     /** El documento tal como estaba al empezar a editar; con él se sabe si hay cambios y se puede descartar. */
     private var baseline: Document? = null
@@ -478,11 +495,15 @@ class EditorViewModel @Inject constructor(
             }
             out.toByteArray()
         } ?: throw IOException("No se pudo leer el archivo de datos")
+        val name = context.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
+            ?.use { if (it.moveToFirst()) it.getString(0) else null }
+        // Un libro de Excel (.xlsx) es un zip; cualquier otra cosa se lee como texto separado por comas.
+        if (bytes.size > 1 && bytes[0] == 0x50.toByte() && bytes[1] == 0x4B.toByte()) {
+            return (name ?: "datos.xlsx") to XlsxReader.read(bytes)
+        }
         // Los CSV de Excel en español suelen venir en Windows-1252, no en UTF-8.
         val utf8 = String(bytes, Charsets.UTF_8)
         val text = if ('\uFFFD' in utf8) String(bytes, charset("windows-1252")) else utf8
-        val name = context.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
-            ?.use { if (it.moveToFirst()) it.getString(0) else null }
         return (name ?: "datos.csv") to Csv.parse(text)
     }
 

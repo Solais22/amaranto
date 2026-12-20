@@ -20,7 +20,7 @@ coincide, manda la hoja de ruta.
 | ✅ | Versalitas y espaciado entre caracteres |
 | ✅ | Autocorrección de palabras: erratas comunes, dos mayúsculas iniciales y mayúscula al empezar oración |
 | ✅ | Arrastrar una imagen con ajuste de texto: cambia de párrafo y de lado y el texto se acomoda en vivo |
-| 🔲 | Conjuntos de estilos y temas |
+| ✅ | Conjuntos de estilos y temas de color |
 
 ## Tablas
 
@@ -108,7 +108,7 @@ coincide, manda la hoja de ruta.
 | ✅ | Actualizaciones desde GitHub, registro de actividad y copia de seguridad |
 | 🔲 | Más idiomas de interfaz (hoy solo español) |
 | 🔲 | Rediseño visual con color guinda |
-| ✅ | Combinar correspondencia, sobres y etiquetas (desde .csv) |
+| ✅ | Combinar correspondencia, sobres y etiquetas (desde .csv o Excel .xlsx) |
 | 🔲 | Versión de escritorio |
 
 ## Qué está comprobado

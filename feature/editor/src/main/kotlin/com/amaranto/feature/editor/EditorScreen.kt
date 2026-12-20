@@ -288,6 +288,12 @@ fun EditorScreen(
     }
     // Quien edita no sale sin que se le pregunte por los cambios.
     var confirmExit by remember { mutableStateOf(false) }
+    var askOriginal by remember { mutableStateOf(false) }
+    LaunchedEffect(viewModel.loadState, viewModel.isExternalOriginal) {
+        if (viewModel.loadState == LoadState.READY && viewModel.isExternalOriginal) {
+            ui.notify("Abierto desde otra app: tu archivo original no se modifica")
+        }
+    }
     val requestBack = {
         if (viewModel.hasUnsavedChanges()) confirmExit = true else onBack()
     }
@@ -336,7 +342,8 @@ fun EditorScreen(
     SideEffect {
         ui.pickMergeData = {
             try {
-                mergePicker.launch(arrayOf("text/csv", "text/comma-separated-values", "text/plain", "application/vnd.ms-excel"))
+                mergePicker.launch(arrayOf("text/csv", "text/comma-separated-values", "text/plain", "application/vnd.ms-excel",
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
             } catch (_: ActivityNotFoundException) {
                 ui.notify("Este teléfono no tiene un selector de archivos")
             }
@@ -591,11 +598,26 @@ fun EditorScreen(
             ViewOnlyBar(
                 visible = canvas.ui.viewOnly && mode == ViewMode.EDIT && viewModel.loadState == LoadState.READY,
                 onEdit = {
+                    if (viewModel.isExternalOriginal) {
+                        askOriginal = true
+                    } else {
+                        canvas.ui.viewOnly = false
+                        viewModel.beginEditing()
+                        host.enter(ViewMode.EDIT)
+                    }
+                },
+                onRead = { host.enter(ViewMode.READING) },
+            )
+            OriginalDialog(
+                visible = askOriginal,
+                onEditCopy = {
+                    askOriginal = false
+                    viewModel.acceptEditingCopy()
                     canvas.ui.viewOnly = false
                     viewModel.beginEditing()
                     host.enter(ViewMode.EDIT)
                 },
-                onRead = { host.enter(ViewMode.READING) },
+                onCancel = { askOriginal = false },
             )
             FocusExit(onClick = { host.enter(ViewMode.EDIT) }, visible = mode == ViewMode.FOCUS)
             ContextMenu(

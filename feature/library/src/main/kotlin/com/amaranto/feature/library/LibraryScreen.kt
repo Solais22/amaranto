@@ -46,6 +46,8 @@ fun LibraryScreen(
     viewModel: LibraryViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    // Se lee al abrir la lista: lo protegido cambia en el editor, no aquí.
+    val externalIds = remember { viewModel.externalOriginals() }
     val settings = LocalGlassSettings.current
     var creating by rememberSaveable { mutableStateOf(false) }
     val zone = ZoneId.systemDefault()
@@ -156,13 +158,16 @@ fun LibraryScreen(
         }
         items(state.documents, key = { it.id }, contentType = { "documento" }) { document ->
             val trashedAt = document.trashedAt
+            val fromOutside = document.id in externalIds
             DocumentListRow(
                 document = document,
-                subtitle = DateLabels.pages(document.pageCount) + " · " + if (trashedAt != null) {
-                    DateLabels.daysUntilDeletion(daysLeftInTrash(trashedAt, state.now))
-                } else {
-                    DateLabels.day(document.updatedAt, state.now, zone)
-                },
+                subtitle = DateLabels.pages(document.pageCount) + " · " + (
+                    if (trashedAt != null) {
+                        DateLabels.daysUntilDeletion(daysLeftInTrash(trashedAt, state.now))
+                    } else {
+                        DateLabels.day(document.updatedAt, state.now, zone)
+                    }
+                    ) + if (fromOutside) " · De otra app, protegido" else "",
                 origin = LibraryOrigin,
                 // Lo de la papelera no se abre: primero se restaura.
                 onOpen = {

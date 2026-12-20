@@ -31,11 +31,11 @@ fun MergeSheet(host: EditorHost) {
         title = "Combinar correspondencia",
         onDismiss = { ui.dialog = null },
     ) {
-        SheetNote("Escribe el documento con campos como «Nombre» y elige un archivo de datos (.csv): la primera fila son los nombres de las columnas.")
+        SheetNote("Escribe el documento con campos como «Nombre» y elige un archivo de datos (.csv o Excel .xlsx): la primera fila son los nombres de las columnas.")
         val table = ui.merge.table
         SheetAction(
             AmarantoIcons.FolderOpen,
-            if (table == null) "Elegir archivo de datos (.csv)" else "Cambiar el archivo de datos",
+            if (table == null) "Elegir archivo de datos (.csv, .xlsx)" else "Cambiar el archivo de datos",
             ui.pickMergeData,
         )
         if (table != null) MergeBody(host, table)

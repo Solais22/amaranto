@@ -137,6 +137,7 @@ class RandomEditingTest {
         "parrafo.sangriaEspecial" -> CommandArgs.Text(SpecialIndent.entries.random(random).name)
         "diseno.espaciadoParrafo" -> CommandArgs.Text(SpacingPreset.entries.random(random).name)
         "diseno.conjuntoEstilos" -> CommandArgs.Text(StyleSet.entries.random(random).name)
+        "diseno.temaColor" -> CommandArgs.Text(com.amaranto.core.model.style.ColorTheme.entries.random(random).name)
         "hoja.mover" -> CommandArgs.Number(listOf(-1, 1).random(random))
         else -> CommandArgs.None
     }

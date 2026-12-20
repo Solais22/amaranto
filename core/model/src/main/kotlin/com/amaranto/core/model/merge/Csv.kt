@@ -87,8 +87,15 @@ object Csv {
             i++
         }
         if (cell.isNotEmpty() || row.isNotEmpty()) endRow()
-        if (records.isEmpty()) return DataTable(emptyList(), emptyList())
+        return fromRows(records)
+    }
 
+    /**
+     * Arma la tabla de datos con filas ya separadas, de un CSV o de una hoja de cálculo: la primera
+     * fila son los nombres de columna y las filas cortas se completan con datos vacíos.
+     */
+    fun fromRows(records: List<List<String>>): DataTable {
+        if (records.isEmpty()) return DataTable(emptyList(), emptyList())
         val headers = cleanHeaders(records[0])
         val body = records.drop(1)
         val kept = body.take(MaxRecords)
