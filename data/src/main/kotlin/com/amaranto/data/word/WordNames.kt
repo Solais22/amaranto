@@ -5,7 +5,7 @@ object WordNames {
     private const val Extension = ".docx"
     private const val MaxLength = 100
     private val TextExtensions = listOf(".txt", ".md", ".markdown")
-    private val WebExtensions = listOf(".html", ".htm", ".rtf", ".odt", ".ott")
+    private val WebExtensions = listOf(".html", ".htm", ".rtf", ".odt", ".ott", ".doc")
 
     /** Caracteres que algunos sistemas no admiten en un nombre de archivo. */
     private val Forbidden = Regex("""[\\/:*?"<>|\p{Cntrl}]""")

@@ -93,7 +93,7 @@ Las fases van ordenadas por dependencia técnica. Cada versión cierra un bloque
 
 ## Fase G · Archivos (0.23)
 - [x] Importar y exportar .odt, .rtf y .html
-- [ ] Leer .doc antiguo
+- [x] Leer .doc antiguo (0.88: texto, formato, tablas, secciones y enlaces; imágenes, listas, encabezados y pies pendientes)
 - [x] Exportar páginas como imagen
 - [ ] PDF a Word con la app Nwish: la conexión se probó en 0.33 y se quitó en 0.34; se retoma cuando Nwish esté más madura (el OCR, también después)
 - [x] Word muy grandes, primera parte: lectura por partes y guardado comprimido (0.34)

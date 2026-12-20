@@ -94,7 +94,7 @@ coincide, manda la hoja de ruta.
 | 🟡 | Word conserva el texto y gran parte del formato; la app avisa de lo que no conserva |
 | 🔲 | Formas, tablas anidadas y ecuaciones de Word al abrir |
 | ✅ | Marca de agua, guiones y letra capital al abrir y guardar en Word |
-| 🔲 | Leer `.doc` antiguo |
+| 🟡 | Leer `.doc` antiguo (texto, formato, tablas, secciones y enlaces; sin imágenes, listas, encabezados ni pies) |
 | 🔲 | PDF a Word y reconocimiento de texto (OCR) |
 
 ## Aplicación

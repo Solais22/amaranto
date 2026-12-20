@@ -37,6 +37,14 @@
                     android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                     android:scheme="content" />
             </intent-filter>
+            <!-- Y para los .doc antiguos de Word 97 a 2003. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data
+                    android:mimeType="application/msword"
+                    android:scheme="content" />
+            </intent-filter>
         </activity>
 
         <!--

@@ -4,6 +4,7 @@ import android.content.ContentResolver
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
+import com.amaranto.core.docx.DocReader
 import com.amaranto.core.docx.DocxException
 import com.amaranto.core.docx.DocxReader
 import com.amaranto.core.docx.DocxWriter
@@ -109,7 +110,8 @@ class WordTransfer @Inject constructor(
             return@withContext OpenedWord(odtId, odt.losses)
         }
         val imported = try {
-            DocxReader.read(bytes)
+            // Un .doc antiguo (Word 97 a 2003) tiene otro formato por dentro: se reconoce por su firma.
+            if (DocReader.looksLikeDoc(bytes)) DocReader.read(bytes) else DocxReader.read(bytes)
         } catch (error: DocxException) {
             throw WordTransferException(error.message.orEmpty(), error)
         }
@@ -149,6 +151,7 @@ class WordTransfer @Inject constructor(
                 WordNames.isText(name) || type?.startsWith("text/") == true ->
                     PlainText.import(String(bytes, Charsets.UTF_8), WordNames.isMarkdown(name))
                 WordNames.isOdt(name) || type == OdtWriter.MimeType -> OdtReader.read(bytes).document
+                DocReader.looksLikeDoc(bytes) -> DocReader.read(bytes).document
                 else -> DocxReader.read(bytes).document
             }
         } catch (error: DocxException) {
@@ -315,6 +318,7 @@ class WordTransfer @Inject constructor(
         /** Lo que ofrece el selector: algunas apps entregan los `.docx` sin decir qué son. */
         val OpenTypes = listOf(
             MimeType, "application/octet-stream", "text/plain", "text/markdown", "text/x-markdown", Html.MimeType, Rtf.MimeType, "text/rtf", OdtWriter.MimeType,
+            "application/msword",
         )
 
         const val TextMimeType = "text/plain"
