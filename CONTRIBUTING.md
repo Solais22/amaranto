@@ -25,6 +25,8 @@ Jetpack Compose, con licencia Apache 2.0.
 
 ## Proponer un cambio
 
+La rama `main` la mantiene su autor: nadie sube directamente a ella. Cada cambio entra por un pull request, y solo cuando el autor lo revisa y lo acepta. Si quieres aportar algo, cuéntalo primero en una incidencia.
+
 1. Haz un fork y crea una rama con un nombre claro.
 2. Cambia lo necesario, con pruebas.
 3. Abre un pull request y rellena la plantilla.

@@ -3,6 +3,76 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.92.0 · El icono nuevo de Amaranto, en cada color y en claro y oscuro
+
+- **Icono nuevo**: la A con la flor, la hoja y la pluma, con aspecto de vidrio, reemplaza al icono anterior.
+- **Un icono por color**: rojo, naranja, verde, celeste, violeta, morado y rosa. Cambia solo al elegir el color en Ajustes → Apariencia (o el más parecido al color dinámico de tu teléfono).
+- **Claro y oscuro**: en modo oscuro el icono se vuelve más profundo, y vuelve al claro cuando cambias de modo. Sigue al tema de la app, sea el del sistema o el que elijas.
+- **Icono con tema de Android 13 o posterior**: si tu teléfono colorea los iconos con el fondo de pantalla, Amaranto aporta una silueta propia de la A, la flor, la hoja y la pluma.
+- **Logo en «Acerca de»**: la pantalla muestra el icono junto al nombre y la versión.
+- **Cómo colaborar**: el repositorio tiene ahora `CONTRIBUTING.md`, que ahora aclara que los cambios entran solo por pull request y con la aprobación del autor, y `docs/PUBLICACION.md`, con el texto para presentar la app en un grupo.
+
+## 0.91.0 · Degradados, sombras y texto dentro de las formas
+
+- **Degradados en las formas**: ocho listos para usar (Atardecer, Océano, Bosque, Amaranto, Oro, Metal, Aurora y Fuego) desde **Degradado y texto** en la cinta de la forma.
+- **Segundo color propio**: elige cualquier color como final del degradado, con transparencia si quieres. El primer color sigue siendo el relleno de siempre.
+- **Dirección del degradado**: ocho direcciones, de izquierda a derecha, en diagonal, de arriba abajo, etc. El color llega justo a los bordes de la forma, sea ancha o alta.
+- **Contorno continuo, con guiones o con puntos**.
+- **Sombra suave** abajo a la derecha, que acompaña a la forma cuando la cambias de tamaño o de lugar.
+- **Texto dentro de la forma**: escribe un rótulo y se centra en el interior de la forma (en un rombo o un triángulo, en la zona donde cabe), con la letra más grande que quepa y en negro o blanco según lo oscuro que sea el relleno. También puedes fijar su color.
+- Todo esto sirve igual para las formas nuevas: elige el estilo antes de insertar y la siguiente forma lo usa.
+
+## 0.90.0 · Galería de más de cien formas y propiedades con medidas reales
+
+- **Galería de formas**: más de cien formas, cada una dibujada en su casilla y repartidas por grupos: líneas y conectores, rectángulos, formas básicas, flechas de bloque, diagrama de flujo, cintas y estrellas, y llamadas. Se abre desde **Insertar → Formas → Galería de formas**.
+- **Formas nuevas**: círculo, cuadrado, polígonos de 5 a 12 lados, sector, segmento, lágrima, marco, cilindro, cubo, anillo, prohibido, corazón, rayo, sol, luna, nube, corchetes y llaves, estrellas de 4 a 32 puntas, explosión, ondas, cintas y llamadas de globo, óvalo y nube.
+- **Propiedades de la forma**: al tocar de nuevo una forma ya seleccionada (o con **Medidas** en su menú) se abre una ventana que dice lo que mide en la vida real. En un círculo: diámetro, radio, circunferencia y área. En las demás: ancho, alto, perímetro y área.
+- **Tamaño exacto en centímetros**: escribe el ancho y el alto, o solo el diámetro en un círculo, con la opción de mantener las proporciones. Hay medidas rápidas de 1 a 10 cm y atajos para volver un óvalo círculo o un rectángulo cuadrado.
+- **Insertar ya con su medida**: antes de elegir la forma puedes escoger el ancho con que nace, por ejemplo un círculo de 4 cm de diámetro listo para imprimir.
+- **Cambiar de forma**: con una forma puesta, **Cambiar de forma** la sustituye por otra de la galería sin perder su tamaño, su color ni su lugar.
+- **Hueco real en las formas**: el marco, el anillo y la carita se rellenan con hueco, sin tapar lo que hay detrás.
+
+## 0.89.0 · Archivos de otras apps protegidos, temas de color y datos de Excel
+
+- **Tu archivo original, a salvo**: cuando abres un documento desde otra app (Google Drive, Archivos, WhatsApp…), Amaranto guarda su propia copia en tu lista y lo muestra en solo lectura. El archivo original nunca se modifica.
+- **Editar la copia, con aviso**: al pulsar **Editar** en un documento que vino de otra app, Amaranto te explica que vas a trabajar sobre su copia y te pide confirmación. Con **Ahora no** sigues leyendo.
+- **Etiqueta en la lista**: los documentos que vinieron de otra app y siguen protegidos dicen «De otra app, protegido».
+- **8 temas de color**: azul, amaranto, océano, bosque, atardecer, violeta, dorado y grafito. Un toque cambia el color de título, subtítulo y encabezados 1 a 3 de todo el documento, y se puede deshacer.
+- **3 juegos de estilos nuevos**: Moderno, Académico y Cálido, cada uno con su tipo de letra y color.
+- **Datos desde Excel**: combinar correspondencia, etiquetas y sobres ahora aceptan libros `.xlsx` además de `.csv`. Se lee la primera hoja; la primera fila son los nombres de columna. Fechas, horas, números, valores Sí/No y resultados de fórmulas salen legibles.
+- **Avisos claros con Excel**: un `.xls` antiguo o protegido con contraseña dice que hay que guardarlo como `.xlsx` o `.csv`.
+
+## 0.88.0 · Abrir documentos .doc antiguos de Word
+
+- **Abrir .doc de Word 97 a 2003**: desde **Abrir** puedes elegir un `.doc` antiguo, y también «Abrir con Amaranto» desde otra app. Se convierte en un documento de Amaranto en tu lista; el archivo original no se toca. También sirve para compararlo con otro documento.
+- **El texto llega completo**: acentos, eñes, símbolos y emojis, y también documentos guardados por partes (guardado rápido de Word).
+- **Formato de letra**: negrita, cursiva, subrayado, tachado, versalitas y mayúsculas, subíndice y superíndice, tamaño, color, resaltado, espacio entre letras y tipo de letra.
+- **Formato de párrafo**: títulos del 1 al 9, título y subtítulo, alineación, sangrías, espacio antes y después, interlineado, saltos de página y «mantener con el siguiente».
+- **Tablas**: filas, celdas y anchos de columna, y las filas con menos celdas se completan para que la tabla cuadre. Las celdas combinadas no se conservan.
+- **Hoja por sección**: tamaño de papel, orientación apaisada, márgenes y columnas de cada sección.
+- **Enlaces**: los de páginas web y correos conservan su destino.
+- **Avisos claros**: si el .doc trae imágenes, formas, listas, encabezados, pies o notas, la app dice qué no se importó. Un .doc con contraseña o de Word 6/95 da un mensaje que explica qué hacer.
+
+## 0.87.0 · Combinar correspondencia, etiquetas y sobres
+
+- **Combinar correspondencia**: en **Opciones → Combinar correspondencia** (o buscando «correspondencia» en «¿Qué quieres hacer?») escribes el documento una vez con campos como «Nombre» y lo repites con los datos de cada persona. El documento abierto es la plantilla y no cambia: el resultado se guarda como un documento nuevo en tu lista.
+- **Datos desde un archivo .csv**: lee comas, punto y coma, tabuladores y barras verticales (lo detecta solo), datos entre comillas con comas o saltos de línea, y archivos de Excel en español (Windows-1252). La primera fila son los nombres de las columnas. Lee hasta 5 000 registros.
+- **Campos en el texto**: un toque en el nombre de la columna escribe «Columna» en el cursor con el formato con que escribes. Funcionan también en tablas, encabezados y pies, y conservan negrita, tamaño y color. Además: «Nombre:mayusculas», «Nombre:minusculas», «Nombre:titulo» (respeta de, del, la…) y «Nombre|texto» para poner ese texto si el dato está vacío.
+- **Vista previa**: ves el texto del registro elegido ya combinado y pasas de uno a otro antes de crear nada. Avisa de los campos que no están en los datos.
+- **Cartas, etiquetas y sobres**: **cartas** (una copia por registro, cada una en su página), **etiquetas** (seis distribuciones, de 6 a 30 por hoja, en papel Carta o A4, con la opción de empezar en la etiqueta que quieras para aprovechar una hoja ya usada) y **sobres** (DL, C5, C6 y N.º 10, con remitente arriba a la izquierda y destinatario hacia el centro).
+- **Elegir registros**: escribe «1-5, 8» para combinar solo esos; vacío son todos.
+- **Se abre en Word**: las etiquetas son una tabla sin bordes y los sobres una hoja apaisada del tamaño del sobre, así que el .docx se abre igual en Word.
+
+## 0.86.0 · Ratón completo, Cmd en Mac y copia de recuperación
+
+- **La hoja se desplaza sola al seleccionar con el ratón**: si arrastras para seleccionar y llevas el puntero al borde de arriba o de abajo, la hoja sigue avanzando aunque el ratón esté quieto, y la selección crece con ella.
+- **Menú de la hoja con clic derecho**: fuera del texto (márgenes o espacios vacíos), el clic derecho abre **Hoja**, con orientación, márgenes, fondo de la hoja y salto de página. En un documento abierto solo para leer no aparece.
+- **Cmd en el teclado de Mac**: la tecla Cmd funciona igual que Ctrl en todos los atajos, y con la rueda del ratón acerca y aleja la hoja.
+- **El fondo de la hoja viaja a Word**: el papel rayado, cuadriculado, de puntos o milimétrico se guarda en el .docx como propiedad propia de Amaranto y vuelve al abrirlo aquí. Word lo conserva sin mostrarlo.
+- **Copia de recuperación con «Guardar a mano»**: al pasar la app a segundo plano con cambios sin guardar, se deja una copia aparte. Si Android cierra la app, al abrir el documento se ofrece **Recuperar** o **Descartar**. Guardar, «No guardar» o descartar la borran.
+- **Prueba del giro de pantalla**: el recorrido automático en el emulador gira el teléfono y comprueba que el documento no vuelve a solo lectura (el fallo de la 0.85.1).
+- **Hoja de ruta al día**: se marcaron las funciones que ya estaban hechas (listas multinivel, referencias cruzadas, índice analítico, reglas y más formas).
+
 ## 0.85.1 · Girar el teléfono ya no bloquea la edición
 
 

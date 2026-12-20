@@ -168,6 +168,8 @@ object GlassTokens {
         val TemplateCircle = 60.dp
         val Avatar = 48.dp
         val AvatarLarge = 64.dp
+        // El logo de Amaranto en «Acerca de».
+        val AboutLogo = 72.dp
         val SearchHeight = 56.dp
         val ChipHeight = 40.dp
         val BadgeHeight = 24.dp

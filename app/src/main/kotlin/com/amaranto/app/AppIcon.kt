@@ -7,8 +7,8 @@ import android.graphics.Color
 import com.amaranto.data.preferences.AccentChoice
 
 /**
- * Elige qué icono de Amaranto está activo en el lanzador: uno por color de acento, cada uno
- * un alias de MainActivity en el manifiesto. Solo uno queda habilitado a la vez.
+ * Elige qué icono de Amaranto está activo en el lanzador: uno por color de acento y por modo (claro u
+ * oscuro), cada uno un alias de MainActivity en el manifiesto. Solo uno queda habilitado a la vez.
  */
 object AppIcon {
 
@@ -35,24 +35,34 @@ object AppIcon {
         }.key
     }
 
-    /** Activa el icono de [accent] y desactiva los demás; no toca nada si ya estaba. */
-    fun apply(context: Context, accent: AccentChoice) {
+    /** Nombre del alias del manifiesto: IconoPink para el claro, IconoPinkOscuro para el oscuro. */
+    internal fun aliasName(accent: AccentChoice, dark: Boolean): String =
+        "com.amaranto.app.Icono${accent.name}${if (dark) "Oscuro" else ""}"
+
+    /** Activa el icono de [accent] en el modo [dark] y desactiva los demás; no toca nada si ya estaba. */
+    fun apply(context: Context, accent: AccentChoice, dark: Boolean) {
         val manager = context.packageManager
+        val wanted = aliasName(accent, dark)
         AccentChoice.entries.forEach { choice ->
-            val component = ComponentName(context, "com.amaranto.app.Icono${choice.name}")
-            val wanted = if (choice == accent) {
-                PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-            } else {
-                PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+            listOf(false, true).forEach { isDark ->
+                val name = aliasName(choice, isDark)
+                val component = ComponentName(context, name)
+                val shouldBeOn = name == wanted
+                // «Por defecto» vale lo que diga el manifiesto: solo el violeta claro nace activo.
+                val isOn = when (manager.getComponentEnabledSetting(component)) {
+                    PackageManager.COMPONENT_ENABLED_STATE_ENABLED -> true
+                    PackageManager.COMPONENT_ENABLED_STATE_DISABLED -> false
+                    else -> choice == AccentChoice.Violet && !isDark
+                }
+                if (isOn != shouldBeOn) {
+                    val state = if (shouldBeOn) {
+                        PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                    } else {
+                        PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+                    }
+                    manager.setComponentEnabledSetting(component, state, PackageManager.DONT_KILL_APP)
+                }
             }
-            val now = manager.getComponentEnabledSetting(component)
-            // «Por defecto» vale lo que diga el manifiesto: solo el violeta nace activo.
-            val isOn = when (now) {
-                PackageManager.COMPONENT_ENABLED_STATE_ENABLED -> true
-                PackageManager.COMPONENT_ENABLED_STATE_DISABLED -> false
-                else -> choice == AccentChoice.Violet
-            }
-            if (isOn != (choice == accent)) manager.setComponentEnabledSetting(component, wanted, PackageManager.DONT_KILL_APP)
         }
     }
 

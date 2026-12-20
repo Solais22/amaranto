@@ -2,6 +2,4 @@
 <resources>
     <!-- Fondo de la ventana y del icono, mientras Compose aún no dibuja. -->
     <color name="amaranto_fondo">#5B62D6</color>
-    <color name="amaranto_hoja">#F9F8FD</color>
-    <color name="amaranto_acento">#7C6CFF</color>
 </resources>

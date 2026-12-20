@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- minSdk 26: el icono adaptable basta, no hacen falta imágenes por densidad. -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@color/amaranto_fondo" />
-    <foreground android:drawable="@drawable/ic_launcher_foreground" />
-    <monochrome android:drawable="@drawable/ic_launcher_foreground" />
+    <background android:drawable="@drawable/ic_bg_violet_claro" />
+    <foreground android:drawable="@drawable/ic_fg_violet_claro" />
+    <monochrome android:drawable="@drawable/ic_amaranto_mono" />
 </adaptive-icon>

@@ -34,3 +34,7 @@ Hecha sobre el repositorio en la 0.86.0. Solo recoge lo comprobado en los archiv
 - No se comparó el código línea a línea contra proyectos externos con una herramienta; se apoya en el historial del proyecto y en las notas de versión.
 - No se verificó la licencia de las dependencias transitivas que Gradle trae de las bibliotecas anteriores.
 - No es asesoramiento jurídico.
+
+## Anexo 0.92: el icono
+- El dibujo del icono (la A con la flor, la hoja y la pluma) lo aportó el autor del proyecto como imagen. Esta sesión no puede comprobar con qué herramienta se creó ni su historial de derechos; el autor es quien responde por él.
+- Los demás colores y las variantes oscuras se generan desde ese dibujo con `tools/generar_iconos.py` (giro de matiz y curva de luces); no se añadió ninguna imagen externa más.

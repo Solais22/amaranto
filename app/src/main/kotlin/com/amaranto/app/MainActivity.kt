@@ -27,11 +27,11 @@ class MainActivity : ComponentActivity() {
     private val update: UpdateViewModel by viewModels()
 
     /**
-     * Icono del lanzador que toca según el acento. Cambiar el alias con la app abierta hace que
+     * Icono del lanzador que toca según el acento y el modo claro u oscuro. Cambiar el alias con la app abierta hace que
      * algunos lanzadores (MIUI, HyperOS) se refresquen y la app se congele o se reinicie unos
      * segundos, así que el cambio espera a que la app pase a segundo plano.
      */
-    private var pendingIcon: com.amaranto.data.preferences.AccentChoice? = null
+    private var pendingIcon: Pair<com.amaranto.data.preferences.AccentChoice, Boolean>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -59,7 +59,7 @@ class MainActivity : ComponentActivity() {
             // El icono del lanzador sigue al acento; con color dinámico, al más parecido al del sistema.
             val appearance = state.appearance
             val context = androidx.compose.ui.platform.LocalContext.current
-            LaunchedEffect(appearance.accent, appearance.dynamicColor, appearance.iconFollowsAccent) {
+            LaunchedEffect(appearance.accent, appearance.dynamicColor, appearance.iconFollowsAccent, dark) {
                 val accent = when {
                     !appearance.iconFollowsAccent -> com.amaranto.data.preferences.AccentChoice.Violet
                     appearance.dynamicColor && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S ->
@@ -68,7 +68,7 @@ class MainActivity : ComponentActivity() {
                         )
                     else -> appearance.accent
                 }
-                pendingIcon = accent
+                pendingIcon = accent to dark
             }
 
             AmarantoTheme(settings) {
@@ -85,7 +85,7 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         super.onStop()
         // Se aplica una sola vez, ya fuera de la vista: sin congelar la pantalla al elegir un color.
-        pendingIcon?.let { AppIcon.apply(applicationContext, it) }
+        pendingIcon?.let { (accent, dark) -> AppIcon.apply(applicationContext, accent, dark) }
         pendingIcon = null
     }
 

@@ -130,7 +130,7 @@ private fun ToggleCard(current: AppearancePreferences, viewModel: AppearanceView
         GlassDivider()
         ToggleRow(
             title = "Icono del color de acento",
-            subtitle = "El icono de la app cambia con el color. Con color dinámico usa el más parecido",
+            subtitle = "El icono de la app cambia con el color y con el modo claro u oscuro. Con color dinámico usa el más parecido",
             checked = current.iconFollowsAccent,
             onCheckedChange = { value -> viewModel.save { it.copy(iconFollowsAccent = value) } },
         )

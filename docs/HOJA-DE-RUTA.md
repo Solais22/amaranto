@@ -225,3 +225,12 @@ Orden propuesto, de mayor a menor importancia para quien escribe en el teléfono
 - [x] El estilo de fondo de la hoja se guarda en Word y vuelve al abrir (0.86)
 - [x] Copia de recuperación con «Guardar a mano» si Android cierra la app (0.86)
 - [x] Prueba en el emulador de que girar el teléfono no vuelve a solo lectura (0.86)
+
+## Icono (0.92)
+- [x] Icono nuevo de vidrio con la A, la flor, la hoja y la pluma (0.92)
+- [x] Un icono por cada color de acento (0.92)
+- [x] Variante oscura de cada icono, según el tema de la app (0.92)
+- [x] Silueta propia para el icono con tema de Android 13 (0.92)
+- [x] Logo en la pantalla «Acerca de» (0.92)
+- [x] CONTRIBUTING.md y texto de presentación en docs/PUBLICACION.md (0.92)
+- [ ] Logo de «Acerca de» con el color del acento

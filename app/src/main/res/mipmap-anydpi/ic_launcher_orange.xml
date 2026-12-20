@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@color/icono_orange_fondo" />
-    <foreground android:drawable="@drawable/ic_launcher_orange_foreground" />
-    <monochrome android:drawable="@drawable/ic_launcher_foreground" />
+    <background android:drawable="@drawable/ic_bg_orange_claro" />
+    <foreground android:drawable="@drawable/ic_fg_orange_claro" />
+    <monochrome android:drawable="@drawable/ic_amaranto_mono" />
 </adaptive-icon>
