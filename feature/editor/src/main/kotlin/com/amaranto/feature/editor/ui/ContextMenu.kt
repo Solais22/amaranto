@@ -245,6 +245,7 @@ private fun ObjectMenuRow(context: CanvasContext, image: Image, onObjectFormat: 
                 MenuItem("Ajuste", go(ObjectMenuMode.WRAP), AmarantoIcons.WrapSquare, "Ajuste del texto alrededor")
                 if (image.shape != null) {
                     MenuItem("Editar", close { onObjectFormat(RibbonPage.SHAPE_STROKE) }, AmarantoIcons.Edit, "Editar contorno, relleno y transparencia de la forma")
+                    MenuItem("Medidas", close { ui.shapeProperties() }, AmarantoIcons.Ruler, "Ver lo que mide la forma y darle un tamaño exacto en centímetros")
                 } else {
                     MenuItem("Formato", close { onObjectFormat(null) }, AmarantoIcons.Edit, "Brillo, contraste, giro y más")
                 }

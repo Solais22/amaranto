@@ -46,7 +46,9 @@ coincide, manda la hoja de ruta.
 | ✅ | Cuadros de texto y formas básicas con contorno, relleno, transparencia y grosor |
 | ✅ | Editor de colores propios y «Mis colores» |
 | ✅ | Agrupar y desagrupar, panel de selección |
-| 🔲 | Más formas y degradados |
+| ✅ | Galería de más de cien formas por grupos (líneas, rectángulos, básicas, flechas, diagrama de flujo, estrellas, llamadas) |
+| ✅ | Propiedades de la forma: medidas reales (diámetro, circunferencia, perímetro, área) y tamaño exacto en centímetros |
+| 🔲 | Degradados en formas |
 
 ## Página y documento
 

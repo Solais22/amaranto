@@ -190,6 +190,7 @@ fun EditorScreen(
     SideEffect {
         viewport.settings = settings
         canvas.ui.pageMenu = { ui.dialog = EditorDialog.PAGE_MENU }
+        canvas.ui.shapeProperties = { ui.dialog = EditorDialog.SHAPE_PROPERTIES }
         input.onFocusNeeded = { focusRequester.requestFocus() }
         input.onFind = {
             canvas.ui.menuVisible = false

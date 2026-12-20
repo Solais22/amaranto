@@ -9,7 +9,7 @@ import androidx.compose.runtime.setValue
 import com.amaranto.feature.editor.ui.ribbon.RibbonState
 
 /** Ventanas que se abren sobre el editor. */
-enum class EditorDialog { OPTIONS, RENAME, HEADER_FOOTER, MARGINS, PAPER, OUTLINE, COMMENT, LINK, TABS, NOTE, FOOTNOTE, BOOKMARKS, SOURCES, CROSSREF, LIST_FORMAT, LIST_START, STYLES, WATERMARK, OBJECTS, ALT_TEXT, READ_ALOUD, FEATURES, EQUATION, IMAGE_SIZE, PAGE_MENU, MERGE }
+enum class EditorDialog { OPTIONS, RENAME, HEADER_FOOTER, MARGINS, PAPER, OUTLINE, COMMENT, LINK, TABS, NOTE, FOOTNOTE, BOOKMARKS, SOURCES, CROSSREF, LIST_FORMAT, LIST_START, STYLES, WATERMARK, OBJECTS, ALT_TEXT, READ_ALOUD, FEATURES, EQUATION, IMAGE_SIZE, PAGE_MENU, MERGE, SHAPES, SHAPE_PROPERTIES }
 
 /** Resultado de una búsqueda o de un reemplazo, junto a lo que se buscó. */
 data class FindResult(val query: String, val message: String)
@@ -78,7 +78,25 @@ class EditorUiState {
     var restyleShape: (com.amaranto.core.model.block.ShapeSpec) -> Unit = {}
 
     /** Inserta una forma con el color dado; la pantalla lo conecta con el modelo. */
-    var insertShape: (com.amaranto.core.model.block.ShapeSpec) -> Unit = {}
+    var insertShape: (com.amaranto.core.model.block.ShapeSpec, Double?) -> Unit = { _, _ -> }
+
+    /** Ancho en centímetros con que se insertan las formas; null es el tamaño normal de cada una. */
+    var shapeInsertCm by mutableStateOf<Double?>(null)
+
+    /** La galería de formas cambia la forma seleccionada en vez de insertar una nueva. */
+    var shapeGalleryChanges by mutableStateOf(false)
+
+    /** Abre la galería de formas para insertar. */
+    fun openShapeGallery() {
+        shapeGalleryChanges = false
+        dialog = EditorDialog.SHAPES
+    }
+
+    /** Abre la galería de formas para cambiar la que está seleccionada, sin tocar su tamaño. */
+    fun openShapeChange() {
+        shapeGalleryChanges = true
+        dialog = EditorDialog.SHAPES
+    }
 
     var findVisible by mutableStateOf(false)
         private set

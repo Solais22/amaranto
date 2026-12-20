@@ -945,11 +945,33 @@ private fun ShapesSection(host: EditorHost) {
     val enabled = host.state("insertar.imagen").enabled
     RibbonSection(if (selected != null) "Formato de la forma" else "Formas", id = "formas") {
         RibbonList {
-            com.amaranto.feature.editor.media.ShapeKind.entries.forEach { kind ->
+            RibbonPill(
+                "Galería de formas",
+                icon = AmarantoIcons.ShapeStar,
+                onClick = { host.ui.openShapeGallery() },
+                enabled = enabled,
+                description = "Elegir entre más de cien formas: líneas, flechas, diagramas de flujo, estrellas y llamadas",
+            )
+            if (selected != null) {
+                RibbonPill(
+                    "Medidas",
+                    icon = AmarantoIcons.Ruler,
+                    onClick = { host.ui.dialog = com.amaranto.feature.editor.ui.EditorDialog.SHAPE_PROPERTIES },
+                    description = "Ver lo que mide la forma y darle un tamaño exacto en centímetros",
+                )
+            }
+            listOf(
+                com.amaranto.core.model.block.ShapeKind.RECTANGLE,
+                com.amaranto.core.model.block.ShapeKind.CIRCLE,
+                com.amaranto.core.model.block.ShapeKind.TRIANGLE,
+                com.amaranto.core.model.block.ShapeKind.LINE,
+                com.amaranto.core.model.block.ShapeKind.ARROW,
+                com.amaranto.core.model.block.ShapeKind.STAR,
+            ).forEach { kind ->
                 RibbonPill(
                     kind.label,
                     icon = shapeIcon(kind),
-                    onClick = { host.ui.insertShape(spec.copy(kind = kind.name)) },
+                    onClick = { host.ui.insertShape(spec.copy(kind = kind.name), host.ui.shapeInsertCm) },
                     enabled = enabled,
                     description = "Insertar ${kind.label.lowercase()} en el cursor",
                 )

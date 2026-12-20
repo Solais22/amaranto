@@ -235,6 +235,15 @@ private fun tap(context: CanvasContext, at: Offset, target: TapTarget, count: In
     if (count == 1) {
         // Tocar una imagen la selecciona entera: así se le pueden cambiar tamaño y giro.
         context.imageAt(at)?.let { image ->
+            // Tocar otra vez una forma ya seleccionada abre sus propiedades: lo que mide y su tamaño exacto.
+            val chosen = context.selectedImage()?.second
+            if (!ui.viewOnly && chosen != null && chosen.position == image && chosen.image.shape != null) {
+                ui.menuVisible = false
+                ui.caretHandle = false
+                context.input.hideKeyboard()
+                ui.shapeProperties()
+                return false
+            }
             context.selectImage(image)
             // Tocar un objeto abre su propio menú: mover, capas, alinear, ajuste y formato.
             ui.objectMode = ObjectMenuMode.MAIN

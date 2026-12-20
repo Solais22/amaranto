@@ -5,24 +5,11 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
+import com.amaranto.core.model.block.ShapeGeometry
+import com.amaranto.core.model.block.ShapeKind
+import com.amaranto.core.model.block.ShapePath
 import com.amaranto.core.model.block.ShapeSpec
 import java.io.ByteArrayOutputStream
-
-/** Las formas que se pueden insertar. */
-enum class ShapeKind(val label: String, val isLine: Boolean) {
-    RECTANGLE("Rectángulo", false),
-    ROUNDED("Rectángulo redondeado", false),
-    OVAL("Óvalo", false),
-    TRIANGLE("Triángulo", false),
-    LINE("Línea", true),
-    ARROW("Flecha", true),
-    DOUBLE_ARROW("Flecha doble", true),
-    DIAMOND("Rombo", false),
-    PENTAGON("Pentágono", false),
-    HEXAGON("Hexágono", false),
-    STAR("Estrella", false),
-    CROSS("Cruz", false),
-}
 
 /**
  * Dibuja una forma sencilla. En pantalla y en PDF se dibuja como vector al tamaño que tenga;
@@ -57,17 +44,18 @@ object ShapePicture {
     }
 
     private const val Width = 960
-    private const val BoxHeight = 640
-    private const val LineHeight = 160
     private const val MaxSide = 1600
     private const val DesignTwips = 15f
 
-    /** Medidas de la imagen en píxeles. */
-    fun sizeOf(kind: ShapeKind): PixelSize = PixelSize(Width, if (kind.isLine) LineHeight else BoxHeight)
+    /** Medidas de la imagen en píxeles, con las proporciones con que nace la forma. */
+    fun sizeOf(kind: ShapeKind): PixelSize =
+        PixelSize(Width, maxOf(MinHeight, (Width * kind.form.heightCm / kind.form.widthCm).toInt()))
+
+    private const val MinHeight = 80
 
     /** Los bytes PNG de la forma descrita por [spec]: contorno, relleno (o transparente) y grosor. */
     fun render(spec: ShapeSpec): ByteArray {
-        val kind = ShapeKind.valueOf(spec.kind)
+        val kind = ShapeKind.named(spec.kind)
         val size = sizeOf(kind)
         val bitmap = Bitmap.createBitmap(size.width, size.height, Bitmap.Config.ARGB_8888)
         draw(Canvas(bitmap), spec, RectF(0f, 0f, size.width.toFloat(), size.height.toFloat()), 1f)
@@ -102,7 +90,7 @@ object ShapePicture {
      * al estirar la figura el contorno conserva su grosor y no se deforma ni se pixela.
      */
     fun draw(canvas: Canvas, spec: ShapeSpec, bounds: RectF, unit: Float) {
-        val kind = ShapeKind.valueOf(spec.kind)
+        val kind = ShapeKind.named(spec.kind)
         val width = spec.strokeWidth * unit
         val inset = (maxOf(spec.strokeWidth / 2f, 2f) + 2f) * unit
         val area = RectF(bounds.left + inset, bounds.top + inset, bounds.right - inset, bounds.bottom - inset)
@@ -178,6 +166,36 @@ object ShapePicture {
                     canvas.drawLine(area.right - head, y + head, area.right, y, line)
                 }
             }
+            else -> drawOutline(canvas, kind, area, head, hasFill, hasStroke, fill, line)
         }
+    }
+
+    /**
+     * Dibuja una forma de la galería a partir de su silueta: los cuerpos cerrados se rellenan juntos
+     * con la regla par-impar (un marco queda hueco) y todos los trazos llevan contorno.
+     */
+    private fun drawOutline(
+        canvas: Canvas, kind: ShapeKind, area: RectF, head: Float,
+        hasFill: Boolean, hasStroke: Boolean, fill: Paint, line: Paint,
+    ) {
+        val paths = ShapeGeometry.outline(kind, area.width(), area.height(), head)
+        val body = Path().apply { fillType = Path.FillType.EVEN_ODD }
+        for (path in paths) if (path.isBody) addTo(body, path, area)
+        if (hasFill) canvas.drawPath(body, fill)
+        if (!hasStroke) return
+        canvas.drawPath(body, line)
+        for (path in paths) {
+            if (path.isBody) continue
+            canvas.drawPath(Path().also { addTo(it, path, area) }, line)
+        }
+    }
+
+    private fun addTo(target: Path, path: ShapePath, area: RectF) {
+        path.points.forEachIndexed { index, point ->
+            val x = area.left + point.x
+            val y = area.top + point.y
+            if (index == 0) target.moveTo(x, y) else target.lineTo(x, y)
+        }
+        if (path.closed) target.close()
     }
 }

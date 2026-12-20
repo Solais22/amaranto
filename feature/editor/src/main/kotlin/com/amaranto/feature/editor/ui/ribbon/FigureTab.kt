@@ -7,7 +7,7 @@ import com.amaranto.core.engine.command.CommandArgs
 import com.amaranto.core.engine.insert.selectedPicture
 import com.amaranto.core.model.block.Image
 import com.amaranto.core.model.block.ShapeSpec
-import com.amaranto.feature.editor.media.ShapeKind
+import com.amaranto.core.model.block.ShapeKind
 import com.amaranto.feature.editor.ui.EditorHost
 
 /** Cuánto cambia el ancho o el alto con cada toque: un 10 %. */
@@ -42,15 +42,18 @@ internal fun FigureTab(host: EditorHost) {
 private fun ShapeFormatSection(host: EditorHost, spec: ShapeSpec) {
     RibbonSection("Forma") {
         RibbonList {
-            ShapeKind.entries.forEach { kind ->
-                RibbonPill(
-                    kind.label,
-                    icon = shapeIcon(kind),
-                    onClick = { host.restyle(spec.copy(kind = kind.name)) },
-                    selected = spec.kind == kind.name,
-                    description = "Cambiar la figura a ${kind.label.lowercase()}",
-                )
-            }
+            RibbonPill(
+                "Cambiar de forma",
+                icon = AmarantoIcons.ShapeStar,
+                onClick = { host.ui.openShapeChange() },
+                description = "Cambiar a otra forma de la galería sin perder el tamaño ni el color",
+            )
+            RibbonPill(
+                "Propiedades",
+                icon = AmarantoIcons.Ruler,
+                onClick = { host.ui.dialog = com.amaranto.feature.editor.ui.EditorDialog.SHAPE_PROPERTIES },
+                description = "Ver lo que mide la forma (diámetro, perímetro, área) y darle un tamaño exacto en centímetros",
+            )
         }
         RibbonList {
             RibbonPill(
@@ -203,15 +206,9 @@ private fun OrderSection(host: EditorHost) {
 
 internal fun shapeIcon(kind: ShapeKind) = when (kind) {
     ShapeKind.RECTANGLE -> AmarantoIcons.ShapeRectangle
-    ShapeKind.ROUNDED -> AmarantoIcons.ShapeRounded
-    ShapeKind.OVAL -> AmarantoIcons.ShapeOval
+    ShapeKind.CIRCLE, ShapeKind.OVAL -> AmarantoIcons.ShapeOval
     ShapeKind.TRIANGLE -> AmarantoIcons.ShapeTriangle
     ShapeKind.LINE -> AmarantoIcons.ShapeLine
     ShapeKind.ARROW -> AmarantoIcons.ShapeArrow
-    ShapeKind.DOUBLE_ARROW -> AmarantoIcons.ShapeDoubleArrow
-    ShapeKind.DIAMOND -> AmarantoIcons.ShapeDiamond
-    ShapeKind.PENTAGON -> AmarantoIcons.ShapePentagon
-    ShapeKind.HEXAGON -> AmarantoIcons.ShapeHexagon
-    ShapeKind.STAR -> AmarantoIcons.ShapeStar
-    ShapeKind.CROSS -> AmarantoIcons.ShapeCross
+    else -> AmarantoIcons.ShapeStar
 }

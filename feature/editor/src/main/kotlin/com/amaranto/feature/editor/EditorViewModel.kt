@@ -55,7 +55,8 @@ import com.amaranto.core.engine.insert.selectedPicture
 import com.amaranto.feature.editor.media.PageFinder
 import com.amaranto.feature.editor.media.RecoveryDraft
 import com.amaranto.feature.editor.media.PixelSize
-import com.amaranto.feature.editor.media.ShapeKind
+import com.amaranto.core.model.block.ShapeKind
+import com.amaranto.core.model.block.ShapeMeasures
 import com.amaranto.feature.editor.media.ShapePicture
 import com.amaranto.feature.editor.export.PdfNames
 import java.io.File
@@ -589,21 +590,20 @@ class EditorViewModel @Inject constructor(
         insertImage(uri)
     }
 
-    /** Inserta una forma dibujada con [spec] en el cursor, como una imagen del documento. */
-    fun insertShape(spec: ShapeSpec) {
+    /**
+     * Inserta una forma dibujada con [spec] en el cursor, como una imagen del documento. Con
+     * [widthCm] nace de ese ancho (de ese diámetro, en un círculo) y conserva sus proporciones.
+     */
+    fun insertShape(spec: ShapeSpec, widthCm: Double? = null) {
         viewModelScope.launch {
             if (loadState != LoadState.READY) {
                 exportNotice = "El documento todavía se está preparando"
                 return@launch
             }
-            val kind = ShapeKind.valueOf(spec.kind)
+            val kind = ShapeKind.named(spec.kind)
             val id = storeShape(spec)
-            val pixels = ShapePicture.sizeOf(kind)
-            // Una forma nace de unos 7 cm de ancho: la mitad de los píxeles al tamaño de pantalla.
-            val image = Image(
-                id, pixels.width * TwipsPerPixel / 2, pixels.height * TwipsPerPixel / 2,
-                altText = kind.label, shape = spec,
-            )
+            val (width, height) = ShapeMeasures.startingSize(kind, widthCm)
+            val image = Image(id, width, height, altText = kind.label, shape = spec)
             session.execute("insertar.imagen", CommandArgs.Picture(image))
         }
     }

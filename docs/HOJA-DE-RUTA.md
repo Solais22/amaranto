@@ -160,6 +160,7 @@ Orden propuesto, de mayor a menor importancia para quien escribe en el teléfono
 ## Después de la 0.75
 
 - [x] Más formas: rombo, pentágono, hexágono, estrella, cruz y flecha doble (0.76)
+- [x] Galería de más de cien formas por grupos, propiedades con medidas reales y tamaño exacto en cm, cambiar de forma (0.90)
 - [x] Teclado de signos y fracciones en ecuaciones (0.76)
 
 ## Comparación con Office para Android (video del 2026-12-17)
