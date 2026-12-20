@@ -3,6 +3,16 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.95.0 · Los iconos de tu hoja, y ahora sí siguen al color de acento
+
+- **Los siete iconos de tu hoja, tal cual**: coral, ámbar, verde, celeste, índigo, morado y rosa. Cada color de acento usa su propio dibujo en vez de uno solo con el tono girado, así que los degradados y las hojas se ven como en el diseño.
+- **El icono sigue al color de acento de forma fiable**: al elegir un color en Ajustes → Apariencia, el icono del lanzador pasa a ese color, en claro u oscuro según el tema.
+- **Sin icono que desaparece**: primero se activa el icono nuevo y después se apagan los anteriores, así el acceso de la pantalla de inicio no se pierde mientras cambia.
+- **Reintento automático**: si tu lanzador no refrescó el icono la primera vez, Amaranto lo vuelve a pedir la siguiente vez que sales de la app.
+- **Fondo del icono sin halos**: el fondo del icono adaptable prolonga los colores de dentro del cuadrado hacia fuera, así que no queda un marco pálido alrededor con las máscaras redondas de Android.
+- **Silueta de Android 13 más limpia**: la A con la hoja, de una sola tinta, ya no lleva manchas de grano.
+- **Sin rastro de los iconos anteriores**: se borra el dibujo maestro rosa de antes y se rehacen los logos de «Acerca de», el icono del README y la hoja `docs/portada/iconos.png` con los nuevos.
+
 ## 0.94.0 · Un icono minimalista: la A con una hoja
 
 - **Icono minimalista nuevo**: una A blanca con una hoja de amaranto dentro, sobre un cuadrado redondeado con degradado. Sin brillos ni adornos, como el resto de la interfaz.

@@ -85,8 +85,9 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         super.onStop()
         // Se aplica una sola vez, ya fuera de la vista: sin congelar la pantalla al elegir un color.
+        // No se borra: apply no hace nada si el icono ya es el correcto, y si algún lanzador no
+        // refrescó la primera vez, la siguiente vez que la app pase a segundo plano lo reintenta.
         pendingIcon?.let { (accent, dark) -> AppIcon.apply(applicationContext, accent, dark) }
-        pendingIcon = null
     }
 
     override fun onNewIntent(intent: Intent) {

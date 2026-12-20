@@ -236,3 +236,5 @@ Orden propuesto, de mayor a menor importancia para quien escribe en el teléfono
 - [x] Logo de «Acerca de» con el color del acento (0.93)
 - [x] Dibujo de icono nuevo con más margen y silueta de Android 13 rehecha (0.93)
 - [x] Icono minimalista (A con hoja) en 7 colores, claro y oscuro (0.94)
+- [x] Los siete iconos del diseño, uno por acento, sin rastro de los anteriores (0.95)
+- [x] El icono sigue al acento de forma fiable: activa el nuevo antes de apagar los viejos y reintenta (0.95)

@@ -1,49 +1,37 @@
 #!/usr/bin/env python3
-"""Genera los iconos del lanzador de Amaranto a partir del dibujo maestro (rosa, modo claro).
+"""Genera los iconos del lanzador de Amaranto a partir de los siete dibujos maestros (uno por acento).
 
-Para cada color de acento y cada modo (claro y oscuro) escribe:
+Los maestros salen de la hoja de iconos con `python3 tools/recortar_iconos.py` y viven en
+tools/iconos/<acento>.png. Para cada acento y cada modo (claro y oscuro) escribe:
   - la capa frontal del icono adaptable (el dibujo dentro de la zona segura);
   - la capa de fondo (el mismo dibujo ampliado y desenfocado, para que el borde se funda con él);
-y una sola capa monocroma para el icono con tema de Android 13.
-También deja la hoja de vistas previas docs/portada/iconos.png. Uso: python3 tools/generar_iconos.py
+y una sola capa monocroma para el icono con tema de Android 13. El modo claro es el dibujo tal cual;
+el oscuro es el mismo con las luces más bajas. También deja los logos de «Acerca de», el icono del README
+(docs/portada/icono.png) y la hoja de vistas previas docs/portada/iconos.png. Uso: python3 tools/generar_iconos.py
 """
-import colorsys
 from pathlib import Path
 
 import numpy as np
+from scipy import ndimage as ndi
 from PIL import Image, ImageFilter
 
 RAIZ = Path(__file__).resolve().parent.parent
-MAESTRO = RAIZ / "tools/iconos/amaranto-rosa.png"
+MAESTROS = RAIZ / "tools/iconos"
 RES = RAIZ / "app/src/main/res/drawable-nodpi"
 
-# Matiz (0..360) de cada acento: los mismos de AppIcon.kt.
-ACENTOS = {"red": 0, "orange": 36, "green": 140, "sky": 195, "violet": 247, "purple": 285, "pink": 340}
+# Los siete acentos de AppIcon.kt; cada uno tiene su dibujo maestro tools/iconos/<acento>.png.
+ACENTOS = ["red", "orange", "green", "sky", "violet", "purple", "pink"]
 LADO = 432          # 108 dp a xxxhdpi
 DIBUJO_DP = 70      # ancho del cuadrado redondeado dentro de los 108 dp (zona segura de 72 dp)
 
 
-def matiz_medio(rgba: np.ndarray) -> float:
-    """Matiz medio (0..1) de los píxeles opacos y saturados del dibujo maestro."""
-    rgb = rgba[..., :3] / 255.0
-    mx, mn = rgb.max(-1), rgb.min(-1)
-    sat = (mx - mn) / np.maximum(mx, 1e-6)
-    vale = (rgba[..., 3] > 240) & (sat > 0.35)
-    angulos = [colorsys.rgb_to_hsv(*p)[0] * 2 * np.pi for p in rgb[vale][::97]]
-    return (np.arctan2(np.mean(np.sin(angulos)), np.mean(np.cos(angulos))) % (2 * np.pi)) / (2 * np.pi)
-
-
-def teñir(img: Image.Image, matiz_origen: float, grados: float, oscuro: bool) -> Image.Image:
-    """Gira el matiz hasta [grados] y, en modo oscuro, baja las luces con una curva suave."""
+def oscurecer(img: Image.Image) -> Image.Image:
+    """El dibujo del modo oscuro: las luces bajan con una curva suave y el color pierde un poco de fuerza."""
     alfa = img.getchannel("A")
     hsv = np.asarray(img.convert("RGB").convert("HSV")).astype(np.float32)
-    giro = (grados / 360.0 - matiz_origen) * 255.0
-    hsv[..., 0] = (hsv[..., 0] + giro) % 255.0
-    hsv[..., 1] = np.clip(hsv[..., 1] * 0.93, 0, 255)  # un poco menos saturado: se ve más fino
-    if oscuro:
-        v = hsv[..., 2] / 255.0
-        hsv[..., 2] = np.clip((v ** 1.7) * 0.86, 0, 1) * 255.0
-        hsv[..., 1] = np.clip(hsv[..., 1] * 0.95, 0, 255)
+    v = hsv[..., 2] / 255.0
+    hsv[..., 2] = np.clip((v ** 1.7) * 0.86, 0, 1) * 255.0
+    hsv[..., 1] = np.clip(hsv[..., 1] * 0.95, 0, 255)
     rgb = Image.fromarray(hsv.astype(np.uint8), "HSV").convert("RGB")
     rgb.putalpha(alfa)
     return rgb
@@ -65,13 +53,17 @@ def frente(img: Image.Image) -> Image.Image:
 
 
 def fondo(img: Image.Image) -> Image.Image:
-    """El dibujo ampliado y muy desenfocado, sobre el color medio de su borde."""
-    izq, arr, der, aba = caja_opaca(img)
-    centro = img.crop((izq, arr, der, aba)).convert("RGBA")
-    medio = tuple(int(c) for c in np.asarray(centro).reshape(-1, 4)[::53, :3].mean(0))
-    base = Image.new("RGBA", centro.size, medio + (255,))
-    base.alpha_composite(centro)
-    return base.resize((LADO, LADO), Image.LANCZOS).filter(ImageFilter.GaussianBlur(46)).convert("RGB")
+    """El fondo del icono adaptable: los colores de justo dentro del borde del cuadrado, prolongados hacia fuera.
+
+    Se parte del cuadrado ya colocado (como lo dibuja [frente]), se descarta su borde brillante y todo lo
+    demás se rellena con el color más cercano que queda; así el fondo continúa el degradado del dibujo sin
+    halos pálidos ni costuras. La parte de dentro no se ve, la tapa la capa frontal.
+    """
+    colocado = np.asarray(frente(img))
+    firme = ndi.binary_erosion(colocado[..., 3] > 240, iterations=24)
+    _, (fila, columna) = ndi.distance_transform_edt(~firme, return_indices=True)
+    relleno = Image.fromarray(colocado[fila, columna][..., :3], "RGB")
+    return relleno.filter(ImageFilter.GaussianBlur(10))
 
 
 def monocromo(maestro: Image.Image) -> Image.Image:
@@ -79,7 +71,9 @@ def monocromo(maestro: Image.Image) -> Image.Image:
     f = frente(maestro).convert("RGBA")
     a = np.asarray(f).astype(np.float32) / 255.0
     luz = a[..., :3] @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
-    mascara = np.clip((luz - 0.72) / 0.10, 0, 1) * a[..., 3]
+    # Se suaviza la luz para que el grano del dibujo no deje manchas en la silueta.
+    luz = np.asarray(Image.fromarray((luz * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.6))).astype(np.float32) / 255.0
+    mascara = np.clip((luz - 0.60) / 0.08, 0, 1) * a[..., 3]
     # Solo dentro de la zona segura: el borde brillante del vidrio no es parte de la silueta.
     y, x = np.mgrid[0:LADO, 0:LADO]
     # Fuera el borde brillante del vidrio: la zona segura se cierra con un borde suave, sin cortes secos.
@@ -93,17 +87,17 @@ def monocromo(maestro: Image.Image) -> Image.Image:
 
 
 def main():
-    maestro = Image.open(MAESTRO).convert("RGBA")
-    origen = matiz_medio(np.asarray(maestro))
     RES.mkdir(parents=True, exist_ok=True)
     # Los logos de la pantalla «Acerca de»: uno por acento, a 384 px.
     logo = RAIZ / "feature/settings/src/main/res/drawable-nodpi"
     logo.mkdir(parents=True, exist_ok=True)
-    monocromo(maestro).save(RES / "ic_amaranto_mono.webp", lossless=True)
+    maestros = {nombre: Image.open(MAESTROS / f"{nombre}.png").convert("RGBA") for nombre in ACENTOS}
+    # La silueta monocroma sale del rosa: la A es la parte clara, igual en todos.
+    monocromo(maestros["pink"]).save(RES / "ic_amaranto_mono.webp", lossless=True)
     hoja = Image.new("RGBA", (len(ACENTOS) * 260 + 20, 2 * 260 + 20), (0, 0, 0, 0))
     for fila, modo in enumerate(("claro", "oscuro")):
-        for col, (nombre, grados) in enumerate(ACENTOS.items()):
-            img = teñir(maestro, origen, grados, modo == "oscuro")
+        for col, nombre in enumerate(ACENTOS):
+            img = maestros[nombre] if modo == "claro" else oscurecer(maestros[nombre])
             if modo == "claro":
                 img.resize((384, 384), Image.LANCZOS).save(logo / f"logo_amaranto_{nombre}.webp", quality=92)
             frente(img).save(RES / f"ic_fg_{nombre}_{modo}.webp", lossless=True)
@@ -111,7 +105,9 @@ def main():
             mini = img.resize((240, 240), Image.LANCZOS)
             hoja.alpha_composite(mini, (20 + col * 260, 20 + fila * 260))
     hoja.save(RAIZ / "docs/portada/iconos.png", optimize=True)
-    print("matiz origen", round(origen * 360))
+    # El icono de la portada del README es el del acento de siempre (violeta), en claro.
+    maestros["violet"].resize((512, 512), Image.LANCZOS).save(RAIZ / "docs/portada/icono.png", optimize=True)
+    print("iconos generados:", len(ACENTOS) * 2)
 
 
 main()
