@@ -94,6 +94,7 @@ import com.amaranto.feature.editor.canvas.CanvasState
 import com.amaranto.feature.editor.proof.LiveGrammar
 import com.amaranto.feature.editor.canvas.ViewMode
 import com.amaranto.feature.editor.ui.FocusExit
+import com.amaranto.feature.editor.ui.OriginalDialog
 import com.amaranto.feature.editor.ui.ExitDialog
 import com.amaranto.feature.editor.ui.RecoveryDialog
 import com.amaranto.feature.editor.ui.ReadingBar
