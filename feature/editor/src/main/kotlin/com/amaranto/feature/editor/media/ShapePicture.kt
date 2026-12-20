@@ -1,12 +1,21 @@
 package com.amaranto.feature.editor.media
 
 import android.graphics.Bitmap
+import android.graphics.BlurMaskFilter
 import android.graphics.Canvas
+import android.graphics.DashPathEffect
+import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
+import android.graphics.Shader
+import android.text.Layout
+import android.text.StaticLayout
+import android.text.TextPaint
+import com.amaranto.core.model.block.ShapeDash
 import com.amaranto.core.model.block.ShapeGeometry
 import com.amaranto.core.model.block.ShapeKind
+import com.amaranto.core.model.block.ShapePaint
 import com.amaranto.core.model.block.ShapePath
 import com.amaranto.core.model.block.ShapeSpec
 import java.io.ByteArrayOutputStream
@@ -90,6 +99,66 @@ object ShapePicture {
      * al estirar la figura el contorno conserva su grosor y no se deforma ni se pixela.
      */
     fun draw(canvas: Canvas, spec: ShapeSpec, bounds: RectF, unit: Float) {
+        if (!spec.shadow) {
+            drawBody(canvas, spec, bounds, unit, blur = 0f)
+            drawLabel(canvas, spec, bounds, unit)
+            return
+        }
+        // La sombra cae abajo a la derecha: se deja sitio para ella y se dibuja la forma en gris y desenfocada.
+        val box = RectF(bounds).apply { inset(ShadowReach * unit, ShadowReach * unit) }
+        val gray = spec.copy(
+            stroke = ShadowColor, fill = spec.fill?.let { ShadowColor }, fillEnd = null,
+            dash = ShapeDash.SOLID, shadow = false, label = "",
+        )
+        canvas.save()
+        canvas.translate(ShadowOffset * unit, ShadowOffset * unit)
+        drawBody(canvas, gray, box, unit, blur = ShadowBlur * unit)
+        canvas.restore()
+        drawBody(canvas, spec.copy(shadow = false), box, unit, blur = 0f)
+        drawLabel(canvas, spec, box, unit)
+    }
+
+    private const val ShadowReach = 14f
+    private const val ShadowOffset = 6f
+    private const val ShadowBlur = 8f
+    private const val ShadowColor = 0x59000000
+
+    /** El texto de la forma, centrado en su cuadro interior y con la letra más grande que quepa. */
+    private fun drawLabel(canvas: Canvas, spec: ShapeSpec, bounds: RectF, unit: Float) {
+        val kind = ShapeKind.named(spec.kind)
+        if (spec.label.isBlank() || kind.isLine) return
+        val inset = (maxOf(spec.strokeWidth / 2f, 2f) + 2f) * unit
+        val area = RectF(bounds.left + inset, bounds.top + inset, bounds.right - inset, bounds.bottom - inset)
+        val fractions = ShapePaint.textBox(kind)
+        val left = area.left + area.width() * fractions[0]
+        val top = area.top + area.height() * fractions[1]
+        val width = area.width() * (fractions[2] - fractions[0])
+        val height = area.height() * (fractions[3] - fractions[1])
+        if (width < 1f || height < 1f) return
+        val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = ShapePaint.labelColor(spec) }
+        val smallest = MinLabelSize * unit
+        var size = maxOf(smallest, minOf(height, ShapePaint.fitTextSize(spec.label, width, height, smallest) * 2f))
+        var layout: StaticLayout
+        while (true) {
+            paint.textSize = size
+            layout = StaticLayout.Builder.obtain(spec.label, 0, spec.label.length, paint, width.toInt().coerceAtLeast(1))
+                .setAlignment(Layout.Alignment.ALIGN_CENTER)
+                .build()
+            val widest = (0 until layout.lineCount).maxOf { layout.getLineWidth(it) }
+            if ((layout.height <= height && widest <= width + 0.5f) || size <= smallest) break
+            size = maxOf(smallest, size * LabelShrink)
+        }
+        canvas.save()
+        canvas.clipRect(left, top, left + width, top + height)
+        canvas.translate(left, top + maxOf(0f, (height - layout.height) / 2f))
+        layout.draw(canvas)
+        canvas.restore()
+    }
+
+    private const val MinLabelSize = 10f
+    private const val LabelShrink = 0.9f
+
+    private fun drawBody(canvas: Canvas, spec: ShapeSpec, bounds: RectF, unit: Float, blur: Float) {
         val kind = ShapeKind.named(spec.kind)
         val width = spec.strokeWidth * unit
         val inset = (maxOf(spec.strokeWidth / 2f, 2f) + 2f) * unit
@@ -104,9 +173,26 @@ object ShapePicture {
             strokeJoin = Paint.Join.ROUND
             strokeCap = Paint.Cap.ROUND
         }
+        if (blur > 0f) line.maskFilter = BlurMaskFilter(blur, BlurMaskFilter.Blur.NORMAL)
+        // Un trazo discontinuo: los guiones miden tres veces el grosor; los puntos son redondos y pegados.
+        when (spec.dash) {
+            ShapeDash.SOLID -> Unit
+            ShapeDash.DASHED -> line.pathEffect = DashPathEffect(floatArrayOf(3f * width.coerceAtLeast(unit), 2f * width.coerceAtLeast(unit)), 0f)
+            ShapeDash.DOTTED -> line.pathEffect = DashPathEffect(floatArrayOf(0.01f, 2f * width.coerceAtLeast(unit)), 0f)
+        }
         val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = spec.fill ?: 0
             style = Paint.Style.FILL
+            if (blur > 0f) maskFilter = BlurMaskFilter(blur, BlurMaskFilter.Blur.NORMAL)
+            val start = spec.fill
+            val end = spec.fillEnd
+            if (start != null && end != null) {
+                val g = ShapePaint.gradientLine(spec.gradientAngle, area.width(), area.height())
+                shader = LinearGradient(
+                    area.left + g[0], area.top + g[1], area.left + g[2], area.top + g[3],
+                    start, end, Shader.TileMode.CLAMP,
+                )
+            }
         }
         val hasFill = spec.fill != null && !kind.isLine
         val hasStroke = spec.strokeWidth > 0

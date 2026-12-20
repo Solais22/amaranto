@@ -43,6 +43,7 @@ fun EditorSheets(
     ImageSizeSheet(host)
     ShapeGallerySheet(host)
     ShapePropertiesSheet(host)
+    ShapeStyleSheet(host)
     AltTextSheet(host)
     TabStopsSheet(host)
     NoteSheet(host)

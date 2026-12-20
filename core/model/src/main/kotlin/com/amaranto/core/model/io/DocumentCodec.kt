@@ -10,6 +10,7 @@ import com.amaranto.core.model.block.Crop
 import com.amaranto.core.model.block.FieldType
 import com.amaranto.core.model.block.Image
 import com.amaranto.core.model.block.ImageTone
+import com.amaranto.core.model.block.ShapeDash
 import com.amaranto.core.model.block.ShapeSpec
 import com.amaranto.core.model.block.PageBreak
 import com.amaranto.core.model.block.Paragraph
@@ -75,7 +76,7 @@ object DocumentCodec {
 
     /** "AMRD". */
     private const val Magic = 0x414D5244
-    private const val Version = 27
+    private const val Version = 28
 
     /** Desde esta versión el contenido va comprimido: un documento enorme ocupaba cientos de MB. */
     private const val FirstCompressed = 14
@@ -468,6 +469,12 @@ object DocumentCodec {
             writeInt(spec.stroke)
             int(spec.fill)
             writeInt(spec.strokeWidth)
+            int(spec.fillEnd)
+            writeInt(spec.gradientAngle)
+            enum(spec.dash)
+            writeBoolean(spec.shadow)
+            text(spec.label)
+            int(spec.labelColor)
         }
         writeInt(value.brightness)
         writeInt(value.contrast)
@@ -476,6 +483,23 @@ object DocumentCodec {
         writeInt(value.offsetY)
         writeInt(value.layer)
         writeInt(value.group)
+    }
+
+    private fun DataInputStream.shapeSpec(): ShapeSpec {
+        val kind = text()
+        val stroke = readInt()
+        val fill = intOrNull()
+        val width = readInt()
+        if (reading.get() < 28) return ShapeSpec(kind, stroke, fill, width)
+        return ShapeSpec(
+            kind, stroke, fill, width,
+            fillEnd = intOrNull(),
+            gradientAngle = readInt(),
+            dash = enum<ShapeDash>(),
+            shadow = readBoolean(),
+            label = text(),
+            labelColor = intOrNull(),
+        )
     }
 
     private fun DataInputStream.image(): Image = Image(
@@ -487,7 +511,7 @@ object DocumentCodec {
         wrap = enum<TextWrap>(),
         altText = text(),
         align = if (reading.get() >= 3) enum<Alignment>() else Alignment.START,
-        shape = if (reading.get() >= 6) optional { ShapeSpec(text(), readInt(), intOrNull(), readInt()) } else null,
+        shape = if (reading.get() >= 6) optional { shapeSpec() } else null,
         brightness = if (reading.get() >= 7) readInt() else 0,
         contrast = if (reading.get() >= 7) readInt() else 0,
         tone = if (reading.get() >= 7) enum<ImageTone>() else ImageTone.NORMAL,

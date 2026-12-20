@@ -81,7 +81,7 @@ private fun richDocument(): Document {
         markInsertion = revision,
         markDeletion = revision,
     )
-    val image = Image("m1", 1000, 800, 90, Crop(0.1f, 0.2f, 0.3f, 0.4f), TextWrap.TIGHT, "Foto", Alignment.END, ShapeSpec("OVAL", -65536, null, 20), 25, -40, com.amaranto.core.model.block.ImageTone.SEPIA, 300, -150, 7)
+    val image = Image("m1", 1000, 800, 90, Crop(0.1f, 0.2f, 0.3f, 0.4f), TextWrap.TIGHT, "Foto", Alignment.END, ShapeSpec("OVAL", -65536, -256, 20, fillEnd = -16711936, gradientAngle = 45, dash = com.amaranto.core.model.block.ShapeDash.DOTTED, shadow = true, label = "Hola\nmundo", labelColor = -1), 25, -40, com.amaranto.core.model.block.ImageTone.SEPIA, 300, -150, 7)
     val dashed = Border(BorderStyle.DASHED, 12, -16776961)
     val table = Table(
         columnWidths = listOf(1000, 2000),

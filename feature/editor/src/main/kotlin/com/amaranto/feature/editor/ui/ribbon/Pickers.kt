@@ -191,6 +191,22 @@ internal fun ShapeFillPage(host: EditorHost, onDone: () -> Unit) {
     }
 }
 
+/** El segundo color del degradado de la forma; sin color, el relleno vuelve a ser liso. */
+@Composable
+internal fun ShapeGradientEndPage(host: EditorHost, onDone: () -> Unit) {
+    val spec = host.shapeTarget()
+    ColorGrid(
+        Palettes.text + Palettes.highlight, current = spec.fillEnd?.toString() ?: "none", noneValue = "none",
+        automatic = "Sin degradado", custom = host.ui.customColors, customTitle = "Segundo color", allowAlpha = true,
+    ) { picked ->
+        // Sin relleno no hay de dónde partir: el degradado arranca en blanco.
+        host.restyle(spec.copy(fill = if (picked == null) spec.fill else spec.fill ?: WhiteFill, fillEnd = picked))
+        onDone()
+    }
+}
+
+private const val WhiteFill = 0xFFFFFFFF.toInt()
+
 /** La forma seleccionada o, si no hay ninguna, el estilo con que se dibujará la próxima. */
 internal fun EditorHost.shapeTarget(): com.amaranto.core.model.block.ShapeSpec =
     session.state.selectedPicture?.shape ?: ui.shapeDefaults

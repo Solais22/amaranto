@@ -993,6 +993,12 @@ private fun ShapesSection(host: EditorHost) {
                 description = "Color de relleno de la forma, o transparente",
             )
             RibbonPill(
+                "Degradado y texto",
+                icon = AmarantoIcons.Swatch,
+                onClick = { host.ui.dialog = com.amaranto.feature.editor.ui.EditorDialog.SHAPE_STYLE },
+                description = "Degradados, contorno con guiones o puntos, sombra y texto dentro de la forma",
+            )
+            RibbonPill(
                 "Sin relleno",
                 icon = AmarantoIcons.LineNone,
                 onClick = { host.restyle(spec.copy(fill = null)) },

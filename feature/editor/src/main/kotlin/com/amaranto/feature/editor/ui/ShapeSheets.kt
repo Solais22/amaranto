@@ -267,6 +267,7 @@ fun ShapePropertiesSheet(host: EditorHost) {
         }
 
         SheetAction(AmarantoIcons.Edit, "Cambiar de forma", { ui.openShapeChange() })
+        SheetAction(AmarantoIcons.Swatch, "Degradado, sombra y texto", { ui.dialog = EditorDialog.SHAPE_STYLE })
         SheetAction(AmarantoIcons.Swatch, "Contorno y relleno", {
             dismiss()
             ui.ribbon.open(RibbonTab.FIGURE, onPage = RibbonPage.SHAPE_STROKE)
