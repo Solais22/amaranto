@@ -357,7 +357,7 @@ def word_tour():
     # Lo que llega de otra app se abre protegido: editar pide aceptar la copia (0.89).
     find("Solo lectura")
     tap("Editar")
-    find("Editar una copia")
+    find("Editar la copia")
     show("Original protegido")
     tap("Ahora no")
     find("Solo lectura")
