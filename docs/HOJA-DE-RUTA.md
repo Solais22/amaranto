@@ -235,3 +235,4 @@ Orden propuesto, de mayor a menor importancia para quien escribe en el teléfono
 - [x] CONTRIBUTING.md y texto de presentación en docs/PUBLICACION.md (0.92)
 - [x] Logo de «Acerca de» con el color del acento (0.93)
 - [x] Dibujo de icono nuevo con más margen y silueta de Android 13 rehecha (0.93)
+- [x] Icono minimalista (A con hoja) en 7 colores, claro y oscuro (0.94)

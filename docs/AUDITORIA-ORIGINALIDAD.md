@@ -35,6 +35,6 @@ Hecha sobre el repositorio en la 0.86.0. Solo recoge lo comprobado en los archiv
 - No se verificó la licencia de las dependencias transitivas que Gradle trae de las bibliotecas anteriores.
 - No es asesoramiento jurídico.
 
-## Anexo 0.92 y 0.93: el icono
-- El dibujo del icono (la A con la flor, la hoja y la pluma; en la 0.93, la variante con más margen) lo aportó el autor del proyecto como imagen. Esta sesión no puede comprobar con qué herramienta se creó ni su historial de derechos; el autor es quien responde por él.
+## Anexo 0.92 a 0.94: el icono
+- El dibujo del icono (la A con la flor, la hoja y la pluma; en la 0.94, la versión minimalista de la A con una hoja) lo aportó el autor del proyecto como imagen. Esta sesión no puede comprobar con qué herramienta se creó ni su historial de derechos; el autor es quien responde por él.
 - Los demás colores y las variantes oscuras se generan desde ese dibujo con `tools/generar_iconos.py` (giro de matiz y curva de luces); no se añadió ninguna imagen externa más.

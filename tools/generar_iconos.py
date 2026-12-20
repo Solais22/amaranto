@@ -2,7 +2,7 @@
 """Genera los iconos del lanzador de Amaranto a partir del dibujo maestro (rosa, modo claro).
 
 Para cada color de acento y cada modo (claro y oscuro) escribe:
-  - la capa frontal del icono adaptable (el dibujo, con su vidrio, dentro de la zona segura);
+  - la capa frontal del icono adaptable (el dibujo dentro de la zona segura);
   - la capa de fondo (el mismo dibujo ampliado y desenfocado, para que el borde se funda con él);
 y una sola capa monocroma para el icono con tema de Android 13.
 También deja la hoja de vistas previas docs/portada/iconos.png. Uso: python3 tools/generar_iconos.py
@@ -39,10 +39,11 @@ def teñir(img: Image.Image, matiz_origen: float, grados: float, oscuro: bool) -
     hsv = np.asarray(img.convert("RGB").convert("HSV")).astype(np.float32)
     giro = (grados / 360.0 - matiz_origen) * 255.0
     hsv[..., 0] = (hsv[..., 0] + giro) % 255.0
+    hsv[..., 1] = np.clip(hsv[..., 1] * 0.93, 0, 255)  # un poco menos saturado: se ve más fino
     if oscuro:
         v = hsv[..., 2] / 255.0
         hsv[..., 2] = np.clip((v ** 1.7) * 0.86, 0, 1) * 255.0
-        hsv[..., 1] = np.clip(hsv[..., 1] * 0.88, 0, 255)
+        hsv[..., 1] = np.clip(hsv[..., 1] * 0.95, 0, 255)
     rgb = Image.fromarray(hsv.astype(np.uint8), "HSV").convert("RGB")
     rgb.putalpha(alfa)
     return rgb
@@ -78,11 +79,11 @@ def monocromo(maestro: Image.Image) -> Image.Image:
     f = frente(maestro).convert("RGBA")
     a = np.asarray(f).astype(np.float32) / 255.0
     luz = a[..., :3] @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
-    mascara = np.clip((luz - 0.80) / 0.10, 0, 1) * a[..., 3]
+    mascara = np.clip((luz - 0.72) / 0.10, 0, 1) * a[..., 3]
     # Solo dentro de la zona segura: el borde brillante del vidrio no es parte de la silueta.
     y, x = np.mgrid[0:LADO, 0:LADO]
     # Fuera el borde brillante del vidrio: la zona segura se cierra con un borde suave, sin cortes secos.
-    radio = 34 / 108 * LADO
+    radio = 36 / 108 * LADO
     distancia = np.sqrt((x - LADO / 2) ** 2 + (y - LADO / 2) ** 2)
     mascara *= np.clip((radio - distancia) / 14, 0, 1).astype(np.float32)
     salida = np.zeros((LADO, LADO, 4), np.uint8)

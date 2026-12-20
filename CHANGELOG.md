@@ -3,6 +3,15 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.94.0 · Un icono minimalista: la A con una hoja
+
+- **Icono minimalista nuevo**: una A blanca con una hoja de amaranto dentro, sobre un cuadrado redondeado con degradado. Sin brillos ni adornos, como el resto de la interfaz.
+- **Cambia de color con tu tema**: rojo, naranja, verde, celeste, índigo, morado y rosa. Al elegir el color en Ajustes → Apariencia, el icono del lanzador toma ese color.
+- **Claro y oscuro**: cada color tiene su variante oscura, más profunda, que se activa con el modo oscuro de la app.
+- **Icono con tema de Android 13 o posterior**: la silueta es la A con la hoja recortada, de una sola tinta, para que el teléfono la pinte con los colores del fondo de pantalla.
+- **Logo de «Acerca de»** con el dibujo nuevo y el color de tu acento.
+- **README y hoja de iconos**: la portada del repositorio enseña el icono nuevo, y `docs/portada/iconos.png` junta las 14 variantes.
+
 ## 0.93.0 · Icono más limpio y logo que cambia de color
 
 - **Otro dibujo para el icono**: más aire alrededor y un vidrio más limpio, para que la flor, la A y la pluma se lean bien incluso en el tamaño pequeño del lanzador y no se corten con ninguna forma de icono (círculo, cuadrado redondeado o gota).
@@ -14,7 +23,7 @@ Cada versión está en [Releases](../../releases) con su APK firmado.
 
 ## 0.92.0 · El icono nuevo de Amaranto, en cada color y en claro y oscuro
 
-- **Icono nuevo**: la A con la flor, la hoja y la pluma, con aspecto de vidrio, reemplaza al icono anterior.
+- **Icono nuevo**: la A con la flor, la hoja y la pluma, reemplaza al icono anterior.
 - **Un icono por color**: rojo, naranja, verde, celeste, violeta, morado y rosa. Cambia solo al elegir el color en Ajustes → Apariencia (o el más parecido al color dinámico de tu teléfono).
 - **Claro y oscuro**: en modo oscuro el icono se vuelve más profundo, y vuelve al claro cuando cambias de modo. Sigue al tema de la app, sea el del sistema o el que elijas.
 - **Icono con tema de Android 13 o posterior**: si tu teléfono colorea los iconos con el fondo de pantalla, Amaranto aporta una silueta propia de la A, la flor, la hoja y la pluma.
