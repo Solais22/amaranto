@@ -1,4 +1,8 @@
 <p align="center">
+  <img src="docs/portada/icono.png" alt="Icono de Amaranto" width="128">
+</p>
+
+<p align="center">
   <img src="docs/portada/banner.svg" alt="Amaranto, editor de documentos para Android" width="100%">
 </p>
 

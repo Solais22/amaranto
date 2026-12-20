@@ -233,4 +233,5 @@ Orden propuesto, de mayor a menor importancia para quien escribe en el teléfono
 - [x] Silueta propia para el icono con tema de Android 13 (0.92)
 - [x] Logo en la pantalla «Acerca de» (0.92)
 - [x] CONTRIBUTING.md y texto de presentación en docs/PUBLICACION.md (0.92)
-- [ ] Logo de «Acerca de» con el color del acento
+- [x] Logo de «Acerca de» con el color del acento (0.93)
+- [x] Dibujo de icono nuevo con más margen y silueta de Android 13 rehecha (0.93)

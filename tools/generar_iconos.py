@@ -78,11 +78,13 @@ def monocromo(maestro: Image.Image) -> Image.Image:
     f = frente(maestro).convert("RGBA")
     a = np.asarray(f).astype(np.float32) / 255.0
     luz = a[..., :3] @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
-    mascara = np.clip((luz - 0.74) / 0.12, 0, 1) * a[..., 3]
+    mascara = np.clip((luz - 0.80) / 0.10, 0, 1) * a[..., 3]
     # Solo dentro de la zona segura: el borde brillante del vidrio no es parte de la silueta.
     y, x = np.mgrid[0:LADO, 0:LADO]
-    radio = 34 / 108 * LADO  # dentro de la zona segura (36 dp de radio)
-    mascara *= (((x - LADO / 2) ** 2 + (y - LADO / 2) ** 2) < radio ** 2).astype(np.float32)
+    # Fuera el borde brillante del vidrio: la zona segura se cierra con un borde suave, sin cortes secos.
+    radio = 34 / 108 * LADO
+    distancia = np.sqrt((x - LADO / 2) ** 2 + (y - LADO / 2) ** 2)
+    mascara *= np.clip((radio - distancia) / 14, 0, 1).astype(np.float32)
     salida = np.zeros((LADO, LADO, 4), np.uint8)
     salida[..., :3] = 255
     salida[..., 3] = (mascara * 255).astype(np.uint8)
@@ -93,15 +95,16 @@ def main():
     maestro = Image.open(MAESTRO).convert("RGBA")
     origen = matiz_medio(np.asarray(maestro))
     RES.mkdir(parents=True, exist_ok=True)
-    # El logo de la pantalla «Acerca de»: el dibujo maestro a 384 px.
+    # Los logos de la pantalla «Acerca de»: uno por acento, a 384 px.
     logo = RAIZ / "feature/settings/src/main/res/drawable-nodpi"
     logo.mkdir(parents=True, exist_ok=True)
-    maestro.resize((384, 384), Image.LANCZOS).save(logo / "logo_amaranto.webp", quality=92)
     monocromo(maestro).save(RES / "ic_amaranto_mono.webp", lossless=True)
     hoja = Image.new("RGBA", (len(ACENTOS) * 260 + 20, 2 * 260 + 20), (0, 0, 0, 0))
     for fila, modo in enumerate(("claro", "oscuro")):
         for col, (nombre, grados) in enumerate(ACENTOS.items()):
             img = teñir(maestro, origen, grados, modo == "oscuro")
+            if modo == "claro":
+                img.resize((384, 384), Image.LANCZOS).save(logo / f"logo_amaranto_{nombre}.webp", quality=92)
             frente(img).save(RES / f"ic_fg_{nombre}_{modo}.webp", lossless=True)
             fondo(img).save(RES / f"ic_bg_{nombre}_{modo}.webp", quality=90)
             mini = img.resize((240, 240), Image.LANCZOS)

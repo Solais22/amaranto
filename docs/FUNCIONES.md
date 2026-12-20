@@ -107,7 +107,7 @@ coincide, manda la hoja de ruta.
 | ✅ | Estilo Vidrio o Material, claro u oscuro, color de acento y color dinámico |
 | ✅ | Icono de la app según el color de acento y el modo claro u oscuro |
 | ✅ | Icono con tema de Android 13 (silueta propia) |
-| ✅ | Logo de la app en «Acerca de» |
+| ✅ | Logo de la app en «Acerca de», del color del acento |
 | ✅ | Biblioteca con favoritos y papelera, plantillas, guardado automático |
 | ✅ | Modo lectura, modo enfoque y panel de títulos; diseño para tableta |
 | ✅ | Actualizaciones desde GitHub, registro de actividad y copia de seguridad |

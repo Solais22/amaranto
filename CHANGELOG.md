@@ -3,6 +3,15 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.93.0 · Icono más limpio y logo que cambia de color
+
+- **Otro dibujo para el icono**: más aire alrededor y un vidrio más limpio, para que la flor, la A y la pluma se lean bien incluso en el tamaño pequeño del lanzador y no se corten con ninguna forma de icono (círculo, cuadrado redondeado o gota).
+- **Los 14 iconos, rehechos**: los siete colores en claro y en oscuro, a partir del dibujo nuevo.
+- **Silueta de Android 13 rehecha**: el icono con tema ya no arrastra el borde brillante del vidrio; queda la A, la hoja, la flor y la pluma.
+- **El logo de «Acerca de» cambia de color** con el acento que eliges, igual que el icono del lanzador.
+- **README con el icono**: la portada del repositorio enseña el icono nuevo.
+- **Hoja de iconos** en `docs/portada/iconos.png` con las 14 variantes, y la herramienta `tools/generar_iconos.py` que las produce a partir de un solo dibujo.
+
 ## 0.92.0 · El icono nuevo de Amaranto, en cada color y en claro y oscuro
 
 - **Icono nuevo**: la A con la flor, la hoja y la pluma, con aspecto de vidrio, reemplaza al icono anterior.

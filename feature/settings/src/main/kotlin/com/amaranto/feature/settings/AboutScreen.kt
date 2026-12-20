@@ -19,6 +19,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.amaranto.core.designsystem.components.GlassAvatar
 import com.amaranto.core.designsystem.components.GlassCard
 import com.amaranto.core.designsystem.components.GlassDivider
@@ -28,6 +30,7 @@ import com.amaranto.core.designsystem.components.SheetAction
 import com.amaranto.core.designsystem.icons.AmarantoIcons
 import com.amaranto.core.designsystem.theme.LocalGlassPalette
 import com.amaranto.core.designsystem.tokens.GlassTokens
+import com.amaranto.data.preferences.AccentChoice
 
 private data class Credit(val name: String, val role: String)
 
@@ -45,8 +48,26 @@ private val Libraries = listOf(
     "Haze" to "Chris Banes",
 )
 
+/** El logo del color de [accent]. */
+private fun logoFor(accent: AccentChoice): Int = when (accent) {
+    AccentChoice.Red -> R.drawable.logo_amaranto_red
+    AccentChoice.Orange -> R.drawable.logo_amaranto_orange
+    AccentChoice.Green -> R.drawable.logo_amaranto_green
+    AccentChoice.Sky -> R.drawable.logo_amaranto_sky
+    AccentChoice.Violet -> R.drawable.logo_amaranto_violet
+    AccentChoice.Purple -> R.drawable.logo_amaranto_purple
+    AccentChoice.Pink -> R.drawable.logo_amaranto_pink
+}
+
 @Composable
-fun AboutScreen(versionName: String, onBack: () -> Unit) {
+fun AboutScreen(
+    versionName: String,
+    onBack: () -> Unit,
+    appearanceModel: AppearanceViewModel = hiltViewModel(),
+) {
+    // El logo toma el color de acento elegido, como el icono de la app.
+    val appearance by appearanceModel.appearance.collectAsStateWithLifecycle()
+    val accent = appearance?.accent ?: AccentChoice.Violet
     var showLicense by rememberSaveable { mutableStateOf(false) }
     val secondary = LocalGlassPalette.current.contentSecondary
 
@@ -70,7 +91,7 @@ fun AboutScreen(versionName: String, onBack: () -> Unit) {
                     horizontalArrangement = Arrangement.spacedBy(GlassTokens.Space.M),
                 ) {
                     Image(
-                        painter = painterResource(R.drawable.logo_amaranto),
+                        painter = painterResource(logoFor(accent)),
                         contentDescription = "Icono de Amaranto",
                         modifier = Modifier.size(GlassTokens.Size.AboutLogo),
                     )
