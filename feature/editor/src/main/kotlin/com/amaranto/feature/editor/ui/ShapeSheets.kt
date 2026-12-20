@@ -153,7 +153,7 @@ fun ShapeGallerySheet(host: EditorHost) {
                                 )
                                 .clickable(onClickLabel = if (changing) "Cambiar a ${kind.label.lowercase()}" else "Insertar ${kind.label.lowercase()}") {
                                     if (changing) {
-                                        host.restyle(spec.copy(kind = kind.name))
+                                        ui.restyleShape(spec.copy(kind = kind.name))
                                     } else {
                                         ui.insertShape(spec.copy(kind = kind.name), ui.shapeInsertCm)
                                     }
