@@ -35,6 +35,7 @@ enum class RibbonPage(val title: String) {
     SHAPE_STROKE("Contorno de la forma"),
     SHAPE_FILL("Relleno de la forma"),
     SHAPE_FILL_END("Segundo color del degradado"),
+    SHAPE_FILL_MID("Color intermedio del degradado"),
     TABLE_STYLES("Estilos de tabla"),
     SYMBOLS("Símbolo"),
     DATE("Fecha y hora"),

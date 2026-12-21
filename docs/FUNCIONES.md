@@ -48,7 +48,8 @@ coincide, manda la hoja de ruta.
 | ✅ | Agrupar y desagrupar, panel de selección |
 | ✅ | Galería de más de cien formas por grupos (líneas, rectángulos, básicas, flechas, diagrama de flujo, estrellas, llamadas) |
 | ✅ | Propiedades de la forma: medidas reales (diámetro, circunferencia, perímetro, área) y tamaño exacto en centímetros |
-| ✅ | Degradados en formas (8 ya hechos o con segundo color propio y dirección), contorno con guiones o puntos y sombra |
+| ✅ | Degradados en formas (14 ya hechos o propios de hasta 5 colores, lineales o radiales, con dirección libre), contorno con guiones o puntos y sombra |
+| ✅ | Punto amarillo para ajustar esquinas y puntas de las formas, con ajuste fino por botones |
 | ✅ | Texto dentro de las formas, con tamaño automático |
 
 ## Página y documento

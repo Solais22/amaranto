@@ -68,7 +68,7 @@ fun DrawScope.drawDocument(context: CanvasContext, layout: DocumentLayout, accen
             translate(origin.x, origin.y)
             scale(scale, scale, pivot = Offset.Zero)
         }) {
-            drawPage(layout.pages[index], index, scale, accent, context.images, context.ui.imageDrag)
+            drawPage(layout.pages[index], index, scale, accent, context.images, context.ui.imageDrag, context.ui.adjustDrag)
             // Encima del texto y translúcida: así se ve también sobre un texto resaltado.
             for (rect in selected) {
                 drawRect(accent.copy(alpha = GlassTokens.Editor.SelectionAlpha), rect.topLeft, rect.size)
@@ -278,6 +278,14 @@ private fun DrawScope.drawImageControls(context: CanvasContext, accent: Color) {
         drawCircle(accent, radius, center)
         drawCircle(GlassTokens.Colors.Paper, radius, center, style = Stroke(stroke))
     }
+    // El punto amarillo de una figura con esquinas o puntas ajustables.
+    val adjusting = context.ui.adjustDrag
+    val handle = context.adjustHandleOf(fragment, adjusting?.takeIf { it.page == page }?.value)
+    if (handle != null) {
+        val center = viewport.toScreen(page, handle.x, handle.y)
+        drawCircle(GlassTokens.Colors.ShapeAdjust, radius, center)
+        drawCircle(GlassTokens.Colors.Paper, radius, center, style = Stroke(stroke))
+    }
 }
 
 private fun DrawScope.drawTableControls(context: CanvasContext, accent: Color) {
@@ -377,6 +385,7 @@ private fun DrawScope.drawPage(
     accent: Color,
     images: ImageStore,
     resizing: ImageDrag?,
+    adjusting: AdjustDrag? = null,
 ) {
     val corner = GlassTokens.Editor.PageCorner.toPx() / scale
     // La hoja siempre es opaca para que el texto se lea bien.
@@ -398,7 +407,13 @@ private fun DrawScope.drawPage(
                 if (bitmap != null) {
                     // Mientras se arrastra un punto, la imagen o figura se ve ya con su nuevo tamaño.
                     val live = resizing?.takeIf { it.page == pageIndex && it.fragment.position == fragment.position }?.preview
-                    drawIntoCanvas { it.nativeCanvas.drawImageFragment(fragment, live ?: fragment.bounds, bitmap) }
+                    // Con el punto amarillo en el dedo, la figura se ve ya con su esquina o punta nueva.
+                    val shown = adjusting?.takeIf { it.page == pageIndex && it.fragment.position == fragment.position }
+                        ?.let { move ->
+                            val spec = fragment.image.shape ?: return@let fragment
+                            ImageFragment(fragment.position, fragment.image.copy(shape = spec.copy(adjust = move.value)), fragment.bounds)
+                        } ?: fragment
+                    drawIntoCanvas { it.nativeCanvas.drawImageFragment(shown, live ?: fragment.bounds, bitmap) }
                 } else {
                     // Una imagen que no se pudo leer se muestra como un hueco.
                     val bounds = fragment.bounds

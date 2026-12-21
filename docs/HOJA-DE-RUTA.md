@@ -46,7 +46,7 @@ Las fases van ordenadas por dependencia técnica. Cada versión cierra un bloque
 - [x] Arrastrar tablas y cuadros de texto a cualquier punto con reacomodo en vivo (0.71)
 - [x] Objetos arrastrados fuera de la hoja se estiran con resistencia y vuelven con rebote; flotantes no crecen más allá de su hoja (0.63)
 - [x] Más formas (0.76)
-- [ ] Degradados en formas
+- [x] Degradados en formas (0.91); de hasta cinco colores y radiales (0.96)
 
 ## Fase C · Texto y párrafo completos (0.26)
 - [x] Bordes y sombreado de párrafo, mayúsculas como formato (0.29)
@@ -162,6 +162,8 @@ Orden propuesto, de mayor a menor importancia para quien escribe en el teléfono
 - [x] Más formas: rombo, pentágono, hexágono, estrella, cruz y flecha doble (0.76)
 - [x] Galería de más de cien formas por grupos, propiedades con medidas reales y tamaño exacto en cm, cambiar de forma (0.90)
 - [x] Degradados, contorno discontinuo, sombra y texto dentro de las formas (0.91)
+- [x] Punto amarillo para ajustar esquinas y puntas de las formas, ajuste fino con botones (0.96)
+- [x] Degradados de hasta cinco colores, radiales, invertidos y con ángulo libre; 14 predefinidos (0.96)
 - [x] Teclado de signos y fracciones en ecuaciones (0.76)
 
 ## Comparación con Office para Android (video del 2026-12-17)

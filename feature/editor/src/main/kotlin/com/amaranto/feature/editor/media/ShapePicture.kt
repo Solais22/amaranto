@@ -5,13 +5,16 @@ import android.graphics.BlurMaskFilter
 import android.graphics.Canvas
 import android.graphics.DashPathEffect
 import android.graphics.LinearGradient
+import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
+import com.amaranto.core.model.block.ShapeAdjust
 import com.amaranto.core.model.block.ShapeDash
 import com.amaranto.core.model.block.ShapeGeometry
 import com.amaranto.core.model.block.ShapeKind
@@ -118,7 +121,7 @@ object ShapePicture {
         drawLabel(canvas, spec, box, unit)
     }
 
-    private const val ShadowReach = 14f
+    private const val ShadowReach = ShapePaint.ShadowReach
     private const val ShadowOffset = 6f
     private const val ShadowBlur = 8f
     private const val ShadowColor = 0x59000000
@@ -164,7 +167,7 @@ object ShapePicture {
         val inset = (maxOf(spec.strokeWidth / 2f, 2f) + 2f) * unit
         val area = RectF(bounds.left + inset, bounds.top + inset, bounds.right - inset, bounds.bottom - inset)
         if (area.width() <= 0f || area.height() <= 0f) return
-        val round = 90f * unit
+        val round = ShapeAdjust.LegacyRound * unit
         val head = 70f * unit
         val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = spec.stroke
@@ -184,15 +187,8 @@ object ShapePicture {
             color = spec.fill ?: 0
             style = Paint.Style.FILL
             if (blur > 0f) maskFilter = BlurMaskFilter(blur, BlurMaskFilter.Blur.NORMAL)
-            val start = spec.fill
-            val end = spec.fillEnd
-            if (start != null && end != null) {
-                val g = ShapePaint.gradientLine(spec.gradientAngle, area.width(), area.height())
-                shader = LinearGradient(
-                    area.left + g[0], area.top + g[1], area.left + g[2], area.top + g[3],
-                    start, end, Shader.TileMode.CLAMP,
-                )
-            }
+            val colors = spec.gradientColors
+            if (colors.size >= 2) shader = gradientShader(spec, colors.toIntArray(), area)
         }
         val hasFill = spec.fill != null && !kind.isLine
         val hasStroke = spec.strokeWidth > 0
@@ -203,8 +199,10 @@ object ShapePicture {
         when (kind) {
             ShapeKind.RECTANGLE -> shape({ canvas.drawRect(area, it) }, { canvas.drawRect(area, it) })
             ShapeKind.ROUNDED -> {
+                // Con el punto amarillo la esquina es una fracción del lado corto; sin él, la de siempre.
                 // Las esquinas nunca pasan de la mitad del lado más corto.
-                val radius = minOf(round, area.width() / 2f, area.height() / 2f)
+                val wanted = spec.adjust?.let { it * minOf(area.width(), area.height()) } ?: round
+                val radius = minOf(wanted, area.width() / 2f, area.height() / 2f)
                 shape({ canvas.drawRoundRect(area, radius, radius, it) }, { canvas.drawRoundRect(area, radius, radius, it) })
             }
             ShapeKind.OVAL -> shape({ canvas.drawOval(area, it) }, { canvas.drawOval(area, it) })
@@ -220,7 +218,7 @@ object ShapePicture {
             ShapeKind.DIAMOND -> polygon(canvas, area, 4, 0.0, 1f, ::shape)
             ShapeKind.PENTAGON -> polygon(canvas, area, 5, -90.0, 1f, ::shape)
             ShapeKind.HEXAGON -> polygon(canvas, area, 6, 0.0, 1f, ::shape)
-            ShapeKind.STAR -> polygon(canvas, area, 10, -90.0, StarInner, ::shape)
+            ShapeKind.STAR -> polygon(canvas, area, 10, -90.0, spec.adjust?.let { ShapeAdjust.clamp(kind, it) } ?: StarInner, ::shape)
             ShapeKind.CROSS -> {
                 val x1 = area.left + area.width() / 3f
                 val x2 = area.right - area.width() / 3f
@@ -252,8 +250,27 @@ object ShapePicture {
                     canvas.drawLine(area.right - head, y + head, area.right, y, line)
                 }
             }
-            else -> drawOutline(canvas, kind, area, head, hasFill, hasStroke, fill, line)
+            else -> drawOutline(canvas, kind, area, head, spec.adjust, hasFill, hasStroke, fill, line)
         }
+    }
+
+    /**
+     * El degradado de [spec] sobre [area]: lineal en la dirección de su ángulo, o radial del centro
+     * hacia fuera (aplastado para llegar justo a los cuatro bordes). Los colores van a partes iguales.
+     */
+    private fun gradientShader(spec: ShapeSpec, colors: IntArray, area: RectF): Shader {
+        if (!spec.radial) {
+            val g = ShapePaint.gradientLine(spec.gradientAngle, area.width(), area.height())
+            return LinearGradient(
+                area.left + g[0], area.top + g[1], area.left + g[2], area.top + g[3],
+                colors, null, Shader.TileMode.CLAMP,
+            )
+        }
+        val shader = RadialGradient(area.centerX(), area.centerY(), area.width() / 2f, colors, null, Shader.TileMode.CLAMP)
+        shader.setLocalMatrix(
+            Matrix().apply { setScale(1f, ShapePaint.radialScaleY(area.width(), area.height()), area.centerX(), area.centerY()) },
+        )
+        return shader
     }
 
     /**
@@ -261,10 +278,10 @@ object ShapePicture {
      * con la regla par-impar (un marco queda hueco) y todos los trazos llevan contorno.
      */
     private fun drawOutline(
-        canvas: Canvas, kind: ShapeKind, area: RectF, head: Float,
+        canvas: Canvas, kind: ShapeKind, area: RectF, head: Float, adjust: Float?,
         hasFill: Boolean, hasStroke: Boolean, fill: Paint, line: Paint,
     ) {
-        val paths = ShapeGeometry.outline(kind, area.width(), area.height(), head)
+        val paths = ShapeGeometry.outline(kind, area.width(), area.height(), head, adjust)
         val body = Path().apply { fillType = Path.FillType.EVEN_ODD }
         for (path in paths) if (path.isBody) addTo(body, path, area)
         if (hasFill) canvas.drawPath(body, fill)

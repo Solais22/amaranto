@@ -87,6 +87,14 @@ suspend fun PointerInputScope.documentGestures(context: CanvasContext, onLongPre
         val wasMoving = viewport.stop()
         // Un segundo toque completa el doble toque: el asa que apareció con el primero no
         // se lo queda.
+        // El punto amarillo de una figura se arrastra de inmediato.
+        val adjustGrip = if (follows) null else context.adjustGripAt(down.position, GlassTokens.Editor.ImageGripTouch.toPx())
+        if (adjustGrip != null) {
+            taps.reset()
+            dragAdjust(context, down, adjustGrip)
+            if (wasMoving) settle(viewport)
+            return@awaitEachGesture
+        }
         // Los puntos de la imagen seleccionada se arrastran de inmediato.
         val imageGrip = if (follows) {
             null
@@ -477,6 +485,34 @@ private suspend fun AwaitPointerEventScope.dragImage(
         ui.imageDrag = null
     }
     if (released) context.finishImageDrag(last)
+}
+
+/** Arrastra el punto amarillo de una figura; al soltar guarda el ajuste. */
+private suspend fun AwaitPointerEventScope.dragAdjust(
+    context: CanvasContext,
+    down: PointerInputChange,
+    drag: AdjustDrag,
+) {
+    val ui = context.ui
+    ui.menuVisible = false
+    var released = false
+    var last = drag
+    try {
+        ui.adjustDrag = drag
+        while (!released) {
+            val event = awaitPointerEvent()
+            // Un segundo dedo cancela: sirve para arrepentirse.
+            if (event.changes.count { it.pressed } > 1) break
+            val change = event.changes.firstOrNull { it.id == down.id } ?: break
+            change.consume()
+            released = !change.pressed
+            context.moveAdjustDrag(drag, change.position)
+            last = ui.adjustDrag ?: last
+        }
+    } finally {
+        ui.adjustDrag = null
+    }
+    if (released) context.finishAdjustDrag(last)
 }
 
 /** Cada cuántos milisegundos avanza la hoja con el dedo quieto junto a un borde. */

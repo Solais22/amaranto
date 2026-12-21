@@ -38,6 +38,9 @@ object GlassTokens {
 
         val Shadow = Color(0xFF0B0830)
 
+        // Punto amarillo con que se ajustan las esquinas y puntas de una figura.
+        val ShapeAdjust = Color(0xFFFFC107)
+
         // Hoja de papel de las miniaturas: siempre opaca.
         val Paper = Color(0xFFF9F8FD)
         val PaperLine = Color(0xFFCBCBE0)

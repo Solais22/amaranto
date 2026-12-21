@@ -30,8 +30,13 @@ enum class ShapeDash { SOLID, DASHED, DOTTED }
  * relleno (null es transparente) y [strokeWidth] el grosor del contorno en píxeles de dibujo.
  *
  * Con [fillEnd] el relleno es un degradado que va de [fill] a [fillEnd] en la dirección de
- * [gradientAngle] (0° es de izquierda a derecha y 90° de arriba abajo). [label] es el texto que
+ * [gradientAngle] (0° es de izquierda a derecha y 90° de arriba abajo). Los colores de [middle]
+ * se reparten a partes iguales entre los dos (hasta [MaxMiddle]), y con [radial] el degradado
+ * sale del centro hacia los bordes en vez de seguir una dirección. [label] es el texto que
  * lleva dentro, de [labelColor] o, si es null, negro o blanco según lo claro que sea el relleno.
+ *
+ * [adjust] es lo que marca el punto amarillo de la forma (ver [ShapeAdjust]): el tamaño de sus
+ * esquinas o lo hondas que son las puntas de una estrella. Con null se usa el de siempre.
  */
 data class ShapeSpec(
     val kind: String,
@@ -44,18 +49,32 @@ data class ShapeSpec(
     val shadow: Boolean = false,
     val label: String = "",
     val labelColor: Int? = null,
+    val middle: List<Int> = emptyList(),
+    val radial: Boolean = false,
+    val adjust: Float? = null,
 ) {
     init {
         require(kind.isNotBlank()) { "La forma necesita un nombre" }
         require(strokeWidth in 0..MaxStroke) { "El grosor va de 0 a $MaxStroke" }
         require(gradientAngle in 0..359) { "El ángulo del degradado va de 0 a 359" }
         require(label.length <= MaxLabel) { "El texto de la forma admite $MaxLabel letras" }
+        require(middle.size <= MaxMiddle) { "El degradado admite $MaxMiddle colores intermedios" }
+        require(adjust == null || adjust in 0f..1f) { "El ajuste de la forma va de 0 a 1" }
     }
 
     /** Si el relleno es un degradado. */
     val isGradient: Boolean get() = fill != null && fillEnd != null
 
+    /** Los colores del degradado, del primero al último; vacío si el relleno es liso. */
+    val gradientColors: List<Int>
+        get() {
+            val start = fill ?: return emptyList()
+            val end = fillEnd ?: return emptyList()
+            return listOf(start) + middle + end
+        }
+
     companion object {
+        const val MaxMiddle = 3
         const val DefaultStroke = 14
         const val MaxStroke = 60
         const val DefaultAngle = 90
@@ -64,7 +83,14 @@ data class ShapeSpec(
 }
 
 /** Un degradado con nombre para elegir de la lista. */
-data class GradientPreset(val label: String, val start: Int, val end: Int, val angle: Int = ShapeSpec.DefaultAngle)
+data class GradientPreset(
+    val label: String,
+    val start: Int,
+    val end: Int,
+    val angle: Int = ShapeSpec.DefaultAngle,
+    val middle: List<Int> = emptyList(),
+    val radial: Boolean = false,
+)
 
 /** Cuentas de los degradados y del texto de las formas, sin dibujar nada. */
 object ShapePaint {
@@ -78,6 +104,12 @@ object ShapePaint {
         GradientPreset("Metal", 0xFFF5F5F5.toInt(), 0xFF757575.toInt()),
         GradientPreset("Aurora", 0xFF80DEEA.toInt(), 0xFF9575CD.toInt(), 45),
         GradientPreset("Fuego", 0xFFFFEB3B.toInt(), 0xFFD32F2F.toInt(), 0),
+        GradientPreset("Arcoíris", 0xFFE53935.toInt(), 0xFF1E88E5.toInt(), 0, listOf(0xFFFDD835.toInt(), 0xFF43A047.toInt())),
+        GradientPreset("Trópico", 0xFFFFEE58.toInt(), 0xFF8E24AA.toInt(), 45, listOf(0xFFFF7043.toInt(), 0xFFEC407A.toInt())),
+        GradientPreset("Crepúsculo", 0xFFFFB74D.toInt(), 0xFF283593.toInt(), 90, listOf(0xFFE57373.toInt(), 0xFF7E57C2.toInt())),
+        GradientPreset("Hielo", 0xFFE3F2FD.toInt(), 0xFF1565C0.toInt(), 90, listOf(0xFF90CAF9.toInt())),
+        GradientPreset("Brillo", 0xFFFFFFFF.toInt(), 0xFFFF8F00.toInt(), 0, listOf(0xFFFFD54F.toInt()), radial = true),
+        GradientPreset("Esfera", 0xFFF5F5F5.toInt(), 0xFF37474F.toInt(), 0, listOf(0xFF90A4AE.toInt()), radial = true),
     )
 
     /**
@@ -115,8 +147,39 @@ object ShapePaint {
     const val Black = 0xFF000000.toInt()
     const val White = 0xFFFFFFFF.toInt()
 
-    /** El color con que se escribe el texto de [spec]. */
-    fun labelColor(spec: ShapeSpec): Int = spec.labelColor ?: readableOn(spec.fill, spec.fillEnd)
+    /** El color con que se escribe el texto de [spec]: el que mejor se lee sobre el color medio de su relleno. */
+    fun labelColor(spec: ShapeSpec): Int =
+        spec.labelColor ?: if (spec.isGradient) readableOn(averageColor(spec.gradientColors)) else readableOn(spec.fill)
+
+    /** El color medio de [colors]: cada canal (también la opacidad) es el promedio de los de la lista. */
+    fun averageColor(colors: List<Int>): Int {
+        if (colors.isEmpty()) return 0
+        fun part(shift: Int) = (colors.sumOf { ((it ushr shift) and 0xFF).toLong() } / colors.size).toInt() shl shift
+        return part(24) or part(16) or part(8) or part(0)
+    }
+
+    /** [spec] con el degradado al revés: el último color pasa a ser el primero y las paradas intermedias se invierten. */
+    fun reversed(spec: ShapeSpec): ShapeSpec {
+        val start = spec.fill ?: return spec
+        val end = spec.fillEnd ?: return spec
+        return spec.copy(fill = end, fillEnd = start, middle = spec.middle.reversed())
+    }
+
+    /** El ángulo [angle] girado [step] grados, siempre de 0 a 359. */
+    fun turned(angle: Int, step: Int): Int = ((angle + step) % 360 + 360) % 360
+
+    /**
+     * Cuánto hay que aplastar un degradado radial de radio igual a la mitad del ancho para que
+     * llegue justo a los bordes de arriba y abajo de un cuadro de [width] × [height].
+     */
+    fun radialScaleY(width: Float, height: Float): Float = if (width <= 0f) 1f else height / width
+
+    /** Lo que se mete hacia dentro el cuadro de una forma: el contorno, y la sombra si la lleva, en la unidad de [unit]. */
+    fun inset(spec: ShapeSpec, unit: Float): Float =
+        (maxOf(spec.strokeWidth / 2f, 2f) + 2f) * unit + if (spec.shadow) ShadowReach * unit else 0f
+
+    /** Cuánto sitio se deja a la sombra, en píxeles de diseño. */
+    const val ShadowReach = 14f
 
     /** El tamaño de letra, en la unidad de [box], que hace caber [text] en un cuadro de [width] × [height]. */
     fun fitTextSize(text: String, width: Float, height: Float, min: Float): Float {

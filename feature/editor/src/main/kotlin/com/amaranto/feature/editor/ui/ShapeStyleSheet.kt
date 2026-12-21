@@ -11,7 +11,16 @@ import com.amaranto.core.designsystem.components.GlassTextField
 import com.amaranto.core.designsystem.components.SheetAction
 import com.amaranto.core.designsystem.icons.AmarantoIcons
 import com.amaranto.core.designsystem.tokens.GlassTokens
+import com.amaranto.core.engine.insert.selectedPicture
+import com.amaranto.core.layout.LayoutRect
+import com.amaranto.core.layout.LayoutUnits
+import com.amaranto.core.layout.ShapeAdjustGeometry
+import com.amaranto.core.model.block.ShapeAdjust
 import com.amaranto.core.model.block.ShapeDash
+import com.amaranto.core.model.block.ShapeKind
+import com.amaranto.core.model.block.ShapeSpec
+import com.amaranto.feature.editor.media.ShapeUnit
+import kotlin.math.roundToInt
 import com.amaranto.core.model.block.ShapePaint
 import com.amaranto.feature.editor.ui.ribbon.RibbonPage
 import com.amaranto.feature.editor.ui.ribbon.RibbonTab
@@ -45,8 +54,16 @@ fun ShapeStyleSheet(host: EditorHost) {
                 for (preset in group) {
                     GlassChip(
                         label = preset.label,
-                        selected = spec.fill == preset.start && spec.fillEnd == preset.end,
-                        onClick = { host.restyle(spec.copy(fill = preset.start, fillEnd = preset.end, gradientAngle = preset.angle)) },
+                        selected = spec.fill == preset.start && spec.fillEnd == preset.end &&
+                            spec.middle == preset.middle && spec.radial == preset.radial,
+                        onClick = {
+                            host.restyle(
+                                spec.copy(
+                                    fill = preset.start, fillEnd = preset.end, gradientAngle = preset.angle,
+                                    middle = preset.middle, radial = preset.radial,
+                                ),
+                            )
+                        },
                     )
                 }
             }
@@ -54,18 +71,56 @@ fun ShapeStyleSheet(host: EditorHost) {
         GlassChip(
             label = "Sin degradado",
             selected = spec.fillEnd == null,
-            onClick = { host.restyle(spec.copy(fillEnd = null)) },
+            onClick = { host.restyle(spec.copy(fillEnd = null, middle = emptyList(), radial = false)) },
         )
         SheetAction(AmarantoIcons.Swatch, "Segundo color del degradado", {
             dismiss()
             ui.ribbon.open(RibbonTab.FIGURE, onPage = RibbonPage.SHAPE_FILL_END)
         })
-        SheetNote("Dirección del degradado")
-        for (group in Angles.chunked(AnglesPerRow)) {
+        if (spec.fillEnd != null) {
+            SheetNote("Colores del degradado: ${spec.gradientColors.size} de ${ShapeSpec.MaxMiddle + 2}")
+            if (spec.middle.size < ShapeSpec.MaxMiddle) {
+                SheetAction(AmarantoIcons.Swatch, "Añadir color intermedio", {
+                    dismiss()
+                    ui.ribbon.open(RibbonTab.FIGURE, onPage = RibbonPage.SHAPE_FILL_MID)
+                })
+            }
+            if (spec.middle.isNotEmpty()) {
+                SheetAction(AmarantoIcons.LineNone, "Quitar el último color intermedio", { host.restyle(spec.copy(middle = spec.middle.dropLast(1))) })
+            }
+            SheetAction(AmarantoIcons.Swatch, "Invertir los colores", { host.restyle(ShapePaint.reversed(spec)) })
+            SheetNote("Tipo de degradado")
             Row(horizontalArrangement = Arrangement.spacedBy(GlassTokens.Space.Xs)) {
-                for ((angle, label) in group) {
-                    GlassChip(label, selected = spec.gradientAngle == angle, onClick = { host.restyle(spec.copy(gradientAngle = angle)) })
+                GlassChip("Lineal", selected = !spec.radial, onClick = { host.restyle(spec.copy(radial = false)) })
+                GlassChip("Radial", selected = spec.radial, onClick = { host.restyle(spec.copy(radial = true)) })
+            }
+            if (!spec.radial) {
+                SheetNote("Dirección del degradado: ${spec.gradientAngle}°")
+                for (group in Angles.chunked(AnglesPerRow)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(GlassTokens.Space.Xs)) {
+                        for ((angle, label) in group) {
+                            GlassChip(label, selected = spec.gradientAngle == angle, onClick = { host.restyle(spec.copy(gradientAngle = angle)) })
+                        }
+                    }
                 }
+                Row(horizontalArrangement = Arrangement.spacedBy(GlassTokens.Space.Xs)) {
+                    GlassChip("Girar −${AngleStep}°", selected = false, onClick = { host.restyle(spec.copy(gradientAngle = ShapePaint.turned(spec.gradientAngle, -AngleStep))) })
+                    GlassChip("Girar +${AngleStep}°", selected = false, onClick = { host.restyle(spec.copy(gradientAngle = ShapePaint.turned(spec.gradientAngle, AngleStep))) })
+                }
+            }
+        }
+
+        val picture = host.session.state.selectedPicture
+        val kind = ShapeKind.named(spec.kind)
+        if (picture?.shape != null && ShapeAdjust.has(kind)) {
+            val corner = ShapeAdjust.role(kind) == ShapeAdjust.Role.CORNER
+            val bounds = LayoutRect(0f, 0f, LayoutUnits.fromTwips(picture.width), LayoutUnits.fromTwips(picture.height))
+            val value = ShapeAdjustGeometry.valueOf(picture, bounds, ShapeUnit) ?: ShapeAdjust.default(kind)
+            SheetNote((if (corner) "Esquinas" else "Puntas") + ": ${(value * 100).roundToInt()} %  (también con el punto amarillo)")
+            Row(horizontalArrangement = Arrangement.spacedBy(GlassTokens.Space.Xs)) {
+                GlassChip("−", selected = false, onClick = { host.restyle(spec.copy(adjust = ShapeAdjust.clamp(kind, value - ShapeAdjust.Step))) })
+                GlassChip("+", selected = false, onClick = { host.restyle(spec.copy(adjust = ShapeAdjust.clamp(kind, value + ShapeAdjust.Step))) })
+                GlassChip("Restablecer", selected = spec.adjust == null, onClick = { host.restyle(spec.copy(adjust = null)) })
             }
         }
 
@@ -98,4 +153,5 @@ fun ShapeStyleSheet(host: EditorHost) {
 
 private const val PresetsPerRow = 4
 private const val AnglesPerRow = 4
+private const val AngleStep = 15
 private const val ShapeSpecMaxLabel = com.amaranto.core.model.block.ShapeSpec.MaxLabel

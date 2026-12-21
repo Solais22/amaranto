@@ -76,7 +76,7 @@ object DocumentCodec {
 
     /** "AMRD". */
     private const val Magic = 0x414D5244
-    private const val Version = 28
+    private const val Version = 29
 
     /** Desde esta versión el contenido va comprimido: un documento enorme ocupaba cientos de MB. */
     private const val FirstCompressed = 14
@@ -475,6 +475,9 @@ object DocumentCodec {
             writeBoolean(spec.shadow)
             text(spec.label)
             int(spec.labelColor)
+            list(spec.middle) { writeInt(it) }
+            writeBoolean(spec.radial)
+            optional(spec.adjust) { writeFloat(it) }
         }
         writeInt(value.brightness)
         writeInt(value.contrast)
@@ -491,14 +494,28 @@ object DocumentCodec {
         val fill = intOrNull()
         val width = readInt()
         if (reading.get() < 28) return ShapeSpec(kind, stroke, fill, width)
+        val fillEnd = intOrNull()
+        val angle = readInt()
+        val dash = enum<ShapeDash>()
+        val shadow = readBoolean()
+        val label = text()
+        val labelColor = intOrNull()
+        // Desde la versión 29: colores intermedios del degradado, degradado radial y punto amarillo.
+        val newer = reading.get() >= 29
+        val middle = if (newer) list { readInt() } else emptyList()
+        val radial = newer && readBoolean()
+        val adjust = if (newer) optional { readFloat() } else null
         return ShapeSpec(
             kind, stroke, fill, width,
-            fillEnd = intOrNull(),
-            gradientAngle = readInt(),
-            dash = enum<ShapeDash>(),
-            shadow = readBoolean(),
-            label = text(),
-            labelColor = intOrNull(),
+            fillEnd = fillEnd,
+            gradientAngle = angle,
+            dash = dash,
+            shadow = shadow,
+            label = label,
+            labelColor = labelColor,
+            middle = middle,
+            radial = radial,
+            adjust = adjust,
         )
     }
 

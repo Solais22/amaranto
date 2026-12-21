@@ -26,7 +26,7 @@ fun Canvas.drawImageFragment(fragment: ImageFragment, bitmap: Bitmap) {
 private const val TwipsPerDesignPixel = 15
 
 /** Un píxel de diseño de una figura, en unidades de maquetación: lo que mide al insertarla. */
-private val ShapeUnit = com.amaranto.core.layout.LayoutUnits.fromTwips(TwipsPerDesignPixel) / 2f
+internal val ShapeUnit = com.amaranto.core.layout.LayoutUnits.fromTwips(TwipsPerDesignPixel) / 2f
 
 /** Igual que [drawImageFragment], pero en [bounds]: así una figura se ve cambiar de tamaño en vivo. */
 fun Canvas.drawImageFragment(fragment: ImageFragment, bounds: com.amaranto.core.layout.LayoutRect, bitmap: Bitmap) {

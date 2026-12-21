@@ -317,6 +317,7 @@ private fun PageContent(host: EditorHost, page: RibbonPage) {
         RibbonPage.SHAPE_STROKE -> ShapeStrokePage(host, done)
         RibbonPage.SHAPE_FILL -> ShapeFillPage(host, done)
         RibbonPage.SHAPE_FILL_END -> ShapeGradientEndPage(host, done)
+        RibbonPage.SHAPE_FILL_MID -> ShapeGradientMidPage(host, done)
         RibbonPage.TABLE_STYLES -> TableStylesPage(host)
         RibbonPage.SYMBOLS -> SymbolGrid(host)
         RibbonPage.DATE -> DatePage(host, done)

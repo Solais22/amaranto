@@ -205,6 +205,21 @@ internal fun ShapeGradientEndPage(host: EditorHost, onDone: () -> Unit) {
     }
 }
 
+/** Añade un color entre el primero y el último del degradado, hasta el máximo que admite. */
+@Composable
+internal fun ShapeGradientMidPage(host: EditorHost, onDone: () -> Unit) {
+    val spec = host.shapeTarget()
+    ColorGrid(
+        Palettes.text + Palettes.highlight, current = "none", noneValue = "none",
+        automatic = "Cancelar", custom = host.ui.customColors, customTitle = "Color intermedio", allowAlpha = true,
+    ) { picked ->
+        if (picked != null && spec.fillEnd != null && spec.middle.size < com.amaranto.core.model.block.ShapeSpec.MaxMiddle) {
+            host.restyle(spec.copy(middle = spec.middle + picked))
+        }
+        onDone()
+    }
+}
+
 private const val WhiteFill = 0xFFFFFFFF.toInt()
 
 /** La forma seleccionada o, si no hay ninguna, el estilo con que se dibujará la próxima. */

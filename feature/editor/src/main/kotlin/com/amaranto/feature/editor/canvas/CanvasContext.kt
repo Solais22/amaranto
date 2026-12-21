@@ -120,6 +120,9 @@ class CanvasState {
     /** El arrastre de un punto de imagen en curso, con el hueco que tendría. */
     var imageDrag by mutableStateOf<ImageDrag?>(null)
 
+    /** El punto amarillo de una figura que el dedo arrastra, con el ajuste que lleva. */
+    var adjustDrag by mutableStateOf<AdjustDrag?>(null)
+
     /** Con una foto seleccionada, sus lados recortan en vez de estirar. */
     var cropMode by mutableStateOf(false)
 
@@ -170,6 +173,14 @@ data class ImageDrag(
     val result: ImageReshape? = null,
 )
 
+/** El punto amarillo de una figura (esquina o punta) mientras se arrastra; [value] va de 0 a 1. */
+data class AdjustDrag(
+    val position: DocPosition,
+    val page: Int,
+    val fragment: ImageFragment,
+    val value: Float,
+)
+
 /** Reúne lo que necesitan los gestos y el dibujo de la hoja. */
 class CanvasContext(
     val session: EditorSession,
@@ -182,6 +193,8 @@ class CanvasContext(
     val images: ImageStore,
     /** Enseña un documento provisional (null vuelve al real): así el texto se acomoda mientras se arrastra. */
     private val previewDocument: (Document?) -> Unit = {},
+    /** Guarda la figura con el ajuste nuevo al soltar el punto amarillo. */
+    private val onAdjustShape: (com.amaranto.core.model.block.ShapeSpec) -> Unit = {},
     /** La paginación más reciente. */
     val layout: () -> DocumentLayout?,
 ) {
@@ -336,6 +349,51 @@ class CanvasContext(
         ) ?: return null
         val setup = layout()?.pages?.getOrNull(page)?.setup ?: return null
         return ImageDrag(fragment.position, page, fragment, grip, LayoutUnits.fromTwips(setup.contentWidth))
+    }
+
+    /** Dónde está, en la hoja, el punto amarillo de la figura seleccionada; null si no se ajusta. */
+    fun adjustHandleOf(fragment: ImageFragment, value: Float? = null): com.amaranto.core.layout.LayoutPoint? {
+        val image = fragment.image
+        if (!com.amaranto.core.layout.ShapeAdjustGeometry.adjustable(image)) return null
+        val shown = value ?: com.amaranto.core.layout.ShapeAdjustGeometry.valueOf(image, fragment.bounds, com.amaranto.feature.editor.media.ShapeUnit) ?: return null
+        return com.amaranto.core.layout.ShapeAdjustGeometry.handle(image, fragment.bounds, com.amaranto.feature.editor.media.ShapeUnit, shown)
+    }
+
+    /** El punto amarillo bajo [touch], si la figura seleccionada tiene uno y el dedo lo alcanza. */
+    fun adjustGripAt(touch: Offset, reach: Float): AdjustDrag? {
+        if (!viewport.ready) return null
+        val (page, fragment) = selectedImage() ?: return null
+        val handle = adjustHandleOf(fragment) ?: return null
+        val point = viewport.toPage(touch)
+        if (point.page != page) return null
+        val range = viewport.toUnits(reach)
+        val dx = point.x - handle.x
+        val dy = point.y - handle.y
+        if (dx * dx + dy * dy > range * range) return null
+        // Si un punto de tamaño está más cerca, gana ese.
+        val nearestGrip = ImageGeometry.points(fragment.bounds, fragment.image.rotationDegrees == 0)
+            .minOfOrNull { (_, at) -> kotlin.math.hypot(point.x - at.x, point.y - at.y) }
+        if (nearestGrip != null && nearestGrip < kotlin.math.hypot(dx, dy)) return null
+        val value = com.amaranto.core.layout.ShapeAdjustGeometry.valueOf(fragment.image, fragment.bounds, com.amaranto.feature.editor.media.ShapeUnit) ?: return null
+        return AdjustDrag(fragment.position, page, fragment, value)
+    }
+
+    /** Mueve el punto amarillo hasta donde está el dedo [screen]. */
+    fun moveAdjustDrag(drag: AdjustDrag, screen: Offset) {
+        val point = viewport.toPage(screen)
+        val value = com.amaranto.core.layout.ShapeAdjustGeometry.valueAt(
+            drag.fragment.image, drag.fragment.bounds, com.amaranto.feature.editor.media.ShapeUnit, point.x, point.y,
+        ) ?: return
+        ui.adjustDrag = drag.copy(value = com.amaranto.core.model.block.ShapeAdjust.clamp(
+            com.amaranto.core.model.block.ShapeKind.named(drag.fragment.image.shape?.kind ?: return), value,
+        ))
+    }
+
+    /** Suelta el punto amarillo: la figura se guarda con el ajuste que quedó. */
+    fun finishAdjustDrag(drag: AdjustDrag) {
+        val spec = drag.fragment.image.shape ?: return
+        if (spec.adjust == drag.value) return
+        onAdjustShape(spec.copy(adjust = drag.value))
     }
 
     /** [delta] es lo que se ha movido el dedo desde que tocó, en píxeles. */

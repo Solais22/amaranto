@@ -3,6 +3,17 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.96.0 · Puntos amarillos en las formas y degradados de hasta cinco colores
+
+- **Punto amarillo en las formas**: al tocar una forma con esquinas o puntas ajustables (rectángulo redondeado, esquinas cortadas, estrellas…) aparece un punto amarillo. Arrástralo y ves cómo cambian en vivo; al soltar se guarda.
+- **Degradados de hasta cinco colores**: además del primero y el último, puedes añadir hasta tres colores intermedios repartidos a partes iguales, o quitar el último.
+- **Degradado radial**: elige «Lineal» o «Radial»; el radial parte del centro de la forma hacia fuera.
+- **Seis degradados nuevos**: Arcoíris, Trópico, Crepúsculo, Hielo, Brillo radial y Esfera radial (ya son 14 en total).
+- **Invertir los colores** del degradado con un toque.
+- **Dirección libre**: además de las ocho direcciones de siempre, «Girar −15°» y «Girar +15°» para cualquier ángulo.
+- **Ajuste fino con botones**: en «Estilo de la forma», − y + cambian esquinas o puntas de 5 en 5 % y «Restablecer» vuelve al valor de siempre.
+- **El ajuste se guarda en el documento** (también en Word dentro de Amaranto) y los documentos anteriores se abren igual que antes.
+
 ## 0.95.0 · Los iconos de tu hoja, y ahora sí siguen al color de acento
 
 - **Los siete iconos de tu hoja, tal cual**: coral, ámbar, verde, celeste, índigo, morado y rosa. Cada color de acento usa su propio dibujo en vez de uno solo con el tono girado, así que los degradados y las hojas se ven como en el diseño.

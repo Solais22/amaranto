@@ -34,7 +34,7 @@ object ShapeMeasures {
     fun isEllipse(kind: ShapeKind) = kind == ShapeKind.OVAL || kind == ShapeKind.CIRCLE || kind == ShapeKind.FLOW_CONNECTOR
 
     /** Perímetro y área de [kind] en una caja de [widthCm] × [heightCm]. Una línea tiene el largo de su trazo y área 0. */
-    fun size(kind: ShapeKind, widthCm: Double, heightCm: Double): Size {
+    fun size(kind: ShapeKind, widthCm: Double, heightCm: Double, adjust: Float? = null): Size {
         if (isEllipse(kind)) {
             val a = widthCm / 2
             val b = heightCm / 2
@@ -43,7 +43,7 @@ object ShapeMeasures {
             val perimeter = PI * (a + b) * (1 + 3 * h / (10 + sqrt(4 - 3 * h)))
             return Size(perimeter, PI * a * b)
         }
-        val paths = ShapeGeometry.outline(kind, widthCm.toFloat(), heightCm.toFloat())
+        val paths = ShapeGeometry.outline(kind, widthCm.toFloat(), heightCm.toFloat(), adjust = adjust)
         val bodies = paths.filter { it.isBody }
         if (bodies.isEmpty()) {
             return Size(paths.filter { !it.closed }.sumOf { length(it.points, false) }, 0.0)
@@ -60,12 +60,12 @@ object ShapeMeasures {
     }
 
     /** Las medidas que se enseñan de la forma. */
-    fun describe(kind: ShapeKind, widthTwips: Int, heightTwips: Int): List<Line> {
+    fun describe(kind: ShapeKind, widthTwips: Int, heightTwips: Int, adjust: Float? = null): List<Line> {
         // Los twips son más finos que un centésimo de cm: se redondea a lo que la persona escribió.
         val w = Math.round(cm(widthTwips) * 100) / 100.0
         val h = Math.round(cm(heightTwips) * 100) / 100.0
         val same = abs(w - h) < SameSide
-        val measured = size(kind, w, h)
+        val measured = size(kind, w, h, adjust)
         val lines = ArrayList<Line>()
         when {
             kind == ShapeKind.CIRCLE || (isEllipse(kind) && same) -> {

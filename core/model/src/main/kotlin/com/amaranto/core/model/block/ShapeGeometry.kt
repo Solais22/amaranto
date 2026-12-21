@@ -30,11 +30,12 @@ object ShapeGeometry {
 
     /**
      * Los trazos de [kind] dentro de un cuadro de [width] × [height]. [head] es el largo de la punta
-     * de las flechas de línea (0 para no dibujarla).
+     * de las flechas de línea (0 para no dibujarla). [adjust] es el valor del punto amarillo (ver
+     * [ShapeAdjust]); con null, la forma sale como siempre.
      */
-    fun outline(kind: ShapeKind, width: Float, height: Float, head: Float = 0f): List<ShapePath> {
+    fun outline(kind: ShapeKind, width: Float, height: Float, head: Float = 0f, adjust: Float? = null): List<ShapePath> {
         require(width > 0f && height > 0f) { "La forma necesita un tamaño" }
-        val unit = Builder(width, height).apply { build(kind) }
+        val unit = Builder(width, height, adjust?.let { ShapeAdjust.clamp(kind, it) }).apply { build(kind) }
         val result = ArrayList<ShapePath>(unit.paths.size + 1)
         for (path in unit.paths) {
             val scaled = path.points.map { ShapePoint(it.x * width, it.y * height) }
@@ -73,7 +74,7 @@ object ShapeGeometry {
     /** Trazo en coordenadas de 0 a 1, antes de escalarlo al cuadro. */
     private class Raw(val points: List<ShapePoint>, val closed: Boolean, val filled: Boolean, val arrowStart: Boolean, val arrowEnd: Boolean)
 
-    private class Builder(val w: Float, val h: Float) {
+    private class Builder(val w: Float, val h: Float, val adjust: Float?) {
         val paths = ArrayList<Raw>()
 
         /** Lo que mide por [fraction] el lado corto, como fracción del ancho y del alto. */
@@ -180,14 +181,14 @@ object ShapeGeometry {
                 ShapeKind.CURVE_ARROW -> stroke(bezier(0f, 0f, 0.55f, 0f, 0.45f, 1f, 1f, 1f), arrowEnd = true)
 
                 ShapeKind.RECTANGLE, ShapeKind.SQUARE, ShapeKind.FLOW_PROCESS -> body(0f, 0f, 1f, 0f, 1f, 1f, 0f, 1f)
-                ShapeKind.ROUNDED, ShapeKind.FLOW_ALT_PROCESS -> cornered(0.2f, true, 0, 1, 2, 3)
+                ShapeKind.ROUNDED, ShapeKind.FLOW_ALT_PROCESS -> cornered(adjust ?: 0.2f, true, 0, 1, 2, 3)
                 ShapeKind.FLOW_TERMINATOR -> cornered(0.5f, true, 0, 1, 2, 3)
-                ShapeKind.SNIP_ONE -> cornered(0.25f, false, 1)
-                ShapeKind.SNIP_TOP -> cornered(0.25f, false, 0, 1)
-                ShapeKind.SNIP_DIAGONAL -> cornered(0.25f, false, 0, 2)
-                ShapeKind.ROUND_ONE -> cornered(0.3f, true, 1)
-                ShapeKind.ROUND_TOP -> cornered(0.3f, true, 0, 1)
-                ShapeKind.ROUND_DIAGONAL -> cornered(0.3f, true, 0, 2)
+                ShapeKind.SNIP_ONE -> cornered(adjust ?: 0.25f, false, 1)
+                ShapeKind.SNIP_TOP -> cornered(adjust ?: 0.25f, false, 0, 1)
+                ShapeKind.SNIP_DIAGONAL -> cornered(adjust ?: 0.25f, false, 0, 2)
+                ShapeKind.ROUND_ONE -> cornered(adjust ?: 0.3f, true, 1)
+                ShapeKind.ROUND_TOP -> cornered(adjust ?: 0.3f, true, 0, 1)
+                ShapeKind.ROUND_DIAGONAL -> cornered(adjust ?: 0.3f, true, 0, 2)
 
                 ShapeKind.OVAL, ShapeKind.CIRCLE, ShapeKind.FLOW_CONNECTOR -> body(ellipse(0.5f, 0.5f, 0.5f, 0.5f))
                 ShapeKind.TRIANGLE -> body(0.5f, 0f, 1f, 1f, 0f, 1f)
@@ -331,16 +332,16 @@ object ShapeGeometry {
                     detail(0f, 0.5f, 1f, 0.5f)
                 }
 
-                ShapeKind.STAR -> body(star(5, -90f, 0.42f))
-                ShapeKind.STAR_4 -> body(star(4, -90f, 0.4f))
-                ShapeKind.STAR_6 -> body(star(6, -90f, 0.58f))
-                ShapeKind.STAR_7 -> body(star(7, -90f, 0.6f))
-                ShapeKind.STAR_8 -> body(star(8, -90f, 0.62f))
-                ShapeKind.STAR_10 -> body(star(10, -90f, 0.72f))
-                ShapeKind.STAR_12 -> body(star(12, -90f, 0.78f))
-                ShapeKind.STAR_16 -> body(star(16, -90f, 0.82f))
-                ShapeKind.STAR_24 -> body(star(24, -90f, 0.87f))
-                ShapeKind.STAR_32 -> body(star(32, -90f, 0.9f))
+                ShapeKind.STAR -> body(star(5, -90f, adjust ?: 0.42f))
+                ShapeKind.STAR_4 -> body(star(4, -90f, adjust ?: 0.4f))
+                ShapeKind.STAR_6 -> body(star(6, -90f, adjust ?: 0.58f))
+                ShapeKind.STAR_7 -> body(star(7, -90f, adjust ?: 0.6f))
+                ShapeKind.STAR_8 -> body(star(8, -90f, adjust ?: 0.62f))
+                ShapeKind.STAR_10 -> body(star(10, -90f, adjust ?: 0.72f))
+                ShapeKind.STAR_12 -> body(star(12, -90f, adjust ?: 0.78f))
+                ShapeKind.STAR_16 -> body(star(16, -90f, adjust ?: 0.82f))
+                ShapeKind.STAR_24 -> body(star(24, -90f, adjust ?: 0.87f))
+                ShapeKind.STAR_32 -> body(star(32, -90f, adjust ?: 0.9f))
                 ShapeKind.EXPLOSION -> {
                     val radii = floatArrayOf(1f, 0.62f, 0.93f, 0.55f, 1f, 0.6f, 0.9f, 0.58f, 1f, 0.62f, 0.95f, 0.55f, 0.92f, 0.6f, 1f, 0.58f)
                     body(

@@ -165,6 +165,7 @@ fun EditorScreen(
             viewModel.session, input, viewport, CanvasState().also { it.viewOnly = viewModel.viewOnly },
             viewModel.screenMeasurer, viewModel.images,
             previewDocument = viewModel::previewDocument,
+            onAdjustShape = viewModel::restyleShape,
         ) {
             viewModel.layout.value
         }
