@@ -1,0 +1,58 @@
+name: Amaranto para Windows
+
+on:
+  push:
+    branches: [main, escritorio-windows]
+    paths: ['windows/**', 'core/model/**', 'core/engine/**', 'core/layout/**', 'core/docx/**', '.github/workflows/windows.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  exe:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+      - name: Probar y crear el instalador
+        shell: bash
+        run: ./gradlew -p windows test packageExe --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Amaranto-windows
+          path: windows/build/compose/binaries/main/exe/*.exe
+          if-no-files-found: error
+      - name: Guardar la captura de la ventana
+        if: github.ref == 'refs/heads/escritorio-windows'
+        shell: bash
+        run: |
+          cp windows/build/captura.png "$RUNNER_TEMP/captura.png"
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git checkout --orphan windows-capturas
+          git rm -rqf .
+          cp "$RUNNER_TEMP/captura.png" captura.png
+          git add captura.png
+          git commit -qm "Captura de Amaranto para Windows"
+          git push -f origin windows-capturas
+      - name: Publicar la descarga
+        if: github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Como «pre-release»: así no sustituye a la última versión que consulta la app de Android.
+          if ! gh release view windows-v0.1.0 >/dev/null 2>&1; then
+            gh release create windows-v0.1.0 windows/build/compose/binaries/main/exe/*.exe \
+              --prerelease --latest=false --target "$GITHUB_SHA" \
+              --title "Amaranto para Windows 0.1.0" \
+              --notes "Primera versión para Windows. Lo que hace y lo que falta: windows/README.md"
+          fi
