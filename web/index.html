@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amaranto</title>
+<link rel="icon" href="img/icono.png">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,sans-serif;color:#fff;min-height:100vh;padding:32px 20px;text-align:center;
+background:radial-gradient(circle at 15% 10%,#f06aa8,transparent 55%),radial-gradient(circle at 90% 90%,#7b3fa0,transparent 55%),#8a1548}
+.logo{width:96px;height:96px;border-radius:24px}
+h1{font-size:2.6rem;margin:12px 0 6px}
+.opciones{display:flex;flex-wrap:wrap;gap:20px;justify-content:center;margin-top:32px}
+section{width:min(340px,100%);padding:24px;border-radius:28px;background:rgba(255,255,255,.14);
+border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);display:flex;flex-direction:column;gap:14px}
+section img{width:100%;height:280px;object-fit:cover;object-position:top;border-radius:16px}
+.boton{margin-top:auto;padding:14px;border-radius:99px;background:#fff;color:#8a1548;font-weight:700;text-decoration:none}
+.pronto{background:rgba(255,255,255,.2);color:#fff}
+footer{margin-top:32px;font-size:.9rem}
+footer a{color:#fff}
+</style>
+</head>
+<body>
+<main>
+<img class="logo" src="img/icono.png" alt="">
+<h1>Amaranto</h1>
+<p>Editor de documentos gratuito y sin anuncios. ¿Dónde lo quieres usar?</p>
+<div class="opciones">
+<section>
+<h2>Móvil</h2>
+<img src="img/inicio.png" alt="Pantalla de inicio de Amaranto en Android">
+<p>Para Android 8.0 o posterior.</p>
+<a class="boton" href="https://github.com/Solais22/amaranto/releases/latest">Descargar APK</a>
+</section>
+<section>
+<h2>Escritorio</h2>
+<img src="img/editor.png" alt="Editor de Amaranto (captura de la versión móvil)">
+<p>En preparación. La imagen es de la versión móvil.</p>
+<span class="boton pronto">Próximamente</span>
+</section>
+</div>
+</main>
+<footer><a href="https://github.com/Solais22/amaranto">Código fuente en GitHub</a></footer>
+</body>
+</html>
