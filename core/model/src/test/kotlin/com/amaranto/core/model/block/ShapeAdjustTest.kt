@@ -139,4 +139,24 @@ class ShapeAdjustTest {
         assertNull(ShapeAdjust.handle(ShapeKind.OVAL, 0.5f, 100f, 100f))
         assertNull(ShapeAdjust.handle(ShapeKind.ROUNDED, 0.2f, 0f, 100f))
     }
+
+    @Test
+    fun `el marco, el bisel, el anillo, el arco, el cubo y la esquina doblada ajustan su grosor`() {
+        for (kind in listOf(ShapeKind.FRAME, ShapeKind.BEVEL, ShapeKind.DONUT, ShapeKind.BLOCK_ARC, ShapeKind.CUBE, ShapeKind.FOLDED_CORNER)) {
+            assertEquals(ShapeAdjust.Role.DEPTH, ShapeAdjust.role(kind), kind.name)
+            val point = assertNotNull(ShapeAdjust.handle(kind, 0.2f, 200f, 100f), kind.name)
+            // El punto vuelve al mismo valor al arrastrarlo hasta donde está.
+            assertEquals(0.2f, ShapeAdjust.valueAt(kind, point.x, point.y, 200f, 100f), 0.011f, kind.name)
+        }
+    }
+
+    @Test
+    fun `un grosor más grande hace el hueco del marco más pequeño`() {
+        fun innerWidth(adjust: Float): Float {
+            val paths = ShapeGeometry.outline(ShapeKind.FRAME, 100f, 100f, adjust = adjust)
+            val inner = paths.last().points
+            return inner.maxOf { it.x } - inner.minOf { it.x }
+        }
+        assertTrue(innerWidth(0.3f) < innerWidth(0.1f))
+    }
 }

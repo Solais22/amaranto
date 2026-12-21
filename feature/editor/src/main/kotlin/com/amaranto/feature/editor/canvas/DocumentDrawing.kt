@@ -530,6 +530,11 @@ private fun DrawScope.drawText(fragment: TextFragment) {
 }
 
 private fun DrawScope.drawCell(cell: CellFragment) {
+    if (cell.corners.isRound) {
+        // Esquina de una tabla redondeada: fondo y bordes siguen la curva.
+        drawIntoCanvas { com.amaranto.feature.editor.media.RoundedCell.draw(it.nativeCanvas, cell, GlassTokens.Colors.PaperInk.toArgb()) }
+        return
+    }
     val bounds = cell.bounds
     cell.shading?.let { drawRect(Color(it), bounds.topLeft, bounds.size) }
     val topRight = Offset(bounds.right, bounds.top)

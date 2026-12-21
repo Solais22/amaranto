@@ -207,8 +207,8 @@ object ShapeGeometry {
                 ShapeKind.TEAR -> body(arc(0.5f, 0.5f, 0.5f, 0.5f, 270f, 0f) + ShapePoint(1f, 0f))
                 ShapeKind.FRAME -> {
                     body(0f, 0f, 1f, 0f, 1f, 1f, 0f, 1f)
-                    val ix = ax(0.15f)
-                    val iy = ay(0.15f)
+                    val ix = ax(adjust ?: 0.15f)
+                    val iy = ay(adjust ?: 0.15f)
                     body(ix, iy, 1f - ix, iy, 1f - ix, 1f - iy, ix, 1f - iy)
                 }
                 ShapeKind.HALF_FRAME -> body(0f, 0f, 1f, 0f, 0.55f, 0.3f, 0.3f, 0.3f, 0.3f, 0.6f, 0f, 1f)
@@ -224,15 +224,15 @@ object ShapeGeometry {
                     detail(arc(0.5f, e, 0.5f, e, 0f, 180f, 48))
                 }
                 ShapeKind.CUBE -> {
-                    val dx = ax(0.25f)
-                    val dy = ay(0.25f)
+                    val dx = ax(adjust ?: 0.25f)
+                    val dy = ay(adjust ?: 0.25f)
                     body(0f, dy, dx, 0f, 1f, 0f, 1f, 1f - dy, 1f - dx, 1f, 0f, 1f)
                     detail(0f, dy, 1f - dx, dy, 1f, 0f)
                     detail(1f - dx, dy, 1f - dx, 1f)
                 }
                 ShapeKind.BEVEL -> {
-                    val ix = ax(0.15f)
-                    val iy = ay(0.15f)
+                    val ix = ax(adjust ?: 0.15f)
+                    val iy = ay(adjust ?: 0.15f)
                     body(0f, 0f, 1f, 0f, 1f, 1f, 0f, 1f)
                     detail(listOf(ShapePoint(ix, iy), ShapePoint(1f - ix, iy), ShapePoint(1f - ix, 1f - iy), ShapePoint(ix, 1f - iy)), closed = true)
                     detail(0f, 0f, ix, iy)
@@ -242,7 +242,7 @@ object ShapeGeometry {
                 }
                 ShapeKind.DONUT -> {
                     body(ellipse(0.5f, 0.5f, 0.5f, 0.5f))
-                    body(ellipse(0.5f, 0.5f, 0.5f - ax(0.25f), 0.5f - ay(0.25f)))
+                    body(ellipse(0.5f, 0.5f, 0.5f - ax(adjust ?: 0.25f), 0.5f - ay(adjust ?: 0.25f)))
                 }
                 ShapeKind.NO_SYMBOL -> {
                     val rx = 0.5f - ax(0.12f)
@@ -252,10 +252,10 @@ object ShapeGeometry {
                     fun onInner(degrees: Float) = arc(0.5f, 0.5f, rx, ry, degrees, degrees, 1)[0]
                     body(listOf(onInner(33f), onInner(57f), onInner(237f), onInner(213f)))
                 }
-                ShapeKind.BLOCK_ARC -> body(arc(0.5f, 1f, 0.5f, 1f, 180f, 360f, 48) + arc(0.5f, 1f, 0.5f - ax(0.25f), 1f - ay(0.25f), 360f, 180f, 48))
+                ShapeKind.BLOCK_ARC -> body(arc(0.5f, 1f, 0.5f, 1f, 180f, 360f, 48) + arc(0.5f, 1f, 0.5f - ax(adjust ?: 0.25f), 1f - ay(adjust ?: 0.25f), 360f, 180f, 48))
                 ShapeKind.FOLDED_CORNER -> {
-                    val dx = ax(0.25f)
-                    val dy = ay(0.25f)
+                    val dx = ax(adjust ?: 0.25f)
+                    val dy = ay(adjust ?: 0.25f)
                     body(0f, 0f, 1f, 0f, 1f, 1f - dy, 1f - dx, 1f, 0f, 1f)
                     detail(1f - dx, 1f, 1f - dx, 1f - dy, 1f, 1f - dy)
                 }

@@ -24,12 +24,22 @@ internal fun TableTab(host: EditorHost) {
     InnerSection(host)
 }
 
+/** Radios con nombre de las esquinas de una tabla, en twips. */
+private val CornerChoices = listOf("Rectas" to 0, "Suaves" to 108, "Medias" to 216, "Redondas" to 360, "Muy redondas" to Table.MaxCornerRadius)
+
+/** Lo que cambian «Menos» y «Más» (unos 1,3 mm). */
+private const val CornerStep = 72
+
 /** Márgenes internos de las celdas y descripción de la tabla. */
 @Composable
 private fun InnerSection(host: EditorHost) {
     val current = host.observe {
         val focus = state.selection.focus
         if (focus.cell == null) null else (state.document.block(focus.blockIndex) as? Table)?.cellMargin
+    }
+    val corner = host.observe {
+        val focus = state.selection.focus
+        if (focus.cell == null) null else (state.document.block(focus.blockIndex) as? Table)?.cornerRadius
     }
     @Composable
     fun Margin(label: String, twips: Int) {
@@ -52,6 +62,30 @@ private fun InnerSection(host: EditorHost) {
             Margin("Estrechos", 57)
             Margin("Normales", Table.DefaultCellMargin)
             Margin("Amplios", 216)
+        }
+    }
+    RibbonSection("Esquinas") {
+        RibbonList {
+            for ((label, twips) in CornerChoices) {
+                RibbonPill(
+                    label,
+                    selected = corner == twips,
+                    onClick = { if (corner != twips) host.run("tabla.esquinas", CommandArgs.Number(twips)) },
+                    description = "Redondear las esquinas de fuera de la tabla",
+                )
+            }
+            RibbonPill(
+                "Menos",
+                enabled = (corner ?: 0) > 0,
+                onClick = { host.run("tabla.esquinas", CommandArgs.Number(((corner ?: 0) - CornerStep).coerceAtLeast(0))) },
+                description = "Esquinas un poco más rectas",
+            )
+            RibbonPill(
+                "Más",
+                enabled = (corner ?: 0) < Table.MaxCornerRadius,
+                onClick = { host.run("tabla.esquinas", CommandArgs.Number(((corner ?: 0) + CornerStep).coerceAtMost(Table.MaxCornerRadius))) },
+                description = "Esquinas un poco más redondas",
+            )
         }
     }
     RibbonSection("Accesibilidad") {

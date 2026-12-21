@@ -106,7 +106,47 @@ class CellFragment(
     val bottom: Border?,
     val start: Border,
     val end: Border,
+    /** El radio de cada esquina de la celda que es esquina de la tabla; sin redondeo si no hay ninguna. */
+    val corners: CellCorners = CellCorners.None,
 ) : Fragment
+
+/** Radios, en unidades de maquetación, de las cuatro esquinas de una celda. */
+data class CellCorners(
+    val topStart: Float = 0f,
+    val topEnd: Float = 0f,
+    val bottomEnd: Float = 0f,
+    val bottomStart: Float = 0f,
+) {
+    val isRound: Boolean get() = topStart > 0f || topEnd > 0f || bottomEnd > 0f || bottomStart > 0f
+
+    /** Los radios sin pasar de la mitad del ancho ni del alto de una celda de [width] × [height]. */
+    fun fitted(width: Float, height: Float): CellCorners {
+        val limit = minOf(width, height) / 2f
+        return CellCorners(minOf(topStart, limit), minOf(topEnd, limit), minOf(bottomEnd, limit), minOf(bottomStart, limit))
+    }
+
+    companion object {
+        val None = CellCorners()
+
+        /**
+         * Las esquinas de la celda [c] de la fila [r] en una tabla de [rows] filas y [cells] celdas en esa
+         * fila, con el radio [radius]: solo las de fuera de la tabla se redondean.
+         */
+        fun of(radius: Float, r: Int, rows: Int, c: Int, cells: Int): CellCorners {
+            if (radius <= 0f) return None
+            val first = r == 0
+            val last = r == rows - 1
+            val start = c == 0
+            val end = c == cells - 1
+            return CellCorners(
+                topStart = if (first && start) radius else 0f,
+                topEnd = if (first && end) radius else 0f,
+                bottomEnd = if (last && end) radius else 0f,
+                bottomStart = if (last && start) radius else 0f,
+            )
+        }
+    }
+}
 
 /** El bloque del cuerpo al que pertenece [fragment], o null si es de un encabezado o pie. */
 internal fun bodyBlockOf(fragment: Fragment): Int? = when (fragment) {

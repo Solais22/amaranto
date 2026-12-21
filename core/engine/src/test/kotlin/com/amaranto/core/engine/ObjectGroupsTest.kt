@@ -78,4 +78,15 @@ class ObjectGroupsTest {
         assertEquals(216, table.cellMargin)
         assertEquals("Ventas", table.altText)
     }
+
+    @Test
+    fun `esquinas redondeadas de la tabla`() {
+        val editor = editorOf(tabla, paragraph("a"))
+        editor.select(inCell(0, 0, 0))
+        assertTrue(editor.run("tabla.esquinas", 360))
+        assertEquals(360, (editor.document.block(0) as Table).cornerRadius)
+        // Lo que pasa del máximo se queda en el máximo.
+        assertTrue(editor.run("tabla.esquinas", 99999))
+        assertEquals(Table.MaxCornerRadius, (editor.document.block(0) as Table).cornerRadius)
+    }
 }

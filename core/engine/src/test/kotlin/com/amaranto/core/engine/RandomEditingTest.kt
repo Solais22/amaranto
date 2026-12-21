@@ -116,6 +116,7 @@ class RandomEditingTest {
             com.amaranto.core.model.style.Alignment.entries.random(random),
         )
         "tabla.margenInterno" -> CommandArgs.Number(random.nextInt(-100, 2000))
+        "tabla.esquinas" -> CommandArgs.Number(random.nextInt(-100, 2000))
         "tabla.textoAlternativo" -> CommandArgs.Text(listOf("", "Ventas", " x ").random(random))
         "objeto.agrupar", "objeto.desagrupar" -> CommandArgs.Text(listOf("", "0", "0,1", "0,1,2", "1,3", "x").random(random))
         "imagen.mover" -> CommandArgs.Nudge(random.nextInt(-3000, 3000), random.nextInt(-3000, 3000))

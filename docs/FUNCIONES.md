@@ -33,7 +33,8 @@ coincide, manda la hoja de ruta.
 | ✅ | Fórmulas (`=SUMA(ARRIBA)`, promedio, máximo, mínimo, contar) y conversión entre texto y tabla |
 | 🟡 | Filas que se parten entre páginas (no si la tabla tiene combinaciones verticales) |
 | ✅ | Márgenes internos y texto alternativo de tabla |
-| 🔲 | Giro del texto y esquinas redondeadas |
+| 🔲 | Giro del texto de celda |
+| ✅ | Esquinas redondeadas de tabla (5 radios y ajuste fino), también en el PDF |
 | 🔲 | Tablas dentro de tablas |
 | ✅ | Arrastrar tablas y cuadros de texto a cualquier punto con reacomodo en vivo |
 

@@ -435,6 +435,10 @@ internal fun tableCommands(): List<Command> = textBoxCommands() + listOf(
         val margin = args.expect<CommandArgs.Number>().value.coerceIn(0, Table.MaxCellMargin)
         state.reshaped(context, context.table.copy(cellMargin = margin))
     },
+    tableCommand("tabla.esquinas", "Esquinas redondeadas de la tabla") { state, context, args ->
+        val radius = args.expect<CommandArgs.Number>().value.coerceIn(0, Table.MaxCornerRadius)
+        state.reshaped(context, context.table.copy(cornerRadius = radius))
+    },
     tableCommand("tabla.textoAlternativo", "Texto alternativo de la tabla") { state, context, args ->
         state.reshaped(context, context.table.copy(altText = args.expect<CommandArgs.Text>().value.trim()))
     },

@@ -99,6 +99,7 @@ private fun richDocument(): Document {
         alignment = TableAlignment.END,
         look = com.amaranto.core.model.block.TableLook(com.amaranto.core.model.block.TablePattern.LIST, -12345, header = false, total = true, firstColumn = true, bandedRows = false, bandedColumns = true),
         wrapAround = true,
+        cornerRadius = 360,
     )
     val (numbering, numId) = Numbering().addList(ListKind.BULLET)
     val (restarted, _) = numbering.restart(numId, 0, 5)
@@ -203,7 +204,7 @@ class DocumentCodecTest {
     fun avisaCuandoElModeloCambia() {
         val expected = mapOf(
             Document::class.java to 5, Section::class.java to 10, PageSetup::class.java to 13,
-            Paragraph::class.java to 6, Run::class.java to 6, Table::class.java to 7,
+            Paragraph::class.java to 6, Run::class.java to 6, Table::class.java to 8,
             TableRow::class.java to 3, TableCell::class.java to 6, Image::class.java to 16,
             CharFormat::class.java to 12, ParagraphProperties::class.java to 18, Style::class.java to 7,
             StyleSheet::class.java to 3, Comment::class.java to 6, RunAnnotations::class.java to 7,

@@ -101,6 +101,8 @@ data class Table(
     val altText: String = "",
     /** Espacio, en twips, entre el texto y los lados izquierdo y derecho de cada celda. */
     val cellMargin: Int = DefaultCellMargin,
+    /** Radio, en twips, de las cuatro esquinas de fuera de la tabla; 0 las deja rectas. */
+    val cornerRadius: Int = 0,
 ) : Block {
     val columnCount: Int get() = columnWidths.size
 
@@ -108,6 +110,7 @@ data class Table(
         require(columnWidths.isNotEmpty() && columnWidths.all { it > 0 }) { "Columnas no válidas" }
         require(rows.isNotEmpty()) { "La tabla necesita filas" }
         require(cellMargin in 0..MaxCellMargin) { "Margen interno no válido" }
+        require(cornerRadius in 0..MaxCornerRadius) { "Esquinas redondeadas no válidas" }
         rows.forEachIndexed { r, row ->
             require(row.cells.sumOf { it.gridSpan } == columnCount) { "La fila $r no cubre la cuadrícula" }
             row.cells.forEachIndexed { c, cell ->
@@ -133,6 +136,9 @@ data class Table(
         /** El margen interno de Word cuando no se dice otro. */
         const val DefaultCellMargin = 108
         const val MaxCellMargin = 1440
+
+        /** Lo más redondas que pueden ser las esquinas: unos 12,7 mm. */
+        const val MaxCornerRadius = 720
 
         fun create(rowCount: Int, columnCount: Int, totalWidth: Int): Table {
             require(rowCount in 1..500 && columnCount in 1..63) { "Tamaño de tabla no válido" }

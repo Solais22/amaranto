@@ -113,10 +113,14 @@ fun ShapeStyleSheet(host: EditorHost) {
         val picture = host.session.state.selectedPicture
         val kind = ShapeKind.named(spec.kind)
         if (picture?.shape != null && ShapeAdjust.has(kind)) {
-            val corner = ShapeAdjust.role(kind) == ShapeAdjust.Role.CORNER
+            val noun = when (ShapeAdjust.role(kind)) {
+                ShapeAdjust.Role.CORNER -> "Esquinas"
+                ShapeAdjust.Role.STAR -> "Puntas"
+                else -> "Grosor"
+            }
             val bounds = LayoutRect(0f, 0f, LayoutUnits.fromTwips(picture.width), LayoutUnits.fromTwips(picture.height))
             val value = ShapeAdjustGeometry.valueOf(picture, bounds, ShapeUnit) ?: ShapeAdjust.default(kind)
-            SheetNote((if (corner) "Esquinas" else "Puntas") + ": ${(value * 100).roundToInt()} %  (también con el punto amarillo)")
+            SheetNote(noun + ": ${(value * 100).roundToInt()} %  (también con el punto amarillo)")
             Row(horizontalArrangement = Arrangement.spacedBy(GlassTokens.Space.Xs)) {
                 GlassChip("−", selected = false, onClick = { host.restyle(spec.copy(adjust = ShapeAdjust.clamp(kind, value - ShapeAdjust.Step))) })
                 GlassChip("+", selected = false, onClick = { host.restyle(spec.copy(adjust = ShapeAdjust.clamp(kind, value + ShapeAdjust.Step))) })

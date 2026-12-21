@@ -271,7 +271,7 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
             is TextFragment -> TextFragment(position, text, measured, firstLine, lastLine, x, paragraphTop + dy, moved, role, shading, border)
             is ImageFragment -> ImageFragment(position, image, moved)
             is BreakFragment -> BreakFragment(position, moved)
-            is CellFragment -> CellFragment(position, moved, shading, top, bottom, start, end)
+            is CellFragment -> CellFragment(position, moved, shading, top, bottom, start, end, corners)
         }
     }
 
@@ -1063,6 +1063,9 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
                         bottom = cell.borders.bottom.takeIf { below?.verticalMerge != VerticalMerge.CONTINUE },
                         start = cell.borders.start,
                         end = cell.borders.end,
+                        corners = CellCorners.of(
+                            LayoutUnits.fromTwips(table.cornerRadius), r, table.rows.size, c, row.cells.size,
+                        ),
                     ),
                 )
                 val free = maxOf(0f, plan.height - plan.contents[c].height)

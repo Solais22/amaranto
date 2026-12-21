@@ -75,6 +75,7 @@ class ModelPool {
         wrapAround = value.wrapAround,
         altText = value.altText,
         cellMargin = value.cellMargin,
+        cornerRadius = value.cornerRadius,
     )
 
     private fun cell(value: TableCell): TableCell = TableCell(

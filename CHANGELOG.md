@@ -3,6 +3,15 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.97.0 · Tablas con esquinas redondeadas y más formas con punto amarillo
+
+- **Esquinas redondeadas de tabla**: en la pestaña Tabla, sección «Esquinas», elige Rectas, Suaves, Medias, Redondas o Muy redondas. Solo se redondean las cuatro esquinas de fuera de la tabla.
+- **Ajuste fino con Menos y Más**: cada toque cambia el radio unos 1,3 mm, hasta unos 12,7 mm.
+- **El fondo y los bordes siguen la curva**: el color de relleno de las celdas de las esquinas se recorta a la curva y los bordes se dibujan con un arco en cada esquina.
+- **También en el PDF**: al exportar, las esquinas redondeadas salen igual que en la hoja.
+- **Seis formas más con punto amarillo**: marco, bisel, anillo, arco grueso, cubo y esquina doblada. Arrastra el punto para cambiar su grosor o profundidad, o usa − y + en «Estilo de la forma».
+- **Formato de documento 30**: guarda el radio de las esquinas de la tabla; los documentos anteriores se abren igual que antes.
+
 ## 0.96.0 · Puntos amarillos en las formas y degradados de hasta cinco colores
 
 - **Punto amarillo en las formas**: al tocar una forma con esquinas o puntas ajustables (rectángulo redondeado, esquinas cortadas, estrellas…) aparece un punto amarillo. Arrástralo y ves cómo cambian en vivo; al soltar se guarda.

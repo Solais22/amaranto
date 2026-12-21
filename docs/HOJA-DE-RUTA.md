@@ -41,7 +41,7 @@ Las fases van ordenadas por dependencia técnica. Cada versión cierra un bloque
 - [x] Alineación horizontal de celda, tamaño de fila y columna y borrar celdas (0.26)
 - [ ] Giro del texto de tabla
 - [x] Márgenes internos y texto alternativo de tabla (0.72)
-- [ ] Esquinas redondeadas de tabla
+- [x] Esquinas redondeadas de tabla, con ajuste fino y en el PDF (0.97)
 - [x] Tablas con texto alrededor, a la izquierda o a la derecha (0.27)
 - [x] Arrastrar tablas y cuadros de texto a cualquier punto con reacomodo en vivo (0.71)
 - [x] Objetos arrastrados fuera de la hoja se estiran con resistencia y vuelven con rebote; flotantes no crecen más allá de su hoja (0.63)
@@ -163,6 +163,7 @@ Orden propuesto, de mayor a menor importancia para quien escribe en el teléfono
 - [x] Galería de más de cien formas por grupos, propiedades con medidas reales y tamaño exacto en cm, cambiar de forma (0.90)
 - [x] Degradados, contorno discontinuo, sombra y texto dentro de las formas (0.91)
 - [x] Punto amarillo para ajustar esquinas y puntas de las formas, ajuste fino con botones (0.96)
+- [x] Punto amarillo también en marco, bisel, anillo, arco grueso, cubo y esquina doblada (0.97)
 - [x] Degradados de hasta cinco colores, radiales, invertidos y con ángulo libre; 14 predefinidos (0.96)
 - [x] Teclado de signos y fracciones en ecuaciones (0.76)
 

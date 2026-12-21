@@ -14,8 +14,8 @@ import kotlin.math.sqrt
  * sin nada de pantalla: la hoja, las pruebas y los botones de ajuste fino usan las mismas.
  */
 object ShapeAdjust {
-    /** Qué cambia el punto: una esquina o las puntas de una estrella. */
-    enum class Role { CORNER, STAR }
+    /** Qué cambia el punto: una esquina, las puntas de una estrella o el grosor (o la profundidad) de la forma. */
+    enum class Role { CORNER, STAR, DEPTH }
 
     /** Con cuántas puntas nace cada estrella (también la geometría de [ShapeGeometry] las usa). */
     private val StarPoints = mapOf(
@@ -44,6 +44,25 @@ object ShapeAdjust {
         ShapeKind.ROUND_DIAGONAL to Corner(0.3f),
     )
 
+    /**
+     * Formas cuyo punto cambia un grosor: el marco, el bisel, el anillo, el arco grueso, el cubo y la
+     * esquina doblada. [y] es la altura del punto (fracción del alto) y [fromRight] si cuelga del lado derecho.
+     */
+    private class Depth(val default: Float, val y: Float, val fromRight: Boolean = false)
+
+    private val Depths = mapOf(
+        ShapeKind.FRAME to Depth(0.15f, 0.5f),
+        ShapeKind.BEVEL to Depth(0.15f, 0.5f),
+        ShapeKind.DONUT to Depth(0.25f, 0.5f),
+        ShapeKind.BLOCK_ARC to Depth(0.25f, 1f),
+        ShapeKind.CUBE to Depth(0.25f, 0f),
+        ShapeKind.FOLDED_CORNER to Depth(0.25f, 1f, fromRight = true),
+    )
+
+    /** Lo menos y lo más que puede medir un grosor, como fracción del lado corto. */
+    private const val DepthMin = 0.05f
+    private const val DepthMax = 0.45f
+
     /** Lo más hondas que pueden ser las puntas: sin llegar a cero (una aguja) ni a uno (un polígono liso). */
     private const val StarMin = 0.1f
     private const val StarMax = 0.95f
@@ -60,17 +79,19 @@ object ShapeAdjust {
     fun role(kind: ShapeKind): Role? = when {
         kind in Corners -> Role.CORNER
         kind in StarPoints -> Role.STAR
+        kind in Depths -> Role.DEPTH
         else -> null
     }
 
     fun has(kind: ShapeKind): Boolean = role(kind) != null
 
     /** El ajuste con que nace [kind]; 0,5 si la forma no se puede ajustar. */
-    fun default(kind: ShapeKind): Float = Corners[kind]?.default ?: StarDefault[kind] ?: CornerMax
+    fun default(kind: ShapeKind): Float = Corners[kind]?.default ?: Depths[kind]?.default ?: StarDefault[kind] ?: CornerMax
 
     fun range(kind: ShapeKind): ClosedFloatingPointRange<Float> = when (role(kind)) {
         Role.CORNER -> 0f..CornerMax
         Role.STAR -> StarMin..StarMax
+        Role.DEPTH -> DepthMin..DepthMax
         null -> 0f..CornerMax
     }
 
@@ -106,6 +127,10 @@ object ShapeAdjust {
             val reach = value * min(width, height) / width
             return ShapePoint(if (corner.fromRight) 1f - reach else reach, 0f)
         }
+        Depths[kind]?.let { depth ->
+            val reach = value * min(width, height) / width
+            return ShapePoint(if (depth.fromRight) 1f - reach else reach, depth.y)
+        }
         val points = StarPoints[kind] ?: return null
         // El primer vértice de dentro, entre la primera punta (arriba) y la siguiente.
         val angle = (-90.0 + 180.0 / points) * PI / 180.0
@@ -124,6 +149,10 @@ object ShapeAdjust {
         if (width <= 0f || height <= 0f) return default(kind)
         Corners[kind]?.let { corner ->
             val across = if (corner.fromRight) 1f - fx else fx
+            return clamp(kind, across * width / min(width, height))
+        }
+        Depths[kind]?.let { depth ->
+            val across = if (depth.fromRight) 1f - fx else fx
             return clamp(kind, across * width / min(width, height))
         }
         val nx = (fx - 0.5f) / 0.5f

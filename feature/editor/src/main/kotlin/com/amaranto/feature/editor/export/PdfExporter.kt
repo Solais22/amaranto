@@ -79,6 +79,10 @@ object PdfExporter {
     }
 
     private fun drawCell(canvas: Canvas, cell: CellFragment) {
+        if (cell.corners.isRound) {
+            com.amaranto.feature.editor.media.RoundedCell.draw(canvas, cell, GlassTokens.Colors.PaperInk.toArgb())
+            return
+        }
         val bounds = cell.bounds
         cell.shading?.let {
             val fill = Paint().apply { style = Paint.Style.FILL; color = it }
