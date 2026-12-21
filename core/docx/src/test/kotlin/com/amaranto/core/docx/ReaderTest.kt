@@ -6,6 +6,7 @@ import com.amaranto.core.model.block.Image
 import com.amaranto.core.model.block.PageBreak
 import com.amaranto.core.model.block.Paragraph
 import com.amaranto.core.model.block.Table
+import com.amaranto.core.model.block.TextWrap
 import com.amaranto.core.model.block.VerticalMerge
 import com.amaranto.core.model.list.NumberFormat
 import com.amaranto.core.model.style.NumberingRef
@@ -124,6 +125,35 @@ class ReaderTest {
         assertEquals(0xFFFF0000.toInt(), cell.borders.top.color)
         assertEquals(8, cell.borders.top.widthEighthPoints)
         assertTrue(result.losses.isEmpty())
+    }
+
+    @Test
+    fun unGrupoDeFormasSeImportaPiezaAPiezaYNoEstiraUnIconoATodaLaHoja() {
+        val theme = """<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:themeElements><a:clrScheme name="x">
+            <a:dk1><a:sysClr val="windowText" lastClr="000000"/></a:dk1><a:lt1><a:sysClr val="window" lastClr="FFFFFF"/></a:lt1>
+            <a:accent4><a:srgbClr val="F05535"/></a:accent4></a:clrScheme></a:themeElements></a:theme>"""
+        val result = body(
+            """<w:p><w:r><w:drawing><wp:anchor behindDoc="1"><wp:positionH relativeFrom="column"><wp:posOffset>0</wp:posOffset></wp:positionH>
+                 <wp:positionV relativeFrom="page"><wp:posOffset>0</wp:posOffset></wp:positionV><wp:extent cx="7772400" cy="10688955"/>
+                 <a:graphic><a:graphicData><wpg:wgp xmlns:wpg="http://schemas.microsoft.com/office/word/2010/wordprocessingGroup">
+                   <wpg:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="7772400" cy="10688955"/><a:chOff x="0" y="0"/><a:chExt cx="7772400" cy="10688955"/></a:xfrm></wpg:grpSpPr>
+                   <wps:wsp><wps:spPr><a:xfrm><a:off x="635000" y="1270000"/><a:ext cx="1905000" cy="635000"/></a:xfrm>
+                     <a:custGeom><a:pathLst><a:path w="100" h="100"><a:moveTo><a:pt x="0" y="0"/></a:moveTo><a:lnTo><a:pt x="100" y="0"/></a:lnTo><a:lnTo><a:pt x="50" y="100"/></a:lnTo><a:close/></a:path></a:pathLst></a:custGeom>
+                     <a:solidFill><a:schemeClr val="accent4"/></a:solidFill><a:ln><a:noFill/></a:ln></wps:spPr></wps:wsp>
+                 </wpg:wgp></a:graphicData></a:graphic></wp:anchor></w:drawing></w:r><w:r><w:t>texto</w:t></w:r></w:p>""",
+            "theme" to theme,
+        )
+        val shapes = result.document.blocks.filterIsInstance<Image>()
+        assertEquals(1, shapes.size)
+        val shape = shapes.single()
+        assertEquals("CUSTOM", shape.shape?.kind)
+        assertEquals(0xFFF05535.toInt(), shape.shape?.fill)
+        assertEquals(TextWrap.BEHIND, shape.wrap)
+        assertTrue(shape.fromPageTop)
+        assertEquals(1000, shape.offsetX)
+        assertEquals(2000, shape.offsetY)
+        assertEquals(3000, shape.width)
+        assertEquals(1000, shape.height)
     }
 
     @Test

@@ -18,7 +18,7 @@ private val ImagePaint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG
  * Dibuja [fragment] con su recorte y su giro dentro del hueco que le dio la maquetación. Un
  * cuarto de vuelta cambia el ancho por el alto, igual que al maquetar.
  */
-fun Canvas.drawImageFragment(fragment: ImageFragment, bitmap: Bitmap) {
+fun Canvas.drawImageFragment(fragment: ImageFragment, bitmap: Bitmap?) {
     drawImageFragment(fragment, fragment.bounds, bitmap)
 }
 
@@ -29,16 +29,10 @@ private const val TwipsPerDesignPixel = 15
 internal val ShapeUnit = com.amaranto.core.layout.LayoutUnits.fromTwips(TwipsPerDesignPixel) / 2f
 
 /** Igual que [drawImageFragment], pero en [bounds]: así una figura se ve cambiar de tamaño en vivo. */
-fun Canvas.drawImageFragment(fragment: ImageFragment, bounds: com.amaranto.core.layout.LayoutRect, bitmap: Bitmap) {
+fun Canvas.drawImageFragment(fragment: ImageFragment, bounds: com.amaranto.core.layout.LayoutRect, bitmap: Bitmap?) {
     val image = fragment.image
     // Una figura nunca se recorta: así su marco se ve entero aunque se haya achicado antes.
     val crop = if (image.shape != null) com.amaranto.core.model.block.Crop() else image.crop
-    val source = Rect(
-        (bitmap.width * crop.left).toInt(),
-        (bitmap.height * crop.top).toInt(),
-        (bitmap.width * (1f - crop.right)).toInt().coerceAtLeast(1),
-        (bitmap.height * (1f - crop.bottom)).toInt().coerceAtLeast(1),
-    )
     val turned = image.rotationDegrees == 90 || image.rotationDegrees == 270
     val width = if (turned) bounds.bottom - bounds.top else bounds.right - bounds.left
     val height = if (turned) bounds.right - bounds.left else bounds.bottom - bounds.top
@@ -54,7 +48,15 @@ fun Canvas.drawImageFragment(fragment: ImageFragment, bounds: com.amaranto.core.
         restore()
         return
     }
-    drawBitmap(bitmap, source, RectF(-width / 2, -height / 2, width / 2, height / 2), paintFor(image))
+    if (bitmap != null) {
+        val source = Rect(
+            (bitmap.width * crop.left).toInt(),
+            (bitmap.height * crop.top).toInt(),
+            (bitmap.width * (1f - crop.right)).toInt().coerceAtLeast(1),
+            (bitmap.height * (1f - crop.bottom)).toInt().coerceAtLeast(1),
+        )
+        drawBitmap(bitmap, source, RectF(-width / 2, -height / 2, width / 2, height / 2), paintFor(image))
+    }
     restore()
 }
 

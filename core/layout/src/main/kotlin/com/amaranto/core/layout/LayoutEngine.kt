@@ -771,7 +771,9 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
         val dx = if (free) LayoutUnits.fromTwips(image.offsetX) else 0f
         val dy = if (free) LayoutUnits.fromTwips(image.offsetY) else 0f
         val shiftedLeft = (left + dx).coerceIn(0f, maxOf(0f, page.pageLeft + page.pageWidth - width))
-        val shiftedTop = (page.y + dy).coerceIn(0f, maxOf(0f, page.sheetHeight - height))
+        // Con «desde la hoja» el desplazamiento cuenta desde el borde de arriba, no desde el párrafo.
+        val top = if (free && image.fromPageTop) dy else page.y + dy
+        val shiftedTop = top.coerceIn(0f, maxOf(0f, page.sheetHeight - height))
         val rect = LayoutRect(shiftedLeft, shiftedTop, shiftedLeft + width, shiftedTop + height)
         val fragment = ImageFragment(position, image, rect)
         when {

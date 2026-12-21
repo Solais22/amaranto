@@ -69,6 +69,7 @@ internal object Xml {
         put("http://schemas.microsoft.com/office/word/2010/wordml", "w14")
         put("http://schemas.microsoft.com/office/word/2012/wordml", "w15")
         put("http://schemas.microsoft.com/office/word/2010/wordprocessingShape", "wps")
+        put("http://schemas.microsoft.com/office/word/2010/wordprocessingGroup", "wpg")
         put("urn:schemas-microsoft-com:vml", "v")
         put("http://purl.org/dc/elements/1.1/", "dc")
         // OpenDocument (.odt)

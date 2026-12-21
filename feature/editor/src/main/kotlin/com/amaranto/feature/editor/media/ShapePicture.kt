@@ -18,6 +18,7 @@ import com.amaranto.core.model.block.ShapeAdjust
 import com.amaranto.core.model.block.ShapeDash
 import com.amaranto.core.model.block.ShapeGeometry
 import com.amaranto.core.model.block.ShapeKind
+import com.amaranto.core.model.block.ShapeOutline
 import com.amaranto.core.model.block.ShapePaint
 import com.amaranto.core.model.block.ShapePath
 import com.amaranto.core.model.block.ShapeSpec
@@ -102,6 +103,11 @@ object ShapePicture {
      * al estirar la figura el contorno conserva su grosor y no se deforma ni se pixela.
      */
     fun draw(canvas: Canvas, spec: ShapeSpec, bounds: RectF, unit: Float) {
+        val outline = spec.outline
+        if (outline != null) {
+            drawFree(canvas, spec, outline, bounds, unit)
+            return
+        }
         if (!spec.shadow) {
             drawBody(canvas, spec, bounds, unit, blur = 0f)
             drawLabel(canvas, spec, bounds, unit)
@@ -119,6 +125,24 @@ object ShapePicture {
         canvas.restore()
         drawBody(canvas, spec.copy(shadow = false), box, unit, blur = 0f)
         drawLabel(canvas, spec, box, unit)
+    }
+
+    /** Una forma libre de Word: sus trazos llenan todo el cuadro, con relleno liso y contorno si lo trae. */
+    private fun drawFree(canvas: Canvas, spec: ShapeSpec, outline: String, bounds: RectF, unit: Float) {
+        val body = Path().apply { fillType = Path.FillType.WINDING }
+        for (path in ShapeOutline.decode(outline, bounds.width(), bounds.height())) addTo(body, path, bounds)
+        spec.fill?.let { color ->
+            canvas.drawPath(body, Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color; style = Paint.Style.FILL })
+        }
+        if (spec.strokeWidth > 0) {
+            val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = spec.stroke
+                style = Paint.Style.STROKE
+                strokeWidth = spec.strokeWidth * unit
+                strokeJoin = Paint.Join.ROUND
+            }
+            canvas.drawPath(body, line)
+        }
     }
 
     private const val ShadowReach = ShapePaint.ShadowReach

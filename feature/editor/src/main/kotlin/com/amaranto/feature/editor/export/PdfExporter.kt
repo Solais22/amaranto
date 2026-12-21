@@ -61,8 +61,9 @@ object PdfExporter {
                 is CellFragment -> drawCell(canvas, fragment)
                 is TextFragment -> drawText(canvas, fragment)
                 is ImageFragment -> {
-                    val bitmap = images.bitmapBlocking(fragment.image.mediaId)
-                    if (bitmap != null) canvas.drawImageFragment(fragment, bitmap) else drawImagePlaceholder(canvas, fragment)
+                    // Una figura se dibuja en vectores y no necesita su imagen.
+                    val bitmap = if (fragment.image.shape != null) null else images.bitmapBlocking(fragment.image.mediaId)
+                    if (bitmap != null || fragment.image.shape != null) canvas.drawImageFragment(fragment, bitmap) else drawImagePlaceholder(canvas, fragment)
                 }
                 // La marca de salto de página solo sirve para editar.
                 is BreakFragment -> Unit

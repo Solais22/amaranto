@@ -76,7 +76,7 @@ object DocumentCodec {
 
     /** "AMRD". */
     private const val Magic = 0x414D5244
-    private const val Version = 30
+    private const val Version = 31
 
     /** Desde esta versión el contenido va comprimido: un documento enorme ocupaba cientos de MB. */
     private const val FirstCompressed = 14
@@ -480,6 +480,7 @@ object DocumentCodec {
             list(spec.middle) { writeInt(it) }
             writeBoolean(spec.radial)
             optional(spec.adjust) { writeFloat(it) }
+            textOrNull(spec.outline)
         }
         writeInt(value.brightness)
         writeInt(value.contrast)
@@ -488,6 +489,7 @@ object DocumentCodec {
         writeInt(value.offsetY)
         writeInt(value.layer)
         writeInt(value.group)
+        writeBoolean(value.fromPageTop)
     }
 
     private fun DataInputStream.shapeSpec(): ShapeSpec {
@@ -507,6 +509,8 @@ object DocumentCodec {
         val middle = if (newer) list { readInt() } else emptyList()
         val radial = newer && readBoolean()
         val adjust = if (newer) optional { readFloat() } else null
+        // Desde la versión 31: silueta libre de las formas importadas.
+        val outline = if (reading.get() >= 31) textOrNull() else null
         return ShapeSpec(
             kind, stroke, fill, width,
             fillEnd = fillEnd,
@@ -518,6 +522,7 @@ object DocumentCodec {
             middle = middle,
             radial = radial,
             adjust = adjust,
+            outline = outline,
         )
     }
 
@@ -538,6 +543,7 @@ object DocumentCodec {
         offsetY = if (reading.get() >= 7) readInt() else 0,
         layer = if (reading.get() >= 10) readInt() else 0,
         group = if (reading.get() >= 25) readInt() else 0,
+        fromPageTop = reading.get() >= 31 && readBoolean(),
     )
 
     // --- Formato y estilos ---

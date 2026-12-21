@@ -3,6 +3,15 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.98.0 · Las plantillas de Word con banners y píldoras de color ya se ven
+
+- **Formas libres de Word**: los banners de color, las píldoras de contacto y los iconos de las plantillas de currículum (grupos de formas) se abren y se dibujan con su forma y su color de tema.
+- **Colocadas desde la hoja**: las formas que Word pone respecto al borde de arriba de la página quedan en su sitio, detrás del texto.
+- **Se acabó el óvalo blanco**: un grupo del tamaño de la hoja ya no estira un icono pequeño por toda la página.
+- **Se conservan al guardar**: el formato interno sube a la versión 31 y sigue leyendo los documentos anteriores.
+- **Se dibujan en vectores**: las formas libres no necesitan imagen detrás, así que se ven nítidas a cualquier zoom y salen igual en el PDF.
+- **Al guardar como Word no sobra texto**: las formas libres importadas ya no dejan líneas «[Imagen: forma-libre]» en el archivo.
+
 ## 0.97.0 · Tablas con esquinas redondeadas y más formas con punto amarillo
 
 - **Esquinas redondeadas de tabla**: en la pestaña Tabla, sección «Esquinas», elige Rectas, Suaves, Medias, Redondas o Muy redondas. Solo se redondean las cuatro esquinas de fuera de la tabla.

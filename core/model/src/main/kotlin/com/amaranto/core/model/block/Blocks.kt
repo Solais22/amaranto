@@ -52,8 +52,14 @@ data class ShapeSpec(
     val middle: List<Int> = emptyList(),
     val radial: Boolean = false,
     val adjust: Float? = null,
+    /**
+     * Silueta libre de una forma importada (ver [ShapeOutline]); con ella [kind] es [ShapeOutline.Kind]
+     * y la forma se dibuja con estos trazos, a lo ancho y alto que tenga.
+     */
+    val outline: String? = null,
 ) {
     init {
+        require(outline == null || outline.length <= ShapeOutline.MaxLength) { "La silueta de la forma es demasiado larga" }
         require(kind.isNotBlank()) { "La forma necesita un nombre" }
         require(strokeWidth in 0..MaxStroke) { "El grosor va de 0 a $MaxStroke" }
         require(gradientAngle in 0..359) { "El ángulo del degradado va de 0 a 359" }
@@ -241,6 +247,8 @@ data class Image(
     val layer: Int = 0,
     /** Grupo al que pertenece un objeto suelto (se mueven juntos); 0 es ninguno. */
     val group: Int = 0,
+    /** Si el desplazamiento vertical se mide desde el borde de arriba de la hoja y no desde el párrafo. */
+    val fromPageTop: Boolean = false,
 ) : Block {
     init {
         require(brightness in -MaxAdjust..MaxAdjust && contrast in -MaxAdjust..MaxAdjust) { "Brillo y contraste van de -100 a 100" }

@@ -403,8 +403,9 @@ private fun DrawScope.drawPage(
             is CellFragment -> drawCell(fragment)
             is TextFragment -> drawText(fragment)
             is ImageFragment -> {
-                val bitmap = images.bitmap(fragment.image.mediaId)
-                if (bitmap != null) {
+                // Una figura se dibuja en vectores: las que vienen de Word no tienen imagen detrás.
+                val bitmap = if (fragment.image.shape != null) null else images.bitmap(fragment.image.mediaId)
+                if (bitmap != null || fragment.image.shape != null) {
                     // Mientras se arrastra un punto, la imagen o figura se ve ya con su nuevo tamaño.
                     val live = resizing?.takeIf { it.page == pageIndex && it.fragment.position == fragment.position }?.preview
                     // Con el punto amarillo en el dedo, la figura se ve ya con su esquina o punta nueva.

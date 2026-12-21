@@ -10,6 +10,9 @@ import com.amaranto.core.model.block.Image
 import com.amaranto.core.model.block.ImageTone
 import com.amaranto.core.model.style.Alignment
 import com.amaranto.core.model.block.PageBreak
+import com.amaranto.core.model.block.ShapeOutline
+import com.amaranto.core.model.block.ShapePoint
+import com.amaranto.core.model.block.ShapeSpec
 import com.amaranto.core.model.block.Paragraph
 import com.amaranto.core.model.block.Run
 import com.amaranto.core.model.block.Table
@@ -43,6 +46,8 @@ internal class ReadContext(
     val commentIds: Set<Int>,
     /** Texto de las notas al pie del archivo, por su número en Word. */
     val footnotes: Map<Int, String> = emptyMap(),
+    /** Colores del tema, para el relleno de las formas. */
+    val palette: ThemePalette = ThemePalette(),
 ) {
     /** Comentarios que de verdad aparecen en el texto. */
     val usedComments = LinkedHashSet<Int>()
@@ -469,6 +474,13 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
             val extent = frame.child("wp:extent")
             pieces.textBoxes.add(TextBoxSource(box, emu(extent?.get("cx")), boxFill(shape), boxLine(shape)))
         }
+        // Un grupo de formas (banners, píldoras, iconos de una plantilla de currículum): cada pieza se
+        // importa por separado. Su `a:blip` es de una pieza pequeña, nunca de todo el grupo.
+        val group = frame.find("wpg:wgp")
+        if (group != null) {
+            groupShapes(frame, group, pieces)
+            return
+        }
         val blip = frame.find("a:blip")
         if (blip == null) {
             if (box == null) context.losses.add(Loss.SHAPES)
@@ -504,6 +516,206 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
                 ),
             )
         }
+    }
+
+    // --- Grupos de formas ---
+
+    /** Una coordenada de un grupo a la hoja: `valor_en_hoja = origen + factor × valor_del_grupo`. */
+    private class Axis(val origin: Double, val factor: Double) {
+        fun at(value: Double) = origin + factor * value
+        fun length(value: Double) = factor * value
+
+        /** El eje de los hijos de un grupo que se coloca en [off] con tamaño [ext] y hijos de [chOff]/[chExt]. */
+        fun inside(off: Double, chOff: Double, ext: Double, chExt: Double): Axis {
+            val scale = if (chExt > 0.0 && ext > 0.0) ext / chExt else 1.0
+            return Axis(at(off - chOff * scale), factor * scale)
+        }
+    }
+
+    private fun groupShapes(frame: XmlNode, group: XmlNode, pieces: Pieces) {
+        if (pieces.place == Place.SIDE) {
+            context.losses.add(Loss.HEADER_CONTENT)
+            return
+        }
+        val vertical = frame.child("wp:positionV")
+        val fromPage = vertical?.get("relativeFrom") == "page"
+        val groupId = groupOf(frame.child("wp:docPr")?.get("name"))
+        val originX = frame.child("wp:positionH")?.child("wp:posOffset")?.text?.trim()?.toDoubleOrNull() ?: 0.0
+        val originY = vertical?.child("wp:posOffset")?.text?.trim()?.toDoubleOrNull() ?: 0.0
+        var index = 0
+
+        fun walk(node: XmlNode, parentX: Axis, parentY: Axis) {
+            val transform = node.child("wpg:grpSpPr")?.child("a:xfrm")
+            fun number(parent: String, attribute: String) =
+                transform?.child(parent)?.get(attribute)?.toDoubleOrNull() ?: 0.0
+            val x = parentX.inside(number("a:off", "x"), number("a:chOff", "x"), number("a:ext", "cx"), number("a:chExt", "cx"))
+            val y = parentY.inside(number("a:off", "y"), number("a:chOff", "y"), number("a:ext", "cy"), number("a:chExt", "cy"))
+            for (child in node.children) {
+                when (child.name) {
+                    "wpg:grpSp" -> walk(child, x, y)
+                    "wps:wsp" -> groupShape(child, x, y, pieces, fromPage, groupId, index)?.also { index++ }
+                    "pic:pic" -> groupPicture(child, x, y, pieces, fromPage, groupId, index)?.also { index++ }
+                }
+            }
+        }
+        walk(group, Axis(originX, 1.0), Axis(originY, 1.0))
+    }
+
+    /** Posición y tamaño en EMU de una pieza del grupo, ya en coordenadas de la hoja. */
+    private class Box(val left: Double, val top: Double, val width: Double, val height: Double)
+
+    private fun boxOf(transform: XmlNode?, x: Axis, y: Axis): Box? {
+        val off = transform?.child("a:off") ?: return null
+        val ext = transform.child("a:ext") ?: return null
+        val width = x.length(ext["cx"]?.toDoubleOrNull() ?: return null)
+        val height = y.length(ext["cy"]?.toDoubleOrNull() ?: return null)
+        if (width <= 0.0 || height <= 0.0) return null
+        return Box(x.at(off["x"]?.toDoubleOrNull() ?: 0.0), y.at(off["y"]?.toDoubleOrNull() ?: 0.0), width, height)
+    }
+
+    private fun twips(emus: Double): Int = (emus / Ooxml.EmuPerTwip).roundToInt()
+
+    private fun placed(box: Box, base: Image, fromPage: Boolean, groupId: Int, index: Int): Image = base.copy(
+        wrap = TextWrap.BEHIND,
+        offsetX = twips(box.left).coerceIn(-20000, 20000),
+        offsetY = twips(box.top).coerceIn(-20000, 20000),
+        fromPageTop = fromPage,
+        layer = index.coerceAtMost(Image.MaxLayer),
+        group = groupId,
+    )
+
+    private fun groupShape(shape: XmlNode, x: Axis, y: Axis, pieces: Pieces, fromPage: Boolean, groupId: Int, index: Int): Image? {
+        val properties = shape.child("wps:spPr") ?: return null
+        val transform = properties.child("a:xfrm")
+        val box = boxOf(transform, x, y) ?: return null
+        if ((transform?.get("rot")?.toLongOrNull() ?: 0L) != 0L) {
+            context.losses.add(Loss.SHAPES)
+            return null
+        }
+        val flipH = transform?.get("flipH") in listOf("1", "true")
+        val flipV = transform?.get("flipV") in listOf("1", "true")
+
+        val fill = when {
+            properties.child("a:noFill") != null -> null
+            properties.child("a:solidFill") != null -> context.palette.colorOf(properties.child("a:solidFill"))
+            properties.child("a:gradFill") != null -> context.palette.colorOf(properties.child("a:gradFill")?.find("a:gs"))
+            else -> context.palette.colorOf(shape.child("wps:style")?.child("a:fillRef"))
+        }
+        val line = properties.child("a:ln")
+        val stroke = if (line == null || line.child("a:noFill") != null) null else context.palette.colorOf(line.child("a:solidFill"))
+        if (fill == null && stroke == null) return null
+
+        val custom = properties.child("a:custGeom")
+        val preset = properties.child("a:prstGeom")?.get("prst")
+        val outline = when {
+            custom != null -> customOutline(custom, box, flipH, flipV)
+            preset == "rect" -> ShapeOutline.encode(listOf(listOf(ShapePoint(0f, 0f), ShapePoint(1f, 0f), ShapePoint(1f, 1f), ShapePoint(0f, 1f))))
+            else -> null
+        }
+        val kind = when {
+            outline != null -> ShapeOutline.Kind
+            preset == "ellipse" -> "OVAL"
+            preset == "roundRect" -> "ROUNDED"
+            preset == "triangle" -> "TRIANGLE"
+            else -> {
+                context.losses.add(Loss.SHAPES)
+                return null
+            }
+        }
+        val spec = ShapeSpec(
+            kind = kind,
+            stroke = stroke ?: fill ?: Ooxml.opaque(0),
+            fill = fill,
+            strokeWidth = if (stroke == null) 0 else ShapeSpec.DefaultStroke,
+            outline = outline,
+        )
+        val image = Image(
+            mediaId = ShapeOutline.MediaId,
+            width = twips(box.width).coerceIn(1, MaxImageTwips),
+            height = twips(box.height).coerceIn(1, MaxImageTwips),
+            shape = spec,
+        )
+        return placed(box, image, fromPage, groupId, index).also { pieces.add(it) }
+    }
+
+    /** Un `a:custGeom` a trazos de 0 a 1 (las curvas, en tramos cortos); null si no hay ninguno que se pueda dibujar. */
+    private fun customOutline(geometry: XmlNode, box: Box, flipH: Boolean, flipV: Boolean): String? {
+        val paths = ArrayList<List<ShapePoint>>()
+        for (path in geometry.child("a:pathLst")?.all("a:path").orEmpty()) {
+            val width = path["w"]?.toDoubleOrNull()?.takeIf { it > 0.0 } ?: box.width
+            val height = path["h"]?.toDoubleOrNull()?.takeIf { it > 0.0 } ?: box.height
+            var current = ArrayList<ShapePoint>()
+            fun point(node: XmlNode?): ShapePoint? {
+                val px = node?.get("x")?.toDoubleOrNull() ?: return null
+                val py = node["y"]?.toDoubleOrNull() ?: return null
+                val nx = (px / width).toFloat().let { if (flipH) 1f - it else it }
+                val ny = (py / height).toFloat().let { if (flipV) 1f - it else it }
+                return ShapePoint(nx, ny)
+            }
+            fun flush() {
+                if (current.size >= 3) paths.add(current)
+                current = ArrayList()
+            }
+            for (command in path.children) {
+                when (command.name) {
+                    "a:moveTo" -> {
+                        flush()
+                        point(command.child("a:pt"))?.let(current::add)
+                    }
+                    "a:lnTo" -> point(command.child("a:pt"))?.let(current::add)
+                    "a:cubicBezTo" -> {
+                        val p = command.all("a:pt").mapNotNull(::point)
+                        val start = current.lastOrNull()
+                        if (p.size == 3 && start != null) {
+                            for (step in 1..CurveSteps) {
+                                val t = step.toFloat() / CurveSteps
+                                val u = 1f - t
+                                current.add(
+                                    ShapePoint(
+                                        u * u * u * start.x + 3 * u * u * t * p[0].x + 3 * u * t * t * p[1].x + t * t * t * p[2].x,
+                                        u * u * u * start.y + 3 * u * u * t * p[0].y + 3 * u * t * t * p[1].y + t * t * t * p[2].y,
+                                    ),
+                                )
+                            }
+                        }
+                    }
+                    "a:quadBezTo" -> {
+                        val p = command.all("a:pt").mapNotNull(::point)
+                        val start = current.lastOrNull()
+                        if (p.size == 2 && start != null) {
+                            for (step in 1..CurveSteps) {
+                                val t = step.toFloat() / CurveSteps
+                                val u = 1f - t
+                                current.add(
+                                    ShapePoint(
+                                        u * u * start.x + 2 * u * t * p[0].x + t * t * p[1].x,
+                                        u * u * start.y + 2 * u * t * p[0].y + t * t * p[1].y,
+                                    ),
+                                )
+                            }
+                        }
+                    }
+                    "a:close" -> flush()
+                    // Los arcos no se dibujan: la pieza se queda sin ese tramo.
+                    "a:arcTo" -> context.losses.add(Loss.SHAPES)
+                }
+            }
+            flush()
+        }
+        return ShapeOutline.encode(paths).also { if (it == null) context.losses.add(Loss.SHAPES) }
+    }
+
+    /** Un icono o imagen suelta dentro de un grupo. */
+    private fun groupPicture(picture: XmlNode, x: Axis, y: Axis, pieces: Pieces, fromPage: Boolean, groupId: Int, index: Int): Image? {
+        val box = boxOf(picture.child("pic:spPr")?.child("a:xfrm"), x, y) ?: return null
+        val blip = picture.find("a:blip") ?: return null
+        val image = image(
+            relationId = blip["r:embed"],
+            width = twips(box.width).coerceIn(1, MaxImageTwips),
+            height = twips(box.height).coerceIn(1, MaxImageTwips),
+            pieces = pieces,
+        ) ?: return null
+        return placed(box, image, fromPage, groupId, index).also { pieces.add(it) }
     }
 
     /** Imágenes de documentos antiguos (VML) y la vista previa de objetos incrustados. */
@@ -547,6 +759,8 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
             height = (height ?: 2160).coerceIn(1, MaxImageTwips),
         )
     }
+
+    private val CurveSteps = 8
 
     private fun emu(word: String?): Int? = word?.toLongOrNull()
         ?.let { ((it + Ooxml.EmuPerTwip / 2) / Ooxml.EmuPerTwip).coerceIn(1L, MaxImageTwips.toLong()).toInt() }

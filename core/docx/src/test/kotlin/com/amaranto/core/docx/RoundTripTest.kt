@@ -486,6 +486,16 @@ class RoundTripTest {
     }
 
     @Test
+    fun unaFormaLibreImportadaNoDejaTextoAlGuardarComoWord() {
+        val shape = com.amaranto.core.model.block.ShapeSpec(
+            "CUSTOM", 0, 0xFFF05535.toInt(), 0, outline = "0.000,0.000 1.000,0.000 0.500,1.000",
+        )
+        val free = Image("forma-libre", 1000, 500, shape = shape, wrap = com.amaranto.core.model.block.TextWrap.BEHIND)
+        val result = roundTrip(Document(listOf(Section(listOf(free, text("hola"))))))
+        assertEquals("hola", result.document.plainText().trim())
+    }
+
+    @Test
     fun losEnlacesConservanSuDestino() {
         val web = RunAnnotations(link = "https://ejemplo.com/a?b=1&c=2")
         val correo = RunAnnotations(link = "mailto:ana@ejemplo.com")

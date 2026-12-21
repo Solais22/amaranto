@@ -268,6 +268,8 @@ internal class BodyWriter(
     }
 
     private fun image(xml: XmlWriter, image: Image) {
+        // Una forma libre importada de Word no tiene imagen detrás: no se escribe como «[Imagen: …]».
+        if (image.shape?.outline != null) return
         val relation = images(image.mediaId)
         if (relation == null) {
             // Sin los bytes de la imagen queda al menos su descripción.
@@ -312,7 +314,7 @@ internal class BodyWriter(
             val offsetX = if (free) image.offsetX.toLong() * Ooxml.EmuPerTwip else 0L
             val offsetY = if (free) image.offsetY.toLong() * Ooxml.EmuPerTwip else 0L
             element("wp:positionH", "relativeFrom" to "column") { element("wp:posOffset") { text(offsetX.toString()) } }
-            element("wp:positionV", "relativeFrom" to "paragraph") { element("wp:posOffset") { text(offsetY.toString()) } }
+            element("wp:positionV", "relativeFrom" to if (image.fromPageTop) "page" else "paragraph") { element("wp:posOffset") { text(offsetY.toString()) } }
             element("wp:extent", "cx" to width, "cy" to height)
             val wrap = "wp:" + Ooxml.Wraps.getValue(image.wrap)
             when (image.wrap) {

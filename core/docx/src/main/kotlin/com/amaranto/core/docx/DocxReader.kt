@@ -55,7 +55,7 @@ object DocxReader {
         val numbering = NumberingReader.read(part("numbering"), stylesPart)
         val comments = CommentsReader.read(part("comments"), part("commentsExtended"))
         val media = MediaCollector(pkg)
-        val context = ReadContext(styles, PropertyReader(theme, losses), losses, media, comments.keys, FootnotesReader.read(part("footnotes")))
+        val context = ReadContext(styles, PropertyReader(theme, losses), losses, media, comments.keys, FootnotesReader.read(part("footnotes")), ThemePalette.read(part("theme")))
         val evenHeaders = Ooxml.toggle(part("settings")?.child("w:evenAndOddHeaders")) == true
         val hyphenation = Ooxml.toggle(part("settings")?.child("w:autoHyphenation")) == true
         val mirror = Ooxml.toggle(part("settings")?.child("w:mirrorMargins")) == true
