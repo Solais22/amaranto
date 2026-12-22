@@ -102,16 +102,24 @@ internal class PropertyReader(private val theme: ThemeFonts, private val losses:
     private fun paragraphBorder(node: XmlNode?): Border? {
         if (node == null) return null
         val sides = listOf("w:top", "w:left", "w:bottom", "w:right").mapNotNull { node.child(it) }
-        val first = sides.firstOrNull() ?: return null
+        val first = sides.firstOrNull { Ooxml.borderStyle(it["w:val"]) != BorderStyle.NONE } ?: return null
         val style = Ooxml.borderStyle(first["w:val"])
-        if (style == BorderStyle.NONE) return null
+        // Los lados que de verdad se dibujan: un subrayado de título trae solo el de abajo.
+        var mask = 0
+        for ((name, bit) in listOf("w:top" to Border.TOP, "w:left" to Border.START, "w:bottom" to Border.BOTTOM, "w:right" to Border.END)) {
+            val side = node.child(name) ?: continue
+            if (Ooxml.borderStyle(side["w:val"]) != BorderStyle.NONE) mask = mask or bit
+        }
+        if (mask == 0) return null
         val border = Border(
             style = style,
             widthEighthPoints = first["w:sz"]?.toIntOrNull()?.coerceIn(1, 96) ?: 4,
             color = Ooxml.color(first["w:color"]),
+            sides = mask,
         )
-        val same = sides.size == 4 && sides.all {
-            Ooxml.borderStyle(it["w:val"]) == style && it["w:sz"] == first["w:sz"] && it["w:color"] == first["w:color"]
+        val same = sides.all {
+            Ooxml.borderStyle(it["w:val"]) == BorderStyle.NONE ||
+                (Ooxml.borderStyle(it["w:val"]) == style && it["w:sz"] == first["w:sz"] && it["w:color"] == first["w:color"])
         }
         if (!same) losses.add(Loss.FORMATTING)
         return border

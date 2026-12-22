@@ -199,6 +199,16 @@ class DocumentCodecTest {
         }
     }
 
+    @Test
+    fun elMarcoDeUnParrafoConservaSusLados() {
+        val frame = Border(BorderStyle.SINGLE, 24, 0xFFF05535.toInt(), sides = Border.BOTTOM or Border.START)
+        val paragraph = Paragraph(listOf(Run("Título")), properties = com.amaranto.core.model.style.ParagraphProperties(border = frame))
+        val document = Document(listOf(Section(listOf(paragraph))))
+        val back = DocumentCodec.decode(DocumentCodec.encode(document))
+        val read = back.sections.single().blocks.single() as Paragraph
+        assertEquals(frame, read.properties.border)
+    }
+
     /** Si el modelo gana un campo, hay que enseñárselo al formato y subir su versión. */
     @Test
     fun avisaCuandoElModeloCambia() {

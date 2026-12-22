@@ -76,7 +76,7 @@ object DocumentCodec {
 
     /** "AMRD". */
     private const val Magic = 0x414D5244
-    private const val Version = 31
+    private const val Version = 32
 
     /** Desde esta versión el contenido va comprimido: un documento enorme ocupaba cientos de MB. */
     private const val FirstCompressed = 14
@@ -597,7 +597,10 @@ object DocumentCodec {
             enum(it.leader)
         }
         int(value.shading)
-        optional(value.border) { border(it) }
+        optional(value.border) {
+            border(it)
+            writeByte(it.sides)
+        }
         flag(value.keepWithNext)
         flag(value.keepLinesTogether)
         flag(value.pageBreakBefore)
@@ -618,7 +621,12 @@ object DocumentCodec {
         outlineLevel = intOrNull(),
         tabStops = if (reading.get() >= 5) list { TabStop(readInt(), enum<TabAlign>(), enum<TabLeader>()) } else emptyList(),
         shading = if (reading.get() >= 11) intOrNull() else null,
-        border = if (reading.get() >= 11) optional { border() } else null,
+        border = if (reading.get() >= 11) {
+            // Desde la versión 32 el marco de un párrafo dice qué lados se dibujan.
+            optional { border().let { frame -> if (reading.get() >= 32) frame.copy(sides = readByte().toInt()) else frame } }
+        } else {
+            null
+        },
         keepWithNext = if (reading.get() >= 13) flagOrNull() else null,
         keepLinesTogether = if (reading.get() >= 13) flagOrNull() else null,
         pageBreakBefore = if (reading.get() >= 13) flagOrNull() else null,

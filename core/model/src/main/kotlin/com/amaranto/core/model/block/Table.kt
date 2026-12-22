@@ -10,7 +10,30 @@ enum class TableAlignment { START, CENTER, END }
 
 enum class BorderStyle { NONE, SINGLE, DOUBLE, DASHED }
 
-data class Border(val style: BorderStyle = BorderStyle.SINGLE, val widthEighthPoints: Int = 4, val color: Int? = null)
+/**
+ * Una línea de borde. [sides] solo cuenta en el marco de un párrafo: qué lados se dibujan (suma de
+ * [TOP], [START], [BOTTOM] y [END]); por omisión, los cuatro.
+ */
+data class Border(
+    val style: BorderStyle = BorderStyle.SINGLE,
+    val widthEighthPoints: Int = 4,
+    val color: Int? = null,
+    val sides: Int = ALL_SIDES,
+) {
+    init {
+        require(sides in 1..ALL_SIDES) { "Lados del borde no válidos" }
+    }
+
+    fun has(side: Int): Boolean = sides and side != 0
+
+    companion object {
+        const val TOP = 1
+        const val START = 2
+        const val BOTTOM = 4
+        const val END = 8
+        const val ALL_SIDES = 15
+    }
+}
 
 data class CellBorders(
     val top: Border = Border(),

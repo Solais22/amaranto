@@ -1036,6 +1036,38 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
         var page = pages.last()
         val edges = tableEdges(table, tableOffset(table, page.contentWidth), page.contentWidth)
 
+        // Celdas combinadas en vertical: el contenido de la celda de arriba reparte su alto entre todas
+        // las filas que cubre, y la última fila crece solo si todavía no le cabe.
+        val spanHeights = HashMap<Int, Float>()
+        val spanContents = HashMap<Pair<Int, Int>, Float>()
+
+        fun continuesBelow(r: Int, c: Int): Boolean {
+            val row = table.rows[r]
+            return table.rows.getOrNull(r + 1)?.cellMatching(row.gridStart(c), row.cells[c].gridSpan)
+                ?.verticalMerge == VerticalMerge.CONTINUE
+        }
+
+        /** La fila y la celda que abren la combinación a la que pertenece la celda [c] de la fila [r]. */
+        fun opening(r: Int, c: Int): Pair<Int, Int>? {
+            val column = table.rows[r].gridStart(c)
+            val span = table.rows[r].cells[c].gridSpan
+            var row = r
+            var index = c
+            while (table.rows[row].cells[index].verticalMerge == VerticalMerge.CONTINUE) {
+                row--
+                if (row < 0) return null
+                val above = table.rows[row]
+                index = above.cellIndexAt(column)
+                if (index < 0 || above.gridStart(index) != column || above.cells[index].gridSpan != span) return null
+            }
+            return row to index
+        }
+
+        lateinit var planRow: (Int, Float, (ParagraphRequest) -> MeasuredParagraph) -> RowPlan
+
+        fun heightOfRow(r: Int, measureWith: (ParagraphRequest) -> MeasuredParagraph): Float =
+            spanHeights[r] ?: planRow(r, 0f, measureWith).height.also { spanHeights[r] = it }
+
         fun plan(r: Int, left: Float, measureWith: (ParagraphRequest) -> MeasuredParagraph): RowPlan {
             val row = table.rows[r]
             val columns = row.cells.indices.map { c ->
@@ -1046,9 +1078,30 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
                 val (from, to) = columns[c]
                 layoutCell(document, table, blockIndex, r, c, left + from, to - from, labels, measureWith)
             }
-            val height = maxOf(contents.maxOf { it.height }, MinRowHeight, LayoutUnits.fromTwips(row.minHeight))
+            // Lo que abre una combinación hacia abajo no estira su propia fila: lo reparte la combinación.
+            var height = maxOf(
+                contents.indices.maxOf { c ->
+                    if (row.cells[c].verticalMerge == VerticalMerge.RESTART && continuesBelow(r, c)) 0f else contents[c].height
+                },
+                MinRowHeight,
+                LayoutUnits.fromTwips(row.minHeight),
+            )
+            row.cells.forEachIndexed { c, cell ->
+                if (cell.verticalMerge != VerticalMerge.CONTINUE || continuesBelow(r, c)) return@forEachIndexed
+                val (start, index) = opening(r, c) ?: return@forEachIndexed
+                val total = spanContents.getOrPut(start to index) {
+                    val from = edges[table.rows[start].gridStart(index)]
+                    val to = edges[table.rows[start].gridStart(index) + table.rows[start].cells[index].gridSpan]
+                    layoutCell(document, table, blockIndex, start, index, 0f, to - from, labels, measureWith).height
+                }
+                var covered = 0f
+                for (k in start until r) covered += heightOfRow(k, measureWith)
+                height = maxOf(height, total - covered)
+            }
             return RowPlan(columns, contents, height)
         }
+        planRow = ::plan
+        val spans = spanGroups(table)
 
         /** Escribe en [into] los fragmentos de la fila [r], cuya parte de arriba queda en [top]. */
         fun emit(r: Int, plan: RowPlan, left: Float, top: Float, into: MutableList<Fragment>) {
@@ -1121,6 +1174,14 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
                     }
                 }
             }
+            // Una combinación en vertical que cabe en una hoja no se parte: pasa entera a la siguiente.
+            spans[r]?.let { end ->
+                val unit = (r..end).sumOf { heightOfRow(it, ::measure).toDouble() }.toFloat()
+                if (unit <= page.contentHeight && page.y + unit > page.limit + Tolerance && page.hasContent) {
+                    nextPage()
+                    moved = true
+                }
+            }
             while (true) {
                 val part = if (from == 0f) full else full.window(from, Float.MAX_VALUE)
                 if (page.y + part.height <= page.limit + Tolerance) {
@@ -1145,6 +1206,34 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
                 break
             }
         }
+    }
+
+    /**
+     * Los grupos de filas unidos por celdas combinadas en vertical: la primera fila de cada grupo y la
+     * última. Las combinaciones que se cruzan forman un solo grupo.
+     */
+    private fun spanGroups(table: Table): Map<Int, Int> {
+        val groups = HashMap<Int, Int>()
+        var r = 0
+        while (r < table.rows.size) {
+            var end = r
+            var i = r
+            while (i <= end) {
+                val row = table.rows[i]
+                row.cells.forEachIndexed { c, cell ->
+                    if (cell.verticalMerge == VerticalMerge.NONE) return@forEachIndexed
+                    var k = i
+                    while (table.rows.getOrNull(k + 1)?.cellMatching(row.gridStart(c), cell.gridSpan)
+                            ?.verticalMerge == VerticalMerge.CONTINUE
+                    ) k++
+                    end = maxOf(end, k)
+                }
+                i++
+            }
+            if (end > r) groups[r] = end
+            r = end + 1
+        }
+        return groups
     }
 
     /** Las filas solo se parten si ninguna celda se combina en vertical con otra fila. */
@@ -1181,7 +1270,8 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
 
         fun heightOf(r: Int): Float {
             val row = table.rows[r]
-            val known = rowHeights[row]
+            // Con celdas combinadas en vertical una fila depende de las de arriba: no se recuerda su altura.
+            val known = if (canSplitRows(table)) rowHeights[row] else null
             val entry = if (known != null && known.styles === styles && known.edges == edges) {
                 known
             } else {
@@ -1227,7 +1317,12 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
             current.segs.add(Seg(r, from, to))
         }
 
+        val spans = spanGroups(table)
         for (r in table.rows.indices) {
+            spans[r]?.let { end ->
+                val unit = (r..end).sumOf { heightOf(it).toDouble() }.toFloat()
+                if (unit <= page.contentHeight && page.y + unit > page.limit + Tolerance && page.hasContent) nextPage(r)
+            }
             val height = heightOf(r)
             if (page.y + height <= page.limit + Tolerance) {
                 put(r, 0f, Float.MAX_VALUE, height)

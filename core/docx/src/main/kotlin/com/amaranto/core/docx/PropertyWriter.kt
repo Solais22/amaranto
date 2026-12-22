@@ -86,7 +86,8 @@ internal fun XmlWriter.paragraphElements(properties: ParagraphProperties) {
     }
     properties.border?.takeIf { it.style != com.amaranto.core.model.block.BorderStyle.NONE }?.let { border ->
         element("w:pBdr") {
-            for (side in listOf("w:top", "w:left", "w:bottom", "w:right")) {
+            for ((side, bit) in listOf("w:top" to com.amaranto.core.model.block.Border.TOP, "w:left" to com.amaranto.core.model.block.Border.START, "w:bottom" to com.amaranto.core.model.block.Border.BOTTOM, "w:right" to com.amaranto.core.model.block.Border.END)) {
+                if (!border.has(bit)) continue
                 element(
                     side,
                     "w:val" to Ooxml.BorderStyles.getValue(border.style),

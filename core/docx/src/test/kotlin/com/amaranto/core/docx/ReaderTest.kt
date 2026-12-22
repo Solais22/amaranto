@@ -25,6 +25,17 @@ class ReaderTest {
     private fun paragraphs(import: DocxImport) = import.document.blocks.filterIsInstance<Paragraph>()
 
     @Test
+    fun unSubrayadoDeTituloSoloDibujaElLadoDeAbajo() {
+        val result = body(
+            """<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="24" w:space="8" w:color="F05535"/></w:pBdr></w:pPr><w:r><w:t>Hola</w:t></w:r></w:p>""",
+        )
+        val border = paragraphs(result).first().properties.border
+        assertEquals(com.amaranto.core.model.block.Border.BOTTOM, border?.sides)
+        assertEquals(24, border?.widthEighthPoints)
+        assertTrue(result.losses.isEmpty())
+    }
+
+    @Test
     fun estilosEnOtroIdiomaSeReconocenPorSuNombre() {
         val styles = """
             <w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:asciiTheme="minorHAnsi"/><w:sz w:val="24"/></w:rPr></w:rPrDefault></w:docDefaults>

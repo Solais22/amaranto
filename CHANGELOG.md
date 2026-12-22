@@ -3,6 +3,14 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.98.1 · La plantilla de currículum de Word cabe en una hoja y sin cajas de más
+
+- **Celdas combinadas en vertical bien repartidas**: el contenido de una celda que abarca varias filas ya no estira solo la primera. Reparte su alto entre todas las filas que cubre y solo crece la última si hace falta. Tu plantilla de currículum pasa de varias páginas a una.
+- **Las combinaciones no se parten**: si una combinación en vertical cabe en una hoja, pasa entera a la página siguiente en vez de quedar cortada.
+- **Subrayado de título**: el borde de un párrafo que solo tiene el lado de abajo se dibuja como una línea y no como una caja alrededor del nombre.
+- **Se guarda y se lee en Word**: al guardar como Word solo se escriben los lados que de verdad tienen borde.
+- **Formato de documento 32**: guarda qué lados tiene el marco de un párrafo; los documentos anteriores se abren igual.
+
 ## 0.98.0 · Las plantillas de Word con banners y píldoras de color ya se ven
 
 - **Formas libres de Word**: los banners de color, las píldoras de contacto y los iconos de las plantillas de currículum (grupos de formas) se abren y se dibujan con su forma y su color de tema.
