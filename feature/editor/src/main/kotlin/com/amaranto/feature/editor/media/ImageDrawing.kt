@@ -55,7 +55,10 @@ fun Canvas.drawImageFragment(fragment: ImageFragment, bounds: com.amaranto.core.
             (bitmap.width * (1f - crop.right)).toInt().coerceAtLeast(1),
             (bitmap.height * (1f - crop.bottom)).toInt().coerceAtLeast(1),
         )
-        drawBitmap(bitmap, source, RectF(-width / 2, -height / 2, width / 2, height / 2), paintFor(image))
+        val target = RectF(-width / 2, -height / 2, width / 2, height / 2)
+        // Una foto redonda se recorta en óvalo antes de pintarla.
+        if (image.oval) clipPath(android.graphics.Path().apply { addOval(target, android.graphics.Path.Direction.CW) })
+        drawBitmap(bitmap, source, target, paintFor(image))
     }
     restore()
 }

@@ -89,8 +89,11 @@ fun DrawScope.drawDocument(context: CanvasContext, layout: DocumentLayout, accen
         }
     }
 
-    drawTableControls(context, accent)
-    drawImageControls(context, accent)
+    // En «Solo lectura» no hay puntos que arrastrar: ni de tablas ni de imágenes.
+    if (!context.ui.viewOnly) {
+        drawTableControls(context, accent)
+        drawImageControls(context, accent)
+    }
 
     if (selection.isCollapsed && caretOn && !session.editor.cannotEdit) {
         context.caretOnScreen(selection.focus)?.let { (top, bottom) ->

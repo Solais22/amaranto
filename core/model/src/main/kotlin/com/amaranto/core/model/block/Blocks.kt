@@ -249,6 +249,8 @@ data class Image(
     val group: Int = 0,
     /** Si el desplazamiento vertical se mide desde el borde de arriba de la hoja y no desde el párrafo. */
     val fromPageTop: Boolean = false,
+    /** Si la foto se ve recortada en óvalo (redonda si es cuadrada), como las fotos de perfil de Word. */
+    val oval: Boolean = false,
 ) : Block {
     init {
         require(brightness in -MaxAdjust..MaxAdjust && contrast in -MaxAdjust..MaxAdjust) { "Brillo y contraste van de -100 a 100" }

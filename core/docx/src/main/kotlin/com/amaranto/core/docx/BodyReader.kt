@@ -500,6 +500,7 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
                 it.copy(
                     rotationDegrees = ((degrees % 360) + 360) % 360,
                     crop = crop(frame.find("a:srcRect")),
+                    oval = frame.find("pic:spPr")?.child("a:prstGeom")?.get("prst") == "ellipse",
                     wrap = wrap(frame),
                     offsetX = if (wrap(frame).isFree()) offset(frame.child("wp:positionH")) else 0,
                     offsetY = if (wrap(frame).isFree()) offset(frame.child("wp:positionV")) else 0,
@@ -715,7 +716,8 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
             height = twips(box.height).coerceIn(1, MaxImageTwips),
             pieces = pieces,
         ) ?: return null
-        return placed(box, image, fromPage, groupId, index).also { pieces.add(it) }
+        val oval = picture.child("pic:spPr")?.child("a:prstGeom")?.get("prst") == "ellipse"
+        return placed(box, image.copy(oval = oval), fromPage, groupId, index).also { pieces.add(it) }
     }
 
     /** Imágenes de documentos antiguos (VML) y la vista previa de objetos incrustados. */

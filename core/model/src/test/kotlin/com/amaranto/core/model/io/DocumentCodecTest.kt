@@ -81,7 +81,7 @@ private fun richDocument(): Document {
         markInsertion = revision,
         markDeletion = revision,
     )
-    val image = Image("m1", 1000, 800, 90, Crop(0.1f, 0.2f, 0.3f, 0.4f), TextWrap.TIGHT, "Foto", Alignment.END, ShapeSpec("OVAL", -65536, -256, 20, fillEnd = -16711936, gradientAngle = 45, dash = com.amaranto.core.model.block.ShapeDash.DOTTED, shadow = true, label = "Hola\nmundo", labelColor = -1, middle = listOf(-256, 0x112233), radial = true, adjust = 0.35f, outline = "0.000,0.000 1.000,0.000 0.500,1.000|0.100,0.100 0.900,0.100 0.500,0.900"), 25, -40, com.amaranto.core.model.block.ImageTone.SEPIA, 300, -150, 7, fromPageTop = true)
+    val image = Image("m1", 1000, 800, 90, Crop(0.1f, 0.2f, 0.3f, 0.4f), TextWrap.TIGHT, "Foto", Alignment.END, ShapeSpec("OVAL", -65536, -256, 20, fillEnd = -16711936, gradientAngle = 45, dash = com.amaranto.core.model.block.ShapeDash.DOTTED, shadow = true, label = "Hola\nmundo", labelColor = -1, middle = listOf(-256, 0x112233), radial = true, adjust = 0.35f, outline = "0.000,0.000 1.000,0.000 0.500,1.000|0.100,0.100 0.900,0.100 0.500,0.900"), 25, -40, com.amaranto.core.model.block.ImageTone.SEPIA, 300, -150, 7, fromPageTop = true, oval = true)
     val dashed = Border(BorderStyle.DASHED, 12, -16776961)
     val table = Table(
         columnWidths = listOf(1000, 2000),
@@ -215,7 +215,7 @@ class DocumentCodecTest {
         val expected = mapOf(
             Document::class.java to 5, Section::class.java to 10, PageSetup::class.java to 13,
             Paragraph::class.java to 6, Run::class.java to 6, Table::class.java to 8,
-            TableRow::class.java to 3, TableCell::class.java to 6, Image::class.java to 17,
+            TableRow::class.java to 3, TableCell::class.java to 6, Image::class.java to 18,
             CharFormat::class.java to 12, ParagraphProperties::class.java to 18, Style::class.java to 7,
             StyleSheet::class.java to 3, Comment::class.java to 6, RunAnnotations::class.java to 7,
         )

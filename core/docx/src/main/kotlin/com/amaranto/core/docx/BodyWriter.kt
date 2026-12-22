@@ -364,7 +364,7 @@ internal class BodyWriter(
                             element("a:off", "x" to 0, "y" to 0)
                             element("a:ext", "cx" to width, "cy" to height)
                         }
-                        element("a:prstGeom", "prst" to "rect") { element("a:avLst") }
+                        element("a:prstGeom", "prst" to if (image.oval) "ellipse" else "rect") { element("a:avLst") }
                     }
                 }
             }

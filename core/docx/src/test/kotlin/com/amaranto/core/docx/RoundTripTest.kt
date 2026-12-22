@@ -228,6 +228,17 @@ class RoundTripTest {
     }
 
     @Test
+    fun unaFotoRedondaSigueRedondaAlGuardarYAbrir() {
+        val foto = com.amaranto.core.model.block.Image("m", 2000, 2000, oval = true)
+        val result = roundTrip(
+            Document(listOf(Section(listOf(foto, text("fin"))))),
+            mapOf("m" to byteArrayOf(1, 2, 3)),
+        )
+        val back = result.document.blocks.filterIsInstance<com.amaranto.core.model.block.Image>().single()
+        assertTrue(back.oval)
+    }
+
+    @Test
     fun documentoVacio() {
         val result = roundTrip(Document())
         assertSame(Document(), result.document)

@@ -76,7 +76,7 @@ object DocumentCodec {
 
     /** "AMRD". */
     private const val Magic = 0x414D5244
-    private const val Version = 32
+    private const val Version = 33
 
     /** Desde esta versión el contenido va comprimido: un documento enorme ocupaba cientos de MB. */
     private const val FirstCompressed = 14
@@ -490,6 +490,7 @@ object DocumentCodec {
         writeInt(value.layer)
         writeInt(value.group)
         writeBoolean(value.fromPageTop)
+        writeBoolean(value.oval)
     }
 
     private fun DataInputStream.shapeSpec(): ShapeSpec {
@@ -544,6 +545,8 @@ object DocumentCodec {
         layer = if (reading.get() >= 10) readInt() else 0,
         group = if (reading.get() >= 25) readInt() else 0,
         fromPageTop = reading.get() >= 31 && readBoolean(),
+        // Desde la versión 33: foto recortada en óvalo.
+        oval = reading.get() >= 33 && readBoolean(),
     )
 
     // --- Formato y estilos ---

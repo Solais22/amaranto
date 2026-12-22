@@ -3,6 +3,15 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.98.2 · La foto redonda de la plantilla de Word y una lectura sin puntos de más
+
+- **Foto en círculo**: una imagen que en Word tiene forma de óvalo (las fotos de perfil de los currículums) se importa recortada en óvalo, y redonda si es cuadrada.
+- **Se ve igual en pantalla y en PDF**: el recorte en óvalo se usa al dibujar la hoja y al exportar a PDF.
+- **Se guarda como óvalo en Word**: al guardar como Word, la foto conserva su forma redonda.
+- **Sin puntos de selección en «Solo lectura»**: ya no aparecen los puntos de arrastre de imágenes ni de tablas cuando solo estás leyendo.
+- **Formato de documento 33**: guarda si una foto es redonda; los documentos anteriores se abren igual.
+- **Fotos en grupos**: una foto de un grupo de Word también conserva su forma de óvalo.
+
 ## 0.98.1 · La plantilla de currículum de Word cabe en una hoja y sin cajas de más
 
 - **Celdas combinadas en vertical bien repartidas**: el contenido de una celda que abarca varias filas ya no estira solo la primera. Reparte su alto entre todas las filas que cubre y solo crece la última si hace falta. Tu plantilla de currículum pasa de varias páginas a una.
