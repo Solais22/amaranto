@@ -516,7 +516,7 @@ private fun DrawScope.drawParagraphBox(fragment: TextFragment) {
     fragment.shading?.let { drawRect(Color(it), Offset(left, top), Size(right - left, bottom - top)) }
     val border = fragment.border ?: return
     if (fragment.isStart && border.has(Border.TOP)) drawBorder(border, Offset(left, top), Offset(right, top))
-    if (fragment.isEnd && border.has(Border.BOTTOM)) drawBorder(border, Offset(left, bottom), Offset(right, bottom))
+    if (fragment.isEnd && border.has(Border.BOTTOM)) drawBorder(border.bottom ?: border, Offset(left, bottom), Offset(right, bottom))
     if (border.has(Border.START)) drawBorder(border, Offset(left, top), Offset(left, bottom))
     if (border.has(Border.END)) drawBorder(border, Offset(right, top), Offset(right, bottom))
 }

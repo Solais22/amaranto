@@ -88,12 +88,14 @@ internal fun XmlWriter.paragraphElements(properties: ParagraphProperties) {
         element("w:pBdr") {
             for ((side, bit) in listOf("w:top" to com.amaranto.core.model.block.Border.TOP, "w:left" to com.amaranto.core.model.block.Border.START, "w:bottom" to com.amaranto.core.model.block.Border.BOTTOM, "w:right" to com.amaranto.core.model.block.Border.END)) {
                 if (!border.has(bit)) continue
+                // El lado de abajo puede ser distinto (por ejemplo, más fino).
+                val line = if (bit == com.amaranto.core.model.block.Border.BOTTOM) border.bottom ?: border else border
                 element(
                     side,
-                    "w:val" to Ooxml.BorderStyles.getValue(border.style),
-                    "w:sz" to border.widthEighthPoints,
+                    "w:val" to Ooxml.BorderStyles.getValue(line.style),
+                    "w:sz" to line.widthEighthPoints,
                     "w:space" to 4,
-                    "w:color" to (border.color?.let(Ooxml::hex) ?: "auto"),
+                    "w:color" to (line.color?.let(Ooxml::hex) ?: "auto"),
                 )
             }
         }

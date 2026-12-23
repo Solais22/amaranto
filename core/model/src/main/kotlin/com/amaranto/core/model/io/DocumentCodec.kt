@@ -76,7 +76,7 @@ object DocumentCodec {
 
     /** "AMRD". */
     private const val Magic = 0x414D5244
-    private const val Version = 33
+    private const val Version = 34
 
     /** Desde esta versión el contenido va comprimido: un documento enorme ocupaba cientos de MB. */
     private const val FirstCompressed = 14
@@ -228,30 +228,42 @@ object DocumentCodec {
         },
     )
 
+    /** Un encabezado o pie: párrafos y, desde la versión 34, los adornos de página. */
+    private fun DataOutputStream.headerFooter(value: HeaderFooter) {
+        list(value.paragraphs) { paragraph(it) }
+        list(value.shapes) { image(it) }
+    }
+
+    private fun DataInputStream.headerFooter(): HeaderFooter {
+        val paragraphs = list { paragraph() }
+        val shapes = if (reading.get() >= 34) list { image() } else emptyList()
+        return HeaderFooter(paragraphs, shapes)
+    }
+
     private fun DataOutputStream.section(value: Section) {
         list(value.blocks) { block(it) }
         pageSetup(value.pageSetup)
-        optional(value.header) { header -> list(header.paragraphs) { paragraph(it) } }
-        optional(value.footer) { footer -> list(footer.paragraphs) { paragraph(it) } }
+        optional(value.header) { headerFooter(it) }
+        optional(value.footer) { headerFooter(it) }
         writeBoolean(value.differentFirstPage)
-        optional(value.firstHeader) { header -> list(header.paragraphs) { paragraph(it) } }
-        optional(value.firstFooter) { footer -> list(footer.paragraphs) { paragraph(it) } }
+        optional(value.firstHeader) { headerFooter(it) }
+        optional(value.firstFooter) { headerFooter(it) }
         writeBoolean(value.differentOddEven)
-        optional(value.evenHeader) { header -> list(header.paragraphs) { paragraph(it) } }
-        optional(value.evenFooter) { footer -> list(footer.paragraphs) { paragraph(it) } }
+        optional(value.evenHeader) { headerFooter(it) }
+        optional(value.evenFooter) { headerFooter(it) }
     }
 
     private fun DataInputStream.section(): Section = Section(
         blocks = list { block() },
         pageSetup = pageSetup(),
-        header = optional { HeaderFooter(list { paragraph() }) },
-        footer = optional { HeaderFooter(list { paragraph() }) },
+        header = optional { headerFooter() },
+        footer = optional { headerFooter() },
         differentFirstPage = reading.get() >= 12 && readBoolean(),
-        firstHeader = if (reading.get() >= 12) optional { HeaderFooter(list { paragraph() }) } else null,
-        firstFooter = if (reading.get() >= 12) optional { HeaderFooter(list { paragraph() }) } else null,
+        firstHeader = if (reading.get() >= 12) optional { headerFooter() } else null,
+        firstFooter = if (reading.get() >= 12) optional { headerFooter() } else null,
         differentOddEven = reading.get() >= 12 && readBoolean(),
-        evenHeader = if (reading.get() >= 12) optional { HeaderFooter(list { paragraph() }) } else null,
-        evenFooter = if (reading.get() >= 12) optional { HeaderFooter(list { paragraph() }) } else null,
+        evenHeader = if (reading.get() >= 12) optional { headerFooter() } else null,
+        evenFooter = if (reading.get() >= 12) optional { headerFooter() } else null,
     )
 
     private fun DataOutputStream.pageSetup(value: PageSetup) {
@@ -603,6 +615,7 @@ object DocumentCodec {
         optional(value.border) {
             border(it)
             writeByte(it.sides)
+            optional(it.bottom) { bottom -> border(bottom) }
         }
         flag(value.keepWithNext)
         flag(value.keepLinesTogether)
@@ -626,7 +639,13 @@ object DocumentCodec {
         shading = if (reading.get() >= 11) intOrNull() else null,
         border = if (reading.get() >= 11) {
             // Desde la versión 32 el marco de un párrafo dice qué lados se dibujan.
-            optional { border().let { frame -> if (reading.get() >= 32) frame.copy(sides = readByte().toInt()) else frame } }
+            optional {
+                border().let { frame ->
+                    val sided = if (reading.get() >= 32) frame.copy(sides = readByte().toInt()) else frame
+                    // Desde la versión 34 el lado de abajo puede dibujarse distinto.
+                    if (reading.get() >= 34) sided.copy(bottom = optional { border() }) else sided
+                }
+            }
         } else {
             null
         },

@@ -19,6 +19,8 @@ data class Border(
     val widthEighthPoints: Int = 4,
     val color: Int? = null,
     val sides: Int = ALL_SIDES,
+    /** Si el lado de abajo de un marco de párrafo se dibuja distinto del resto (por ejemplo, más fino), cómo. */
+    val bottom: Border? = null,
 ) {
     init {
         require(sides in 1..ALL_SIDES) { "Lados del borde no válidos" }

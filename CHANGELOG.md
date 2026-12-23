@@ -3,6 +3,17 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.100.0 · Marcos y pestañas en los encabezados, VML y títulos con dos grosores
+
+- **Adornos de página**: los marcos, pestañas y bandas que una plantilla de Word pone en el encabezado o el pie (el marco beige de un currículum, por ejemplo) se importan y se dibujan detrás del texto en cada página donde el encabezado se usa, también al exportar a PDF.
+- **Primera página distinta**: si la plantilla tiene otro encabezado para la primera página, sus adornos salen solo ahí.
+- **Formas VML**: las formas del formato antiguo de Word (marcos con agujero, pestañas, grupos) se leen, con sus trazos, rellenos, giros y volteos.
+- **Marcos de Word modernos**: la forma «marco» con su grosor propio se importa como figura editable.
+- **Colocación sobre la hoja**: las formas centradas, a la derecha o abajo respecto a la hoja o a los márgenes quedan donde las puso Word.
+- **Títulos con línea gruesa arriba y fina abajo**: el borde de un párrafo guarda un grosor distinto para el lado de abajo, y se dibuja así.
+- **Sin avisos de más**: un cuadro de texto vacío dentro de un adorno ya no genera el aviso de «cuadros de texto en encabezados».
+- **Formato de documento 34**: guarda los adornos y el lado de abajo; los documentos anteriores se abren igual.
+
 ## 0.99.0 · Formas de Word giradas, sueltas y con arcos, con lector propio
 
 - **Lector de siluetas propio**: la lectura de las formas libres de Word (trazos, curvas y colocación en grupos) se reescribió desde cero siguiendo la especificación pública del formato, en archivos nuevos de Amaranto.

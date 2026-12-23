@@ -3,6 +3,7 @@ package com.amaranto.core.model.page
 import com.amaranto.core.model.block.Block
 import com.amaranto.core.model.block.Border
 import com.amaranto.core.model.block.VerticalAlign
+import com.amaranto.core.model.block.Image
 import com.amaranto.core.model.block.Paragraph
 
 /** Tamaño del papel en vertical, en twips. */
@@ -80,7 +81,20 @@ data class PageSetup(
     }
 }
 
-data class HeaderFooter(val paragraphs: List<Paragraph>)
+/**
+ * Un encabezado o pie: sus párrafos y los adornos de página que lleva (marcos, pestañas, bandas).
+ * Cada adorno es una imagen suelta cuyos desplazamientos cuentan desde la esquina de arriba a la izquierda
+ * de la hoja, y se dibuja detrás del texto en cada página donde este encabezado o pie se usa.
+ */
+data class HeaderFooter(val paragraphs: List<Paragraph>, val shapes: List<Image> = emptyList()) {
+    init {
+        require(shapes.size <= MaxShapes) { "Demasiados adornos de página" }
+    }
+
+    companion object {
+        const val MaxShapes = 64
+    }
+}
 
 data class Section(
     val blocks: List<Block> = listOf(Paragraph()),

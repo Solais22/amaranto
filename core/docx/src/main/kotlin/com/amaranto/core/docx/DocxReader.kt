@@ -4,6 +4,7 @@ import com.amaranto.core.model.Document
 import com.amaranto.core.model.references.Footnotes
 import com.amaranto.core.model.ModelPool
 import com.amaranto.core.model.block.Block
+import com.amaranto.core.model.block.Image
 import com.amaranto.core.model.block.Paragraph
 import com.amaranto.core.model.page.HeaderFooter
 import com.amaranto.core.model.page.Margins
@@ -68,6 +69,19 @@ object DocxReader {
         // La marca de agua de Word es una forma de texto dentro del encabezado; también se hereda.
         var watermark: String? = null
 
+        /** El tamaño y los márgenes de la hoja de una sección, en EMU, para colocar las formas de sus encabezados. */
+        fun sheetOf(settings: XmlNode?): Sheet {
+            fun emu(node: XmlNode?, attribute: String, fallback: Int) =
+                (node?.get(attribute)?.toIntOrNull() ?: fallback).toDouble() * Ooxml.EmuPerTwip
+            val size = settings?.child("w:pgSz")
+            val margins = settings?.child("w:pgMar")
+            return Sheet(
+                width = emu(size, "w:w", 11906), height = emu(size, "w:h", 16838),
+                left = emu(margins, "w:left", 1440), right = emu(margins, "w:right", 1440),
+                top = emu(margins, "w:top", 1440), bottom = emu(margins, "w:bottom", 1440),
+            )
+        }
+
         /** El encabezado o pie propio de la sección; si no declara ninguno, el de la anterior. */
         fun side(settings: XmlNode?, name: String, inherited: HeaderFooter?, type: String = "default"): HeaderFooter? {
             val references = settings?.all(name).orEmpty()
@@ -77,10 +91,15 @@ object DocxReader {
             if (type == "default" && name == "w:headerReference") {
                 watermark = root.find("v:shape")?.find("v:textpath")?.get("string")?.trim()?.takeIf { it.isNotEmpty() }
             }
-            val blocks = BodyReader(context, pkg.relationships(relation.target)).readContainer(root, Place.SIDE)
+            val reader = BodyReader(context, pkg.relationships(relation.target))
+            reader.sheet = sheetOf(settings)
+            val blocks = reader.readContainer(root, Place.SIDE)
             val paragraphs = blocks.filterIsInstance<Paragraph>()
-            if (paragraphs.size != blocks.size) losses.add(Loss.HEADER_CONTENT)
-            return if (paragraphs.all { it.runs.isEmpty() }) null else HeaderFooter(paragraphs)
+            // Las formas sueltas de un encabezado o pie (marcos, pestañas, bandas) son adornos de página.
+            val shapes = blocks.filterIsInstance<Image>().take(HeaderFooter.MaxShapes)
+            if (paragraphs.size + shapes.size != blocks.size) losses.add(Loss.HEADER_CONTENT)
+            val text = paragraphs.any { it.runs.isNotEmpty() }
+            return if (!text && shapes.isEmpty()) null else HeaderFooter(if (text) paragraphs else emptyList(), shapes)
         }
 
         fun close(settings: XmlNode?, blocks: List<Block>) {

@@ -1397,15 +1397,36 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
         val setup = page.section.pageSetup
         val number = index + 1
         page.section.headerFor(number, firstOfSection)?.let { header ->
+            placeDecorations(page, header)
             placeMargin(document, page, header, number, HeaderDistance, TextRole.HEADER, fields)
         }
         page.section.footerFor(number, firstOfSection)?.let { footer ->
+            placeDecorations(page, footer)
             val height = footer.paragraphs.sumOf {
                 measure(RequestBuilder.plan(document, it, page.pageWidth, pageNumber = number, fields = fields).request)
                     .height.toDouble()
             }.toFloat()
             val top = LayoutUnits.fromTwips(setup.height) - HeaderDistance - height
             placeMargin(document, page, footer, number, top, TextRole.FOOTER, fields)
+        }
+    }
+
+    /**
+     * Los adornos de página de un encabezado o pie van detrás de todo lo demás: se ponen al principio
+     * de la lista de la página. Sus desplazamientos cuentan desde la esquina de arriba a la izquierda de la hoja.
+     */
+    private fun placeDecorations(page: PageBuilder, content: HeaderFooter) {
+        var slot = 0
+        for (shape in content.shapes) {
+            val sheetWidth = LayoutUnits.fromTwips(page.section.pageSetup.width)
+            // Un adorno puede ocupar la hoja entera: cabe en ella, no solo entre los márgenes.
+            val (width, height) = fit(shape, sheetWidth, page.sheetHeight)
+            val left = LayoutUnits.fromTwips(shape.offsetX).coerceIn(0f, maxOf(0f, sheetWidth - width))
+            val top = LayoutUnits.fromTwips(shape.offsetY).coerceIn(0f, maxOf(0f, page.sheetHeight - height))
+            page.fragments.add(
+                slot++,
+                ImageFragment(DocPosition(-1, 0), shape, LayoutRect(left, top, left + width, top + height), decoration = true),
+            )
         }
     }
 

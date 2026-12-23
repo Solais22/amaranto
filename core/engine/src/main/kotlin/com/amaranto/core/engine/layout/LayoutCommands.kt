@@ -135,6 +135,12 @@ private fun Paragraph.hasTotal() = runs.any { it.field == FieldType.TOTAL_PAGES 
 private fun Paragraph.hasToday() = runs.any { it.field == FieldType.TODAY }
 
 /** Los párrafos del pie que son campos automáticos y no texto escrito: se conservan al editar el texto. */
+/** El encabezado o pie con otros párrafos pero los mismos adornos de página; null si no queda nada. */
+private fun HeaderFooter?.rebuilt(paragraphs: List<Paragraph>): HeaderFooter? {
+    val shapes = this?.shapes.orEmpty()
+    return if (paragraphs.isEmpty() && shapes.isEmpty()) null else HeaderFooter(paragraphs, shapes)
+}
+
 private fun Paragraph.isAutomatic() = isPageNumber() || hasTotal() || hasToday()
 
 /** Sustituye el texto del encabezado o pie y conserva el número de página. */
@@ -144,7 +150,7 @@ private fun rewrite(current: HeaderFooter?, text: String): HeaderFooter? {
         it.takeIf(String::isNotEmpty)?.let(::Run),
     )) }
     val paragraphs = lines + numbers
-    return if (paragraphs.isEmpty()) null else HeaderFooter(paragraphs)
+    return current.rebuilt(paragraphs)
 }
 
 private fun togglePageNumbers(footer: HeaderFooter?): HeaderFooter? {
@@ -157,7 +163,7 @@ private fun togglePageNumbers(footer: HeaderFooter?): HeaderFooter? {
             properties = ParagraphProperties(alignment = Alignment.CENTER),
         )
     }
-    return if (updated.isEmpty()) null else HeaderFooter(updated)
+    return footer.rebuilt(updated)
 }
 
 /** «Página 3 de 12»: reemplaza al número suelto, o lo quita si ya estaba. */
@@ -176,7 +182,7 @@ private fun togglePageOfTotal(footer: HeaderFooter?): HeaderFooter? {
             properties = ParagraphProperties(alignment = Alignment.CENTER),
         )
     }
-    return if (updated.isEmpty()) null else HeaderFooter(updated)
+    return footer.rebuilt(updated)
 }
 
 /** La fecha de hoy, a la derecha del pie: se actualiza sola cada día. */
@@ -190,7 +196,7 @@ private fun toggleToday(footer: HeaderFooter?): HeaderFooter? {
             properties = ParagraphProperties(alignment = Alignment.END),
         )
     }
-    return if (updated.isEmpty()) null else HeaderFooter(updated)
+    return footer.rebuilt(updated)
 }
 
 /** Abre una sección nueva en el cursor. Fuera de las tablas; el cursor queda al inicio de ella. */

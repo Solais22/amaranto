@@ -685,7 +685,7 @@ class CanvasContext(
         if (!viewport.ready) return null
         val point = viewport.toPage(screen)
         val page = current.pages.getOrNull(point.page) ?: return null
-        val hit = page.fragments.lastOrNull { it is ImageFragment && it.bounds.contains(point.x, point.y) }
+        val hit = page.fragments.lastOrNull { it is ImageFragment && !it.decoration && it.bounds.contains(point.x, point.y) }
         return (hit as? ImageFragment)?.position
     }
 

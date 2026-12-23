@@ -92,7 +92,16 @@ class TextFragment(
     }
 }
 
-class ImageFragment(val position: DocPosition, val image: Image, override val bounds: LayoutRect) : Fragment
+/**
+ * Una imagen ya colocada. [decoration] es un adorno de página (de un encabezado o pie): se dibuja,
+ * pero no se puede tocar, seleccionar ni mover como las imágenes del cuerpo.
+ */
+class ImageFragment(
+    val position: DocPosition,
+    val image: Image,
+    override val bounds: LayoutRect,
+    val decoration: Boolean = false,
+) : Fragment
 
 /** Marca de un salto de página manual. */
 class BreakFragment(val position: DocPosition, override val bounds: LayoutRect) : Fragment

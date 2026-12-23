@@ -209,6 +209,24 @@ class DocumentCodecTest {
         assertEquals(frame, read.properties.border)
     }
 
+    @Test
+    fun elMarcoDeTituloConservaUnLadoDeAbajoDistinto() {
+        val fino = Border(BorderStyle.SINGLE, 4, 0xFF7F7F7F.toInt())
+        val frame = Border(BorderStyle.SINGLE, 24, 0xFF262626.toInt(), sides = Border.TOP or Border.BOTTOM, bottom = fino)
+        val paragraph = Paragraph(listOf(Run("Título")), properties = com.amaranto.core.model.style.ParagraphProperties(border = frame))
+        val back = DocumentCodec.decode(DocumentCodec.encode(Document(listOf(Section(listOf(paragraph))))))
+        assertEquals(frame, (back.sections.single().blocks.single() as Paragraph).properties.border)
+    }
+
+    @Test
+    fun unEncabezadoConservaSusAdornosDePagina() {
+        val marco = Image("forma-libre", 9000, 12000, wrap = TextWrap.BEHIND, offsetX = 600, offsetY = 300, fromPageTop = true)
+        val header = com.amaranto.core.model.page.HeaderFooter(emptyList(), listOf(marco))
+        val document = Document(listOf(Section(listOf(Paragraph()), firstHeader = header, differentFirstPage = true)))
+        val back = DocumentCodec.decode(DocumentCodec.encode(document))
+        assertEquals(listOf(marco), back.sections.single().firstHeader?.shapes)
+    }
+
     /** Si el modelo gana un campo, hay que enseñárselo al formato y subir su versión. */
     @Test
     fun avisaCuandoElModeloCambia() {

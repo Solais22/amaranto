@@ -111,18 +111,20 @@ internal class PropertyReader(private val theme: ThemeFonts, private val losses:
             if (Ooxml.borderStyle(side["w:val"]) != BorderStyle.NONE) mask = mask or bit
         }
         if (mask == 0) return null
-        val border = Border(
-            style = style,
-            widthEighthPoints = first["w:sz"]?.toIntOrNull()?.coerceIn(1, 96) ?: 4,
-            color = Ooxml.color(first["w:color"]),
-            sides = mask,
+        fun line(side: XmlNode) = Border(
+            style = Ooxml.borderStyle(side["w:val"]),
+            widthEighthPoints = side["w:sz"]?.toIntOrNull()?.coerceIn(1, 96) ?: 4,
+            color = Ooxml.color(side["w:color"]),
         )
-        val same = sides.all {
-            Ooxml.borderStyle(it["w:val"]) == BorderStyle.NONE ||
-                (Ooxml.borderStyle(it["w:val"]) == style && it["w:sz"] == first["w:sz"] && it["w:color"] == first["w:color"])
-        }
+        val top = line(first)
+        fun sameAsFirst(side: XmlNode) = Ooxml.borderStyle(side["w:val"]) == BorderStyle.NONE || line(side) == top
+        // Un título con línea gruesa arriba y fina abajo es muy común: el lado de abajo se guarda aparte.
+        val bottomNode = node.child("w:bottom")
+        val bottomDiffers = bottomNode != null && Border.BOTTOM and mask != 0 && !sameAsFirst(bottomNode)
+        val others = sides.filter { it !== bottomNode || !bottomDiffers }
+        val same = others.all(::sameAsFirst)
         if (!same) losses.add(Loss.FORMATTING)
-        return border
+        return top.copy(sides = mask, bottom = if (bottomDiffers && same) line(bottomNode!!) else null)
     }
 
     /** Tabuladores izquierdo, centrado y derecho; los decimales y de barra se leen como izquierdos. */

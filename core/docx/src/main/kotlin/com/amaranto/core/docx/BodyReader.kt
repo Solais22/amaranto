@@ -60,6 +60,9 @@ internal enum class Place { BODY, CELL, SIDE }
 internal class BodyReader(private val context: ReadContext, relationships: List<Relationship>) {
 
     private val relationships = relationships.associateBy { it.id }
+
+    /** La hoja a la que pertenece lo que se lee, si es un encabezado o un pie: sus formas se colocan sobre ella. */
+    var sheet: Sheet? = null
     private val openComments = LinkedHashSet<Int>()
 
     /** Marcadores abiertos: número de Word y nombre. El texto toma el primero que siga abierto. */
@@ -532,30 +535,49 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
     /** Una forma de Word que está sola, sin grupo ni texto: se coloca como una pieza suelta de un grupo de una pieza. */
     private fun looseShape(frame: XmlNode, pieces: Pieces) {
         val shape = frame.find("wps:wsp")
-        if (shape == null || frame.name != "wp:anchor" || pieces.place == Place.SIDE) {
+        if (shape == null || frame.name != "wp:anchor" || (pieces.place == Place.SIDE && sheet == null)) {
             context.losses.add(Loss.SHAPES)
             return
         }
         val vertical = frame.child("wp:positionV")
-        val originX = frame.child("wp:positionH")?.child("wp:posOffset")?.text?.trim()?.toDoubleOrNull() ?: 0.0
-        val originY = vertical?.child("wp:posOffset")?.text?.trim()?.toDoubleOrNull() ?: 0.0
+        val (originX, originY) = origin(frame)
         val made = groupShape(
             shape, Axis(originX, 1.0), Axis(originY, 1.0), pieces,
-            vertical?.get("relativeFrom") == "page", groupOf(frame.child("wp:docPr")?.get("name")), 0, anchor = frame,
+            sheet != null || vertical?.get("relativeFrom") == "page", groupOf(frame.child("wp:docPr")?.get("name")), 0, anchor = frame,
         )
         if (made == null) context.losses.add(Loss.SHAPES)
     }
 
+    /**
+     * Donde queda la esquina de arriba a la izquierda de un dibujo anclado, en EMU. En el cuerpo es el
+     * desplazamiento que pide; en un encabezado o pie, la posición sobre la hoja (alineada o con desplazamiento).
+     */
+    private fun origin(frame: XmlNode): Pair<Double, Double> {
+        val horizontal = frame.child("wp:positionH")
+        val vertical = frame.child("wp:positionV")
+        fun offset(position: XmlNode?) = position?.child("wp:posOffset")?.text?.trim()?.toDoubleOrNull()
+        val page = sheet ?: return (offset(horizontal) ?: 0.0) to (offset(vertical) ?: 0.0)
+        val extent = frame.child("wp:extent")
+        val width = extent?.get("cx")?.toDoubleOrNull() ?: 0.0
+        val height = extent?.get("cy")?.toDoubleOrNull() ?: 0.0
+        return Anchoring.start(
+            horizontal?.get("relativeFrom"), horizontal?.child("wp:align")?.text?.trim(), offset(horizontal), width,
+            page.width, page.left, page.right,
+        ) to Anchoring.start(
+            vertical?.get("relativeFrom"), vertical?.child("wp:align")?.text?.trim(), offset(vertical), height,
+            page.height, page.top, page.bottom,
+        )
+    }
+
     private fun groupShapes(frame: XmlNode, group: XmlNode, pieces: Pieces) {
-        if (pieces.place == Place.SIDE) {
+        if (pieces.place == Place.SIDE && sheet == null) {
             context.losses.add(Loss.HEADER_CONTENT)
             return
         }
         val vertical = frame.child("wp:positionV")
-        val fromPage = vertical?.get("relativeFrom") == "page"
+        val fromPage = sheet != null || vertical?.get("relativeFrom") == "page"
         val groupId = groupOf(frame.child("wp:docPr")?.get("name"))
-        val originX = frame.child("wp:positionH")?.child("wp:posOffset")?.text?.trim()?.toDoubleOrNull() ?: 0.0
-        val originY = vertical?.child("wp:posOffset")?.text?.trim()?.toDoubleOrNull() ?: 0.0
+        val (originX, originY) = origin(frame)
         var index = 0
 
         fun walk(node: XmlNode, parentX: Axis, parentY: Axis) {
@@ -579,24 +601,9 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
 
     private fun twips(emus: Double): Int = (emus / Ooxml.EmuPerTwip).roundToInt()
 
-    /**
-     * Coloca una pieza [base] en [box]. Word gira una pieza sobre su centro; con un cuarto de vuelta
-     * la maquetación cambia el ancho por el alto, así que el origen se mueve para que el centro no cambie.
-     */
-    private fun placed(box: Box, base: Image, fromPage: Boolean, groupId: Int, index: Int, degrees: Int = 0, wrap: TextWrap = TextWrap.BEHIND): Image {
-        val turned = degrees == 90 || degrees == 270
-        val left = if (turned) box.left + (box.width - box.height) / 2 else box.left
-        val top = if (turned) box.top + (box.height - box.width) / 2 else box.top
-        return base.copy(
-            wrap = wrap,
-            rotationDegrees = degrees,
-            offsetX = twips(left).coerceIn(-20000, 20000),
-            offsetY = twips(top).coerceIn(-20000, 20000),
-            fromPageTop = fromPage,
-            layer = index.coerceAtMost(Image.MaxLayer),
-            group = groupId,
-        )
-    }
+    /** Coloca una pieza de un dibujo; ver [placeShape]. */
+    private fun placed(box: Box, base: Image, fromPage: Boolean, groupId: Int, index: Int, degrees: Int = 0, wrap: TextWrap = TextWrap.BEHIND): Image =
+        placeShape(box, base, fromPage, groupId, index, degrees, wrap)
 
     private fun groupShape(
         shape: XmlNode, x: Axis, y: Axis, pieces: Pieces, fromPage: Boolean, groupId: Int, index: Int,
@@ -632,6 +639,7 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
             preset == "ellipse" -> "OVAL"
             preset == "roundRect" -> "ROUNDED"
             preset == "triangle" -> "TRIANGLE"
+            preset == "frame" -> "FRAME"
             else -> {
                 context.losses.add(Loss.SHAPES)
                 return null
@@ -643,6 +651,8 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
             fill = fill,
             strokeWidth = if (stroke == null) 0 else ShapeSpec.DefaultStroke,
             outline = outline,
+            // El grosor de un marco (`adj1`) son cienmilésimas del lado corto.
+            adjust = if (kind == "FRAME") frameThickness(properties.child("a:prstGeom")) else null,
         )
         val image = Image(
             mediaId = ShapeOutline.MediaId,
@@ -652,6 +662,12 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
         )
         val wrap = if (anchor == null || anchor["behindDoc"] in listOf("1", "true")) TextWrap.BEHIND else TextWrap.IN_FRONT
         return placed(box, image, fromPage, groupId, index, degrees, wrap).also { pieces.add(it) }
+    }
+
+    private fun frameThickness(geometry: XmlNode?): Float? {
+        val guide = geometry?.child("a:avLst")?.all("a:gd")?.firstOrNull { it["name"] == "adj1" } ?: return null
+        val value = guide["fmla"]?.removePrefix("val")?.trim()?.toFloatOrNull() ?: return null
+        return (value / 100_000f).coerceIn(0f, 1f)
     }
 
     /** Un icono o imagen suelta dentro de un grupo. */
@@ -673,11 +689,17 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
     private fun legacyPicture(node: XmlNode, pieces: Pieces) {
         // Texto en diagonal (marca de agua): se lee aparte, desde el encabezado.
         if (node.find("v:textpath") != null) return
-        val box = node.find("w:txbxContent")
+        // En encabezados y pies, las formas VML (marcos, pestañas, bandas) se importan como adornos de página.
+        val page = sheet
+        if (page != null && pieces.place == Place.SIDE && node.find("v:imagedata") == null) {
+            val drawn = VmlShapes(page) { context.losses.add(Loss.SHAPES) }.read(node)
+            drawn.forEach(pieces::add)
+        }
+        val box = node.find("w:txbxContent")?.takeIf(::hasText)
         if (box != null) pieces.textBoxes.add(TextBoxSource(box, null, null, null))
         val data = node.find("v:imagedata")
         if (data == null) {
-            if (box == null) context.losses.add(Loss.SHAPES)
+            if (box == null && !(page != null && pieces.place == Place.SIDE)) context.losses.add(Loss.SHAPES)
             return
         }
         if (node.name == "w:object") context.losses.add(Loss.SHAPES)
@@ -714,6 +736,12 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
 
     private fun emu(word: String?): Int? = word?.toLongOrNull()
         ?.let { ((it + Ooxml.EmuPerTwip / 2) / Ooxml.EmuPerTwip).coerceIn(1L, MaxImageTwips.toLong()).toInt() }
+
+    /** Si un cuadro de texto trae alguna letra (los de los adornos suelen venir vacíos). */
+    private fun hasText(box: XmlNode): Boolean {
+        fun walk(node: XmlNode): Boolean = (node.name == "w:t" && node.text.isNotBlank()) || node.children.any(::walk)
+        return walk(box)
+    }
 
     private fun TextWrap.isFree() = this == TextWrap.BEHIND || this == TextWrap.IN_FRONT
 
