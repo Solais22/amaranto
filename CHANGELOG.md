@@ -3,6 +3,11 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.98.3 · El texto de contacto de la plantilla de Word se acerca a su píldora
+
+- **El párrafo que sostiene un grupo de formas conserva su línea**: en Word, el párrafo donde se anclan los banners y las píldoras ocupa una línea y empuja la tabla hacia abajo. Amaranto la descartaba y el texto de contacto quedaba más arriba que su píldora; ahora se conserva vacía.
+- **Sin líneas de más al guardar**: solo se conserva para grupos importados de Word, así que guardar y abrir no añade párrafos vacíos.
+
 ## 0.98.2 · La foto redonda de la plantilla de Word y una lectura sin puntos de más
 
 - **Foto en círculo**: una imagen que en Word tiene forma de óvalo (las fotos de perfil de los currículums) se importa recortada en óvalo, y redonda si es cuadrada.

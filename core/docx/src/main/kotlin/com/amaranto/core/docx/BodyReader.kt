@@ -103,6 +103,9 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
         val runs = ArrayList<Run>()
         val textBoxes = ArrayList<TextBoxSource>()
 
+        /** Si el párrafo trae un grupo de formas de Word (Amaranto nunca guarda grupos). */
+        var hasGroup = false
+
         fun add(block: Block) {
             if (runs.isNotEmpty()) flush(null, null)
             blocks.add(block)
@@ -183,6 +186,10 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
                 (mark?.child("w:del") ?: mark?.child("w:moveFrom"))?.let(::revision),
             )
         }
+        // Un párrafo que solo sostiene un grupo de formas sigue ocupando su línea en Word: se conserva vacío.
+        val onlyFloating = place == Place.BODY && pieces.hasGroup && pieces.blocks.isNotEmpty() &&
+            pieces.blocks.all { it is Image && it.wrap.isFree() }
+        if (onlyFloating) pieces.flush(null, null)
         val carrier = pieces.blocks.singleOrNull() as? Paragraph
         val onlyBox = place == Place.BODY && pieces.textBoxes.isNotEmpty() && carrier != null && carrier.runs.isEmpty()
         if (!onlyBox) output.addAll(pieces.blocks)
@@ -478,6 +485,7 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
         // importa por separado. Su `a:blip` es de una pieza pequeña, nunca de todo el grupo.
         val group = frame.find("wpg:wgp")
         if (group != null) {
+            pieces.hasGroup = true
             groupShapes(frame, group, pieces)
             return
         }

@@ -168,6 +168,23 @@ class ReaderTest {
     }
 
     @Test
+    fun unParrafoQueSoloSostieneFormasSueltasConservaSuLinea() {
+        val result = body(
+            """<w:p><w:r><w:drawing><wp:anchor behindDoc="1"><wp:positionH relativeFrom="column"><wp:posOffset>0</wp:posOffset></wp:positionH>
+                 <wp:positionV relativeFrom="page"><wp:posOffset>0</wp:posOffset></wp:positionV><wp:extent cx="1000000" cy="1000000"/>
+                 <a:graphic><a:graphicData><wpg:wgp xmlns:wpg="http://schemas.microsoft.com/office/word/2010/wordprocessingGroup">
+                   <wpg:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="1000000" cy="1000000"/><a:chOff x="0" y="0"/><a:chExt cx="1000000" cy="1000000"/></a:xfrm></wpg:grpSpPr>
+                   <wps:wsp><wps:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="500000" cy="500000"/></a:xfrm>
+                     <a:custGeom><a:pathLst><a:path w="100" h="100"><a:moveTo><a:pt x="0" y="0"/></a:moveTo><a:lnTo><a:pt x="100" y="0"/></a:lnTo><a:lnTo><a:pt x="50" y="100"/></a:lnTo><a:close/></a:path></a:pathLst></a:custGeom>
+                     <a:solidFill><a:srgbClr val="F05535"/></a:solidFill></wps:spPr></wps:wsp>
+                 </wpg:wgp></a:graphicData></a:graphic></wp:anchor></w:drawing></w:r></w:p>""",
+        )
+        val blocks = result.document.blocks
+        assertTrue(blocks.first() is Image)
+        assertTrue(blocks.last() is Paragraph)
+    }
+
+    @Test
     fun unCuadroQueSoloEstaEnSuParrafoNoDejaParrafoVacio() {
         val box = """<w:txbxContent><w:p><w:r><w:t>solo</w:t></w:r></w:p></w:txbxContent>"""
         val result = body("""<w:p><w:r><w:drawing><wp:inline><wps:wsp><wps:txbx>$box</wps:txbx></wps:wsp></wp:inline></w:drawing></w:r></w:p>""")
