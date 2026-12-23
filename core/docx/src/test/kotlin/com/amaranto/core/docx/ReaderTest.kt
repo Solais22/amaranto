@@ -184,6 +184,61 @@ class ReaderTest {
         assertTrue(blocks.last() is Paragraph)
     }
 
+    private val GEOMETRIA = """<a:custGeom><a:pathLst><a:path w="100" h="100"><a:moveTo><a:pt x="0" y="0"/></a:moveTo><a:lnTo><a:pt x="100" y="0"/></a:lnTo><a:lnTo><a:pt x="50" y="100"/></a:lnTo><a:close/></a:path></a:pathLst></a:custGeom>"""
+
+    private fun grupoCon(forma: String) = """<w:p><w:r><w:drawing><wp:anchor behindDoc="1"><wp:positionH relativeFrom="column"><wp:posOffset>0</wp:posOffset></wp:positionH>
+        <wp:positionV relativeFrom="page"><wp:posOffset>0</wp:posOffset></wp:positionV><wp:extent cx="4000000" cy="4000000"/>
+        <a:graphic><a:graphicData><wpg:wgp xmlns:wpg="http://schemas.microsoft.com/office/word/2010/wordprocessingGroup">
+        <wpg:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="4000000" cy="4000000"/><a:chOff x="0" y="0"/><a:chExt cx="4000000" cy="4000000"/></a:xfrm></wpg:grpSpPr>
+        $forma</wpg:wgp></a:graphicData></a:graphic></wp:anchor></w:drawing></w:r></w:p>"""
+
+    @Test
+    fun unaFormaConUnCuartoDeVueltaConservaElCentro() {
+        val result = body(grupoCon(
+            """<wps:wsp><wps:spPr><a:xfrm rot="5400000"><a:off x="1000000" y="1000000"/><a:ext cx="2000000" cy="1000000"/></a:xfrm>
+               GEOM<a:solidFill><a:srgbClr val="F05535"/></a:solidFill></wps:spPr></wps:wsp>""".replace("GEOM", GEOMETRIA),
+        ))
+        val forma = result.document.blocks.filterIsInstance<Image>().single()
+        assertEquals(90, forma.rotationDegrees)
+        // Caja de 2000000 x 1000000 EMU girada: el origen se mueve medio (ancho - alto) a la derecha y arriba.
+        val centroX = forma.offsetX + forma.height / 2
+        val centroY = forma.offsetY + forma.width / 2
+        assertTrue(kotlin.math.abs(centroX - 2000000 / 635) <= 2)
+        assertTrue(kotlin.math.abs(centroY - 1500000 / 635) <= 2)
+    }
+
+    @Test
+    fun unaFormaSueltaFueraDeUnGrupoSeImporta() {
+        val result = body(
+            """<w:p><w:r><w:drawing><wp:anchor behindDoc="0"><wp:positionH relativeFrom="column"><wp:posOffset>635000</wp:posOffset></wp:positionH>
+               <wp:positionV relativeFrom="page"><wp:posOffset>1270000</wp:posOffset></wp:positionV><wp:extent cx="1905000" cy="635000"/>
+               <a:graphic><a:graphicData><wps:wsp><wps:spPr>"""+GEOMETRIA+"""<a:solidFill><a:srgbClr val="F05535"/></a:solidFill></wps:spPr></wps:wsp></a:graphicData></a:graphic></wp:anchor></w:drawing></w:r></w:p>""",
+        )
+        val forma = result.document.blocks.filterIsInstance<Image>().single()
+        assertEquals(TextWrap.IN_FRONT, forma.wrap)
+        assertEquals(1000, forma.offsetX)
+        assertEquals(2000, forma.offsetY)
+        assertEquals(3000, forma.width)
+        assertEquals(1000, forma.height)
+        assertTrue(result.losses.isEmpty())
+    }
+
+    @Test
+    fun unArcoSeTrazaComoCurvaYNoEsUnaPerdida() {
+        val arco = """<a:custGeom><a:pathLst><a:path w="200" h="100"><a:moveTo><a:pt x="0" y="100"/></a:moveTo>
+            <a:arcTo wR="100" hR="100" stAng="10800000" swAng="10800000"/><a:close/></a:path></a:pathLst></a:custGeom>"""
+        val result = body(grupoCon(
+            """<wps:wsp><wps:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="2000000" cy="1000000"/></a:xfrm>$arco<a:solidFill><a:srgbClr val="F05535"/></a:solidFill></wps:spPr></wps:wsp>""",
+        ))
+        val forma = result.document.blocks.filterIsInstance<Image>().single()
+        val trazo = com.amaranto.core.model.block.ShapeOutline.decode(forma.shape!!.outline!!, 1f, 1f).single()
+        // Un semicírculo: 18 tramos de 10° más el punto de partida.
+        assertTrue(trazo.points.size >= 19)
+        // El punto más alto del arco está arriba y al centro (x = 0,5; y = 0 en la caja de 200 x 100).
+        assertTrue(trazo.points.any { kotlin.math.abs(it.x - 0.5f) < 0.02f && it.y < 0.02f })
+        assertTrue(result.losses.isEmpty())
+    }
+
     @Test
     fun unCuadroQueSoloEstaEnSuParrafoNoDejaParrafoVacio() {
         val box = """<w:txbxContent><w:p><w:r><w:t>solo</w:t></w:r></w:p></w:txbxContent>"""

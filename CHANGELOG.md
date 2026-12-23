@@ -3,6 +3,15 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.99.0 · Formas de Word giradas, sueltas y con arcos, con lector propio
+
+- **Lector de siluetas propio**: la lectura de las formas libres de Word (trazos, curvas y colocación en grupos) se reescribió desde cero siguiendo la especificación pública del formato, en archivos nuevos de Amaranto.
+- **Formas giradas**: una forma o un icono girado en Word, a cualquier ángulo, se importa girado sobre su centro, y los cuartos de vuelta conservan su posición.
+- **Arcos**: los tramos curvos de tipo arco (medias lunas, semicírculos, óvalos recortados) ya se trazan en vez de quedar sin ese tramo.
+- **Formas sueltas**: una forma de Word que no va dentro de un grupo se importa, detrás o delante del texto según su anclaje.
+- **Iconos girados dentro de grupos**: un icono o imagen de un grupo también conserva su giro.
+- **Aviso claro de grupos girados**: si el grupo entero está girado, Amaranto lo cuenta en los cambios al abrir en lugar de colocarlo mal sin avisar.
+
 ## 0.98.3 · El texto de contacto de la plantilla de Word se acerca a su píldora
 
 - **El párrafo que sostiene un grupo de formas conserva su línea**: en Word, el párrafo donde se anclan los banners y las píldoras ocupa una línea y empuja la tabla hacia abajo. Amaranto la descartaba y el texto de contacto quedaba más arriba que su píldora; ahora se conserva vacía.
