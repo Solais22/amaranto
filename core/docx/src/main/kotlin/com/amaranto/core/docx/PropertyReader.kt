@@ -74,7 +74,8 @@ internal class PropertyReader(private val theme: ThemeFonts, private val losses:
         val rule = spacing?.get("w:lineRule")
         val line = Ooxml.twips(spacing?.get("w:line"))
         val proportional = rule == null || rule == "auto"
-        if (line != null && !proportional) losses.add(Loss.FORMATTING)
+        val exact = rule == "exact" && line != null && line > 0
+        if (line != null && !proportional && !exact) losses.add(Loss.FORMATTING)
         return ParagraphProperties(
             alignment = Ooxml.alignment(properties.value("w:jc")),
             indentStart = within(Ooxml.twips(indent?.get("w:start") ?: indent?.get("w:left"))),
@@ -83,6 +84,7 @@ internal class PropertyReader(private val theme: ThemeFonts, private val losses:
                 if (hanging != null) -hanging.coerceAtLeast(-MaxTwips) else Ooxml.twips(indent?.get("w:firstLine")),
             ),
             lineSpacing = line?.takeIf { proportional && it > 0 }?.coerceAtMost(MaxTwips),
+            lineExact = line?.takeIf { exact }?.coerceAtMost(MaxTwips),
             spaceBefore = Ooxml.twips(spacing?.get("w:before"))?.coerceIn(0, MaxTwips),
             spaceAfter = Ooxml.twips(spacing?.get("w:after"))?.coerceIn(0, MaxTwips),
             numbering = numbering(properties.child("w:numPr")),

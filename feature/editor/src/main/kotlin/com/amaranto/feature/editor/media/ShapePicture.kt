@@ -106,6 +106,7 @@ object ShapePicture {
         val outline = spec.outline
         if (outline != null) {
             drawFree(canvas, spec, outline, bounds, unit)
+            drawLabel(canvas, spec, bounds, unit)
             return
         }
         if (!spec.shadow) {

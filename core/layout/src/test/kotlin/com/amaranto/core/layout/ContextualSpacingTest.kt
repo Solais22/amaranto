@@ -53,4 +53,16 @@ class ContextualSpacingTest {
         assertEquals(1, pagesOf(true))
         assertEquals(2, pagesOf(false))
     }
+
+    @Test
+    fun `el interlineado exacto fija la altura de la linea`() {
+        fun height(exact: Int?): Float {
+            val p = Paragraph(listOf(Run("a")), properties = ParagraphProperties(lineExact = exact))
+            val document = Document(listOf(Section(listOf(p), pageSetup = tallPage)))
+            val line = LayoutEngine(MonoMeasurer).layout(document).pages[0].fragments.filterIsInstance<TextFragment>().single().bounds
+            return line.bottom - line.top
+        }
+        // Una línea exacta de 100 twips es más baja que la sencilla.
+        assert(height(100) < height(null))
+    }
 }

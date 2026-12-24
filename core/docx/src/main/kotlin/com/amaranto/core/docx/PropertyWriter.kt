@@ -119,14 +119,15 @@ internal fun XmlWriter.paragraphElements(properties: ParagraphProperties) {
     }
     toggle("w:bidi", properties.rightToLeft)
     toggle("w:contextualSpacing", properties.contextualSpacing)
-    val line = properties.lineSpacing
+    val exact = properties.lineExact
+    val line = exact ?: properties.lineSpacing
     if (properties.spaceBefore != null || properties.spaceAfter != null || line != null) {
         element(
             "w:spacing",
             "w:before" to properties.spaceBefore,
             "w:after" to properties.spaceAfter,
             "w:line" to line,
-            "w:lineRule" to line?.let { "auto" },
+            "w:lineRule" to line?.let { if (exact != null) "exact" else "auto" },
         )
     }
     val first = properties.firstLineIndent

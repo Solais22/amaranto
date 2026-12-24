@@ -87,7 +87,25 @@ internal object DecorationWriter {
                                     element("wps:wsp") {
                                         element("wps:cNvSpPr")
                                         element("wps:spPr") { properties(this, image, spec, width, height) }
-                                        element("wps:bodyPr")
+                                        // El rótulo de la forma va como su cuadro de texto, centrado.
+                                        if (spec.label.isNotBlank()) {
+                                            element("wps:txbx") {
+                                                element("w:txbxContent") {
+                                                    element("w:p") {
+                                                        element("w:pPr") { element("w:jc", "w:val" to "center") }
+                                                        element("w:r") {
+                                                            spec.labelColor?.let { color ->
+                                                                element("w:rPr") { element("w:color", "w:val" to Ooxml.hex(color)) }
+                                                            }
+                                                            element("w:t", "xml:space" to "preserve") { text(spec.label) }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                            element("wps:bodyPr", "anchor" to "ctr")
+                                        } else {
+                                            element("wps:bodyPr")
+                                        }
                                     }
                                 }
                             }

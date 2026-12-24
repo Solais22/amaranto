@@ -76,7 +76,7 @@ object DocumentCodec {
 
     /** "AMRD". */
     private const val Magic = 0x414D5244
-    private const val Version = 36
+    private const val Version = 37
 
     /** Desde esta versión el contenido va comprimido: un documento enorme ocupaba cientos de MB. */
     private const val FirstCompressed = 14
@@ -626,6 +626,7 @@ object DocumentCodec {
         int(value.dropCap)
         flag(value.rightToLeft)
         flag(value.contextualSpacing)
+        int(value.lineExact)
     }
 
     private fun DataInputStream.paragraphProperties(): ParagraphProperties = ParagraphProperties(
@@ -659,6 +660,7 @@ object DocumentCodec {
         dropCap = if (reading.get() >= 21) intOrNull() else null,
         rightToLeft = if (reading.get() >= 26) flagOrNull() else null,
         contextualSpacing = if (reading.get() >= 35) flagOrNull() else null,
+        lineExact = if (reading.get() >= 37) intOrNull() else null,
     )
 
     private fun DataOutputStream.styleSheet(value: StyleSheet) {

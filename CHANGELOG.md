@@ -3,6 +3,13 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 1.0.6 · Rótulos visibles en las formas importadas e interlineado exacto
+
+- **Se ve el texto dentro de las formas importadas**: en la 1.0.5 el texto de las píldoras se leía bien pero no se dibujaba; las formas libres de Word ahora pintan su rótulo, centrado y con el color del texto.
+- **Interlineado exacto**: la altura fija de línea de Word («exactamente», que usan las plantillas convertidas desde PDF) se lee, se respeta al maquetar y se guarda de vuelta en Word, en lugar de perderse con un aviso. Los párrafos diminutos que en Word sostienen las formas ya no se hinchan y las formas dejan de amontonarse.
+- **Los rótulos vuelven a Word**: el texto de una forma libre se guarda como su cuadro de texto centrado, con su color.
+- **Cuadros de texto con silueta propia**: una forma libre anclada con texto (una píldora suelta) se importa como forma con rótulo y no como una tabla de una celda.
+
 ## 1.0.5 · Texto dentro de las formas agrupadas y saltos de sección continuos
 
 - **El texto va dentro de su forma**: en un grupo de Word (las píldoras de un árbol genealógico, las etiquetas de una plantilla) el texto de cada cuadro de texto se escribe dentro de la forma que lo contiene, con su color, en lugar de apilarse en tablas blancas debajo.

@@ -484,6 +484,26 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
         val group = frame.find("wpg:wgp")
         // El texto de un grupo va dentro de su forma (ver groupShapes), no en una tabla aparte.
         val box = if (group != null) null else frame.find("w:txbxContent")
+        // Una forma libre con rótulo (una píldora): su texto es la etiqueta de la forma, no una tabla.
+        val labelled = if (box != null && frame.name == "wp:anchor") frame.find("wps:wsp") else null
+        if (labelled != null && labelled.child("wps:spPr")?.child("a:custGeom") != null) {
+            val extent = frame.child("wp:extent")
+            val vertical = frame.child("wp:positionV")
+            val (originX, originY) = origin(frame)
+            val width = emu(extent?.get("cx"))?.toDouble()?.times(Ooxml.EmuPerTwip)
+            val height = emu(extent?.get("cy"))?.toDouble()?.times(Ooxml.EmuPerTwip)
+            val axisX = Axis(originX, 1.0)
+            val axisY = Axis(originY, 1.0)
+            val text = groupText(labelled, axisX, axisY, emptyList(), width, height)
+            val made = groupShape(
+                labelled, axisX, axisY, pieces, sheet != null || vertical?.get("relativeFrom") == "page",
+                groupOf(frame.child("wp:docPr")?.get("name")), 0, anchor = frame, texts = listOfNotNull(text),
+            )
+            if (made != null) {
+                pieces.hasGroup = true
+                return
+            }
+        }
         if (box != null) {
             val shape = frame.find("wps:spPr")
             val extent = frame.child("wp:extent")
@@ -691,13 +711,13 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
         var used = false
     }
 
-    private fun groupText(shape: XmlNode, x: Axis, y: Axis, turns: List<GroupTurn>): GroupText? {
+    private fun groupText(shape: XmlNode, x: Axis, y: Axis, turns: List<GroupTurn>, width: Double? = null, height: Double? = null): GroupText? {
         val content = shape.child("wps:txbx")?.child("w:txbxContent") ?: return null
         val paragraphs = content.all("w:p").map { p -> p.all("w:r").joinToString("") { r -> r.all("w:t").joinToString("") { it.text.orEmpty() } } }
         val text = paragraphs.filter { it.isNotBlank() }.joinToString(" ").trim().take(ShapeSpec.MaxLabel)
         if (text.isEmpty()) return null
         val color = content.find("w:color")?.get("w:val")?.let { Ooxml.color(it) }
-        val box = Box.of(shape.child("wps:spPr")?.child("a:xfrm"), x, y) ?: return null
+        val box = Box.of(shape.child("wps:spPr")?.child("a:xfrm"), x, y, width, height) ?: return null
         return GroupText(box, text, color, turns)
     }
 

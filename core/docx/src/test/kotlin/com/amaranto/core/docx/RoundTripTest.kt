@@ -470,10 +470,31 @@ class RoundTripTest {
     }
 
     @Test
+    fun elRotuloDeUnaFormaLibreVuelve() {
+        val outline = ShapeOutline.encode(listOf(listOf(ShapePoint(0f, 0f), ShapePoint(1f, 0f), ShapePoint(1f, 1f), ShapePoint(0f, 1f))))!!
+        val pill = Image(
+            ShapeOutline.MediaId, 3000, 900, wrap = TextWrap.BEHIND,
+            shape = ShapeSpec(ShapeOutline.Kind, 0xFF000000.toInt(), 0xFFFFF2D5.toInt(), 0, label = "Abrahán", labelColor = 0xFF4A340F.toInt(), outline = outline),
+        )
+        val back = roundTrip(Document(listOf(Section(listOf(text("a"), pill), PageSetup(PageSize(12000, 16000))))))
+        val shape = back.document.blocks.filterIsInstance<Image>().single()
+        assertEquals("Abrahán", shape.shape?.label)
+        assertEquals(0xFF4A340F.toInt(), shape.shape?.labelColor)
+    }
+
+    @Test
     fun unSaltoDeSeccionContinuoVuelve() {
         val setup = PageSetup(PageSize(12000, 16000))
         val back = roundTrip(Document(listOf(Section(listOf(text("a")), setup), Section(listOf(text("b")), setup, continuous = true))))
         assertEquals(listOf(false, true), back.document.sections.map { it.continuous })
+    }
+
+    @Test
+    fun elInterlineadoExactoVuelve() {
+        val p = Paragraph(listOf(Run("a")), properties = ParagraphProperties(lineExact = 300))
+        val back = roundTrip(Document(listOf(Section(listOf(p), PageSetup(PageSize(12000, 16000))))))
+        assertEquals(300, (back.document.blocks.single() as Paragraph).properties.lineExact)
+        assertTrue(back.losses.isEmpty())
     }
 
     @Test

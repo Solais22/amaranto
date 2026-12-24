@@ -32,6 +32,10 @@ internal data class LabelPlan(val request: ParagraphRequest, val left: Float)
 private const val DefaultFontHalfPoints = 22
 private const val SingleSpacing = 240f
 private const val MinLineSpacing = 0.5f
+private const val MinExactSpacing = 0.1f
+
+/** Lo que mide una línea sencilla respecto al tamaño de la letra. */
+private const val SingleLineRatio = 1.2f
 private const val MaxLineSpacing = 3f
 private const val MinTextWidthRatio = 2f
 
@@ -141,11 +145,18 @@ internal object RequestBuilder {
 
         val emptyStyle = style(document, paragraph.markFormat, null, paragraph.styleId)
         val width = maxOf(availableWidth - left - indentEnd, emptyStyle.size * MinTextWidthRatio)
-        val spacing = ((properties.lineSpacing ?: SingleSpacing.toInt()) / SingleSpacing)
-            .coerceIn(MinLineSpacing, MaxLineSpacing)
+        // Con interlineado exacto, la línea mide lo fijado: se pasa a múltiplo de la línea sencilla de la letra.
+        val exact = properties.lineExact
+        val styledRuns = paragraph.runs.flatMap { styled(document, paragraph, it, pageNumber, fields) }
+        val spacing = if (exact != null) {
+            val letter = styledRuns.maxOfOrNull { it.style.size } ?: emptyStyle.size
+            (LayoutUnits.fromTwips(exact) / (letter * SingleLineRatio)).coerceIn(MinExactSpacing, MaxLineSpacing)
+        } else {
+            ((properties.lineSpacing ?: SingleSpacing.toInt()) / SingleSpacing).coerceIn(MinLineSpacing, MaxLineSpacing)
+        }
 
         val request = ParagraphRequest(
-            runs = paragraph.runs.flatMap { styled(document, paragraph, it, pageNumber, fields) },
+            runs = styledRuns,
             emptyStyle = emptyStyle,
             width = width,
             alignment = properties.alignment ?: Alignment.START,
