@@ -3,6 +3,13 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 1.0.3 · Fondos de página completa de borde a borde
+
+- **Fondos a hoja completa**: un rectángulo o una imagen detrás del texto (el fondo crema del currículum de Kristi) ya cubre la hoja de borde a borde; antes se quedaba dentro de los márgenes y dejaba franjas blancas.
+- **Posición desde el borde de la hoja**: las formas del cuerpo que Word mide desde el borde de la hoja (no desde el margen) se colocan donde Word las pone.
+- **Imágenes sueltas con todo el ancho**: las imágenes detrás o delante del texto pueden llegar hasta los bordes de la hoja y ya no se encogen al ancho del texto.
+- Prueba nueva en el motor de maquetación para este caso.
+
 ## 1.0.2 · Logotipos y fondos en encabezados, líneas separadoras y espaciado contextual
 
 - **Logotipos y fondos en encabezados y pies**: las imágenes de los encabezados y pies de Word (logotipos, fondos de página completa con degradado) ahora se importan como adornos de página y se pueden mover, cambiar de tamaño y de capa como los demás.

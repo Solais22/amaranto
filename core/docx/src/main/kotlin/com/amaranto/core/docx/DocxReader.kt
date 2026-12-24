@@ -131,6 +131,22 @@ object DocxReader {
         }
 
         val reader = BodyReader(context, relationships)
+        // El margen izquierdo de la primera sección: se busca (una sola vez) solo si una forma lo necesita.
+        val firstMargin by lazy {
+            var found: Double? = null
+            runCatching {
+                pkg.stream(mainPath)?.use { input ->
+                    Xml.streamBody(input) { _, child ->
+                        if (found == null) {
+                            val settings = if (child.name == "w:sectPr") child else child.child("w:pPr")?.child("w:sectPr")
+                            if (settings != null) found = sheetOf(settings).left
+                        }
+                    }
+                }
+            }
+            found ?: (1440.0 * Ooxml.EmuPerTwip)
+        }
+        reader.pageMargin = { firstMargin }
         val pool = ModelPool()
         var blocks = ArrayList<Block>()
         var last: XmlNode? = null

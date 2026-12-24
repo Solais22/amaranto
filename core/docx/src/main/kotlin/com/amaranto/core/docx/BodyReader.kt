@@ -63,6 +63,9 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
 
     /** La hoja a la que pertenece lo que se lee, si es un encabezado o un pie: sus formas se colocan sobre ella. */
     var sheet: Sheet? = null
+
+    /** El margen izquierdo de la hoja del cuerpo, en EMU; se calcula solo si una forma se mide desde el borde de la hoja. */
+    var pageMargin: () -> Double = { 0.0 }
     private val openComments = LinkedHashSet<Int>()
 
     /** Marcadores abiertos: número de Word y nombre. El texto toma el primero que siga abierto. */
@@ -594,7 +597,11 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
         val horizontal = frame.child("wp:positionH")
         val vertical = frame.child("wp:positionV")
         fun offset(position: XmlNode?) = position?.child("wp:posOffset")?.text?.trim()?.toDoubleOrNull()
-        val page = sheet ?: return (offset(horizontal) ?: 0.0) to (offset(vertical) ?: 0.0)
+        val page = sheet ?: run {
+            // En el cuerpo el desplazamiento cuenta desde el margen; si Word lo midió desde el borde de la hoja, se resta el margen.
+            val fromEdge = if (horizontal?.get("relativeFrom") == "page") pageMargin() else 0.0
+            return ((offset(horizontal) ?: 0.0) - fromEdge) to (offset(vertical) ?: 0.0)
+        }
         val extent = frame.child("wp:extent")
         val width = extent?.get("cx")?.toDoubleOrNull() ?: 0.0
         val height = extent?.get("cy")?.toDoubleOrNull() ?: 0.0

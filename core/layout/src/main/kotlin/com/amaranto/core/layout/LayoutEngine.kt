@@ -462,6 +462,9 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
 
         /** Alto de la hoja entera: ninguna imagen suelta baja más allá de él. */
         val sheetHeight = LayoutUnits.fromTwips(setup.height)
+
+        /** Ancho de la hoja entera: una imagen suelta puede llegar hasta sus bordes. */
+        val sheetWidth = LayoutUnits.fromTwips(setup.width)
         val contentTop = LayoutUnits.fromTwips(setup.margins.top)
         val contentHeight = LayoutUnits.fromTwips(setup.contentHeight)
         val baseLimit = contentTop + contentHeight
@@ -772,7 +775,7 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
         var page = pages.last()
         val free = image.wrap == TextWrap.BEHIND || image.wrap == TextWrap.IN_FRONT
         // Una imagen suelta no ocupa sitio: puede llegar a los márgenes y nunca abre otra página.
-        var size = if (free) fit(image, page.pageWidth, page.sheetHeight) else fit(image, page.contentWidth, page.contentHeight)
+        var size = if (free) fit(image, page.sheetWidth, page.sheetHeight) else fit(image, page.contentWidth, page.contentHeight)
         if (!free && page.y + size.second > page.limit + Tolerance && page.hasContent) {
             page = newPage(pages)
             size = fit(image, page.contentWidth, page.contentHeight)
@@ -782,7 +785,7 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
         // Una imagen suelta se corre lo que pidió, sin salirse de la columna ni de la hoja.
         val dx = if (free) LayoutUnits.fromTwips(image.offsetX) else 0f
         val dy = if (free) LayoutUnits.fromTwips(image.offsetY) else 0f
-        val shiftedLeft = (left + dx).coerceIn(0f, maxOf(0f, page.pageLeft + page.pageWidth - width))
+        val shiftedLeft = (left + dx).coerceIn(0f, maxOf(0f, (if (free) page.sheetWidth else page.pageLeft + page.pageWidth) - width))
         // Con «desde la hoja» el desplazamiento cuenta desde el borde de arriba, no desde el párrafo.
         val top = if (free && image.fromPageTop) dy else page.y + dy
         val shiftedTop = top.coerceIn(0f, maxOf(0f, page.sheetHeight - height))

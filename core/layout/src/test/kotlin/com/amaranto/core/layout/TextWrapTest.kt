@@ -328,4 +328,12 @@ class ShapeStretchTest {
         val layout = layoutOf(documentOf(floatingTable(TableAlignment.CENTER), p("a".repeat(30))))
         assertEquals(20, layout.lastText().measured.lines[0].end)
     }
+
+    @Test
+    fun `una imagen detras del texto puede cubrir la hoja de borde a borde`() {
+        val fondo = Image("fondo", smallPage.width, smallPage.height, wrap = TextWrap.BEHIND, offsetX = -200, offsetY = 0, fromPageTop = true)
+        val bounds = layoutOf(documentOf(fondo, p("a"))).pages[0].fragments.filterIsInstance<ImageFragment>().first().bounds
+        assertEquals(0f, bounds.left, 0.01f)
+        assertEquals(LayoutUnits.fromTwips(smallPage.width), bounds.right, 0.01f)
+    }
 }
