@@ -348,6 +348,7 @@ object DocxWriter {
                 references.firstFooter?.let { element("w:footerReference", "w:type" to "first", "r:id" to it) }
                 references.evenHeader?.let { element("w:headerReference", "w:type" to "even", "r:id" to it) }
                 references.evenFooter?.let { element("w:footerReference", "w:type" to "even", "r:id" to it) }
+                if (section.continuous) element("w:type", "w:val" to "continuous")
                 element(
                     "w:pgSz",
                     "w:w" to setup.width,

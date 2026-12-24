@@ -109,6 +109,8 @@ data class Section(
     val differentOddEven: Boolean = false,
     val evenHeader: HeaderFooter? = null,
     val evenFooter: HeaderFooter? = null,
+    /** La sección sigue en la misma hoja donde acabó la anterior (salto de sección continuo) si la hoja es igual. */
+    val continuous: Boolean = false,
 ) {
     /** El encabezado de la página número [number] (desde 1), según las variantes activas. */
     fun headerFor(number: Int, firstOfSection: Boolean): HeaderFooter? = when {

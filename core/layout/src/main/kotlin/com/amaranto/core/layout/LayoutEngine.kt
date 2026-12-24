@@ -519,11 +519,26 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
             return true
         }
 
-        fun next() = PageBuilder(sectionIndex, source, !even)
+        /** Si una sección continua se abrió en esta página, las páginas siguientes siguen con ella. */
+        var continued: Pair<Int, Section>? = null
+
+        fun next() = continued?.let { PageBuilder(it.first, it.second, !even) } ?: PageBuilder(sectionIndex, source, !even)
+
+        /** Si [section] puede seguir en esta misma hoja: es del mismo tamaño y margen. */
+        fun accepts(section: Section): Boolean {
+            val mine = setup
+            val other = section.pageSetup
+            return mine.size == other.size && mine.orientation == other.orientation && mine.margins == other.margins
+        }
     }
 
     private fun startSection(pages: MutableList<PageBuilder>, index: Int, section: Section) {
         val current = pages.lastOrNull()
+        // Un salto continuo sigue en la hoja donde está el texto, sin abrir otra.
+        if (section.continuous && current != null && current.pageHasContent && current.accepts(section)) {
+            current.continued = index to section
+            return
+        }
         // La segunda hoja, la cuarta… son las pares; una página en blanco que se adopta conserva su lugar.
         val place = if (current != null && !current.pageHasContent) pages.lastIndex else pages.size
         val page = PageBuilder(index, section, even = place % 2 == 1)

@@ -235,11 +235,18 @@ class DocumentCodecTest {
         assertEquals(true, (back.sections.single().blocks.single() as Paragraph).properties.contextualSpacing)
     }
 
+    @Test
+    fun unSaltoDeSeccionContinuoSeConserva() {
+        val document = Document(listOf(Section(), Section(continuous = true)))
+        val back = DocumentCodec.decode(DocumentCodec.encode(document))
+        assertEquals(listOf(false, true), back.sections.map { it.continuous })
+    }
+
     /** Si el modelo gana un campo, hay que enseñárselo al formato y subir su versión. */
     @Test
     fun avisaCuandoElModeloCambia() {
         val expected = mapOf(
-            Document::class.java to 5, Section::class.java to 10, PageSetup::class.java to 13,
+            Document::class.java to 5, Section::class.java to 11, PageSetup::class.java to 13,
             Paragraph::class.java to 6, Run::class.java to 6, Table::class.java to 8,
             TableRow::class.java to 3, TableCell::class.java to 6, Image::class.java to 18,
             CharFormat::class.java to 12, ParagraphProperties::class.java to 19, Style::class.java to 7,

@@ -42,4 +42,15 @@ class ContextualSpacingTest {
         val different = gap(paragraph("a", "Lista", true), paragraph("b", "Otro", true))
         assertEquals(apart, different, 0.01f)
     }
+
+    @Test
+    fun `una seccion continua sigue en la misma hoja y una normal abre otra`() {
+        fun pagesOf(continuous: Boolean): Int {
+            val a = Section(listOf(paragraph("a", "p", null)), pageSetup = tallPage)
+            val b = Section(listOf(paragraph("b", "p", null)), pageSetup = tallPage, continuous = continuous)
+            return LayoutEngine(MonoMeasurer).layout(Document(listOf(a, b))).pages.size
+        }
+        assertEquals(1, pagesOf(true))
+        assertEquals(2, pagesOf(false))
+    }
 }

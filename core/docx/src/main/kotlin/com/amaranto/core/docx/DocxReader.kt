@@ -124,6 +124,7 @@ object DocxReader {
                     firstHeader = if (titlePage) side(settings, "w:headerReference", null, "first") else null,
                     firstFooter = if (titlePage) side(settings, "w:footerReference", null, "first") else null,
                     differentOddEven = evenHeaders,
+                    continuous = settings?.child("w:type")?.get("w:val") == "continuous",
                     evenHeader = if (evenHeaders) side(settings, "w:headerReference", null, "even") else null,
                     evenFooter = if (evenHeaders) side(settings, "w:footerReference", null, "even") else null,
                 ),

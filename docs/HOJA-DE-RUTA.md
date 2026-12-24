@@ -74,6 +74,7 @@ Las fases van ordenadas por dependencia técnica. Cada versión cierra un bloque
 - [x] Logotipos y fondos en encabezados y pies, líneas separadoras y espaciado contextual (1.0.2)
 - [x] Fondos de hoja completa de borde a borde (1.0.3)
 - [x] Rayas y formas libres guardadas en Word, grupos girados y formas en la línea (1.0.4)
+- [x] Texto dentro de formas agrupadas y saltos de sección continuos (1.0.5)
 - [x] Marca de agua, bordes de página, números de línea
 - [x] Letra capital y guiones automáticos
 - [x] Filas de tabla que se parten entre páginas

@@ -76,7 +76,7 @@ object DocumentCodec {
 
     /** "AMRD". */
     private const val Magic = 0x414D5244
-    private const val Version = 35
+    private const val Version = 36
 
     /** Desde esta versión el contenido va comprimido: un documento enorme ocupaba cientos de MB. */
     private const val FirstCompressed = 14
@@ -251,6 +251,7 @@ object DocumentCodec {
         writeBoolean(value.differentOddEven)
         optional(value.evenHeader) { headerFooter(it) }
         optional(value.evenFooter) { headerFooter(it) }
+        writeBoolean(value.continuous)
     }
 
     private fun DataInputStream.section(): Section = Section(
@@ -264,6 +265,7 @@ object DocumentCodec {
         differentOddEven = reading.get() >= 12 && readBoolean(),
         evenHeader = if (reading.get() >= 12) optional { headerFooter() } else null,
         evenFooter = if (reading.get() >= 12) optional { headerFooter() } else null,
+        continuous = reading.get() >= 36 && readBoolean(),
     )
 
     private fun DataOutputStream.pageSetup(value: PageSetup) {

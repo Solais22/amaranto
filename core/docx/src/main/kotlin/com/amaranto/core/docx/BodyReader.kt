@@ -481,7 +481,9 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
             context.losses.add(Loss.SHAPES)
             return
         }
-        val box = frame.find("w:txbxContent")
+        val group = frame.find("wpg:wgp")
+        // El texto de un grupo va dentro de su forma (ver groupShapes), no en una tabla aparte.
+        val box = if (group != null) null else frame.find("w:txbxContent")
         if (box != null) {
             val shape = frame.find("wps:spPr")
             val extent = frame.child("wp:extent")
@@ -489,7 +491,6 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
         }
         // Un grupo de formas (banners, píldoras, iconos de una plantilla de currículum): cada pieza se
         // importa por separado. Su `a:blip` es de una pieza pequeña, nunca de todo el grupo.
-        val group = frame.find("wpg:wgp")
         if (group != null) {
             pieces.hasGroup = true
             groupShapes(frame, group, pieces)
@@ -631,8 +632,13 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
         val vertical = frame.child("wp:positionV")
         val fromPage = sheet != null || vertical?.get("relativeFrom") == "page"
         val groupId = groupOf(frame.child("wp:docPr")?.get("name"))
-        val (originX, originY) = origin(frame)
+        var (originX, originY) = origin(frame)
+        // Un grupo en la línea del texto empieza donde empieza su párrafo, con la sangría que tenga.
+        if (frame.name == "wp:inline") originX += (pieces.properties.indentStart ?: 0).toDouble() * Ooxml.EmuPerTwip
         var index = 0
+        // Los cuadros de texto del grupo: su texto se pone como rótulo de la forma que los contiene.
+        val texts = ArrayList<GroupText>()
+        var collecting = true
 
         fun walk(node: XmlNode, parentX: Axis, parentY: Axis, turns: List<GroupTurn>) {
             val transform = node.child("wpg:grpSpPr")?.child("a:xfrm")
@@ -648,14 +654,51 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
             val x = parentX.inside(number("a:off", "x"), number("a:chOff", "x"), number("a:ext", "cx"), number("a:chExt", "cx"))
             val y = parentY.inside(number("a:off", "y"), number("a:chOff", "y"), number("a:ext", "cy"), number("a:chExt", "cy"))
             for (child in node.children) {
+                if (collecting) {
+                    when (child.name) {
+                        "wpg:grpSp" -> walk(child, x, y, inner)
+                        "wps:wsp" -> groupText(child, x, y, inner)?.also(texts::add)
+                    }
+                    continue
+                }
                 when (child.name) {
                     "wpg:grpSp" -> walk(child, x, y, inner)
-                    "wps:wsp" -> groupShape(child, x, y, pieces, fromPage, groupId, index, turns = inner)?.also { index++ }
+                    "wps:wsp" -> groupShape(child, x, y, pieces, fromPage, groupId, index, turns = inner, texts = texts)?.also { index++ }
                     "pic:pic" -> groupPicture(child, x, y, pieces, fromPage, groupId, index, inner)?.also { index++ }
                 }
             }
         }
         walk(group, Axis(originX, 1.0), Axis(originY, 1.0), emptyList())
+        collecting = false
+        walk(group, Axis(originX, 1.0), Axis(originY, 1.0), emptyList())
+        // El texto que ninguna forma contiene queda en su sitio como una forma sin relleno ni borde.
+        for (text in texts.filter { !it.used }) {
+            val rect = ShapeOutline.encode(listOf(listOf(ShapePoint(0f, 0f), ShapePoint(1f, 0f), ShapePoint(1f, 1f), ShapePoint(0f, 1f)))) ?: continue
+            val image = Image(
+                mediaId = ShapeOutline.MediaId,
+                width = twips(text.box.width).coerceIn(1, MaxImageTwips),
+                height = twips(text.box.height).coerceIn(1, MaxImageTwips),
+                shape = ShapeSpec(ShapeOutline.Kind, Ooxml.opaque(0), null, 0, label = text.text, labelColor = text.color, outline = rect),
+            )
+            val (box, degrees) = GroupTurn.apply(text.box, 0, text.turns)
+            pieces.add(placed(box, image, fromPage, groupId, index, degrees, TextWrap.IN_FRONT))
+            index++
+        }
+    }
+
+    /** El texto de un cuadro de texto de un grupo, con la caja que ocupa en la hoja. */
+    private class GroupText(val box: Box, val text: String, val color: Int?, val turns: List<GroupTurn>) {
+        var used = false
+    }
+
+    private fun groupText(shape: XmlNode, x: Axis, y: Axis, turns: List<GroupTurn>): GroupText? {
+        val content = shape.child("wps:txbx")?.child("w:txbxContent") ?: return null
+        val paragraphs = content.all("w:p").map { p -> p.all("w:r").joinToString("") { r -> r.all("w:t").joinToString("") { it.text.orEmpty() } } }
+        val text = paragraphs.filter { it.isNotBlank() }.joinToString(" ").trim().take(ShapeSpec.MaxLabel)
+        if (text.isEmpty()) return null
+        val color = content.find("w:color")?.get("w:val")?.let { Ooxml.color(it) }
+        val box = Box.of(shape.child("wps:spPr")?.child("a:xfrm"), x, y) ?: return null
+        return GroupText(box, text, color, turns)
     }
 
     private fun twips(emus: Double): Int = (emus / Ooxml.EmuPerTwip).roundToInt()
@@ -666,7 +709,7 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
 
     private fun groupShape(
         shape: XmlNode, x: Axis, y: Axis, pieces: Pieces, fromPage: Boolean, groupId: Int, index: Int,
-        anchor: XmlNode? = null, turns: List<GroupTurn> = emptyList(),
+        anchor: XmlNode? = null, turns: List<GroupTurn> = emptyList(), texts: List<GroupText> = emptyList(),
     ): Image? {
         val properties = shape.child("wps:spPr") ?: return null
         val transform = properties.child("a:xfrm")
@@ -704,8 +747,15 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
                 return null
             }
         }
+        // El primer texto del grupo cuyo centro cae dentro de esta forma con relleno se escribe en ella.
+        val owned = if (fill == null) null else texts.firstOrNull {
+            !it.used && it.box.left + it.box.width / 2 in box.left..(box.left + box.width) &&
+                it.box.top + it.box.height / 2 in box.top..(box.top + box.height)
+        }?.also { it.used = true }
         val spec = ShapeSpec(
             kind = kind,
+            label = owned?.text.orEmpty(),
+            labelColor = owned?.color,
             stroke = stroke ?: fill ?: Ooxml.opaque(0),
             fill = fill,
             strokeWidth = if (stroke == null) 0 else ShapeSpec.DefaultStroke,

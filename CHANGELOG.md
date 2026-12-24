@@ -3,6 +3,13 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 1.0.5 · Texto dentro de las formas agrupadas y saltos de sección continuos
+
+- **El texto va dentro de su forma**: en un grupo de Word (las píldoras de un árbol genealógico, las etiquetas de una plantilla) el texto de cada cuadro de texto se escribe dentro de la forma que lo contiene, con su color, en lugar de apilarse en tablas blancas debajo.
+- **Todos los cuadros de un grupo**: ya no se lee solo el primer cuadro de texto de cada dibujo; se leen todos, y los que no caen dentro de ninguna forma quedan en su sitio como texto suelto.
+- **Grupos en la línea con su sangría**: un grupo que Word coloca en la línea del texto empieza donde empieza su párrafo, con la sangría que tenga.
+- **Saltos de sección continuos**: un salto de sección «continuo» de Word ya no abre una hoja nueva si la hoja es igual; el documento deja de inflarse (un árbol de 36 secciones pasa de 36 a 13 hojas en mi medición de prueba; en Word son 8). Se lee, se guarda en Word y se conserva en el archivo de Amaranto.
+
 ## 1.0.4 · Las rayas y formas libres vuelven a Word, grupos girados y formas en la línea
 
 - **Las rayas y formas libres se guardan en Word**: las rayas separadoras, los fondos de hoja y los marcos del cuerpo del documento ya no se pierden al exportar a .docx; vuelven con su color, tamaño, capa y posición.

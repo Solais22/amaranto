@@ -211,4 +211,26 @@ class HeaderShapesTest {
         assertEquals(1575, oval.width)
         assertTrue(result.losses.isEmpty())
     }
+
+    @Test
+    fun `el texto de un grupo en la linea va dentro de su pildora y no en una tabla`() {
+        val result = DocxReader.read(
+            Samples.docx(
+                """<w:p><w:pPr><w:ind w:left="2880"/></w:pPr><w:r><w:drawing><wp:inline><wp:extent cx="1143000" cy="419100"/><wp:docPr id="4" name="Group 4"/>
+                     <a:graphic><a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingGroup">
+                     <wpg:wgp xmlns:wpg="http://schemas.microsoft.com/office/word/2010/wordprocessingGroup"><wpg:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="1143000" cy="419100"/><a:chOff x="0" y="0"/><a:chExt cx="1143000" cy="419100"/></a:xfrm></wpg:grpSpPr>
+                     <wps:wsp><wps:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="1143000" cy="419100"/></a:xfrm><a:prstGeom prst="roundRect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="FFF2D5"/></a:solidFill></wps:spPr></wps:wsp>
+                     <wps:wsp><wps:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="1143000" cy="419100"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></wps:spPr>
+                     <wps:txbx><w:txbxContent><w:p><w:r><w:rPr><w:color w:val="4A340F"/></w:rPr><w:t>Abrahán</w:t></w:r></w:p></w:txbxContent></wps:txbx></wps:wsp>
+                     </wpg:wgp></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>""",
+            ),
+        )
+        val blocks = result.document.blocks
+        assertTrue(blocks.none { it is com.amaranto.core.model.block.Table })
+        val pill = blocks.filterIsInstance<com.amaranto.core.model.block.Image>().single()
+        assertEquals("Abrahán", pill.shape?.label)
+        assertEquals(0xFF4A340F.toInt(), pill.shape?.labelColor)
+        // La sangría del párrafo (2880 twips) desplaza la píldora.
+        assertEquals(2880, pill.offsetX)
+    }
 }

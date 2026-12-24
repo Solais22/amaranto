@@ -470,6 +470,13 @@ class RoundTripTest {
     }
 
     @Test
+    fun unSaltoDeSeccionContinuoVuelve() {
+        val setup = PageSetup(PageSize(12000, 16000))
+        val back = roundTrip(Document(listOf(Section(listOf(text("a")), setup), Section(listOf(text("b")), setup, continuous = true))))
+        assertEquals(listOf(false, true), back.document.sections.map { it.continuous })
+    }
+
+    @Test
     fun seccionesEncabezadosYColor() {
         val color = 0xFFFFF8E1.toInt()
         val header = HeaderFooter(listOf(Paragraph(listOf(Run("Informe")), properties = ParagraphProperties(alignment = Alignment.END))))
