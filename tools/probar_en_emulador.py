@@ -99,6 +99,9 @@ def saved_files():
 def start():
     adb("shell", "am", "start", "-W", "-n", ACTIVITY)
     time.sleep(6)
+    # La primera vez sale el aviso de permisos: se cierra con «Continuar», como haría la persona.
+    if has("Permisos de Amaranto"):
+        tap("Continuar")
 
 
 def main(apk, signed_apk=None):
