@@ -3,6 +3,14 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 1.0.4 · Las rayas y formas libres vuelven a Word, grupos girados y formas en la línea
+
+- **Las rayas y formas libres se guardan en Word**: las rayas separadoras, los fondos de hoja y los marcos del cuerpo del documento ya no se pierden al exportar a .docx; vuelven con su color, tamaño, capa y posición.
+- **Grupos de formas girados**: un grupo girado entero en Word gira ahora cada pieza sobre el centro del grupo, y las piezas quedan donde Word las pone (antes quedaban sin girar y daba aviso).
+- **Formas en la línea del texto**: círculos, marcos y rectángulos que en Word van dentro de la línea (no flotando) ya se importan, sin el aviso de «Se abrió con cambios».
+- **Imágenes medidas desde el borde de la hoja**: las imágenes del cuerpo que Word coloca respecto al borde de la hoja, y no al margen, quedan en su sitio.
+- Pruebas nuevas: ida y vuelta de rayas, grupo girado, forma en la línea.
+
 ## 1.0.3 · Fondos de página completa de borde a borde
 
 - **Fondos a hoja completa**: un rectángulo o una imagen detrás del texto (el fondo crema del currículum de Kristi) ya cubre la hoja de borde a borde; antes se quedaba dentro de los márgenes y dejaba franjas blancas.

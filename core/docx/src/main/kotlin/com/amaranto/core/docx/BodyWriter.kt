@@ -269,7 +269,10 @@ internal class BodyWriter(
 
     private fun image(xml: XmlWriter, image: Image) {
         // Una forma libre importada de Word no tiene imagen detrás: no se escribe como «[Imagen: …]».
-        if (image.shape?.outline != null) return
+        if (image.shape?.outline != null) {
+            DecorationWriter.body(xml, image, nextDrawingId())
+            return
+        }
         val relation = images(image.mediaId)
         if (relation == null) {
             // Sin los bytes de la imagen queda al menos su descripción.

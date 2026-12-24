@@ -172,4 +172,43 @@ class HeaderShapesTest {
         val style = result.document.styles["Lista"]
         assertEquals(true, style?.paragraphProperties?.contextualSpacing)
     }
+
+    @Test
+    fun `un grupo girado gira sus piezas sobre el centro del grupo`() {
+        val shape = """<wps:wsp><wps:spPr><a:xfrm><a:off x="%X%" y="0"/><a:ext cx="1000000" cy="1000000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom>
+            <a:solidFill><a:srgbClr val="FF0000"/></a:solidFill></wps:spPr></wps:wsp>"""
+        val result = DocxReader.read(
+            Samples.docx(
+                """<w:p><w:r><w:drawing><wp:anchor behindDoc="1"><wp:positionH relativeFrom="column"><wp:posOffset>0</wp:posOffset></wp:positionH>
+                     <wp:positionV relativeFrom="paragraph"><wp:posOffset>0</wp:posOffset></wp:positionV><wp:extent cx="3000000" cy="1000000"/>
+                     <wp:docPr id="1" name="Grupo"/><a:graphic><a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingGroup">
+                     <wpg:wgp xmlns:wpg="http://schemas.microsoft.com/office/word/2010/wordprocessingGroup"><wpg:grpSpPr><a:xfrm rot="5400000"><a:off x="0" y="0"/><a:ext cx="3000000" cy="1000000"/><a:chOff x="0" y="0"/><a:chExt cx="3000000" cy="1000000"/></a:xfrm></wpg:grpSpPr>
+                     ${shape.replace("%X%", "0")}${shape.replace("%X%", "2000000")}</wpg:wgp></a:graphicData></a:graphic></wp:anchor></w:drawing></w:r></w:p>""",
+            ),
+        )
+        val pieces = result.document.blocks.filterIsInstance<com.amaranto.core.model.block.Image>()
+        assertEquals(2, pieces.size)
+        // Un cuarto de vuelta: las dos piezas quedan una sobre otra en vertical, no una junto a otra.
+        assertEquals(pieces[0].offsetX, pieces[1].offsetX)
+        assertTrue(pieces[1].offsetY - pieces[0].offsetY > 2000)
+        assertEquals(90, pieces[0].rotationDegrees)
+        assertTrue(result.losses.isEmpty())
+    }
+
+    @Test
+    fun `un circulo en la linea del texto se importa como forma suelta`() {
+        val result = DocxReader.read(
+            Samples.docx(
+                """<w:p><w:r><w:drawing><wp:inline><wp:extent cx="1000000" cy="1000000"/><wp:docPr id="3" name="Oval 3"/>
+                     <a:graphic><a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"><wps:wsp><wps:spPr>
+                     <a:xfrm><a:off x="0" y="0"/><a:ext cx="1000000" cy="1000000"/></a:xfrm><a:prstGeom prst="ellipse"><a:avLst/></a:prstGeom>
+                     <a:solidFill><a:srgbClr val="00AA00"/></a:solidFill></wps:spPr></wps:wsp></a:graphicData></a:graphic>
+                     </wp:inline></w:drawing></w:r></w:p>""",
+            ),
+        )
+        val oval = result.document.blocks.filterIsInstance<com.amaranto.core.model.block.Image>().single()
+        assertEquals("OVAL", oval.shape?.kind)
+        assertEquals(1575, oval.width)
+        assertTrue(result.losses.isEmpty())
+    }
 }

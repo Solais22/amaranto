@@ -157,3 +157,28 @@ internal object OutlineTracer {
         return true
     }
 }
+
+/** Un grupo de formas girado: su centro en la hoja (EMU) y los grados que gira. */
+internal class GroupTurn(val centerX: Double, val centerY: Double, val degrees: Int) {
+    companion object {
+        /**
+         * Lo que le pasa a una pieza cuando sus grupos giran: su centro da la vuelta alrededor del de cada grupo
+         * (de dentro hacia fuera) y sus grados se suman. Devuelve la caja corrida y los grados totales.
+         */
+        fun apply(box: Box, degrees: Int, turns: List<GroupTurn>): Pair<Box, Int> {
+            if (turns.isEmpty()) return box to degrees
+            var cx = box.left + box.width / 2
+            var cy = box.top + box.height / 2
+            var total = degrees
+            for (turn in turns.asReversed()) {
+                val angle = Math.toRadians(turn.degrees.toDouble())
+                val dx = cx - turn.centerX
+                val dy = cy - turn.centerY
+                cx = turn.centerX + dx * Math.cos(angle) - dy * Math.sin(angle)
+                cy = turn.centerY + dx * Math.sin(angle) + dy * Math.cos(angle)
+                total += turn.degrees
+            }
+            return Box(cx - box.width / 2, cy - box.height / 2, box.width, box.height) to ((total % 360) + 360) % 360
+        }
+    }
+}

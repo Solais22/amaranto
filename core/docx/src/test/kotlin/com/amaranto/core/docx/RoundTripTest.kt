@@ -454,6 +454,22 @@ class RoundTripTest {
     }
 
     @Test
+    fun unaRayaOUnFondoLibreDelCuerpoVuelvenAlGuardar() {
+        val outline = ShapeOutline.encode(listOf(listOf(ShapePoint(0f, 0f), ShapePoint(1f, 0f), ShapePoint(1f, 1f), ShapePoint(0f, 1f))))!!
+        val color = 0xFFC0504D.toInt()
+        val bar = Image(
+            ShapeOutline.MediaId, 9000, 60, wrap = TextWrap.BEHIND, offsetY = 80,
+            shape = ShapeSpec(ShapeOutline.Kind, color, color, 0, outline = outline),
+        )
+        val back = roundTrip(Document(listOf(Section(listOf(text("a"), bar, text("b")), PageSetup(PageSize(12000, 16000))))))
+        val shape = back.document.blocks.filterIsInstance<Image>().single()
+        assertEquals(9000 to 60, shape.width to shape.height)
+        assertEquals(80, shape.offsetY)
+        assertEquals(color, shape.shape?.fill)
+        assertTrue(back.losses.isEmpty())
+    }
+
+    @Test
     fun seccionesEncabezadosYColor() {
         val color = 0xFFFFF8E1.toInt()
         val header = HeaderFooter(listOf(Paragraph(listOf(Run("Informe")), properties = ParagraphProperties(alignment = Alignment.END))))

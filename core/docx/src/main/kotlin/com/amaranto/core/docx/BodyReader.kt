@@ -520,7 +520,7 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
                     crop = crop(frame.find("a:srcRect")),
                     oval = frame.find("pic:spPr")?.child("a:prstGeom")?.get("prst") == "ellipse",
                     wrap = wrap(frame),
-                    offsetX = if (wrap(frame).isFree()) offset(frame.child("wp:positionH")) else 0,
+                    offsetX = if (wrap(frame).isFree()) offset(frame.child("wp:positionH")) - pageEdge(frame.child("wp:positionH")) else 0,
                     offsetY = if (wrap(frame).isFree()) offset(frame.child("wp:positionV")) else 0,
                     align = when (pieces.properties.alignment) {
                         Alignment.CENTER -> Alignment.CENTER
@@ -543,6 +543,14 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
     private fun looseShape(frame: XmlNode, pieces: Pieces) {
         val shape = frame.find("wps:wsp")
         if (shape != null && frame.name == "wp:inline" && pieces.place != Place.SIDE && inlineLine(frame, shape, pieces)) return
+        if (shape != null && frame.name == "wp:inline" && pieces.place == Place.BODY) {
+            // Una forma en la línea del texto (un círculo, un marco) se coloca suelta donde empieza su párrafo.
+            val made = groupShape(shape, Axis(0.0, 1.0), Axis(0.0, 1.0), pieces, false, groupOf(frame.child("wp:docPr")?.get("name")), 0, anchor = frame)
+            if (made != null) {
+                pieces.hasGroup = true
+                return
+            }
+        }
         if (shape == null || frame.name != "wp:anchor" || (pieces.place == Place.SIDE && sheet == null)) {
             context.losses.add(Loss.SHAPES)
             return
@@ -626,23 +634,28 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
         val (originX, originY) = origin(frame)
         var index = 0
 
-        fun walk(node: XmlNode, parentX: Axis, parentY: Axis) {
+        fun walk(node: XmlNode, parentX: Axis, parentY: Axis, turns: List<GroupTurn>) {
             val transform = node.child("wpg:grpSpPr")?.child("a:xfrm")
-            // Un grupo girado entero no se sabe colocar: sus piezas quedan sin girar.
-            if (OutlineTracer.rotationOf(transform) != 0) context.losses.add(Loss.SHAPES)
             fun number(parent: String, attribute: String) =
                 transform?.child(parent)?.get(attribute)?.toDoubleOrNull() ?: 0.0
+            // Un grupo girado entero gira cada pieza sobre el centro del grupo.
+            val turn = OutlineTracer.rotationOf(transform)
+            val inner = if (turn == 0) turns else turns + GroupTurn(
+                parentX.at(number("a:off", "x")) + parentX.length(number("a:ext", "cx")) / 2,
+                parentY.at(number("a:off", "y")) + parentY.length(number("a:ext", "cy")) / 2,
+                turn,
+            )
             val x = parentX.inside(number("a:off", "x"), number("a:chOff", "x"), number("a:ext", "cx"), number("a:chExt", "cx"))
             val y = parentY.inside(number("a:off", "y"), number("a:chOff", "y"), number("a:ext", "cy"), number("a:chExt", "cy"))
             for (child in node.children) {
                 when (child.name) {
-                    "wpg:grpSp" -> walk(child, x, y)
-                    "wps:wsp" -> groupShape(child, x, y, pieces, fromPage, groupId, index)?.also { index++ }
-                    "pic:pic" -> groupPicture(child, x, y, pieces, fromPage, groupId, index)?.also { index++ }
+                    "wpg:grpSp" -> walk(child, x, y, inner)
+                    "wps:wsp" -> groupShape(child, x, y, pieces, fromPage, groupId, index, turns = inner)?.also { index++ }
+                    "pic:pic" -> groupPicture(child, x, y, pieces, fromPage, groupId, index, inner)?.also { index++ }
                 }
             }
         }
-        walk(group, Axis(originX, 1.0), Axis(originY, 1.0))
+        walk(group, Axis(originX, 1.0), Axis(originY, 1.0), emptyList())
     }
 
     private fun twips(emus: Double): Int = (emus / Ooxml.EmuPerTwip).roundToInt()
@@ -653,13 +666,13 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
 
     private fun groupShape(
         shape: XmlNode, x: Axis, y: Axis, pieces: Pieces, fromPage: Boolean, groupId: Int, index: Int,
-        anchor: XmlNode? = null,
+        anchor: XmlNode? = null, turns: List<GroupTurn> = emptyList(),
     ): Image? {
         val properties = shape.child("wps:spPr") ?: return null
         val transform = properties.child("a:xfrm")
         val size = anchor?.child("wp:extent")
         val box = Box.of(transform, x, y, size?.get("cx")?.toDoubleOrNull(), size?.get("cy")?.toDoubleOrNull()) ?: return null
-        val degrees = OutlineTracer.rotationOf(transform)
+        val (placedBox, degrees) = GroupTurn.apply(box, OutlineTracer.rotationOf(transform), turns)
         val flipH = transform?.get("flipH") in listOf("1", "true")
         val flipV = transform?.get("flipV") in listOf("1", "true")
 
@@ -707,7 +720,7 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
             shape = spec,
         )
         val wrap = if (anchor == null || anchor["behindDoc"] in listOf("1", "true")) TextWrap.BEHIND else TextWrap.IN_FRONT
-        return placed(box, image, fromPage, groupId, index, degrees, wrap).also { pieces.add(it) }
+        return placed(placedBox, image, fromPage, groupId, index, degrees, wrap).also { pieces.add(it) }
     }
 
     private fun frameThickness(geometry: XmlNode?): Float? {
@@ -764,7 +777,7 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
     }
 
     /** Un icono o imagen suelta dentro de un grupo. */
-    private fun groupPicture(picture: XmlNode, x: Axis, y: Axis, pieces: Pieces, fromPage: Boolean, groupId: Int, index: Int): Image? {
+    private fun groupPicture(picture: XmlNode, x: Axis, y: Axis, pieces: Pieces, fromPage: Boolean, groupId: Int, index: Int, turns: List<GroupTurn> = emptyList()): Image? {
         val transform = picture.child("pic:spPr")?.child("a:xfrm")
         val box = Box.of(transform, x, y) ?: return null
         val blip = picture.find("a:blip") ?: return null
@@ -776,7 +789,8 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
             onSheet = true,
         ) ?: return null
         val oval = picture.child("pic:spPr")?.child("a:prstGeom")?.get("prst") == "ellipse"
-        return placed(box, image.copy(oval = oval), fromPage, groupId, index, OutlineTracer.rotationOf(transform)).also { pieces.add(it) }
+        val (placedBox, degrees) = GroupTurn.apply(box, OutlineTracer.rotationOf(transform), turns)
+        return placed(placedBox, image.copy(oval = oval), fromPage, groupId, index, degrees).also { pieces.add(it) }
     }
 
     /** Imágenes de documentos antiguos (VML) y la vista previa de objetos incrustados. */
@@ -841,6 +855,10 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
     private fun TextWrap.isFree() = this == TextWrap.BEHIND || this == TextWrap.IN_FRONT
 
     /** Desplazamiento (`wp:posOffset`, en EMU) de una posición, en twips; 0 si no hay. */
+    /** Lo que hay que restar a un desplazamiento horizontal medido desde el borde de la hoja para contarlo desde el margen (en el cuerpo). */
+    private fun pageEdge(position: XmlNode?): Int =
+        if (sheet == null && position?.get("relativeFrom") == "page") twips(pageMargin()) else 0
+
     private fun offset(position: XmlNode?): Int {
         val emus = position?.child("wp:posOffset")?.text?.trim()?.toLongOrNull() ?: return 0
         return (emus / Ooxml.EmuPerTwip).coerceIn(-20000L, 20000L).toInt()

@@ -36,7 +36,25 @@ internal object DecorationWriter {
         }
     }
 
-    private fun write(xml: XmlWriter, image: Image, id: Int, relation: (String) -> String?) {
+    /**
+     * Una forma libre del cuerpo (una raya, un fondo de hoja, un marco) dentro de su propio párrafo: se mide desde
+     * la columna y, según venga de la hoja o del párrafo, desde el borde de arriba o desde el párrafo.
+     */
+    fun body(xml: XmlWriter, image: Image, id: Int) {
+        val spec = image.shape ?: return
+        if (spec.outline == null && spec.kind !in Presets) return
+        xml.element("w:p") {
+            write(
+                this, image, id, { null }, horizontal = "column",
+                vertical = if (image.fromPageTop) "page" else "paragraph", behind = image.wrap == com.amaranto.core.model.block.TextWrap.BEHIND,
+            )
+        }
+    }
+
+    private fun write(
+        xml: XmlWriter, image: Image, id: Int, relation: (String) -> String?,
+        horizontal: String = "page", vertical: String = "page", behind: Boolean = true,
+    ) {
         val spec = image.shape
         val width = image.width.toLong() * Ooxml.EmuPerTwip
         val height = image.height.toLong() * Ooxml.EmuPerTwip
@@ -52,11 +70,11 @@ internal object DecorationWriter {
                         "wp:anchor",
                         "distT" to 0, "distB" to 0, "distL" to 0, "distR" to 0,
                         "simplePos" to 0, "relativeHeight" to relativeHeight(id, image),
-                        "behindDoc" to 1, "locked" to 0, "layoutInCell" to 1, "allowOverlap" to 1,
+                        "behindDoc" to if (behind) 1 else 0, "locked" to 0, "layoutInCell" to 1, "allowOverlap" to 1,
                     ) {
                         element("wp:simplePos", "x" to 0, "y" to 0)
-                        element("wp:positionH", "relativeFrom" to "page") { element("wp:posOffset") { text(left.toString()) } }
-                        element("wp:positionV", "relativeFrom" to "page") { element("wp:posOffset") { text(top.toString()) } }
+                        element("wp:positionH", "relativeFrom" to horizontal) { element("wp:posOffset") { text(left.toString()) } }
+                        element("wp:positionV", "relativeFrom" to vertical) { element("wp:posOffset") { text(top.toString()) } }
                         element("wp:extent", "cx" to width, "cy" to height)
                         element("wp:wrapNone")
                         element("wp:docPr", "id" to id, "name" to "Adorno $id", "descr" to image.altText)
