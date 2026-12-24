@@ -23,6 +23,8 @@ internal data class ParagraphPlan(
     val keepLinesTogether: Boolean = false,
     val pageBreakBefore: Boolean = false,
     val widowControl: Boolean = true,
+    /** Sin espacio entre este párrafo y el contiguo del mismo estilo. */
+    val contextual: Boolean = false,
 )
 
 internal data class LabelPlan(val request: ParagraphRequest, val left: Float)
@@ -194,6 +196,7 @@ internal object RequestBuilder {
             keepLinesTogether = properties.keepLinesTogether == true,
             pageBreakBefore = properties.pageBreakBefore == true,
             widowControl = properties.widowControl != false,
+            contextual = properties.contextualSpacing == true,
         )
     }
 }

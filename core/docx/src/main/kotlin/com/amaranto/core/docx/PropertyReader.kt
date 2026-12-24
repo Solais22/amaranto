@@ -95,6 +95,7 @@ internal class PropertyReader(private val theme: ThemeFonts, private val losses:
             pageBreakBefore = Ooxml.toggle(properties.child("w:pageBreakBefore")),
             widowControl = Ooxml.toggle(properties.child("w:widowControl")),
             rightToLeft = Ooxml.toggle(properties.child("w:bidi")),
+            contextualSpacing = Ooxml.toggle(properties.child("w:contextualSpacing")),
         )
     }
 

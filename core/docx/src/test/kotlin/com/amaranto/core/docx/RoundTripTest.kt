@@ -440,6 +440,20 @@ class RoundTripTest {
     }
 
     @Test
+    fun unLogotipoDelEncabezadoVuelveConSuImagen() {
+        val logo = Image("logo.png", 3000, 1500, wrap = TextWrap.BEHIND, offsetX = 900, offsetY = 400, fromPageTop = true, oval = true, rotationDegrees = 0)
+        val header = HeaderFooter(emptyList(), listOf(logo))
+        val document = Document(listOf(Section(listOf(text("cuerpo")), PageSetup(PageSize(12000, 16000)), header)))
+        val bytes = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 1, 2, 3)
+        val back = roundTrip(document, mapOf("logo.png" to bytes))
+        val shape = assertNotNull(back.document.sections.single().header).shapes.single()
+        assertEquals(3000 to 1500, shape.width to shape.height)
+        assertEquals(900 to 400, shape.offsetX to shape.offsetY)
+        assertTrue(shape.oval && shape.fromPageTop)
+        assertTrue(bytes.contentEquals(back.media.getValue(shape.mediaId)))
+    }
+
+    @Test
     fun seccionesEncabezadosYColor() {
         val color = 0xFFFFF8E1.toInt()
         val header = HeaderFooter(listOf(Paragraph(listOf(Run("Informe")), properties = ParagraphProperties(alignment = Alignment.END))))

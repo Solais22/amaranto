@@ -227,6 +227,14 @@ class DocumentCodecTest {
         assertEquals(listOf(marco), back.sections.single().firstHeader?.shapes)
     }
 
+    @Test
+    fun elEspaciadoContextualSeConserva() {
+        val paragraph = Paragraph(listOf(Run("a")), properties = ParagraphProperties(contextualSpacing = true))
+        val document = Document(listOf(Section(listOf(paragraph))))
+        val back = DocumentCodec.decode(DocumentCodec.encode(document))
+        assertEquals(true, (back.sections.single().blocks.single() as Paragraph).properties.contextualSpacing)
+    }
+
     /** Si el modelo gana un campo, hay que enseñárselo al formato y subir su versión. */
     @Test
     fun avisaCuandoElModeloCambia() {
@@ -234,7 +242,7 @@ class DocumentCodecTest {
             Document::class.java to 5, Section::class.java to 10, PageSetup::class.java to 13,
             Paragraph::class.java to 6, Run::class.java to 6, Table::class.java to 8,
             TableRow::class.java to 3, TableCell::class.java to 6, Image::class.java to 18,
-            CharFormat::class.java to 12, ParagraphProperties::class.java to 18, Style::class.java to 7,
+            CharFormat::class.java to 12, ParagraphProperties::class.java to 19, Style::class.java to 7,
             StyleSheet::class.java to 3, Comment::class.java to 6, RunAnnotations::class.java to 7,
         )
         expected.forEach { (type, count) ->

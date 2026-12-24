@@ -70,15 +70,19 @@ object DocxReader {
         var watermark: String? = null
 
         /** El tamaño y los márgenes de la hoja de una sección, en EMU, para colocar las formas de sus encabezados. */
-        fun sheetOf(settings: XmlNode?): Sheet {
+        fun sheetOf(settings: XmlNode?, footer: Boolean = false): Sheet {
             fun emu(node: XmlNode?, attribute: String, fallback: Int) =
                 (node?.get(attribute)?.toIntOrNull() ?: fallback).toDouble() * Ooxml.EmuPerTwip
             val size = settings?.child("w:pgSz")
             val margins = settings?.child("w:pgMar")
+            val height = emu(size, "w:h", 16838)
+            // El párrafo de un encabezado empieza a la distancia del encabezado; el de un pie, una línea sobre su borde.
+            val paragraphTop = if (footer) height - emu(margins, "w:footer", 720) - FooterLine else emu(margins, "w:header", 720)
             return Sheet(
-                width = emu(size, "w:w", 11906), height = emu(size, "w:h", 16838),
+                width = emu(size, "w:w", 11906), height = height,
                 left = emu(margins, "w:left", 1440), right = emu(margins, "w:right", 1440),
                 top = emu(margins, "w:top", 1440), bottom = emu(margins, "w:bottom", 1440),
+                paragraphTop = paragraphTop,
             )
         }
 
@@ -92,7 +96,7 @@ object DocxReader {
                 watermark = root.find("v:shape")?.find("v:textpath")?.get("string")?.trim()?.takeIf { it.isNotEmpty() }
             }
             val reader = BodyReader(context, pkg.relationships(relation.target))
-            reader.sheet = sheetOf(settings)
+            reader.sheet = sheetOf(settings, footer = name == "w:footerReference")
             val blocks = reader.readContainer(root, Place.SIDE)
             val paragraphs = blocks.filterIsInstance<Paragraph>()
             // Las formas sueltas de un encabezado o pie (marcos, pestañas, bandas) son adornos de página.
@@ -263,6 +267,8 @@ object DocxReader {
         )
     }
 
+    /** Alto de una línea de pie (12 puntos) en EMU, para calcular dónde empieza su párrafo. */
+    private const val FooterLine = 240.0 * Ooxml.EmuPerTwip
     private const val MinPage = 1440
     private const val MaxPage = 63_360
     private const val MinContent = 360

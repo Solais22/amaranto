@@ -15,9 +15,9 @@ internal object DecorationWriter {
     /** Los nombres de forma de Word de las formas que la aplicación dibuja ella misma. */
     private val Presets = mapOf("OVAL" to "ellipse", "ROUNDED" to "roundRect", "TRIANGLE" to "triangle", "FRAME" to "frame")
 
-    /** Si [image] se sabe escribir como forma de Word: tiene silueta propia o es de las formas de la lista. */
-    fun canWrite(image: Image): Boolean {
-        val spec = image.shape ?: return false
+    /** Si [image] se sabe escribir: es una forma con silueta propia o de la lista, o una imagen con sus bytes. */
+    private fun canWrite(image: Image, relation: (String) -> String?): Boolean {
+        val spec = image.shape ?: return relation(image.mediaId) != null
         return spec.outline != null || spec.kind in Presets
     }
 
@@ -25,19 +25,19 @@ internal object DecorationWriter {
      * Un solo párrafo con todos los adornos que se saben escribir, cada uno anclado a la hoja. El párrafo mide
      * un veinteavo de punto para no empujar el texto del encabezado; [nextId] da el número de cada dibujo.
      */
-    fun paragraph(xml: XmlWriter, shapes: List<Image>, nextId: () -> Int) {
-        val writable = shapes.filter(::canWrite)
+    fun paragraph(xml: XmlWriter, shapes: List<Image>, relation: (String) -> String?, nextId: () -> Int) {
+        val writable = shapes.filter { canWrite(it, relation) }
         if (writable.isEmpty()) return
         xml.element("w:p") {
             element("w:pPr") {
                 element("w:spacing", "w:before" to 0, "w:after" to 0, "w:line" to 20, "w:lineRule" to "exact")
             }
-            for (image in writable) write(this, image, nextId())
+            for (image in writable) write(this, image, nextId(), relation)
         }
     }
 
-    private fun write(xml: XmlWriter, image: Image, id: Int) {
-        val spec = image.shape ?: return
+    private fun write(xml: XmlWriter, image: Image, id: Int, relation: (String) -> String?) {
+        val spec = image.shape
         val width = image.width.toLong() * Ooxml.EmuPerTwip
         val height = image.height.toLong() * Ooxml.EmuPerTwip
         // Con un cuarto de vuelta la maquetación guarda el cuadro girado: se vuelve al cuadro sin girar.
@@ -62,11 +62,15 @@ internal object DecorationWriter {
                         element("wp:docPr", "id" to id, "name" to "Adorno $id", "descr" to image.altText)
                         element("wp:cNvGraphicFramePr")
                         element("a:graphic") {
-                            element("a:graphicData", "uri" to WordShape) {
-                                element("wps:wsp") {
-                                    element("wps:cNvSpPr")
-                                    element("wps:spPr") { properties(this, image, spec, width, height) }
-                                    element("wps:bodyPr")
+                            if (spec == null) {
+                                picture(this, image, id, relation(image.mediaId) ?: return@element, width, height)
+                            } else {
+                                element("a:graphicData", "uri" to WordShape) {
+                                    element("wps:wsp") {
+                                        element("wps:cNvSpPr")
+                                        element("wps:spPr") { properties(this, image, spec, width, height) }
+                                        element("wps:bodyPr")
+                                    }
                                 }
                             }
                         }
@@ -74,6 +78,32 @@ internal object DecorationWriter {
             }
         }
     }
+
+    /** Una imagen (logotipo) con su relación en la parte del encabezado; el óvalo y el giro se conservan. */
+    private fun picture(xml: XmlWriter, image: Image, id: Int, relation: String, width: Long, height: Long) {
+        xml.element("a:graphicData", "uri" to PictureUri) {
+            element("pic:pic") {
+                element("pic:nvPicPr") {
+                    element("pic:cNvPr", "id" to id, "name" to image.mediaId)
+                    element("pic:cNvPicPr")
+                }
+                element("pic:blipFill") {
+                    element("a:blip", "r:embed" to relation)
+                    element("a:stretch") { element("a:fillRect") }
+                }
+                element("pic:spPr") {
+                    val rotation = image.rotationDegrees * Ooxml.AngleUnit
+                    element("a:xfrm", "rot" to rotation.takeIf { it != 0 }) {
+                        element("a:off", "x" to 0, "y" to 0)
+                        element("a:ext", "cx" to width, "cy" to height)
+                    }
+                    element("a:prstGeom", "prst" to if (image.oval) "ellipse" else "rect") { element("a:avLst") }
+                }
+            }
+        }
+    }
+
+    private const val PictureUri = "http://schemas.openxmlformats.org/drawingml/2006/picture"
 
     private fun relativeHeight(id: Int, image: Image): Int = id + (image.layer + Image.MaxLayer) * 4
 

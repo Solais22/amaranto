@@ -71,6 +71,7 @@ Las fases van ordenadas por dependencia técnica. Cada versión cierra un bloque
 ## Fase D · Página y documento (0.20)
 - [x] Primera página distinta y encabezados par e impar (0.31)
 - [x] Editar los adornos de página de encabezados y pies y guardarlos en Word (0.101)
+- [x] Logotipos y fondos en encabezados y pies, líneas separadoras y espaciado contextual (1.0.2)
 - [x] Marca de agua, bordes de página, números de línea
 - [x] Letra capital y guiones automáticos
 - [x] Filas de tabla que se parten entre páginas

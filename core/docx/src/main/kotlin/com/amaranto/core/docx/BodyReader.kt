@@ -497,6 +497,10 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
             if (box == null) looseShape(frame, pieces)
             return
         }
+        if (pieces.place == Place.SIDE) {
+            sidePicture(frame, blip, pieces)
+            return
+        }
         val extent = frame.child("wp:extent")
         val rotation = frame.find("a:xfrm")?.get("rot")?.toLongOrNull() ?: 0
         val degrees = (rotation.toDouble() / Ooxml.AngleUnit).roundToInt()
@@ -535,6 +539,7 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
     /** Una forma de Word que está sola, sin grupo ni texto: se coloca como una pieza suelta de un grupo de una pieza. */
     private fun looseShape(frame: XmlNode, pieces: Pieces) {
         val shape = frame.find("wps:wsp")
+        if (shape != null && frame.name == "wp:inline" && pieces.place != Place.SIDE && inlineLine(frame, shape, pieces)) return
         if (shape == null || frame.name != "wp:anchor" || (pieces.place == Place.SIDE && sheet == null)) {
             context.losses.add(Loss.SHAPES)
             return
@@ -546,6 +551,39 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
             sheet != null || vertical?.get("relativeFrom") == "page", groupOf(frame.child("wp:docPr")?.get("name")), 0, anchor = frame,
         )
         if (made == null) context.losses.add(Loss.SHAPES)
+    }
+
+    /**
+     * Una línea o conector dibujado en la línea del texto (las rayas que separan las secciones de una plantilla).
+     * Se importa como una barra del grosor de la línea, suelta dentro de su párrafo, que se conserva con su altura.
+     * Devuelve false si no es una línea.
+     */
+    private fun inlineLine(frame: XmlNode, shape: XmlNode, pieces: Pieces): Boolean {
+        val properties = shape.child("wps:spPr") ?: return false
+        val preset = properties.child("a:prstGeom")?.get("prst")
+        if (preset != "line" && preset != "straightConnector1") return false
+        val line = properties.child("a:ln") ?: return false
+        if (line.child("a:noFill") != null) return false
+        val color = context.palette.colorOf(line.child("a:solidFill")) ?: Ooxml.opaque(0)
+        val extent = frame.child("wp:extent")
+        val length = emu(extent?.get("cx")) ?: return false
+        // El grosor es `w` en EMU; una línea de cero se dibuja como una raya fina.
+        val thickness = (line["w"]?.toDoubleOrNull()?.let { twips(it) } ?: MinLineThickness).coerceAtLeast(MinLineThickness)
+        val bar = ShapeOutline.encode(listOf(listOf(ShapePoint(0f, 0f), ShapePoint(1f, 0f), ShapePoint(1f, 1f), ShapePoint(0f, 1f)))) ?: return false
+        pieces.hasGroup = true
+        pieces.add(
+            Image(
+                mediaId = ShapeOutline.MediaId,
+                width = length.coerceIn(1, MaxImageTwips),
+                height = thickness,
+                wrap = TextWrap.BEHIND,
+                shape = ShapeSpec(ShapeOutline.Kind, color, color, 0, outline = bar),
+                offsetX = 0,
+                offsetY = InlineLineTop,
+                group = groupOf(frame.child("wp:docPr")?.get("name")),
+            ),
+        )
+        return true
     }
 
     /**
@@ -565,7 +603,8 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
             page.width, page.left, page.right,
         ) to Anchoring.start(
             vertical?.get("relativeFrom"), vertical?.child("wp:align")?.text?.trim(), offset(vertical), height,
-            page.height, page.top, page.bottom,
+            // Lo que se mide desde el párrafo del encabezado o pie parte de donde ese párrafo empieza en la hoja.
+            page.height, if (vertical?.get("relativeFrom") in ParagraphRelative) page.paragraphTop else page.top, page.bottom,
         )
     }
 
@@ -670,6 +709,53 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
         return (value / 100_000f).coerceIn(0f, 1f)
     }
 
+    /**
+     * Un logotipo o imagen de un encabezado o pie. Se coloca sobre la hoja como un adorno de página: si está
+     * anclado, donde lo puso Word; si va en la línea del texto, arriba y según la alineación del párrafo.
+     */
+    private fun sidePicture(frame: XmlNode, blip: XmlNode, pieces: Pieces) {
+        val page = sheet
+        val image = image(
+            relationId = blip["r:embed"],
+            width = emu(frame.child("wp:extent")?.get("cx")),
+            height = emu(frame.child("wp:extent")?.get("cy")),
+            pieces = pieces,
+            onSheet = true,
+        )
+        if (page == null || image == null) {
+            if (page == null) context.losses.add(Loss.HEADER_CONTENT)
+            return
+        }
+        val anchored = frame.name == "wp:anchor"
+        val (left, top) = if (anchored) {
+            val (x, y) = origin(frame)
+            twips(x) to twips(y)
+        } else {
+            val sheetWidth = twips(page.width)
+            when (pieces.properties.alignment) {
+                Alignment.CENTER -> (sheetWidth - image.width) / 2
+                Alignment.END -> sheetWidth - twips(page.right) - image.width
+                else -> twips(page.left)
+            } to twips(page.paragraphTop)
+        }
+        val rotation = ((frame.find("a:xfrm")?.get("rot")?.toLongOrNull() ?: 0) / Ooxml.AngleUnit.toDouble()).roundToInt()
+        pieces.add(
+            image.copy(
+                rotationDegrees = ((rotation % 360) + 360) % 360,
+                crop = crop(frame.find("a:srcRect")),
+                oval = frame.find("pic:spPr")?.child("a:prstGeom")?.get("prst") == "ellipse",
+                wrap = if (anchored && frame["behindDoc"] !in listOf("1", "true")) TextWrap.IN_FRONT else TextWrap.BEHIND,
+                altText = frame.child("wp:docPr")?.get("descr").orEmpty(),
+                offsetX = left.coerceIn(-20000, 20000),
+                offsetY = top.coerceIn(-20000, 20000),
+                fromPageTop = true,
+                brightness = percent(blip.child("a:lum")?.get("bright")),
+                contrast = percent(blip.child("a:lum")?.get("contrast")),
+                tone = if (blip.child("a:grayscl") != null) ImageTone.GRAYSCALE else ImageTone.NORMAL,
+            ),
+        )
+    }
+
     /** Un icono o imagen suelta dentro de un grupo. */
     private fun groupPicture(picture: XmlNode, x: Axis, y: Axis, pieces: Pieces, fromPage: Boolean, groupId: Int, index: Int): Image? {
         val transform = picture.child("pic:spPr")?.child("a:xfrm")
@@ -680,6 +766,7 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
             width = twips(box.width).coerceIn(1, MaxImageTwips),
             height = twips(box.height).coerceIn(1, MaxImageTwips),
             pieces = pieces,
+            onSheet = true,
         ) ?: return null
         val oval = picture.child("pic:spPr")?.child("a:prstGeom")?.get("prst") == "ellipse"
         return placed(box, image.copy(oval = oval), fromPage, groupId, index, OutlineTracer.rotationOf(transform)).also { pieces.add(it) }
@@ -715,8 +802,9 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
         )?.let(pieces::add)
     }
 
-    private fun image(relationId: String?, width: Int?, height: Int?, pieces: Pieces): Image? {
-        if (pieces.place == Place.SIDE) {
+    private fun image(relationId: String?, width: Int?, height: Int?, pieces: Pieces, onSheet: Boolean = false): Image? {
+        // En un encabezado o pie solo caben las imágenes que se colocan sobre la hoja (logotipos y adornos).
+        if (pieces.place == Place.SIDE && !(onSheet && sheet != null)) {
             context.losses.add(Loss.HEADER_CONTENT)
             return null
         }
@@ -945,6 +1033,10 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
     }
 
     private companion object {
+        /** Cuánto baja, dentro de su párrafo, una línea dibujada que Word pone en la línea del texto: 4 puntos. */
+        const val InlineLineTop = 80
+        const val MinLineThickness = 15
+        val ParagraphRelative = setOf("paragraph", "para", "line")
         const val DefaultDropCapLines = 3
         const val MinDropCapLines = 2
         const val MaxDropCapLines = 6

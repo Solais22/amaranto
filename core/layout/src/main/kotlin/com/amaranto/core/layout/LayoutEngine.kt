@@ -1,6 +1,7 @@
 package com.amaranto.core.layout
 
 import com.amaranto.core.model.Document
+import com.amaranto.core.model.block.Block
 import com.amaranto.core.model.block.Border
 import com.amaranto.core.model.block.FieldType
 import com.amaranto.core.model.block.Image
@@ -585,7 +586,10 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
         val plan = RequestBuilder.plan(document, paragraph, page.contentWidth, label, hyphenate = page.section.pageSetup.hyphenation)
         if (plan.pageBreakBefore && page.hasContent) page = newPage(pages)
         val minSplit = if (plan.widowControl) MinSplitLines else 1
-        if (page.hasContent) page.y += plan.spaceBefore
+        // Con espaciado contextual no se deja espacio entre dos párrafos del mismo estilo.
+        val spaceBefore = if (plan.contextual && sameStyle(document, position.blockIndex - 1, paragraph)) 0f else plan.spaceBefore
+        val spaceAfter = if (plan.contextual && sameStyle(document, position.blockIndex + 1, paragraph)) 0f else plan.spaceAfter
+        if (page.hasContent) page.y += spaceBefore
         val result = measureBesideImage(page, plan)
         val lines = result.lines
         // Notas al pie: cada marca va a la línea que la contiene y su nota a esa misma página.
@@ -625,7 +629,7 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
             if (first == 0 && last == lines.lastIndex && page.hasContent && (plan.keepWithNext ?: (paragraph.styleId in KeepWithNextStyles))) {
                 // Un título no se queda solo al pie de la página: pasa con las líneas que le siguen.
                 val lineHeight = lines[last].bottom - lines[last].top
-                if (bottomOf(last) + plan.spaceAfter + MinSplitLines * lineHeight > page.limit + Tolerance) {
+                if (bottomOf(last) + spaceAfter + MinSplitLines * lineHeight > page.limit + Tolerance) {
                     page = newPage(pages)
                         continue
                 }
@@ -681,8 +685,16 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
             first = last + 1
             if (first < lines.size) page = newPage(pages)
         }
-        page.y += plan.spaceAfter
+        page.y += spaceAfter
     }
+
+    /** Si el bloque [index] de [blocks] es un párrafo del mismo estilo que [paragraph]. */
+    private fun sameStyleIn(blocks: List<Block>, index: Int, paragraph: Paragraph): Boolean =
+        (blocks.getOrNull(index) as? Paragraph)?.styleId == paragraph.styleId
+
+    /** Si el bloque [index] del documento es un párrafo del mismo estilo que [paragraph]. */
+    private fun sameStyle(document: Document, index: Int, paragraph: Paragraph): Boolean =
+        index in 0 until document.blockCount && (document.block(index) as? Paragraph)?.styleId == paragraph.styleId
 
     /** Si esta página nueva empieza como la del mismo número de la maquetación anterior, se une a ella. */
     private fun checkJoin(pages: List<PageBuilder>, block: Int, line: Int, result: MeasuredParagraph) {
@@ -929,7 +941,8 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
                 is Paragraph -> {
                     val plan = RequestBuilder.plan(document, block, inner, labels[position], inCell = true)
                     val result = measureWith(plan.request)
-                    height += plan.spaceBefore
+                    val tight = plan.contextual
+                    if (!(tight && sameStyleIn(source.blocks, index - 1, block))) height += plan.spaceBefore
                     val offset = height
                     val x = innerLeft + plan.left
                     pieces.add(
@@ -954,7 +967,7 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
                             )
                         },
                     )
-                    height += result.height + plan.spaceAfter
+                    height += result.height + if (tight && sameStyleIn(source.blocks, index + 1, block)) 0f else plan.spaceAfter
                 }
                 is Image -> if (block.wrap == TextWrap.BEHIND || block.wrap == TextWrap.IN_FRONT) {
                     // Una imagen suelta no ocupa sitio en la celda: conserva su tamaño y se corre lo

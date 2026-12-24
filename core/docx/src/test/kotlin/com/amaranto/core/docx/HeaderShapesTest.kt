@@ -94,4 +94,82 @@ class HeaderShapesTest {
         assertEquals(0xFF7F7F7F.toInt(), border?.bottom?.color)
         assertTrue(result.losses.isEmpty())
     }
+
+    /** Un documento con un encabezado que lleva la imagen `logo.png` (su relación propia en el encabezado). */
+    private fun withLogo(header: String): DocxImport = DocxReader.read(
+        Samples.zip(
+            "word/document.xml" to Samples.part("w:document", "<w:body><w:p><w:r><w:t>cuerpo</w:t></w:r></w:p>$sectPr</w:body>"),
+            "word/_rels/document.xml.rels" to """<Relationships><Relationship Id="rId0" Type="http://x/relationships/header" Target="header.xml"/></Relationships>""",
+            "word/header.xml" to Samples.part("w:hdr", header),
+            "word/_rels/header.xml.rels" to """<Relationships><Relationship Id="rId1" Type="http://x/relationships/image" Target="media/logo.png"/></Relationships>""",
+            "word/media/logo.png" to "datos-del-logo",
+        ),
+    )
+
+    private val logoGraphic = """<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">
+        <pic:blipFill><a:blip r:embed="rId1"/></pic:blipFill><pic:spPr><a:prstGeom prst="rect"/></pic:spPr></pic:pic></a:graphicData></a:graphic>"""
+
+    @Test
+    fun `un logotipo anclado en el encabezado queda donde lo puso Word`() {
+        val result = withLogo(
+            """<w:p><w:r><w:drawing><wp:anchor behindDoc="0"><wp:positionH relativeFrom="page"><wp:posOffset>1000000</wp:posOffset></wp:positionH>
+                 <wp:positionV relativeFrom="page"><wp:posOffset>500000</wp:posOffset></wp:positionV>
+                 <wp:extent cx="2000000" cy="1000000"/><wp:docPr id="1" name="Logo" descr="Mi logo"/>$logoGraphic</wp:anchor></w:drawing></w:r></w:p>""",
+        )
+        val shape = assertNotNull(result.document.sections.single().header).shapes.single()
+        near(1575, shape.offsetX)
+        near(787, shape.offsetY)
+        near(3150, shape.width)
+        assertTrue(shape.fromPageTop)
+        assertNull(shape.shape)
+        assertEquals("Mi logo", shape.altText)
+        assertTrue(result.media.containsKey(shape.mediaId))
+    }
+
+    @Test
+    fun `un logotipo en la linea del texto se coloca arriba segun la alineacion`() {
+        val result = withLogo(
+            """<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:drawing><wp:inline><wp:extent cx="1270000" cy="635000"/>
+                 <wp:docPr id="1" name="Logo"/>$logoGraphic</wp:inline></w:drawing></w:r></w:p>""",
+        )
+        val shape = assertNotNull(result.document.sections.single().header).shapes.single()
+        // La hoja mide 12000 twips y el logotipo 2000: queda centrado.
+        near(5000, shape.offsetX)
+        near(720, shape.offsetY)
+    }
+
+    @Test
+    fun `una raya en la linea del texto se importa como una barra y no da aviso`() {
+        val result = DocxReader.read(
+            Samples.docx(
+                """<w:p><w:r><w:drawing><wp:inline><wp:extent cx="6350000" cy="0"/><wp:docPr id="2" name="Straight Connector 2"/>
+                     <a:graphic><a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"><wps:wsp><wps:spPr>
+                     <a:xfrm><a:off x="0" y="0"/><a:ext cx="6350000" cy="0"/></a:xfrm><a:prstGeom prst="line"><a:avLst/></a:prstGeom>
+                     <a:ln w="44450"><a:solidFill><a:srgbClr val="C0504D"/></a:solidFill></a:ln></wps:spPr></wps:wsp></a:graphicData></a:graphic>
+                     </wp:inline></w:drawing></w:r></w:p><w:p><w:r><w:t>texto</w:t></w:r></w:p>""",
+            ),
+        )
+        val bar = result.document.blocks.filterIsInstance<com.amaranto.core.model.block.Image>().single()
+        assertEquals(10000, bar.width)
+        assertEquals(70, bar.height)
+        assertEquals(0xFFC0504D.toInt(), bar.shape?.fill)
+        assertTrue(result.losses.isEmpty())
+        // El párrafo que sostenía la raya sigue ahí, con su altura.
+        assertEquals(3, result.document.blocks.size)
+    }
+
+    @Test
+    fun `el espaciado contextual de un estilo se lee`() {
+        val result = DocxReader.read(
+            Samples.docx(
+                """<w:p><w:pPr><w:pStyle w:val="Lista"/></w:pPr><w:r><w:t>a</w:t></w:r></w:p>""",
+                "styles" to Samples.part(
+                    "w:styles",
+                    """<w:style w:type="paragraph" w:styleId="Lista"><w:name w:val="Lista"/><w:pPr><w:contextualSpacing/></w:pPr></w:style>""",
+                ),
+            ),
+        )
+        val style = result.document.styles["Lista"]
+        assertEquals(true, style?.paragraphProperties?.contextualSpacing)
+    }
 }

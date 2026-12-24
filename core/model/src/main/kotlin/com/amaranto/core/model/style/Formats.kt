@@ -106,6 +106,8 @@ data class ParagraphProperties(
     val dropCap: Int? = null,
     /** El párrafo se escribe de derecha a izquierda (árabe, hebreo); null usa lo que pida su estilo. */
     val rightToLeft: Boolean? = null,
+    /** No se deja espacio entre este párrafo y el de al lado si tienen el mismo estilo (listas apretadas). */
+    val contextualSpacing: Boolean? = null,
 ) {
     fun over(base: ParagraphProperties): ParagraphProperties = ParagraphProperties(
         alignment = alignment ?: base.alignment,
@@ -126,6 +128,7 @@ data class ParagraphProperties(
         widowControl = widowControl ?: base.widowControl,
         dropCap = dropCap ?: base.dropCap,
         rightToLeft = rightToLeft ?: base.rightToLeft,
+        contextualSpacing = contextualSpacing ?: base.contextualSpacing,
     )
 }
 

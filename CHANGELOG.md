@@ -3,6 +3,15 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 1.0.2 · Logotipos y fondos en encabezados, líneas separadoras y espaciado contextual
+
+- **Logotipos y fondos en encabezados y pies**: las imágenes de los encabezados y pies de Word (logotipos, fondos de página completa con degradado) ahora se importan como adornos de página y se pueden mover, cambiar de tamaño y de capa como los demás.
+- **Se guardan en Word**: al exportar a .docx esas imágenes vuelven al encabezado con su recorte, giro y capa.
+- **Líneas separadoras**: las rayas horizontales de las plantillas de currículum (conectores rectos de Word) ya no se pierden; aparecen como barras del mismo color y grosor.
+- **Espaciado contextual**: se respeta «No agregar espacio entre párrafos del mismo estilo» (listas y títulos de las plantillas), así que el texto ya no queda más separado que en Word. Se lee, se guarda en Word y se conserva en el archivo de Amaranto.
+- **Posición correcta en el encabezado**: las imágenes ancladas al párrafo dentro de un encabezado o pie se miden desde donde Word las mide, y no quedan corridas hacia abajo.
+- **Avisos más precisos**: «Se abrió con cambios» ya no menciona las imágenes de encabezados ni las líneas rectas, que ahora sí se importan.
+
 ## 0.101.0 · Editar los adornos de página, guardarlos en Word, permisos y aviso de cierres
 
 - **Editar los adornos de página**: en «Encabezado y pie» aparece la sección «Adornos de página» con la lista de marcos, pestañas y bandas del encabezado y del pie (también de la primera página y de las pares). Se elige uno y se puede mover, hacer más grande o pequeño, cambiar de color, duplicar, subir o bajar de capa y quitar.

@@ -118,6 +118,7 @@ internal fun XmlWriter.paragraphElements(properties: ParagraphProperties) {
         }
     }
     toggle("w:bidi", properties.rightToLeft)
+    toggle("w:contextualSpacing", properties.contextualSpacing)
     val line = properties.lineSpacing
     if (properties.spaceBefore != null || properties.spaceAfter != null || line != null) {
         element(

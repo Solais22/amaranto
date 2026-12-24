@@ -79,6 +79,7 @@ object DocxWriter {
         /** Nombre de la parte y su tipo de contenido. */
         private val parts = ArrayList<Pair<String, String>>()
         private val imageLinks = HashMap<String, String>()
+        private val mediaTargets = HashMap<String, String>()
         private val imageNames = HashSet<String>()
         private val imageExtensions = LinkedHashSet<String>()
         private var drawings = 0
@@ -193,18 +194,28 @@ object DocxWriter {
                 val root = if (kind == "header") "w:hdr" else "w:ftr"
                 val body = BodyWriter(null, { null }, { ++drawings })
                 val name = "$kind$number.xml"
+                // Las imágenes del encabezado (logotipos) tienen sus propias relaciones, en la parte del encabezado.
+                val headerLinks = ArrayList<Link>()
+                fun relation(mediaId: String): String? {
+                    val target = mediaTarget(mediaId) ?: return null
+                    headerLinks.firstOrNull { it.target == target }?.let { return it.id }
+                    val id = "rId${headerLinks.size + 1}"
+                    headerLinks.add(Link(id, "$Office/image", target))
+                    return id
+                }
                 val bytes = XmlWriter.document(root, *Namespaces) {
                     val marked = watermark != null && kind == "header"
                     val own = value?.paragraphs.orEmpty()
                     // Con marca de agua y sin texto propio, el párrafo de la forma basta como encabezado.
                     val paragraphs = if (marked && own.isEmpty()) emptyList() else own.ifEmpty { listOf(Paragraph()) }
                     // Los adornos de página (marcos, pestañas) van primero, en un párrafo que no ocupa alto.
-                    DecorationWriter.paragraph(this, value?.shapes.orEmpty()) { ++drawings }
+                    DecorationWriter.paragraph(this, value?.shapes.orEmpty(), ::relation) { ++drawings }
                     paragraphs.forEach { body.paragraph(this, it) }
                     // La marca de agua de Word vive en el encabezado, como una forma de texto en diagonal.
                     if (watermark != null && kind == "header") watermark(watermark)
                 }
                 part(name, kind, bytes)
+                if (headerLinks.isNotEmpty()) writeLinks("word/_rels/$name.rels", headerLinks)
                 return link(kind, name)
             }
 
@@ -270,6 +281,13 @@ object DocxWriter {
 
         private fun image(mediaId: String): String? {
             imageLinks[mediaId]?.let { return it }
+            val target = mediaTarget(mediaId) ?: return null
+            return link("image", target).also { imageLinks[mediaId] = it }
+        }
+
+        /** Guarda los bytes de la imagen en el archivo (una sola vez) y da su ruta desde `word/`. */
+        private fun mediaTarget(mediaId: String): String? {
+            mediaTargets[mediaId]?.let { return it }
             val bytes = media[mediaId] ?: return null
             var name = mediaId.replace(Regex("[^A-Za-z0-9._-]"), "_").trimStart('.').ifEmpty { "imagen" }
             if (name.substringAfterLast('.', "").lowercase() !in ImageTypes) name += "." + sniff(bytes)
@@ -278,7 +296,7 @@ object DocxWriter {
             while (!imageNames.add(unique.lowercase())) unique = "${number++}-$name"
             imageExtensions.add(unique.substringAfterLast('.'))
             put("word/media/$unique", bytes)
-            return link("image", "media/$unique").also { imageLinks[mediaId] = it }
+            return "media/$unique".also { mediaTargets[mediaId] = it }
         }
 
         private fun sniff(bytes: ByteArray): String {
@@ -518,19 +536,22 @@ object DocxWriter {
             link(CommentsExtendedType, "commentsExtended.xml")
         }
 
-        private fun relationships(custom: Boolean) {
-            fun write(path: String, list: List<Link>) {
-                val bytes = XmlWriter.document("Relationships", "xmlns" to "$Package/relationships") {
-                    list.forEach {
-                        element(
-                            "Relationship",
-                            "Id" to it.id, "Type" to it.type, "Target" to it.target,
-                            "TargetMode" to if (it.external) "External" else null,
-                        )
-                    }
+        /** Escribe un archivo de relaciones (`.rels`) con [list]. */
+        private fun writeLinks(path: String, list: List<Link>) {
+            val bytes = XmlWriter.document("Relationships", "xmlns" to "$Package/relationships") {
+                list.forEach {
+                    element(
+                        "Relationship",
+                        "Id" to it.id, "Type" to it.type, "Target" to it.target,
+                        "TargetMode" to if (it.external) "External" else null,
+                    )
                 }
-                put(path, bytes)
             }
+            put(path, bytes)
+        }
+
+        private fun relationships(custom: Boolean) {
+            val write = ::writeLinks
             write("word/_rels/document.xml.rels", links)
             write(
                 "_rels/.rels",

@@ -8,7 +8,11 @@ import com.amaranto.core.model.block.TextWrap
 import kotlin.math.roundToInt
 
 /** Las medidas de una hoja de Word, en EMU: su tamaño y lo que miden sus márgenes. */
-internal class Sheet(val width: Double, val height: Double, val left: Double, val right: Double, val top: Double, val bottom: Double)
+internal class Sheet(
+    val width: Double, val height: Double, val left: Double, val right: Double, val top: Double, val bottom: Double,
+    /** Donde empieza el párrafo del encabezado o pie, desde arriba de la hoja: lo que mide `relativeFrom="paragraph"`. */
+    val paragraphTop: Double = top,
+)
 
 /** Dónde empieza una pieza a lo largo de un eje de la hoja, según cómo la ancla Word. */
 internal object Anchoring {
