@@ -1,0 +1,143 @@
+package com.amaranto.core.docx
+
+import com.amaranto.core.model.block.Image
+import com.amaranto.core.model.block.ShapeOutline
+import com.amaranto.core.model.block.ShapeSpec
+
+/**
+ * Escribe los adornos de página de un encabezado o pie (marcos, pestañas, bandas) como formas de
+ * Word: un `wp:anchor` detrás del texto, colocado respecto de la hoja, con una silueta propia (`a:custGeom`)
+ * o una forma de la lista de Word. Es lo contrario de lo que lee [BodyReader] en `groupShape`.
+ */
+internal object DecorationWriter {
+    private const val WordShape = "http://schemas.microsoft.com/office/word/2010/wordprocessingShape"
+
+    /** Los nombres de forma de Word de las formas que la aplicación dibuja ella misma. */
+    private val Presets = mapOf("OVAL" to "ellipse", "ROUNDED" to "roundRect", "TRIANGLE" to "triangle", "FRAME" to "frame")
+
+    /** Si [image] se sabe escribir como forma de Word: tiene silueta propia o es de las formas de la lista. */
+    fun canWrite(image: Image): Boolean {
+        val spec = image.shape ?: return false
+        return spec.outline != null || spec.kind in Presets
+    }
+
+    /**
+     * Un solo párrafo con todos los adornos que se saben escribir, cada uno anclado a la hoja. El párrafo mide
+     * un veinteavo de punto para no empujar el texto del encabezado; [nextId] da el número de cada dibujo.
+     */
+    fun paragraph(xml: XmlWriter, shapes: List<Image>, nextId: () -> Int) {
+        val writable = shapes.filter(::canWrite)
+        if (writable.isEmpty()) return
+        xml.element("w:p") {
+            element("w:pPr") {
+                element("w:spacing", "w:before" to 0, "w:after" to 0, "w:line" to 20, "w:lineRule" to "exact")
+            }
+            for (image in writable) write(this, image, nextId())
+        }
+    }
+
+    private fun write(xml: XmlWriter, image: Image, id: Int) {
+        val spec = image.shape ?: return
+        val width = image.width.toLong() * Ooxml.EmuPerTwip
+        val height = image.height.toLong() * Ooxml.EmuPerTwip
+        // Con un cuarto de vuelta la maquetación guarda el cuadro girado: se vuelve al cuadro sin girar.
+        val turned = image.rotationDegrees == 90 || image.rotationDegrees == 270
+        val shiftX = if (turned) (image.width - image.height) / 2 else 0
+        val shiftY = if (turned) (image.height - image.width) / 2 else 0
+        val left = (image.offsetX - shiftX).toLong() * Ooxml.EmuPerTwip
+        val top = (image.offsetY - shiftY).toLong() * Ooxml.EmuPerTwip
+        xml.element("w:r") {
+            element("w:drawing") {
+                    element(
+                        "wp:anchor",
+                        "distT" to 0, "distB" to 0, "distL" to 0, "distR" to 0,
+                        "simplePos" to 0, "relativeHeight" to relativeHeight(id, image),
+                        "behindDoc" to 1, "locked" to 0, "layoutInCell" to 1, "allowOverlap" to 1,
+                    ) {
+                        element("wp:simplePos", "x" to 0, "y" to 0)
+                        element("wp:positionH", "relativeFrom" to "page") { element("wp:posOffset") { text(left.toString()) } }
+                        element("wp:positionV", "relativeFrom" to "page") { element("wp:posOffset") { text(top.toString()) } }
+                        element("wp:extent", "cx" to width, "cy" to height)
+                        element("wp:wrapNone")
+                        element("wp:docPr", "id" to id, "name" to "Adorno $id", "descr" to image.altText)
+                        element("wp:cNvGraphicFramePr")
+                        element("a:graphic") {
+                            element("a:graphicData", "uri" to WordShape) {
+                                element("wps:wsp") {
+                                    element("wps:cNvSpPr")
+                                    element("wps:spPr") { properties(this, image, spec, width, height) }
+                                    element("wps:bodyPr")
+                                }
+                            }
+                        }
+                    }
+            }
+        }
+    }
+
+    private fun relativeHeight(id: Int, image: Image): Int = id + (image.layer + Image.MaxLayer) * 4
+
+    private fun properties(xml: XmlWriter, image: Image, spec: ShapeSpec, width: Long, height: Long) {
+        val rotation = image.rotationDegrees * Ooxml.AngleUnit
+        xml.element("a:xfrm", "rot" to rotation.takeIf { it != 0 }) {
+            element("a:off", "x" to 0, "y" to 0)
+            element("a:ext", "cx" to width, "cy" to height)
+        }
+        val outline = spec.outline
+        if (outline != null) {
+            customGeometry(xml, outline, width, height)
+        } else {
+            val preset = Presets.getValue(spec.kind)
+            xml.element("a:prstGeom", "prst" to preset) {
+                element("a:avLst") {
+                    // El grosor del marco son cienmilésimas del lado corto.
+                    if (spec.kind == "FRAME" && spec.adjust != null) {
+                        element("a:gd", "name" to "adj1", "fmla" to "val ${((spec.adjust ?: 0f) * FrameUnit).toInt()}")
+                    }
+                }
+            }
+        }
+        val fill = spec.fill
+        if (fill == null) {
+            xml.element("a:noFill")
+        } else {
+            xml.element("a:solidFill") { element("a:srgbClr", "val" to Ooxml.hex(fill)) }
+        }
+        if (spec.strokeWidth == 0) {
+            xml.element("a:ln") { element("a:noFill") }
+        } else {
+            xml.element("a:ln", "w" to spec.strokeWidth * StrokeEmu) {
+                element("a:solidFill") { element("a:srgbClr", "val" to Ooxml.hex(spec.stroke)) }
+            }
+        }
+    }
+
+    /** La silueta (trazos cerrados con puntos entre 0 y 1) como un camino de 1000 × 1000 unidades. */
+    private fun customGeometry(xml: XmlWriter, outline: String, width: Long, height: Long) {
+        val paths = ShapeOutline.decode(outline, PathSize.toFloat(), PathSize.toFloat())
+        xml.element("a:custGeom") {
+            element("a:avLst")
+            element("a:gdLst")
+            element("a:ahLst")
+            element("a:cxnLst")
+            element("a:rect", "l" to 0, "t" to 0, "r" to "r", "b" to "b")
+            element("a:pathLst") {
+                element("a:path", "w" to PathSize, "h" to PathSize) {
+                    for (path in paths) {
+                        path.points.forEachIndexed { index, point ->
+                            val name = if (index == 0) "a:moveTo" else "a:lnTo"
+                            element(name) { element("a:pt", "x" to Math.round(point.x), "y" to Math.round(point.y)) }
+                        }
+                        element("a:close")
+                    }
+                }
+            }
+        }
+    }
+
+    private const val PathSize = 1000
+    private const val FrameUnit = 100000f
+
+    /** Un píxel de dibujo de contorno en EMU (un punto son 12700). */
+    private const val StrokeEmu = 9525
+}

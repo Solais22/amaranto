@@ -46,6 +46,13 @@ sealed interface CommandArgs {
     /** Etiqueta de las leyendas de un índice de figuras y el número de página de cada una. */
     data class Figures(val label: String, val pages: List<Int>?) : CommandArgs
     data class Color(val argb: Int?) : CommandArgs
+
+    /**
+     * Un adorno de página de un encabezado o pie: [slot] dice cuál (0 encabezado, 1 pie, 2 encabezado de
+     * la primera página, 3 pie de la primera, 4 encabezado de las pares, 5 pie de las pares), [index] cuál
+     * de sus adornos, y [first] y [second] son los datos del cambio (cada comando dice qué significan).
+     */
+    data class Decoration(val slot: Int, val index: Int, val first: Int = 0, val second: Int = 0) : CommandArgs
     data class Select(val selection: Selection) : CommandArgs
     data class Replace(val range: DocRange, val text: String) : CommandArgs
     data class Fragment(val blocks: List<Block>) : CommandArgs

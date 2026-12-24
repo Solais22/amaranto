@@ -140,6 +140,8 @@ class RandomEditingTest {
         "diseno.conjuntoEstilos" -> CommandArgs.Text(StyleSet.entries.random(random).name)
         "diseno.temaColor" -> CommandArgs.Text(com.amaranto.core.model.style.ColorTheme.entries.random(random).name)
         "hoja.mover" -> CommandArgs.Number(listOf(-1, 1).random(random))
+        "pagina.adornoQuitar", "pagina.adornoMover", "pagina.adornoColor", "pagina.adornoTamano", "pagina.adornoDuplicar", "pagina.adornoCapa" ->
+            CommandArgs.Decoration(random.nextInt(-1, 7), random.nextInt(-1, 3), random.nextInt(-500, 500), random.nextInt(0, 2))
         else -> CommandArgs.None
     }
 

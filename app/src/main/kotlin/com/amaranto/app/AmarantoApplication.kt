@@ -25,6 +25,7 @@ class AmarantoApplication : Application() {
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
             AppLog.e("Cierre", "La app se cerró por un error en el hilo ${thread.name}", error)
+            CrashReport.save(this, thread.name, error)
             previous?.uncaughtException(thread, error)
         }
     }

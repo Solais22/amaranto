@@ -41,6 +41,7 @@ object DocxWriter {
         "xmlns:pic" to "http://schemas.openxmlformats.org/drawingml/2006/picture",
         "xmlns:v" to "urn:schemas-microsoft-com:vml",
         "xmlns:o" to "urn:schemas-microsoft-com:office:office",
+        "xmlns:wps" to "http://schemas.microsoft.com/office/word/2010/wordprocessingShape",
     )
 
     private const val WatermarkCharWidth = 58
@@ -197,6 +198,8 @@ object DocxWriter {
                     val own = value?.paragraphs.orEmpty()
                     // Con marca de agua y sin texto propio, el párrafo de la forma basta como encabezado.
                     val paragraphs = if (marked && own.isEmpty()) emptyList() else own.ifEmpty { listOf(Paragraph()) }
+                    // Los adornos de página (marcos, pestañas) van primero, en un párrafo que no ocupa alto.
+                    DecorationWriter.paragraph(this, value?.shapes.orEmpty()) { ++drawings }
                     paragraphs.forEach { body.paragraph(this, it) }
                     // La marca de agua de Word vive en el encabezado, como una forma de texto en diagonal.
                     if (watermark != null && kind == "header") watermark(watermark)

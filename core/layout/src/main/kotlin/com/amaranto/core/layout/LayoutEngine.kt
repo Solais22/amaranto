@@ -1417,7 +1417,7 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
      */
     private fun placeDecorations(page: PageBuilder, content: HeaderFooter) {
         var slot = 0
-        for (shape in content.shapes) {
+        for (shape in content.shapes.sortedBy { it.layer }) {
             val sheetWidth = LayoutUnits.fromTwips(page.section.pageSetup.width)
             // Un adorno puede ocupar la hoja entera: cabe en ella, no solo entre los márgenes.
             val (width, height) = fit(shape, sheetWidth, page.sheetHeight)

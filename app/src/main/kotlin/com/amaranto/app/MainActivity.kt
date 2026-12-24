@@ -78,6 +78,8 @@ class MainActivity : ComponentActivity() {
                     word = word,
                     update = update,
                 )
+                // Aviso del último cierre inesperado y, la primera vez, de los permisos.
+                StartupNotices()
             }
         }
     }

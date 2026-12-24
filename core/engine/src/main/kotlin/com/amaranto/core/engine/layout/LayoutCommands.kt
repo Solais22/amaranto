@@ -11,6 +11,7 @@ import com.amaranto.core.engine.command.expect
 import com.amaranto.core.model.block.Border
 import com.amaranto.core.model.block.BorderStyle
 import com.amaranto.core.model.block.FieldType
+import com.amaranto.core.model.block.Image
 import com.amaranto.core.model.block.VerticalAlign
 import com.amaranto.core.model.page.PaperStyle
 import com.amaranto.core.model.block.Paragraph
@@ -134,10 +135,118 @@ private fun Paragraph.hasTotal() = runs.any { it.field == FieldType.TOTAL_PAGES 
 
 private fun Paragraph.hasToday() = runs.any { it.field == FieldType.TODAY }
 
+/** Los seis lugares donde una sección guarda adornos de página, en el orden de [CommandArgs.Decoration.slot]. */
+private fun Section.decorationsOf(slot: Int): HeaderFooter? = when (slot) {
+    0 -> header
+    1 -> footer
+    2 -> firstHeader
+    3 -> firstFooter
+    4 -> evenHeader
+    else -> evenFooter
+}
+
+private fun Section.withDecorations(slot: Int, part: HeaderFooter?): Section = when (slot) {
+    0 -> copy(header = part)
+    1 -> copy(footer = part)
+    2 -> copy(firstHeader = part)
+    3 -> copy(firstFooter = part)
+    4 -> copy(evenHeader = part)
+    else -> copy(evenFooter = part)
+}
+
+/** Los adornos de página del encabezado o pie [slot] donde está el cursor; vacío si no tiene. */
+fun EditorState.pageDecorations(slot: Int): List<Image> =
+    if (slot in 0..5) section().decorationsOf(slot)?.shapes.orEmpty() else emptyList()
+
+/** Lado más grande de un adorno al cambiarle el tamaño: el de la hoja más larga. */
+private const val MaxDecorationSide = MaxSide
+
+/**
+ * Cambia un adorno de página con [change]; devuelve null si el lugar o el número no existen
+ * o si [change] no admite el cambio. Si el encabezado queda sin nada, desaparece.
+ */
+private fun EditorState.changeDecoration(
+    args: CommandArgs.Decoration,
+    change: (List<Image>, Int) -> List<Image>?,
+): CommandResult? {
+    if (args.slot !in 0..5) return null
+    val part = section().decorationsOf(args.slot) ?: return null
+    if (args.index !in part.shapes.indices) return null
+    val shapes = change(part.shapes, args.index) ?: return null
+    val updated = part.rebuilt(part.paragraphs, shapes)
+    return updateSection { it.withDecorations(args.slot, updated) }
+}
+
+private fun List<Image>.replacedAt(index: Int, value: Image): List<Image> =
+    toMutableList().also { it[index] = value }
+
+private fun decorationCommands(): List<Command> = listOf(
+    command("pagina.adornoQuitar", "Quitar adorno de página") { state, args ->
+        state.changeDecoration(args.expect<CommandArgs.Decoration>()) { shapes, index ->
+            shapes.toMutableList().also { it.removeAt(index) }
+        }
+    },
+    // first = cuánto a la derecha y second = cuánto hacia abajo, en twips.
+    command("pagina.adornoMover", "Mover adorno de página") { state, args ->
+        val request = args.expect<CommandArgs.Decoration>()
+        state.changeDecoration(request) { shapes, index ->
+            val shape = shapes[index]
+            val x = (shape.offsetX + request.first).coerceIn(0, MaxSide)
+            val y = (shape.offsetY + request.second).coerceIn(0, MaxSide)
+            shapes.replacedAt(index, shape.copy(offsetX = x, offsetY = y))
+        }
+    },
+    // first = el color (ARGB); second = 0 cambia el relleno y 1 el contorno.
+    command("pagina.adornoColor", "Color de adorno de página") { state, args ->
+        val request = args.expect<CommandArgs.Decoration>()
+        state.changeDecoration(request) { shapes, index ->
+            val shape = shapes[index]
+            val spec = shape.shape ?: return@changeDecoration null
+            val painted = if (request.second == 0) spec.copy(fill = request.first) else spec.copy(stroke = request.first)
+            shapes.replacedAt(index, shape.copy(shape = painted))
+        }
+    },
+    // first = porcentaje del tamaño actual (de 10 a 400).
+    command("pagina.adornoTamano", "Tamaño de adorno de página") { state, args ->
+        val request = args.expect<CommandArgs.Decoration>()
+        if (request.first !in 10..400) return@command null
+        state.changeDecoration(request) { shapes, index ->
+            val shape = shapes[index]
+            val width = (shape.width.toLong() * request.first / 100).toInt().coerceIn(1, MaxDecorationSide)
+            val height = (shape.height.toLong() * request.first / 100).toInt().coerceIn(1, MaxDecorationSide)
+            shapes.replacedAt(index, shape.copy(width = width, height = height))
+        }
+    },
+    // Una copia un poco desplazada, justo encima del original.
+    command("pagina.adornoDuplicar", "Duplicar adorno de página") { state, args ->
+        state.changeDecoration(args.expect<CommandArgs.Decoration>()) { shapes, index ->
+            if (shapes.size >= HeaderFooter.MaxShapes) return@changeDecoration null
+            val copy = shapes[index].let {
+                it.copy(offsetX = it.offsetX + DuplicateShift, offsetY = it.offsetY + DuplicateShift, group = 0)
+            }
+            shapes.toMutableList().also { it.add(index + 1, copy) }
+        }
+    },
+    // first = +1 lo sube sobre los demás adornos y -1 lo baja.
+    command("pagina.adornoCapa", "Capa de adorno de página") { state, args ->
+        val request = args.expect<CommandArgs.Decoration>()
+        state.changeDecoration(request) { shapes, index ->
+            val shape = shapes[index]
+            val layer = (shape.layer + request.first.coerceIn(-1, 1)).coerceIn(-Image.MaxLayer, Image.MaxLayer)
+            shapes.replacedAt(index, shape.copy(layer = layer))
+        }
+    },
+)
+
+/** Cuánto se corre una copia de un adorno: un cuarto de pulgada. */
+private const val DuplicateShift = 360
+
 /** Los párrafos del pie que son campos automáticos y no texto escrito: se conservan al editar el texto. */
 /** El encabezado o pie con otros párrafos pero los mismos adornos de página; null si no queda nada. */
-private fun HeaderFooter?.rebuilt(paragraphs: List<Paragraph>): HeaderFooter? {
-    val shapes = this?.shapes.orEmpty()
+private fun HeaderFooter?.rebuilt(
+    paragraphs: List<Paragraph>,
+    shapes: List<Image> = this?.shapes.orEmpty(),
+): HeaderFooter? {
     return if (paragraphs.isEmpty() && shapes.isEmpty()) null else HeaderFooter(paragraphs, shapes)
 }
 
@@ -277,7 +386,7 @@ private fun sheetCommands(): List<Command> = listOf(
     },
 )
 
-internal fun layoutCommands(): List<Command> = sheetCommands() + listOf(
+internal fun layoutCommands(): List<Command> = sheetCommands() + decorationCommands() + listOf(
     command(
         "pagina.saltoSeccion",
         "Salto de sección",

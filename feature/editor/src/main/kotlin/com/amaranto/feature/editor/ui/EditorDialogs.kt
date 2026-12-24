@@ -172,6 +172,8 @@ fun HeaderFooterSheet(host: EditorHost) {
             SheetNote("Pie de las páginas pares (vacío: sin pie)")
             GlassTextField(evenFooter, "Pie de las páginas pares", onImeAction = ::submit)
         }
+        // Los adornos se editan con comandos propios, que se aplican al tocar cada botón.
+        PageDecorationsSection(host, withFirst = differentFirst, withEven = differentEven)
         SheetAction(AmarantoIcons.Check, "Aplicar", ::submit)
     }
 }

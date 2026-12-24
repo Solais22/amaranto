@@ -15,6 +15,9 @@ import com.amaranto.core.model.block.Table
 import com.amaranto.core.model.block.TableAlignment
 import com.amaranto.core.model.block.TableCell
 import com.amaranto.core.model.block.TableRow
+import com.amaranto.core.model.block.ShapeOutline
+import com.amaranto.core.model.block.ShapePoint
+import com.amaranto.core.model.block.ShapeSpec
 import com.amaranto.core.model.block.TextWrap
 import com.amaranto.core.model.block.VerticalAlign
 import com.amaranto.core.model.block.VerticalMerge
@@ -50,6 +53,7 @@ import org.junit.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class RoundTripTest {
@@ -400,6 +404,39 @@ class RoundTripTest {
             ),
         )
         assertSame(document, roundTrip(document).document)
+    }
+
+    @Test
+    fun losAdornosDeUnEncabezadoVuelvenIgualQueSalieron() {
+        val outline = ShapeOutline.encode(
+            listOf(listOf(ShapePoint(0f, 0f), ShapePoint(1f, 0f), ShapePoint(1f, 0.5f), ShapePoint(0f, 1f))),
+        )
+        fun shape(spec: ShapeSpec, x: Int, y: Int, w: Int, h: Int, rotation: Int = 0, layer: Int = 0) = Image(
+            mediaId = ShapeOutline.MediaId, width = w, height = h, wrap = TextWrap.BEHIND, shape = spec,
+            offsetX = x, offsetY = y, fromPageTop = true, rotationDegrees = rotation, layer = layer,
+        )
+        val tab = shape(ShapeSpec(ShapeOutline.Kind, 0xFF000000.toInt(), 0xFF111111.toInt(), 0, outline = outline), 0, 600, 3000, 1200, layer = 1)
+        val frame = shape(ShapeSpec("FRAME", 0xFFE3AB47.toInt(), 0xFFE3AB47.toInt(), 0, adjust = 0.026f), 111, 77, 11000, 15000)
+        val turned = shape(ShapeSpec("OVAL", 0xFF336699.toInt(), 0xFF336699.toInt(), 0), 2000, 3000, 1000, 2000, rotation = 90, layer = 2)
+        val header = HeaderFooter(listOf(Paragraph(listOf(Run("Informe")))), listOf(frame, tab, turned))
+        val document = Document(listOf(Section(listOf(text("cuerpo")), PageSetup(PageSize(12000, 16000)), header)))
+        val back = roundTrip(document).document.sections.single().header
+        val shapes = assertNotNull(back).shapes
+        assertEquals(3, shapes.size)
+        assertEquals("Informe", back.paragraphs.single().text)
+        val byKind = shapes.associateBy { it.shape?.kind }
+        val readTab = assertNotNull(byKind[ShapeOutline.Kind])
+        assertEquals(3000 to 1200, readTab.width to readTab.height)
+        assertEquals(0 to 600, readTab.offsetX to readTab.offsetY)
+        assertEquals(0xFF111111.toInt(), readTab.shape?.fill)
+        assertNotNull(readTab.shape?.outline)
+        val readFrame = assertNotNull(byKind["FRAME"])
+        assertEquals(111 to 77, readFrame.offsetX to readFrame.offsetY)
+        assertEquals(0.026f, readFrame.shape?.adjust ?: 0f, 0.0005f)
+        val readOval = assertNotNull(byKind["OVAL"])
+        assertEquals(90, readOval.rotationDegrees)
+        assertEquals(2000 to 3000, readOval.offsetX to readOval.offsetY)
+        assertTrue(shapes.all { it.fromPageTop && it.wrap == TextWrap.BEHIND })
     }
 
     @Test

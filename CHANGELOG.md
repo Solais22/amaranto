@@ -3,6 +3,15 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 0.101.0 · Editar los adornos de página, guardarlos en Word, permisos y aviso de cierres
+
+- **Editar los adornos de página**: en «Encabezado y pie» aparece la sección «Adornos de página» con la lista de marcos, pestañas y bandas del encabezado y del pie (también de la primera página y de las pares). Se elige uno y se puede mover, hacer más grande o pequeño, cambiar de color, duplicar, subir o bajar de capa y quitar.
+- **Se guardan en Word**: al exportar a .docx, los adornos de página se escriben como formas de Word (silueta propia, marco, óvalo, giro y capa) y vuelven iguales al abrir el archivo.
+- **Capas**: los adornos de un encabezado se dibujan según su capa, de abajo hacia arriba.
+- **Permisos al abrir**: la primera vez que abres Amaranto sale un aviso con botones para permitir el almacenamiento y la instalación de actualizaciones, y dice cuáles ya están dados.
+- **Aviso de cierres inesperados**: si la app se cerró por un error, la siguiente vez que la abres muestra el motivo con un botón «Copiar» para poder mandarlo y corregirlo.
+- **Seis comandos nuevos del motor** (`pagina.adornoMover`, `adornoTamano`, `adornoColor`, `adornoDuplicar`, `adornoCapa`, `adornoQuitar`), con pruebas.
+
 ## 0.100.0 · Marcos y pestañas en los encabezados, VML y títulos con dos grosores
 
 - **Adornos de página**: los marcos, pestañas y bandas que una plantilla de Word pone en el encabezado o el pie (el marco beige de un currículum, por ejemplo) se importan y se dibujan detrás del texto en cada página donde el encabezado se usa, también al exportar a PDF.

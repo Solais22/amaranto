@@ -5,6 +5,10 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Para abrir el instalador con el APK descargado (Android pide aceptarlo una vez). -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Almacenamiento: en Android 9 o menos el permiso de siempre; desde Android 11 el acceso a todos los archivos, opcional. -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
 
     <!-- Para encontrar el lector de voz del teléfono al leer un documento en voz alta. -->
     <queries>
