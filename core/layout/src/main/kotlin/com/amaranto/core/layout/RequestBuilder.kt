@@ -34,6 +34,9 @@ private const val SingleSpacing = 240f
 private const val MinLineSpacing = 0.5f
 private const val MinExactSpacing = 0.1f
 
+/** Con letra diminuta (un párrafo que solo sostiene una forma) la línea exacta puede ser decenas de veces la sencilla. */
+private const val MaxExactSpacing = 200f
+
 /** Lo que mide una línea sencilla respecto al tamaño de la letra. */
 private const val SingleLineRatio = 1.2f
 private const val MaxLineSpacing = 3f
@@ -150,7 +153,7 @@ internal object RequestBuilder {
         val styledRuns = paragraph.runs.flatMap { styled(document, paragraph, it, pageNumber, fields) }
         val spacing = if (exact != null) {
             val letter = styledRuns.maxOfOrNull { it.style.size } ?: emptyStyle.size
-            (LayoutUnits.fromTwips(exact) / (letter * SingleLineRatio)).coerceIn(MinExactSpacing, MaxLineSpacing)
+            (LayoutUnits.fromTwips(exact) / (letter * SingleLineRatio)).coerceIn(MinExactSpacing, MaxExactSpacing)
         } else {
             ((properties.lineSpacing ?: SingleSpacing.toInt()) / SingleSpacing).coerceIn(MinLineSpacing, MaxLineSpacing)
         }

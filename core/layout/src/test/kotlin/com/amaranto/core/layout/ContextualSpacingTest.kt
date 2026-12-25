@@ -65,4 +65,13 @@ class ContextualSpacingTest {
         // Una línea exacta de 100 twips es más baja que la sencilla.
         assert(height(100) < height(null))
     }
+
+    @Test
+    fun `una linea exacta mucho mayor que la letra no se recorta a tres veces`() {
+        val p = Paragraph(listOf(Run("a", com.amaranto.core.model.style.CharFormat(fontSizeHalfPoints = 10))), properties = ParagraphProperties(lineExact = 600))
+        val document = Document(listOf(Section(listOf(p), pageSetup = tallPage)))
+        val line = LayoutEngine(MonoMeasurer).layout(document).pages[0].fragments.filterIsInstance<TextFragment>().single().bounds
+        // 600 twips son 30 puntos: la línea no puede quedar en tres veces una letra de 5 puntos.
+        assert(line.bottom - line.top > 20f)
+    }
 }

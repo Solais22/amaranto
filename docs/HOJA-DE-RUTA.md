@@ -76,6 +76,7 @@ Las fases van ordenadas por dependencia técnica. Cada versión cierra un bloque
 - [x] Rayas y formas libres guardadas en Word, grupos girados y formas en la línea (1.0.4)
 - [x] Texto dentro de formas agrupadas y saltos de sección continuos (1.0.5)
 - [x] Rótulos de formas importadas, interlineado exacto y rótulos a Word (1.0.6)
+- [x] Interlineado exacto con letra diminuta (1.0.7)
 - [x] Marca de agua, bordes de página, números de línea
 - [x] Letra capital y guiones automáticos
 - [x] Filas de tabla que se parten entre páginas

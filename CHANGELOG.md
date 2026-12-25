@@ -3,6 +3,11 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 1.0.7 · Interlineado exacto con letra diminuta
+
+- **Las formas ya no se amontonan**: el interlineado exacto de un párrafo con letra diminuta (los que en Word sostienen cada forma de un árbol) se limitaba a tres veces la línea sencilla y las formas quedaban apretadas; ahora la línea mide lo que fija Word.
+- Prueba nueva en el motor de maquetación para este caso.
+
 ## 1.0.6 · Rótulos visibles en las formas importadas e interlineado exacto
 
 - **Se ve el texto dentro de las formas importadas**: en la 1.0.5 el texto de las píldoras se leía bien pero no se dibujaba; las formas libres de Word ahora pintan su rótulo, centrado y con el color del texto.
