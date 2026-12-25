@@ -125,7 +125,7 @@ private fun ActiveSheetSection(host: EditorHost) {
     RibbonSection("Configurar hoja ${active + 1}") {
         RibbonList {
             MarginPreset.entries.forEach { option ->
-                RibbonPill("Margen ${option.label}", onClick = { margins = option }, icon = AmarantoIcons.PadNormal, selected = option == margins)
+                RibbonPill("Margen ${option.label}", onClick = { margins = option }, icon = marginIcon(option), selected = option == margins)
             }
         }
         RibbonList {

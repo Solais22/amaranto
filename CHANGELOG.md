@@ -3,6 +3,15 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 1.0.10 · Círculos de color en los temas y mejores iconos en la cinta
+
+- **Tema de color**: cada tema muestra a su lado un círculo con su color representativo, en lugar del mismo icono repetido.
+- **Juego de estilos**: cada juego muestra un círculo con el color de sus títulos.
+- Las píldoras de la cinta aceptan una muestra de color con aro, que se distingue también sobre la opción elegida.
+- **Configurar hoja**: los márgenes (estrecho, normal, ancho) ya llevan su propio icono, como en la pestaña Diseño de página.
+- El icono de cada margen se decide en un solo sitio, para que no vuelvan a repetirse.
+- Pruebas nuevas: cada tema y cada juego de estilos tienen un color propio.
+
 ## 1.0.9 · Grupos en la misma línea, uno al lado del otro
 
 - **Varios grupos en una línea ya no se encimen**: cuando Word pone varias formas agrupadas (las píldoras de una fila de un árbol) una detrás de otra en el mismo párrafo, cada una empieza donde acaba la anterior, en lugar de quedar todas en el mismo punto.

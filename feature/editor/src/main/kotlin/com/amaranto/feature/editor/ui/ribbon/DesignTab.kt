@@ -1,6 +1,7 @@
 package com.amaranto.feature.editor.ui.ribbon
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import com.amaranto.core.designsystem.icons.AmarantoIcons
 import com.amaranto.core.engine.command.CommandArgs
 import com.amaranto.core.engine.layout.pageSetup
@@ -19,7 +20,7 @@ internal fun DesignTab(host: EditorHost) {
                     label = option.label,
                     onClick = { host.run("diseno.conjuntoEstilos", CommandArgs.Text(option.name)) },
                     selected = option.name == set,
-                    icon = AmarantoIcons.StyleSet,
+                    swatch = Color(option.headingColor),
                 )
             }
         }
@@ -32,7 +33,7 @@ internal fun DesignTab(host: EditorHost) {
                     label = option.label,
                     onClick = { host.run("diseno.temaColor", CommandArgs.Text(option.name)) },
                     selected = option.name == theme,
-                    icon = AmarantoIcons.StyleSet,
+                    swatch = Color(option.accent),
                 )
             }
         }

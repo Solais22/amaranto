@@ -115,11 +115,7 @@ private fun MarginsSection(host: EditorHost) {
                         }
                     },
                     selected = option == preset,
-                    icon = when (option) {
-                        MarginPreset.NARROW -> AmarantoIcons.PadNarrow
-                        MarginPreset.NORMAL, MarginPreset.MODERATE -> AmarantoIcons.PadNormal
-                        MarginPreset.WIDE -> AmarantoIcons.PadWide
-                    },
+                    icon = marginIcon(option),
                 )
             }
             RibbonPill(
@@ -291,4 +287,11 @@ private fun ColumnsSection(host: EditorHost) {
             }
         }
     }
+}
+
+/** El icono de cada margen predefinido: estrecho, normal o ancho. */
+internal fun marginIcon(option: MarginPreset) = when (option) {
+    MarginPreset.NARROW -> AmarantoIcons.PadNarrow
+    MarginPreset.NORMAL, MarginPreset.MODERATE -> AmarantoIcons.PadNormal
+    MarginPreset.WIDE -> AmarantoIcons.PadWide
 }

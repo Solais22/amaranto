@@ -279,6 +279,8 @@ internal fun RibbonPill(
     shrinks: Boolean = false,
     /** Color propio del icono (por ejemplo, una muestra de color); null usa el del texto. */
     iconTint: androidx.compose.ui.graphics.Color? = null,
+    /** Círculo de color que va delante del rótulo en lugar del icono (temas, juegos de estilos). */
+    swatch: androidx.compose.ui.graphics.Color? = null,
 ) {
     val palette = LocalGlassPalette.current
     val on = selected == true
@@ -341,7 +343,19 @@ internal fun RibbonPill(
             horizontalArrangement = Arrangement.spacedBy(GlassTokens.Space.Xs),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (icon != null) {
+            if (swatch != null) {
+                // El aro claro separa la muestra del relleno de la píldora elegida.
+                Box(
+                    Modifier
+                        .size(GlassTokens.Size.IconSmall)
+                        .background(swatch, CircleShape)
+                        .border(
+                            GlassTokens.Stroke.Hairline,
+                            if (on) palette.onAccent else palette.divider,
+                            CircleShape,
+                        ),
+                )
+            } else if (icon != null) {
                 Icon(icon, contentDescription = null, Modifier.size(GlassTokens.Size.IconSmall), tint = iconTint ?: color)
             }
             Text(
