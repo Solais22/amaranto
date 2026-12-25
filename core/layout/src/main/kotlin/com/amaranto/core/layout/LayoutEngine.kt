@@ -524,11 +524,17 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
 
         fun next() = continued?.let { PageBuilder(it.first, it.second, !even) } ?: PageBuilder(sectionIndex, source, !even)
 
-        /** Si [section] puede seguir en esta misma hoja: es del mismo tamaño y margen. */
+        /**
+         * Si [section] puede seguir en esta misma hoja: es del mismo tamaño y tiene el mismo ancho de texto
+         * (las columnas de una sección continua no se mezclan con las de la hoja: sigue con las de la hoja).
+         * Los márgenes de arriba y abajo no cuentan: en Word valen para la página siguiente, no para la que
+         * ya está empezada (las plantillas de Adobe alternan 900 y 1860 y siguen en la misma hoja).
+         */
         fun accepts(section: Section): Boolean {
             val mine = setup
             val other = section.pageSetup
-            return mine.size == other.size && mine.orientation == other.orientation && mine.margins == other.margins
+            return mine.size == other.size && mine.orientation == other.orientation &&
+                mine.margins.start == other.margins.start && mine.margins.end == other.margins.end
         }
     }
 

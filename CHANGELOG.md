@@ -3,6 +3,11 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 1.0.8 · Las secciones continuas ya no abren hojas de más
+
+- **Un salto de sección continuo sigue en la misma hoja aunque cambie el margen de arriba, el de abajo o el número de columnas**: en Word esos cambios valen para la hoja siguiente, no para la que ya está empezada. Los documentos convertidos desde PDF por Adobe, que alternan márgenes de 900 y 1860 en cada sección, pasan de 13 hojas a 9 en la prueba (Word las muestra en 8).
+- **Sigue abriendo otra hoja** cuando cambia el ancho del texto (los márgenes de los lados), porque Amaranto no puede mezclar dos anchos en una misma hoja.
+
 ## 1.0.7 · Interlineado exacto con letra diminuta
 
 - **Las formas ya no se amontonan**: el interlineado exacto de un párrafo con letra diminuta (los que en Word sostienen cada forma de un árbol) se limitaba a tres veces la línea sencilla y las formas quedaban apretadas; ahora la línea mide lo que fija Word.
