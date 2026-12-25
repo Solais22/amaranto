@@ -9,6 +9,7 @@ import com.amaranto.core.model.block.CellBorders
 import com.amaranto.core.model.block.Crop
 import com.amaranto.core.model.block.FieldType
 import com.amaranto.core.model.block.Image
+import com.amaranto.core.model.block.TextReserve
 import com.amaranto.core.model.block.ImageTone
 import com.amaranto.core.model.block.ShapeDash
 import com.amaranto.core.model.block.ShapeSpec
@@ -76,7 +77,7 @@ object DocumentCodec {
 
     /** "AMRD". */
     private const val Magic = 0x414D5244
-    private const val Version = 37
+    private const val Version = 38
 
     /** Desde esta versión el contenido va comprimido: un documento enorme ocupaba cientos de MB. */
     private const val FirstCompressed = 14
@@ -505,6 +506,7 @@ object DocumentCodec {
         writeInt(value.group)
         writeBoolean(value.fromPageTop)
         writeBoolean(value.oval)
+        enum(value.reserve)
     }
 
     private fun DataInputStream.shapeSpec(): ShapeSpec {
@@ -561,6 +563,8 @@ object DocumentCodec {
         fromPageTop = reading.get() >= 31 && readBoolean(),
         // Desde la versión 33: foto recortada en óvalo.
         oval = reading.get() >= 33 && readBoolean(),
+        // Desde la versión 38: objetos sueltos que apartan el texto.
+        reserve = if (reading.get() >= 38) enum<TextReserve>() else TextReserve.NONE,
     )
 
     // --- Formato y estilos ---

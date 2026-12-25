@@ -252,3 +252,13 @@ Orden propuesto, de mayor a menor importancia para quien escribe en el teléfono
 - [x] Icono minimalista (A con hoja) en 7 colores, claro y oscuro (0.94)
 - [x] Los siete iconos del diseño, uno por acento, sin rastro de los anteriores (0.95)
 - [x] El icono sigue al acento de forma fiable: activa el nuevo antes de apagar los viejos y reintenta (0.95)
+
+## Formas que apartan el texto (1.0.12)
+- [x] Banda «arriba y abajo» para grupos de formas importados (1.0.12)
+- [x] Los dibujos en línea con el texto ocupan su altura (1.0.12)
+- [x] Conectores rectos y en codo con punta de flecha (1.0.12)
+- [x] Más formas de la lista de Word al importar (1.0.12)
+- [x] Botón «Apartar texto» en objetos sueltos (1.0.12)
+- [x] La banda se guarda en .docx y vuelve igual (1.0.12)
+- [ ] Columnas distintas por sección dentro de una hoja
+- [ ] Cuadro de texto flotante editable

@@ -8,6 +8,7 @@ import com.amaranto.core.engine.command.command
 import com.amaranto.core.engine.command.expect
 import com.amaranto.core.model.block.Crop
 import com.amaranto.core.model.block.Image
+import com.amaranto.core.model.block.TextReserve
 import com.amaranto.core.model.block.TextWrap
 import com.amaranto.core.model.block.PageBreak
 import com.amaranto.core.model.block.Paragraph
@@ -135,6 +136,25 @@ private fun isFree(image: Image) = image.wrap == TextWrap.BEHIND || image.wrap =
 
 private const val MaxOffset = 20000
 
+/** Solo un objeto suelto del cuerpo, medido desde su párrafo, puede apartar el texto. */
+private fun EditorState.canReserve(): Boolean =
+    selection.start.cell == null && selectedImage()?.let { isFree(it) && !it.fromPageTop } == true
+
+/** El objeto seleccionado (y los de su grupo que van seguidos) pasa a apartar el texto, o deja de hacerlo. */
+private fun EditorState.toggledReserve(): EditorState? {
+    val image = selectedImage()?.takeIf { canReserve() } ?: return null
+    val at = selection.start.blockIndex
+    val reserve = if (image.reserve == TextReserve.NONE) TextReserve.BAND else TextReserve.NONE
+    fun mate(index: Int): Image? = (document.blocks.getOrNull(index) as? Image)
+        ?.takeIf { image.group != 0 && it.group == image.group && isFree(it) && !it.fromPageTop }
+    var from = at
+    var to = at + 1
+    while (from > 0 && mate(from - 1) != null) from--
+    while (mate(to) != null) to++
+    val changed = (from until to).map { (document.block(it) as Image).copy(reserve = reserve) }
+    return copy(document = document.replaceBlocks(from, to, changed))
+}
+
 private fun imageCommand(id: String, title: String, change: (Image, CommandArgs) -> Image): Command =
     command(id, title, enabled = { it.selectedImage() != null }) { state, args ->
         state.selectedImage()?.let { image ->
@@ -198,7 +218,8 @@ internal fun imageCommands(): List<Command> = groupCommands() + listOf(
         if (image.shape != null) image else image.copy(crop = args.expect<CommandArgs.Cropping>().crop)
     },
     imageCommand("imagen.ajusteTexto", "Ajuste de texto") { image, args ->
-        image.copy(wrap = args.expect<CommandArgs.Wrapping>().wrap)
+        // Elegir un ajuste a mano deja de apartar el texto como venía de Word.
+        image.copy(wrap = args.expect<CommandArgs.Wrapping>().wrap, reserve = TextReserve.NONE)
     },
     imageCommand("imagen.brilloContraste", "Brillo y contraste") { image, args ->
         val adjust = args.expect<CommandArgs.ImageAdjust>()
@@ -239,6 +260,11 @@ internal fun imageCommands(): List<Command> = groupCommands() + listOf(
         val move = args.expect<CommandArgs.Reanchor>()
         state.reanchored(move.dest, move.align)?.let { CommandResult(it) }
     },
+    command(
+        "imagen.apartarTexto",
+        "Apartar el texto",
+        enabled = { it.canReserve() },
+    ) { state, _ -> state.toggledReserve()?.let { CommandResult(it) } },
     zCommand("imagen.alFrente", "Traer al frente", ZMove.FRONT),
     zCommand("imagen.alFondo", "Enviar atrás", ZMove.BACK),
     zCommand("imagen.capaArriba", "Subir una capa", ZMove.FORWARD),

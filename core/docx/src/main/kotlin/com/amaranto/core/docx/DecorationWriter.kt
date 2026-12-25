@@ -3,6 +3,7 @@ package com.amaranto.core.docx
 import com.amaranto.core.model.block.Image
 import com.amaranto.core.model.block.ShapeOutline
 import com.amaranto.core.model.block.ShapeSpec
+import com.amaranto.core.model.block.TextReserve
 
 /**
  * Escribe los adornos de página de un encabezado o pie (marcos, pestañas, bandas) como formas de
@@ -13,7 +14,8 @@ internal object DecorationWriter {
     private const val WordShape = "http://schemas.microsoft.com/office/word/2010/wordprocessingShape"
 
     /** Los nombres de forma de Word de las formas que la aplicación dibuja ella misma. */
-    private val Presets = mapOf("OVAL" to "ellipse", "ROUNDED" to "roundRect", "TRIANGLE" to "triangle", "FRAME" to "frame")
+    private val Presets = mapOf("OVAL" to "ellipse", "ROUNDED" to "roundRect", "TRIANGLE" to "triangle", "FRAME" to "frame") +
+        WordPresets.Extra.entries.associate { (word, kind) -> kind to word }
 
     /** Si [image] se sabe escribir: es una forma con silueta propia o de la lista, o una imagen con sus bytes. */
     private fun canWrite(image: Image, relation: (String) -> String?): Boolean {
@@ -36,19 +38,22 @@ internal object DecorationWriter {
         }
     }
 
+    /** Si una forma libre del cuerpo se sabe escribir. */
+    fun canWriteBody(image: Image): Boolean {
+        val spec = image.shape ?: return false
+        return spec.outline != null || spec.kind in Presets
+    }
+
     /**
-     * Una forma libre del cuerpo (una raya, un fondo de hoja, un marco) dentro de su propio párrafo: se mide desde
-     * la columna y, según venga de la hoja o del párrafo, desde el borde de arriba o desde el párrafo.
+     * Una forma libre del cuerpo (una raya, un fondo de hoja, un marco) dentro del párrafo abierto en [xml]: se mide
+     * desde la columna y, según venga de la hoja o del párrafo, desde el borde de arriba o desde el párrafo.
      */
     fun body(xml: XmlWriter, image: Image, id: Int) {
-        val spec = image.shape ?: return
-        if (spec.outline == null && spec.kind !in Presets) return
-        xml.element("w:p") {
-            write(
-                this, image, id, { null }, horizontal = "column",
-                vertical = if (image.fromPageTop) "page" else "paragraph", behind = image.wrap == com.amaranto.core.model.block.TextWrap.BEHIND,
-            )
-        }
+        if (!canWriteBody(image)) return
+        write(
+            xml, image, id, { null }, horizontal = "column",
+            vertical = if (image.fromPageTop) "page" else "paragraph", behind = image.wrap == com.amaranto.core.model.block.TextWrap.BEHIND,
+        )
     }
 
     private fun write(
@@ -76,8 +81,8 @@ internal object DecorationWriter {
                         element("wp:positionH", "relativeFrom" to horizontal) { element("wp:posOffset") { text(left.toString()) } }
                         element("wp:positionV", "relativeFrom" to vertical) { element("wp:posOffset") { text(top.toString()) } }
                         element("wp:extent", "cx" to width, "cy" to height)
-                        element("wp:wrapNone")
-                        element("wp:docPr", "id" to id, "name" to "Adorno $id", "descr" to image.altText)
+                        element(if (image.reserve == TextReserve.NONE) "wp:wrapNone" else "wp:wrapTopAndBottom")
+                        element("wp:docPr", "id" to id, "name" to drawingName("Adorno $id", image), "descr" to image.altText)
                         element("wp:cNvGraphicFramePr")
                         element("a:graphic") {
                             if (spec == null) {

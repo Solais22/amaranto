@@ -15,6 +15,7 @@ import com.amaranto.core.model.block.Run
 import com.amaranto.core.model.block.Table
 import com.amaranto.core.model.block.TableAlignment
 import com.amaranto.core.model.block.TableCell
+import com.amaranto.core.model.block.TextReserve
 import com.amaranto.core.model.block.TextWrap
 import com.amaranto.core.model.block.VerticalAlign
 import com.amaranto.core.model.block.VerticalMerge
@@ -78,9 +79,27 @@ internal class BodyWriter(
     /** Número del siguiente tramo de texto, en el mismo orden que [CommentRanges]. */
     private var position = 0
 
+    /** Objetos que apartan el texto y esperan al párrafo que los sostiene. */
+    private val waiting = ArrayList<Image>()
+
+    private fun pending(): List<Image> = waiting.toList()
+
+    /** Escribe en un párrafo propio los objetos que esperaban y no tienen párrafo detrás. */
+    fun flushAnchors(xml: XmlWriter) {
+        if (waiting.isEmpty()) return
+        val images = pending()
+        waiting.clear()
+        xml.element("w:p") { images.forEach { anchored(this, it) } }
+    }
+
     fun block(xml: XmlWriter, block: Block, sectionEnd: (XmlWriter.() -> Unit)? = null) {
+        if (block is Image && block.reserve != TextReserve.NONE && canAnchor(block)) {
+            waiting.add(block)
+            return
+        }
+        if (block !is Paragraph) flushAnchors(xml)
         when (block) {
-            is Paragraph -> paragraph(xml, block, sectionEnd)
+            is Paragraph -> paragraph(xml, block, sectionEnd, pending().also { waiting.clear() })
             is Table -> table(xml, block)
             is Image -> image(xml, block)
             PageBreak -> xml.element("w:p") {
@@ -89,12 +108,18 @@ internal class BodyWriter(
         }
     }
 
-    fun paragraph(xml: XmlWriter, paragraph: Paragraph, sectionEnd: (XmlWriter.() -> Unit)? = null) {
+    fun paragraph(
+        xml: XmlWriter,
+        paragraph: Paragraph,
+        sectionEnd: (XmlWriter.() -> Unit)? = null,
+        anchors: List<Image> = emptyList(),
+    ) {
         val lines = paragraph.properties.dropCap
         val first = paragraph.runs.firstOrNull()
         if (lines != null && first != null && first.field == null && first.annotations == RunAnnotations() &&
             first.text.isNotEmpty() && Character.isLetterOrDigit(first.text.codePointAt(0))
         ) {
+            if (anchors.isNotEmpty()) xml.element("w:p") { anchors.forEach { anchored(this, it) } }
             dropCap(xml, lines, first)
             // El resto del párrafo sigue después, ya sin la primera letra.
             val rest = first.text.substring(Character.charCount(first.text.codePointAt(0)))
@@ -117,6 +142,7 @@ internal class BodyWriter(
                 }
                 sectionEnd?.invoke(this)
             }
+            anchors.forEach { anchored(this, it) }
             runs(this, paragraph.runs)
         }
     }
@@ -270,7 +296,8 @@ internal class BodyWriter(
     private fun image(xml: XmlWriter, image: Image) {
         // Una forma libre importada de Word no tiene imagen detrás: no se escribe como «[Imagen: …]».
         if (image.shape?.outline != null) {
-            DecorationWriter.body(xml, image, nextDrawingId())
+            val id = nextDrawingId()
+            xml.element("w:p") { DecorationWriter.body(this, image, id) }
             return
         }
         val relation = images(image.mediaId)
@@ -293,7 +320,7 @@ internal class BodyWriter(
                     if (image.wrap == TextWrap.INLINE) {
                         element("wp:inline", "distT" to 0, "distB" to 0, "distL" to 0, "distR" to 0) {
                             element("wp:extent", "cx" to width, "cy" to height)
-                            element("wp:docPr", "id" to id, "name" to drawingName(id, image), "descr" to image.altText)
+                            element("wp:docPr", "id" to id, "name" to drawingName("Imagen $id", image), "descr" to image.altText)
                             graphic(this, image, relation, id, width, height)
                         }
                     } else {
@@ -301,6 +328,25 @@ internal class BodyWriter(
                     }
                 }
             }
+        }
+    }
+
+    private fun canAnchor(image: Image): Boolean =
+        (image.wrap == TextWrap.BEHIND || image.wrap == TextWrap.IN_FRONT) &&
+            if (image.shape?.outline != null) DecorationWriter.canWriteBody(image) else images(image.mediaId) != null
+
+    /** El dibujo anclado de un objeto que aparta el texto, como un run del párrafo abierto. */
+    private fun anchored(xml: XmlWriter, image: Image) {
+        val id = nextDrawingId()
+        if (image.shape?.outline != null) {
+            DecorationWriter.body(xml, image, id)
+            return
+        }
+        val relation = images(image.mediaId) ?: return
+        val width = image.width.toLong() * Ooxml.EmuPerTwip
+        val height = image.height.toLong() * Ooxml.EmuPerTwip
+        xml.element("w:r") {
+            element("w:drawing") { anchor(this, image, relation, id, width, height) }
         }
     }
 
@@ -319,8 +365,9 @@ internal class BodyWriter(
             element("wp:positionH", "relativeFrom" to "column") { element("wp:posOffset") { text(offsetX.toString()) } }
             element("wp:positionV", "relativeFrom" to if (image.fromPageTop) "page" else "paragraph") { element("wp:posOffset") { text(offsetY.toString()) } }
             element("wp:extent", "cx" to width, "cy" to height)
-            val wrap = "wp:" + Ooxml.Wraps.getValue(image.wrap)
-            when (image.wrap) {
+            val kind = if (image.reserve != TextReserve.NONE) TextWrap.TOP_AND_BOTTOM else image.wrap
+            val wrap = "wp:" + Ooxml.Wraps.getValue(kind)
+            when (kind) {
                 TextWrap.SQUARE -> element(wrap, "wrapText" to "bothSides")
                 TextWrap.TIGHT -> element(wrap, "wrapText" to "bothSides") {
                     element("wp:wrapPolygon", "edited" to 0) {
@@ -332,7 +379,7 @@ internal class BodyWriter(
                 }
                 else -> element(wrap)
             }
-            element("wp:docPr", "id" to id, "name" to drawingName(id, image), "descr" to image.altText)
+            element("wp:docPr", "id" to id, "name" to drawingName("Imagen $id", image), "descr" to image.altText)
             graphic(this, image, relation, id, width, height)
         }
     }
@@ -376,10 +423,6 @@ internal class BodyWriter(
 
     private fun cropValue(fraction: Float): Int? =
         Math.round(fraction * Ooxml.CropUnit).takeIf { it != 0 }
-
-    /** El grupo de un objeto viaja en su nombre, que Word conserva. */
-    private fun drawingName(id: Any, image: Image): String =
-        if (image.group == 0) "Imagen $id" else "Imagen $id grupo:${image.group}"
 
     private fun table(xml: XmlWriter, table: Table) {
         xml.element("w:tbl") {

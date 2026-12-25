@@ -19,6 +19,7 @@ import com.amaranto.core.model.block.Table
 import com.amaranto.core.model.block.TableAlignment
 import com.amaranto.core.model.block.TableCell
 import com.amaranto.core.model.block.TableRow
+import com.amaranto.core.model.block.TextReserve
 import com.amaranto.core.model.block.TextWrap
 import com.amaranto.core.model.block.VerticalAlign
 import com.amaranto.core.model.block.VerticalMerge
@@ -199,6 +200,10 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
         val onlyFloating = place == Place.BODY && pieces.hasGroup && pieces.blocks.isNotEmpty() &&
             pieces.blocks.all { it is Image && it.wrap.isFree() }
         if (onlyFloating) pieces.flush(null, null)
+        // Si el párrafo lleva texto, el dibujo en línea comparte renglón con él y no se le reserva otro.
+        if (pieces.blocks.any { it is Paragraph && it.text.isNotBlank() }) {
+            pieces.blocks.replaceAll { if (it is Image && it.reserve == TextReserve.LINE) it.copy(reserve = TextReserve.NONE) else it }
+        }
         val carrier = pieces.blocks.singleOrNull() as? Paragraph
         val onlyBox = place == Place.BODY && pieces.textBoxes.isNotEmpty() && carrier != null && carrier.runs.isEmpty()
         if (!onlyBox) output.addAll(pieces.blocks)
@@ -281,7 +286,7 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
                     fields.lastOrNull()?.takeIf { !it.separated }?.instruction?.append(child.text)
                 "w:drawing" -> {
                     flush()
-                    if (!hidden()) drawing(child, pieces)
+                    if (!hidden()) reservingDrawing(child, pieces)
                 }
                 "w:pict", "w:object" -> {
                     flush()
@@ -478,6 +483,49 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
 
     // --- Imágenes ---
 
+    /** Lee un dibujo y marca los objetos sueltos que en Word apartan el texto. */
+    private fun reservingDrawing(node: XmlNode, pieces: Pieces) {
+        val before = pieces.blocks.size
+        drawing(node, pieces)
+        if (pieces.place != Place.BODY) return
+        val frame = node.child("wp:inline") ?: node.child("wp:anchor") ?: return
+        val reserve = reserveOf(frame)
+        if (reserve == TextReserve.NONE) return
+        for (index in before until pieces.blocks.size) {
+            val image = pieces.blocks[index] as? Image ?: continue
+            if (image.wrap.isFree() && !image.fromPageTop) {
+                pieces.blocks[index] = image.copy(reserve = reserve)
+                pieces.hasGroup = true
+            }
+        }
+    }
+
+    private fun reserveOf(frame: XmlNode): TextReserve {
+        reserveMark(frame)?.let { return it }
+        if (frame.name == "wp:inline") {
+            if (frame.find("wpg:wgp") != null) return TextReserve.LINE
+            val preset = frame.find("wps:wsp")?.child("wps:spPr")?.child("a:prstGeom")?.get("prst")
+            val isLine = preset in Connectors.Presets
+            return if (frame.find("wps:wsp") != null && !isLine) TextReserve.LINE else TextReserve.NONE
+        }
+        val relative = frame.child("wp:positionV")?.get("relativeFrom")
+        return if (frame.child("wp:wrapTopAndBottom") != null && (relative == null || relative == "paragraph" || relative == "line")) {
+            TextReserve.BAND
+        } else {
+            TextReserve.NONE
+        }
+    }
+
+    /** La marca que Amaranto deja en el nombre del dibujo, para volver a leerlo tal como estaba. */
+    private fun reserveMark(frame: XmlNode): TextReserve? {
+        val name = frame.child("wp:docPr")?.get("name") ?: return null
+        return when {
+            name.endsWith(" aparta:banda") -> TextReserve.BAND
+            name.endsWith(" aparta:linea") -> TextReserve.LINE
+            else -> null
+        }
+    }
+
     private fun drawing(node: XmlNode, pieces: Pieces) {
         val frame = node.child("wp:inline") ?: node.child("wp:anchor")
         if (frame == null) {
@@ -615,6 +663,8 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
         val properties = shape.child("wps:spPr") ?: return false
         val preset = properties.child("a:prstGeom")?.get("prst")
         if (preset != "line" && preset != "straightConnector1") return false
+        // Con punta de flecha se traza como conector, no como una barra.
+        if (Connectors.hasHeads(properties.child("a:ln"))) return false
         val line = properties.child("a:ln") ?: return false
         if (line.child("a:noFill") != null) return false
         val color = context.palette.colorOf(line.child("a:solidFill")) ?: Ooxml.opaque(0)
@@ -758,6 +808,24 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
         val properties = shape.child("wps:spPr") ?: return null
         val transform = properties.child("a:xfrm")
         val size = anchor?.child("wp:extent")
+        val preset = properties.child("a:prstGeom")?.get("prst")
+        if (preset in Connectors.Presets) {
+            val line = properties.child("a:ln")
+            if (line?.child("a:noFill") != null) return null
+            val color = context.palette.colorOf(line?.child("a:solidFill"))
+                ?: context.palette.colorOf(shape.child("wps:style")?.child("a:lnRef")) ?: Ooxml.opaque(0)
+            val (area, outline) = Connectors.trace(
+                properties, x, y, size?.get("cx")?.toDoubleOrNull(), size?.get("cy")?.toDoubleOrNull(), turns,
+            ) ?: return null
+            val image = Image(
+                mediaId = ShapeOutline.MediaId,
+                width = twips(area.width).coerceIn(1, MaxImageTwips),
+                height = twips(area.height).coerceIn(1, MaxImageTwips),
+                shape = ShapeSpec(ShapeOutline.Kind, color, color, 0, outline = outline),
+            )
+            val wrap = if (anchor == null || anchor["behindDoc"] in listOf("1", "true")) TextWrap.BEHIND else TextWrap.IN_FRONT
+            return placed(area, image, fromPage, groupId, index, 0, wrap).also { pieces.add(it) }
+        }
         val box = Box.of(transform, x, y, size?.get("cx")?.toDoubleOrNull(), size?.get("cy")?.toDoubleOrNull()) ?: return null
         val (placedBox, degrees) = GroupTurn.apply(box, OutlineTracer.rotationOf(transform), turns)
         val flipH = transform?.get("flipH") in listOf("1", "true")
@@ -774,7 +842,6 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
         if (fill == null && stroke == null) return null
 
         val custom = properties.child("a:custGeom")
-        val preset = properties.child("a:prstGeom")?.get("prst")
         val outline = when {
             custom != null -> OutlineTracer.outline(custom, box.width, box.height, flipH, flipV) { context.losses.add(Loss.SHAPES) }
             preset == "rect" -> ShapeOutline.encode(listOf(listOf(ShapePoint(0f, 0f), ShapePoint(1f, 0f), ShapePoint(1f, 1f), ShapePoint(0f, 1f))))
@@ -786,6 +853,7 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
             preset == "roundRect" -> "ROUNDED"
             preset == "triangle" -> "TRIANGLE"
             preset == "frame" -> "FRAME"
+            preset in WordPresets.Extra -> WordPresets.kind(preset!!, flipH, flipV)
             else -> {
                 context.losses.add(Loss.SHAPES)
                 return null
@@ -973,6 +1041,8 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
 
     private fun wrap(frame: XmlNode): TextWrap = when {
         frame.name == "wp:inline" -> TextWrap.INLINE
+        // Un objeto de Amaranto que aparta el texto sigue siendo suelto.
+        reserveMark(frame) != null -> if (frame["behindDoc"] in listOf("1", "true")) TextWrap.BEHIND else TextWrap.IN_FRONT
         frame.child("wp:wrapSquare") != null -> TextWrap.SQUARE
         frame.child("wp:wrapTight") != null || frame.child("wp:wrapThrough") != null -> TextWrap.TIGHT
         frame.child("wp:wrapTopAndBottom") != null -> TextWrap.TOP_AND_BOTTOM
@@ -1002,7 +1072,7 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
     private class RawCell(val node: XmlNode, var span: Int, val merge: VerticalMerge)
 
     private fun groupOf(name: String?): Int =
-        name?.let { Regex(""" grupo:(\d{1,6})$""").find(it) }?.groupValues?.get(1)?.toIntOrNull() ?: 0
+        name?.let { Regex(""" grupo:(\d{1,6})(?: aparta:\w+)?$""").find(it) }?.groupValues?.get(1)?.toIntOrNull() ?: 0
 
     private fun table(node: XmlNode): Table? {
         val properties = node.child("w:tblPr")

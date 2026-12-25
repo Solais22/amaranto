@@ -44,6 +44,7 @@ import com.amaranto.core.designsystem.icons.AmarantoIcons
 import com.amaranto.core.engine.command.CommandArgs
 import com.amaranto.core.engine.input.PlainClipboard
 import com.amaranto.core.model.block.Image
+import com.amaranto.core.model.block.TextReserve
 import com.amaranto.core.model.block.TextWrap
 import com.amaranto.feature.editor.canvas.ObjectMenuMode
 import com.amaranto.feature.editor.ui.ribbon.RibbonPage
@@ -258,6 +259,15 @@ private fun ObjectMenuRow(context: CanvasContext, image: Image, onObjectFormat: 
                 MenuItem("Arriba y abajo", { session.execute("imagen.ajusteTexto", CommandArgs.Wrapping(TextWrap.TOP_AND_BOTTOM)) }, AmarantoIcons.WrapTopBottom)
                 MenuItem("Detrás", { session.execute("imagen.ajusteTexto", CommandArgs.Wrapping(TextWrap.BEHIND)) }, AmarantoIcons.WrapBehind)
                 MenuItem("Delante", { session.execute("imagen.ajusteTexto", CommandArgs.Wrapping(TextWrap.IN_FRONT)) }, AmarantoIcons.WrapFront)
+                if ((image.wrap == TextWrap.BEHIND || image.wrap == TextWrap.IN_FRONT) && !image.fromPageTop) {
+                    val reserving = image.reserve != TextReserve.NONE
+                    MenuItem(
+                        if (reserving) "No apartar" else "Apartar texto",
+                        { session.execute("imagen.apartarTexto") },
+                        AmarantoIcons.WrapTopBottom,
+                        "El objeto sigue suelto y el texto pasa por arriba y por abajo de él",
+                    )
+                }
             }
             ObjectMenuMode.ALIGN -> {
                 MenuItem("Atrás", go(ObjectMenuMode.MAIN), AmarantoIcons.Back, "Volver al menú del objeto")

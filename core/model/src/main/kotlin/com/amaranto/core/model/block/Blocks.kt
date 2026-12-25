@@ -18,6 +18,13 @@ data class Crop(val left: Float = 0f, val top: Float = 0f, val right: Float = 0f
 
 enum class TextWrap { INLINE, SQUARE, TIGHT, TOP_AND_BOTTOM, BEHIND, IN_FRONT }
 
+/**
+ * Si un objeto suelto aparta el texto. Con [BAND] se reserva una banda «arriba y abajo» a la altura
+ * que le corresponde respecto de su párrafo; con [LINE] ocupa la línea en la que estaba (los dibujos
+ * «en línea con el texto» de Word). El objeto sigue siendo suelto: se puede mover, agrupar y apilar.
+ */
+enum class TextReserve { NONE, BAND, LINE }
+
 /** Estilo de color de una imagen, aplicado al dibujarla sin tocar sus bytes. */
 enum class ImageTone { NORMAL, GRAYSCALE, SEPIA, INVERT }
 
@@ -251,6 +258,8 @@ data class Image(
     val fromPageTop: Boolean = false,
     /** Si la foto se ve recortada en óvalo (redonda si es cuadrada), como las fotos de perfil de Word. */
     val oval: Boolean = false,
+    /** Si el texto se aparta de este objeto suelto (ver [TextReserve]); solo cuenta en el cuerpo del documento. */
+    val reserve: TextReserve = TextReserve.NONE,
 ) : Block {
     init {
         require(brightness in -MaxAdjust..MaxAdjust && contrast in -MaxAdjust..MaxAdjust) { "Brillo y contraste van de -100 a 100" }

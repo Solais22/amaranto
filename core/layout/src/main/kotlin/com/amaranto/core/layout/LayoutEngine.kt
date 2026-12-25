@@ -11,6 +11,7 @@ import com.amaranto.core.model.block.ShapeSpec
 import com.amaranto.core.model.block.Table
 import com.amaranto.core.model.block.TableAlignment
 import com.amaranto.core.model.block.TableRow
+import com.amaranto.core.model.block.TextReserve
 import com.amaranto.core.model.block.TextWrap
 import com.amaranto.core.model.block.VerticalAlign
 import com.amaranto.core.model.block.VerticalMerge
@@ -103,6 +104,8 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
         val before = lastDocument ?: return null
         val old = lastLayout ?: return null
         if (!old.complete || partialRuns >= FullEvery) return null
+        // Una banda reservada depende de lo que ya hay en la hoja: esos documentos se reparten enteros.
+        if (document.blocks.any { it is Image && it.reserve != TextReserve.NONE }) return null
         if (document.styles !== before.styles && document.styles != before.styles) return null
         if (document.numbering !== before.numbering && document.numbering != before.numbering) return null
         if (document.sections.size != before.sections.size) return null
@@ -193,10 +196,16 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
                     when (block) {
                         is Paragraph -> placeParagraph(pages, document, block, position, labels[position])
                         is PageBreak -> placeBreak(pages, position)
-                        is Image -> placeImage(pages, block, position)
+                        is Image -> if (block.reserve == TextReserve.NONE) {
+                            placeImage(pages, block, position)
+                        } else if (offset == from || (section.blocks[offset - 1] as? Image)?.reserve.let { it == null || it == TextReserve.NONE }) {
+                            // Los objetos seguidos que apartan el texto comparten origen: se colocan juntos.
+                            placeReserved(pages, document, section.blocks, offset, blockIndex, labels)
+                        }
                         is Table -> {
                             clearSide(pages.last())
                             placeTable(pages, document, block, blockIndex, labels, labelled)
+                            pages.last().let { it.inkBottom = it.y }
                         }
                     }
                 }
@@ -481,6 +490,9 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
         val chunks = ArrayList<Chunk>()
         var y = contentTop
 
+        /** Hasta dónde llega lo que se ve en la columna (texto, tablas y bandas), sin contar renglones vacíos. */
+        var inkBottom = contentTop
+
         /** Columna en la que se escribe y cuántas hay. */
         var column = 0
         val columns = setup.columns
@@ -514,6 +526,7 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
             if (column >= columns - 1) return false
             column++
             y = contentTop
+            inkBottom = contentTop
             hasContent = false
             side = null
             return true
@@ -704,6 +717,7 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
                     border = plan.border,
                 ),
             )
+            if (paragraph.text.isNotBlank() || plan.label != null) page.inkBottom = maxOf(page.inkBottom, page.y + bottom - top)
             page.hasContent = true
             page.y = bottom
             first = last + 1
@@ -792,6 +806,61 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
         return width * scale to height * scale
     }
 
+    /**
+     * Coloca la tanda de objetos sueltos que apartan el texto y empieza en [first]. Todos miden desde
+     * el mismo punto (el de su párrafo), así que conservan su sitio entre sí. La tanda nunca sube sobre
+     * lo ya escrito (sí sobre renglones vacíos) y el texto que sigue empieza debajo de ella.
+     */
+    private fun placeReserved(
+        pages: MutableList<PageBuilder>,
+        document: Document,
+        blocks: List<Block>,
+        first: Int,
+        blockIndex: Int,
+        labels: Map<DocPosition, String>,
+    ) {
+        val run = ArrayList<Image>()
+        var next = first
+        while (next < blocks.size) {
+            val image = blocks[next] as? Image ?: break
+            if (image.reserve == TextReserve.NONE) break
+            run.add(image)
+            next++
+        }
+        var page = pages.last()
+        clearSide(page)
+        val sizes = run.map { fit(it, page.sheetWidth, page.sheetHeight) }
+        val tops = run.map { LayoutUnits.fromTwips(it.offsetY) }
+        val minTop = tops.min()
+        val height = run.indices.maxOf { tops[it] + sizes[it].second } - minTop
+        fun bandTop() = maxOf(page.y + minTop, page.inkBottom)
+        if (bandTop() + height > page.limit + Tolerance && page.inkBottom > page.contentTop + Tolerance) {
+            page = newPage(pages)
+        }
+        val top = bandTop()
+        run.forEachIndexed { index, image ->
+            val (width, tall) = sizes[index]
+            val left = page.contentLeft + alignedOffset(image, page.contentWidth, width) + LayoutUnits.fromTwips(image.offsetX)
+            val x = left.coerceIn(0f, maxOf(0f, page.sheetWidth - width))
+            val y = (top + tops[index] - minTop).coerceIn(0f, maxOf(0f, page.sheetHeight - tall))
+            val fragment = ImageFragment(DocPosition(blockIndex + index, 0), image, LayoutRect(x, y, x + width, y + tall))
+            if (image.wrap == TextWrap.IN_FRONT) page.front.add(fragment) else page.fragments.add(fragment)
+        }
+        page.hasContent = true
+        val bottom = top + height
+        page.inkBottom = maxOf(page.inkBottom, bottom)
+        // En línea con el texto, el renglón vacío que sostenía el dibujo forma parte de su altura.
+        val holder = (blocks.getOrNull(next) as? Paragraph)?.takeIf { it.text.isBlank() }
+        val shared = if (holder != null && run.all { it.reserve == TextReserve.LINE }) {
+            val position = DocPosition(blockIndex + run.size, 0)
+            val plan = RequestBuilder.plan(document, holder, page.contentWidth, labels[position])
+            measure(plan.request).height + plan.spaceBefore + plan.spaceAfter
+        } else {
+            0f
+        }
+        page.y = maxOf(page.y, bottom - shared)
+    }
+
     private fun placeImage(pages: MutableList<PageBuilder>, image: Image, position: DocPosition) {
         var page = pages.last()
         val free = image.wrap == TextWrap.BEHIND || image.wrap == TextWrap.IN_FRONT
@@ -827,6 +896,7 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
                 clearSide(page)
                 page.fragments.add(fragment)
                 page.hasContent = true
+                page.inkBottom = maxOf(page.inkBottom, page.y + height)
                 page.side = SideZone(
                     atStart = image.align == Alignment.START,
                     width = width + WrapGap,
@@ -840,6 +910,7 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
                 page.fragments.add(fragment)
                 page.hasContent = true
                 page.y += height
+                page.inkBottom = page.y
             }
         }
     }

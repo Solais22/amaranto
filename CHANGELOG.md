@@ -3,6 +3,15 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 1.0.12 · Las formas apartan el texto y llegan los conectores con flecha
+
+- **Banda «arriba y abajo»**: los grupos de formas que en Word apartan el texto ahora reservan su altura, para que las filas de un árbol genealógico no se encimen.
+- **Dibujos en línea con el texto**: también ocupan su altura en la hoja, como en Word.
+- **Conectores con punta de flecha**: se importan las líneas rectas y en codo, con el grosor y el tamaño de punta del original.
+- **Más formas de Word**: flechas de bloque, rombo, cheurón, polígonos, estrella, corazón y cajas de diagrama de flujo.
+- **Botón «Apartar texto»**: en el menú de un objeto suelto, apartado Ajuste; aparta también a su grupo.
+- **Guardado en .docx**: la banda se escribe como «arriba y abajo» y vuelve igual al abrir.
+
 ## 1.0.11 · Cuadros de texto de encabezados y pies, ahora con su texto
 
 - **Cuadros de texto de encabezados y pies**: los que Word ancla a la hoja (títulos sobre una banda, rótulos, números de página decorativos) se importan como una forma con su texto, en su sitio, en lugar de perderse.

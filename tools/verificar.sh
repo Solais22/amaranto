@@ -14,10 +14,10 @@ libs="$KOTLIN_HOME/lib/kotlin-stdlib.jar:$KOTLIN_HOME/lib/kotlin-test.jar:$KOTLI
 libs="$libs:$KOTLIN_HOME/lib/kotlinx-coroutines-core-jvm.jar"
 
 run_tests() { # carpeta-de-pruebas nombre classpath
-    "$kotlinc" "$1" -classpath "$3:$libs:$JUNIT_CP" -jvm-target 17 -d "$out/$2-test"
+    "$kotlinc" "$1" -Xfriend-paths="$out/$2.jar" -classpath "$3:$libs:$JUNIT_CP" -jvm-target 17 -d "$out/$2-test"
     classes=$(cd "$out/$2-test" && find . -name '*Test.class' | sed 's|^\./||;s|\.class$||;s|/|.|g' | sort)
     # shellcheck disable=SC2086
-    java -cp "$out/$2-test:$3:$libs:$JUNIT_CP" org.junit.runner.JUnitCore $classes
+    java -cp "${1%/kotlin}/resources:$out/$2-test:$3:$libs:$JUNIT_CP" org.junit.runner.JUnitCore $classes
 }
 
 echo "== core:model"
@@ -46,7 +46,7 @@ data=data/src/main/kotlin/com/amaranto/data
     "$data/documents/DocumentRepository.kt" "$data/documents/InMemoryDocumentRepository.kt" \
     "$data/documents/DocumentIndex.kt" "$data/documents/ContentStore.kt" \
     "$data/documents/StoredDocumentRepository.kt" "$data/documents/AutoSaver.kt" \
-    "$data/documents/SampleDocuments.kt" "$data/documents/SampleContent.kt" "$data/documents/TemplateContent.kt" \
+    "$data/documents/FreshDocuments.kt" "$data/documents/SampleDocuments.kt" "$data/documents/SampleContent.kt" "$data/documents/TemplateContent.kt" \
     "$data/documents/DocumentSearch.kt" "$data/word/WordNames.kt" "$data/update/ReleaseParser.kt" \
     feature/home/src/main/kotlin/com/amaranto/feature/home/Greeting.kt \
     feature/library/src/main/kotlin/com/amaranto/feature/library/LibraryFilter.kt \

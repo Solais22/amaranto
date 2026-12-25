@@ -328,6 +328,7 @@ object DocxWriter {
                             val next = blocks.getOrNull(position + 1)
                             if (block is Table && (next is Table || next == null && last)) element("w:p")
                         }
+                        body.flushAnchors(this)
                         if (!last && blocks.last() !is Paragraph) {
                             element("w:p") { element("w:pPr") { properties() } }
                         }
