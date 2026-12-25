@@ -106,6 +106,9 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
         val markFormat: CharFormat,
     ) {
         val blocks = ArrayList<Block>()
+
+        /** Lo que ya ocupan, en EMU, los grupos en línea anteriores de este párrafo: el siguiente empieza donde acaban. */
+        var inlineAdvance = 0.0
         val runs = ArrayList<Run>()
         val textBoxes = ArrayList<TextBoxSource>()
 
@@ -654,7 +657,10 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
         val groupId = groupOf(frame.child("wp:docPr")?.get("name"))
         var (originX, originY) = origin(frame)
         // Un grupo en la línea del texto empieza donde empieza su párrafo, con la sangría que tenga.
-        if (frame.name == "wp:inline") originX += (pieces.properties.indentStart ?: 0).toDouble() * Ooxml.EmuPerTwip
+        if (frame.name == "wp:inline") {
+            originX += (pieces.properties.indentStart ?: 0).toDouble() * Ooxml.EmuPerTwip + pieces.inlineAdvance
+            pieces.inlineAdvance += frame.child("wp:extent")?.get("cx")?.toDoubleOrNull() ?: 0.0
+        }
         var index = 0
         // Los cuadros de texto del grupo: su texto se pone como rótulo de la forma que los contiene.
         val texts = ArrayList<GroupText>()

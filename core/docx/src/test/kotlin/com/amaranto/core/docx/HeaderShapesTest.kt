@@ -233,4 +233,17 @@ class HeaderShapesTest {
         // La sangría del párrafo (2880 twips) desplaza la píldora.
         assertEquals(2880, pill.offsetX)
     }
+
+    @Test
+    fun `dos grupos en la misma linea no se encimen`() {
+        fun chip(name: String) = """<w:r><w:drawing><wp:inline><wp:extent cx="1143000" cy="419100"/><wp:docPr id="4" name="$name"/>
+             <a:graphic><a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingGroup">
+             <wpg:wgp xmlns:wpg="http://schemas.microsoft.com/office/word/2010/wordprocessingGroup"><wpg:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="1143000" cy="419100"/><a:chOff x="0" y="0"/><a:chExt cx="1143000" cy="419100"/></a:xfrm></wpg:grpSpPr>
+             <wps:wsp><wps:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="1143000" cy="419100"/></a:xfrm><a:prstGeom prst="roundRect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="FFF2D5"/></a:solidFill></wps:spPr></wps:wsp>
+             </wpg:wgp></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>"""
+        val result = DocxReader.read(Samples.docx("<w:p>${chip("A")}${chip("B")}</w:p>"))
+        val pills = result.document.blocks.filterIsInstance<com.amaranto.core.model.block.Image>()
+        assertEquals(2, pills.size)
+        assertTrue(pills[1].offsetX - pills[0].offsetX >= pills[0].width)
+    }
 }

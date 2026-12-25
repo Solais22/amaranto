@@ -78,6 +78,7 @@ Las fases van ordenadas por dependencia técnica. Cada versión cierra un bloque
 - [x] Rótulos de formas importadas, interlineado exacto y rótulos a Word (1.0.6)
 - [x] Interlineado exacto con letra diminuta (1.0.7)
 - [x] Secciones continuas que siguen en la hoja aunque cambien márgenes de arriba y abajo (1.0.8)
+- [x] Grupos en la misma línea uno junto al otro (1.0.9)
 - [x] Marca de agua, bordes de página, números de línea
 - [x] Letra capital y guiones automáticos
 - [x] Filas de tabla que se parten entre páginas
