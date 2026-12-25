@@ -440,6 +440,22 @@ class RoundTripTest {
     }
 
     @Test
+    fun `el texto de una forma del encabezado vuelve a leerse como rotulo`() {
+        val outline = assertNotNull(ShapeOutline.encode(listOf(listOf(ShapePoint(0f, 0f), ShapePoint(1f, 0f), ShapePoint(1f, 1f), ShapePoint(0f, 1f)))))
+        val spec = ShapeSpec(ShapeOutline.Kind, 0xFF000000.toInt(), 0xFFE3AB47.toInt(), 0, label = "Informe anual", labelColor = 0xFF224466.toInt(), outline = outline)
+        val box = Image(
+            mediaId = ShapeOutline.MediaId, width = 4000, height = 600, wrap = TextWrap.IN_FRONT, shape = spec,
+            offsetX = 900, offsetY = 500, fromPageTop = true,
+        )
+        val document = Document(listOf(Section(listOf(text("cuerpo")), PageSetup(PageSize(12000, 16000)), HeaderFooter(emptyList(), listOf(box)))))
+        val back = assertNotNull(roundTrip(document).document.sections.single().header)
+        val read = back.shapes.single()
+        assertEquals("Informe anual", read.shape?.label)
+        assertEquals(0xFF224466.toInt(), read.shape?.labelColor)
+        assertEquals(900 to 500, read.offsetX to read.offsetY)
+    }
+
+    @Test
     fun unLogotipoDelEncabezadoVuelveConSuImagen() {
         val logo = Image("logo.png", 3000, 1500, wrap = TextWrap.BEHIND, offsetX = 900, offsetY = 400, fromPageTop = true, oval = true, rotationDegrees = 0)
         val header = HeaderFooter(emptyList(), listOf(logo))

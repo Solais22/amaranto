@@ -80,6 +80,7 @@ Las fases van ordenadas por dependencia técnica. Cada versión cierra un bloque
 - [x] Secciones continuas que siguen en la hoja aunque cambien márgenes de arriba y abajo (1.0.8)
 - [x] Grupos en la misma línea uno junto al otro (1.0.9)
 - [x] Círculos de color en Tema de color y Juego de estilos, iconos de margen propios en Configurar hoja (1.0.10)
+- [x] Cuadros de texto de encabezados y pies importados como forma con su texto (1.0.11)
 - [x] Marca de agua, bordes de página, números de línea
 - [x] Letra capital y guiones automáticos
 - [x] Filas de tabla que se parten entre páginas

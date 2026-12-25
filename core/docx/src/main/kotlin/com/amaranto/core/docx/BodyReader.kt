@@ -489,7 +489,10 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
         val box = if (group != null) null else frame.find("w:txbxContent")
         // Una forma libre con rótulo (una píldora): su texto es la etiqueta de la forma, no una tabla.
         val labelled = if (box != null && frame.name == "wp:anchor") frame.find("wps:wsp") else null
-        if (labelled != null && labelled.child("wps:spPr")?.child("a:custGeom") != null) {
+        // En un encabezado o pie, todo cuadro de texto anclado a la hoja (rótulos, títulos sobre una banda)
+        // pasa a ser una forma con su texto; en el cuerpo solo las siluetas libres (píldoras).
+        val onSheet = pieces.place == Place.SIDE && sheet != null
+        if (labelled != null && (onSheet || labelled.child("wps:spPr")?.child("a:custGeom") != null)) {
             val extent = frame.child("wp:extent")
             val vertical = frame.child("wp:positionV")
             val (originX, originY) = origin(frame)
@@ -505,6 +508,21 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
             if (made != null) {
                 pieces.hasGroup = true
                 return
+            }
+            // Sin relleno ni borde: solo queda el texto, sobre la hoja y en su sitio.
+            if (onSheet && text != null) {
+                val outline = ShapeOutline.encode(listOf(listOf(ShapePoint(0f, 0f), ShapePoint(1f, 0f), ShapePoint(1f, 1f), ShapePoint(0f, 1f))))
+                if (outline != null) {
+                    val image = Image(
+                        mediaId = ShapeOutline.MediaId,
+                        width = twips(text.box.width).coerceIn(1, MaxImageTwips),
+                        height = twips(text.box.height).coerceIn(1, MaxImageTwips),
+                        shape = ShapeSpec(ShapeOutline.Kind, Ooxml.opaque(0), null, 0, label = text.text, labelColor = text.color, outline = outline),
+                    )
+                    pieces.add(placed(text.box, image, true, groupOf(frame.child("wp:docPr")?.get("name")), 0, 0, TextWrap.IN_FRONT))
+                    pieces.hasGroup = true
+                    return
+                }
             }
         }
         if (box != null) {

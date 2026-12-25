@@ -246,4 +246,34 @@ class HeaderShapesTest {
         assertEquals(2, pills.size)
         assertTrue(pills[1].offsetX - pills[0].offsetX >= pills[0].width)
     }
+
+    private fun headerBox(fill: String, text: String) = withHeader(
+        """<w:p><w:r><w:drawing><wp:anchor behindDoc="0"><wp:positionH relativeFrom="page"><wp:posOffset>720000</wp:posOffset></wp:positionH>
+             <wp:positionV relativeFrom="page"><wp:posOffset>360000</wp:posOffset></wp:positionV><wp:extent cx="2160000" cy="360000"/>
+             <wp:docPr id="7" name="Titulo"/>
+             <a:graphic><a:graphicData><wps:wsp><wps:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="2160000" cy="360000"/></a:xfrm>
+               <a:prstGeom prst="rect"><a:avLst/></a:prstGeom>$fill<a:ln><a:noFill/></a:ln></wps:spPr>
+               <wps:txbx><w:txbxContent><w:p><w:r><w:t>$text</w:t></w:r></w:p></w:txbxContent></wps:txbx></wps:wsp></a:graphicData></a:graphic>
+           </wp:anchor></w:drawing></w:r></w:p>""",
+    )
+
+    @Test
+    fun `un cuadro de texto con relleno en el encabezado es una forma con su texto`() {
+        val result = headerBox("""<a:solidFill><a:srgbClr val="E3AB47"/></a:solidFill>""", "Informe anual")
+        val header = assertNotNull(result.document.sections.single().header)
+        val shape = header.shapes.single()
+        assertEquals("Informe anual", shape.shape?.label)
+        near(1134, shape.offsetX)
+        near(567, shape.offsetY)
+        assertTrue(header.paragraphs.none { it.runs.isNotEmpty() })
+    }
+
+    @Test
+    fun `un cuadro de texto sin relleno en el encabezado conserva el texto en su sitio`() {
+        val result = headerBox("<a:noFill/>", "Capitulo uno")
+        val shape = assertNotNull(result.document.sections.single().header).shapes.single()
+        assertEquals("Capitulo uno", shape.shape?.label)
+        assertEquals(null, shape.shape?.fill)
+        near(1134, shape.offsetX)
+    }
 }

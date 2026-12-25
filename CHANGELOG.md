@@ -3,6 +3,15 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 1.0.11 · Cuadros de texto de encabezados y pies, ahora con su texto
+
+- **Cuadros de texto de encabezados y pies**: los que Word ancla a la hoja (títulos sobre una banda, rótulos, números de página decorativos) se importan como una forma con su texto, en su sitio, en lugar de perderse.
+- **Sin relleno ni borde**: un cuadro de texto transparente conserva su texto y su posición sobre la hoja.
+- Se conserva el color del texto del cuadro.
+- Ya no sale el aviso «Encabezados y pies: no se importan todo» por estos cuadros (en el árbol genealógico desapareció).
+- Al guardar en .docx, el texto de esas formas vuelve a escribirse como cuadro de texto y se lee igual.
+- Pruebas nuevas: cuadro con relleno, cuadro transparente e ida y vuelta a .docx.
+
 ## 1.0.10 · Círculos de color en los temas y mejores iconos en la cinta
 
 - **Tema de color**: cada tema muestra a su lado un círculo con su color representativo, en lugar del mismo icono repetido.
