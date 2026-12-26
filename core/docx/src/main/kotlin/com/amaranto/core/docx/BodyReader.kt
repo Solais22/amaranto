@@ -573,7 +573,8 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
                 return
             }
             // Sin relleno ni borde: solo queda el texto, sobre la hoja y en su sitio.
-            if (onSheet && text != null) {
+            // En el cuerpo pasa lo mismo con una silueta libre: así vuelve igual tras guardar en .docx.
+            if (text != null) {
                 val outline = ShapeOutline.encode(listOf(listOf(ShapePoint(0f, 0f), ShapePoint(1f, 0f), ShapePoint(1f, 1f), ShapePoint(0f, 1f))))
                 if (outline != null) {
                     val image = Image(
@@ -582,7 +583,7 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
                         height = twips(text.box.height).coerceIn(1, MaxImageTwips),
                         shape = ShapeSpec(ShapeOutline.Kind, Ooxml.opaque(0), null, 0, label = text.text, labelColor = text.color, outline = outline, labelSize = text.size, lineSizes = text.lineSizes, labelStart = text.start),
                     )
-                    pieces.add(placed(text.box, image, true, groupOf(frame.child("wp:docPr")?.get("name")), 0, 0, TextWrap.IN_FRONT))
+                    pieces.add(placed(text.box, image, sheet != null || vertical?.get("relativeFrom") == "page", groupOf(frame.child("wp:docPr")?.get("name")), 0, 0, TextWrap.IN_FRONT))
                     pieces.hasGroup = true
                     return
                 }
@@ -891,10 +892,13 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
             labelColor = owned?.color,
             labelSize = owned?.size,
             lineSizes = owned?.lineSizes.orEmpty(),
-            labelStart = owned?.start == true,
+            // El nombre que se mete en una forma con relleno va centrado, como se ve en Word.
             stroke = stroke ?: fill ?: Ooxml.opaque(0),
             fill = fill,
-            strokeWidth = if (stroke == null) 0 else ShapeSpec.DefaultStroke,
+            strokeWidth = if (stroke == null) 0 else {
+                val emu = line?.get("w")?.toDoubleOrNull() ?: WordLineEmu
+                (emu / DecorationWriter.StrokeEmu).roundToInt().coerceIn(1, ShapeSpec.MaxStroke)
+            },
             outline = outline,
             // El grosor de un marco (`adj1`) son cienmilésimas del lado corto.
             adjust = if (kind == "FRAME") frameThickness(properties.child("a:prstGeom")) else null,
@@ -1260,6 +1264,9 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
         const val DefaultBoxWidth = 5000
         const val MinBoxWidth = 720
         const val MaxBoxWidth = 12000
+
+        /** El grosor de línea de Word cuando no se indica: 0,75 puntos. */
+        const val WordLineEmu = 9525.0
         const val MaxImageTwips = 100_000
     }
 }

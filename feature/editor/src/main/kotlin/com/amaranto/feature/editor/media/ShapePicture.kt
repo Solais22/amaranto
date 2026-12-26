@@ -12,11 +12,8 @@ import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
 import android.text.Layout
-import android.text.SpannableString
-import android.text.Spanned
 import android.text.StaticLayout
 import android.text.TextPaint
-import android.text.style.AbsoluteSizeSpan
 import com.amaranto.core.model.block.ShapeAdjust
 import com.amaranto.core.model.block.ShapeDash
 import com.amaranto.core.model.block.ShapeGeometry
@@ -61,7 +58,8 @@ object ShapePicture {
 
     private const val Width = 960
     private const val MaxSide = 1600
-    private const val DesignTwips = 15f
+    /** Un píxel de diseño mide 7,5 twips (ver ShapeUnit): igual en pantalla, en PDF y en la imagen. */
+    private const val DesignTwips = 7.5f
 
     /** Medidas de la imagen en píxeles, con las proporciones con que nace la forma. */
     fun sizeOf(kind: ShapeKind): PixelSize =
@@ -92,7 +90,6 @@ object ShapePicture {
         val width = (widthTwips * scale).toInt().coerceAtLeast(1)
         val height = (heightTwips * scale).toInt().coerceAtLeast(1)
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        // Un píxel de diseño equivale a 15 twips (ver ImageDrawing).
         draw(Canvas(bitmap), spec, RectF(0f, 0f, width.toFloat(), height.toFloat()), DesignTwips * scale)
         val out = ByteArrayOutputStream()
         bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
@@ -192,37 +189,39 @@ object ShapePicture {
     }
 
     /**
-     * Texto con el tamaño del documento: como en Word, no se encoge ni se recorta; si no cabe,
-     * sobresale por arriba y por abajo del recuadro, centrado.
+     * Texto con el tamaño del documento: como en Word, no se encoge, no se recorta ni se parte.
+     * En un cuadro sin relleno los renglones se reparten a lo alto, así cada uno cae donde Word lo
+     * pone (por ejemplo, un nombre en cada píldora de un dibujo de fondo).
      */
     private fun drawSizedLabel(canvas: Canvas, spec: ShapeSpec, bounds: RectF, halfPoints: Int, scale: Float) {
-        val size = halfPoints * scale
-        val width = bounds.width().toInt()
-        if (width < 1 || size <= 0f) return
-        val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = ShapePaint.labelColor(spec)
-            textSize = size
-        }
-        // Cada renglón con su tamaño (el antetítulo pequeño y el título grande de un mismo recuadro).
-        val text = SpannableString(spec.label)
-        var from = 0
-        spec.label.split('\n').forEachIndexed { number, line ->
-            spec.lineSizes.getOrNull(number)?.let {
-                text.setSpan(AbsoluteSizeSpan((it * scale).toInt()), from, from + line.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        if (bounds.width() < 1f || halfPoints * scale <= 0f) return
+        val lines = spec.label.split('\n').mapIndexed { number, line ->
+            val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = ShapePaint.labelColor(spec)
+                textSize = (spec.lineSizes.getOrNull(number) ?: halfPoints) * scale
             }
-            from += line.length + 1
+            // Nunca se parte: si la letra del teléfono es más ancha que el cuadro, sobresale.
+            val width = maxOf(bounds.width(), Layout.getDesiredWidth(line, paint)).toInt() + 1
+            StaticLayout.Builder.obtain(line, 0, line.length, paint, width)
+                .setAlignment(if (spec.labelStart) Layout.Alignment.ALIGN_NORMAL else Layout.Alignment.ALIGN_CENTER)
+                .build()
         }
-        val layout = StaticLayout.Builder.obtain(text, 0, text.length, paint, width)
-            .setAlignment(if (spec.labelStart) Layout.Alignment.ALIGN_NORMAL else Layout.Alignment.ALIGN_CENTER)
-            .build()
-        canvas.save()
-        canvas.translate(bounds.left, bounds.centerY() - layout.height / 2f)
-        layout.draw(canvas)
-        canvas.restore()
+        val total = lines.sumOf { it.height }
+        val spread = spec.fill == null && lines.size > 1
+        val gap = if (spread) maxOf(0f, (bounds.height() - total) / (lines.size - 1)) else 0f
+        var top = if (spread && total <= bounds.height()) bounds.top else bounds.centerY() - total / 2f
+        for (layout in lines) {
+            val left = if (spec.labelStart) bounds.left else bounds.centerX() - layout.width / 2f
+            canvas.save()
+            canvas.translate(left, top)
+            layout.draw(canvas)
+            canvas.restore()
+            top += layout.height + gap
+        }
     }
 
-    /** Medio punto son 10 twips y un píxel de diseño, 15. */
-    private const val LabelPixelsPerHalfPoint = 10f / 15f
+    /** Medio punto son 10 twips. */
+    private const val LabelPixelsPerHalfPoint = 10f / DesignTwips
     private const val MinLabelSize = 10f
     private const val LabelShrink = 0.9f
 

@@ -216,5 +216,6 @@ internal object DecorationWriter {
     private const val FrameUnit = 100000f
 
     /** Un píxel de dibujo de contorno en EMU (un punto son 12700). */
-    private const val StrokeEmu = 9525
+    /** Lo que mide en EMU un píxel de diseño del contorno: 7,5 twips, como se dibuja en pantalla. */
+    internal const val StrokeEmu = 4763
 }

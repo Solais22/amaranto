@@ -3,6 +3,15 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 1.0.14 · Los nombres se leen y los contornos tienen el grosor de Word
+
+- **Letra de las formas al tamaño del documento**: en la 1.0.13 salía a la mitad.
+- **Nombres centrados** en las píldoras importadas.
+- **Contornos con el grosor de Word**: antes todos salían gruesos.
+- **Recuadros de varios renglones**: cada renglón cae a lo alto como en Word.
+- **Sin nombres partidos**: si la letra del teléfono es más ancha, sobresale en vez de bajar a otro renglón.
+- **Texto suelto tras guardar en .docx**: vuelve como texto flotante y ya no como tabla.
+
 ## 1.0.13 · Columnas por sección y el árbol genealógico en las mismas hojas que Word
 
 - **Columnas por sección en la misma hoja**: cada tramo usa sus propias columnas, de hasta 8 y de anchos distintos, como en Word.

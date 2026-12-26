@@ -265,4 +265,6 @@ Orden propuesto, de mayor a menor importancia para quien escribe en el teléfono
 - [x] El texto que cabe encima de una banda se queda encima (1.0.13)
 - [x] El párrafo del salto continuo no ocupa altura (1.0.13)
 - [x] Texto de los recuadros con párrafos, tamaño y alineación (1.0.13)
+- [x] Letra y grosor de las formas importadas como en Word (1.0.14)
+- [x] El texto flotante vuelve igual tras guardar en .docx (1.0.14)
 - [ ] Cuadro de texto flotante editable

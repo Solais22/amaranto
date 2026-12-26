@@ -178,7 +178,11 @@ internal class VmlShapes(private val sheet: Sheet, private val unsupported: () -
             kind = kind,
             stroke = stroke ?: fill ?: Ooxml.opaque(0),
             fill = fill,
-            strokeWidth = if (stroke == null) 0 else ShapeSpec.DefaultStroke,
+            strokeWidth = if (stroke == null) 0 else {
+                // `strokeweight` viene en puntos; sin él, Word usa 0,75.
+                val points = number(node["strokeweight"]) ?: 0.75
+                (points * Ooxml.EmuPerTwip * 20 / DecorationWriter.StrokeEmu).roundToInt().coerceIn(1, ShapeSpec.MaxStroke)
+            },
             outline = outline,
         )
         val image = Image(
