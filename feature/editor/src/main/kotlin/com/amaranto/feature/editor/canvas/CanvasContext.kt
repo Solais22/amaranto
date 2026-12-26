@@ -90,6 +90,9 @@ class CanvasState {
     /** Si se dibuja una cuadrícula sobre las hojas. */
     var grid by mutableStateOf(false)
 
+    /** Enseña espacios, tabuladores, saltos de línea y fines de párrafo. No se imprimen. */
+    var marks by mutableStateOf(false)
+
     /** Lo que mide cada cuadro de la cuadrícula, en twips: 283 son medio centímetro. */
     var gridStep by mutableStateOf(283)
 

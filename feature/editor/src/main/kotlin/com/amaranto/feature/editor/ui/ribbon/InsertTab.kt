@@ -1,5 +1,8 @@
 package com.amaranto.feature.editor.ui.ribbon
 
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -236,6 +239,15 @@ internal fun InsertTab(host: EditorHost) {
                 icon = AmarantoIcons.PageBreak,
                 enabled = pageBreak.enabled,
             )
+            RibbonPill(
+                "Portada",
+                onClick = {
+                    val date = SimpleDateFormat("d 'de' MMMM 'de' yyyy", Locale("es", "ES")).format(Date())
+                    host.run("pagina.portada", CommandArgs.Text(date))
+                },
+                icon = AmarantoIcons.Document,
+                description = "Pone delante una portada con título, subtítulo, autor y fecha",
+            )
             val blank = host.state("insertar.paginaEnBlanco")
             RibbonPill(
                 "Página en blanco",
@@ -301,6 +313,19 @@ internal fun InsertTab(host: EditorHost) {
                 "Fecha y hora",
                 onClick = { host.ui.ribbon.show(RibbonPage.DATE) },
                 icon = AmarantoIcons.Calendar,
+            )
+            ActionPill(host, "edicion.saltoLinea", "Salto de línea", AmarantoIcons.Text)
+            RibbonPill(
+                "Espacio de no separación",
+                onClick = { host.run("edicion.escribirTexto", CommandArgs.Text("\u00A0")) },
+                icon = AmarantoIcons.Symbol,
+                description = "Un espacio que no deja partir la línea entre dos palabras",
+            )
+            RibbonPill(
+                "Guion de no separación",
+                onClick = { host.run("edicion.escribirTexto", CommandArgs.Text("\u2011")) },
+                icon = AmarantoIcons.Symbol,
+                description = "Un guion que no deja partir la línea",
             )
         }
     }

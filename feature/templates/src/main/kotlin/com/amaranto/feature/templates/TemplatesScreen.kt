@@ -16,11 +16,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.amaranto.core.designsystem.components.GlassCard
 import com.amaranto.core.designsystem.components.GlassChip
 import com.amaranto.core.designsystem.components.GlassIconButton
 import com.amaranto.core.designsystem.components.GlassScaffold
@@ -58,6 +60,8 @@ fun TemplatesScreen(
             onOpenDocument(id, TemplatesOrigin)
         }
     }
+
+    LaunchedEffect(Unit) { viewModel.refreshOwn() }
 
     GlassScaffold(
         title = "Plantillas",
@@ -99,6 +103,26 @@ fun TemplatesScreen(
                         selected = state.category == category,
                         onClick = { viewModel.onCategoryChange(category) },
                     )
+                }
+            }
+        }
+        if (state.own.isNotEmpty() && state.category == null && !state.searching) {
+            item(key = "propias") { Text("Mis plantillas", style = MaterialTheme.typography.titleMedium) }
+            items(state.own.size, key = { "propia-" + state.own[it].id }) { index ->
+                val template = state.own[index]
+                GlassCard(modifier = Modifier.fillMaxWidth(), onClick = { viewModel.createOwn(template) }) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = template.name,
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.weight(1f),
+                        )
+                        GlassIconButton(
+                            icon = AmarantoIcons.Close,
+                            description = "Borrar la plantilla ${template.name}",
+                            onClick = { viewModel.deleteOwn(template) },
+                        )
+                    }
                 }
             }
         }

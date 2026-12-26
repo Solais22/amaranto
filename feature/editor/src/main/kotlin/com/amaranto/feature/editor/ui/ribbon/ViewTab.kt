@@ -46,6 +46,12 @@ internal fun ViewTab(
         modifier = Modifier.padding(horizontal = GlassTokens.Space.S),
     )
     ToggleRow(
+        title = "Marcas de formato",
+        checked = host.context.ui.marks,
+        onCheckedChange = { host.context.ui.marks = it },
+        modifier = Modifier.padding(horizontal = GlassTokens.Space.S),
+    )
+    ToggleRow(
         title = "Mostrar cuadrícula",
         checked = host.context.ui.grid,
         onCheckedChange = { host.context.ui.grid = it },

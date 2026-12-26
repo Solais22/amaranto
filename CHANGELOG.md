@@ -3,6 +3,18 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 1.0.16 · Lo de todos los días
+
+- **Marcas de formato** (Vista): se ven espacios, tabuladores, saltos de línea y fines de párrafo. No se imprimen.
+- **Buscar** distingue mayúsculas o palabra completa, también al reemplazar.
+- **Pegar solo texto**, desde el menú al tocar el documento y desde Opciones.
+- **Salto de línea** (Insertar › Texto, o Mayús+Intro), **espacio** y **guion de no separación**.
+- **Portada** (Insertar › Páginas) con título, subtítulo, autor y fecha.
+- **Ordenar párrafos** (Inicio): de la A a la Z, y al repetir al revés. Los números cuentan por su valor.
+- **Eliminar estilos** propios desde el panel de estilos.
+- **Subrayado doble** (Inicio), que se conserva al guardar en Word.
+- **Guardar como plantilla** (Opciones). Aparecen en Plantillas › Mis plantillas.
+
 ## 1.0.15 · Iconos propios y un menú más limpio
 
 - **Iconos propios** para apartados y botones que repetían icono o mostraban el genérico.

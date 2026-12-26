@@ -12,6 +12,7 @@ import androidx.sqlite.driver.AndroidSQLiteDriver
 import com.amaranto.data.documents.ContentStore
 import com.amaranto.data.documents.DocumentRepository
 import com.amaranto.data.documents.StoredDocumentRepository
+import com.amaranto.data.documents.UserTemplates
 import com.amaranto.data.documents.db.AmarantoDatabase
 import com.amaranto.data.documents.db.RoomDocumentIndex
 import com.amaranto.data.preferences.DataStorePreferencesRepository
@@ -46,6 +47,11 @@ object DataModule {
     @Singleton
     fun providePreferencesRepository(store: DataStore<Preferences>): PreferencesRepository =
         DataStorePreferencesRepository(store)
+
+    @Provides
+    @Singleton
+    fun provideUserTemplates(@ApplicationContext context: Context): UserTemplates =
+        UserTemplates(File(context.filesDir, "plantillas"))
 
     @Provides
     @Singleton

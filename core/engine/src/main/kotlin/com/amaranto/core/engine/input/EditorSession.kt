@@ -334,6 +334,12 @@ class EditorSession(val editor: Editor) {
     }
 
     /** Pega con formato lo copiado aquí; lo que venga de otra app, como texto sin formato. */
+    /** Pega sin formato: el texto toma el aspecto del sitio donde cae. */
+    fun pastePlain(clipboard: PlainClipboard) {
+        val text = clipboard.read() ?: return
+        if (text.isNotEmpty()) execute("edicion.pegar", CommandArgs.Text(text))
+    }
+
     fun paste(clipboard: PlainClipboard): Boolean {
         val text = clipboard.read()
         return if (text == null || text == copiedText) {

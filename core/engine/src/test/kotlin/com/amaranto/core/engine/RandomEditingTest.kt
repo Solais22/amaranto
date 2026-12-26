@@ -66,6 +66,8 @@ class RandomEditingTest {
         "estilo.aplicar" -> CommandArgs.Text(listOf("Normal", "Title", "Heading1", "Cita", "Enfasis", "Codigo").random(random))
         "estilo.crearDeCaracter", "estilo.crearDeParrafo" -> CommandArgs.Text(listOf("Uno", "Dos tres", "Mi estilo").random(random))
         "estilo.redefinir" -> CommandArgs.Text(listOf("Normal", "Heading1", "Cita", "Enfasis").random(random))
+        "estilo.eliminar" -> CommandArgs.Text(listOf("uno", "Uno", "Dos_tres", "Mi_estilo", "DosTres", "MiEstilo", "Cita").random(random))
+        "pagina.portada" -> CommandArgs.Text("hoy")
         "insertar.tabla" -> CommandArgs.TableSize(random.nextInt(1, 4), random.nextInt(1, 4))
         "tabla.redimensionar" -> {
             // Casi siempre el número de columnas de la tabla donde está el cursor.
@@ -162,6 +164,8 @@ class RandomEditingTest {
             val ids = editor.registry.all.map { it.id }.filterNot { it in excluded }
             val typical = listOf("edicion.escribirTexto", "edicion.borrarAtras", "edicion.borrarAdelante", "edicion.nuevoParrafo")
             val trace = ArrayList<String>()
+            // Solo «salto de línea» puede dejar un '\n' dentro de un párrafo (y lo que luego lo copie).
+            var lineBreaks = false
             repeat(120) {
                 clock.advance(random.nextLong(0, 1500))
                 if (random.nextInt(3) == 0) {
@@ -175,12 +179,13 @@ class RandomEditingTest {
                 trace.add("$id $args")
                 try {
                     editor.execute(id, args)
+                    if (id == "edicion.saltoLinea") lineBreaks = true
                     editor.registry.all.forEach { editor.commandState(it.id) }
                     ListLabels.compute(editor.document)
                     val selection = editor.state.selection
                     check(editor.document.clamp(selection.anchor) == selection.anchor) { "ancla no válida" }
                     check(editor.document.clamp(selection.focus) == selection.focus) { "foco no válido" }
-                    check(editor.document.blocks.filterIsInstance<Paragraph>().none { '\n' in it.text })
+                    check(lineBreaks || editor.document.blocks.filterIsInstance<Paragraph>().none { '\n' in it.text })
                 } catch (error: Throwable) {
                     throw AssertionError("semilla $seed: ${trace.takeLast(8).joinToString("\n")}", error)
                 }

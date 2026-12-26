@@ -11,6 +11,7 @@ import com.amaranto.core.designsystem.components.GlassTextField
 import com.amaranto.core.designsystem.components.SheetAction
 import com.amaranto.core.designsystem.icons.AmarantoIcons
 import com.amaranto.core.engine.command.CommandArgs
+import com.amaranto.core.engine.style.canDeleteStyle
 import com.amaranto.core.model.style.StyleCatalog
 import com.amaranto.core.model.style.StyleType
 
@@ -70,6 +71,16 @@ fun StylesSheet(host: EditorHost) {
                 "Actualizar «${style.name}» con el formato de la selección",
                 { host.run("estilo.redefinir", CommandArgs.Text(style.id)) },
             )
+        }
+
+        listOfNotNull(paragraphId, characterId).filter(::canDeleteStyle).forEach { id ->
+            sheet[id]?.let { style ->
+                SheetAction(
+                    AmarantoIcons.Close,
+                    "Eliminar el estilo «${style.name}»",
+                    { host.run("estilo.eliminar", CommandArgs.Text(style.id)) },
+                )
+            }
         }
 
         SheetNote("Estilos de párrafo")

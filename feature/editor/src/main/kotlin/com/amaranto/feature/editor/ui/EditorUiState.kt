@@ -104,6 +104,10 @@ class EditorUiState {
     /** La búsqueda enseña también el campo para reemplazar. */
     var replaceVisible by mutableStateOf(false)
 
+    var findMatchCase by mutableStateOf(false)
+
+    var findWholeWord by mutableStateOf(false)
+
     /** Cambia cada vez que se pide buscar, para devolver el foco al campo. */
     var findRequest by mutableIntStateOf(0)
         private set

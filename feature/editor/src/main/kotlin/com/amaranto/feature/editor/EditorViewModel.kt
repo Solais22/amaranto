@@ -61,6 +61,7 @@ import com.amaranto.feature.editor.media.ShapePicture
 import com.amaranto.feature.editor.export.PdfNames
 import java.io.File
 import com.amaranto.feature.editor.text.AndroidParagraphMeasurer
+import com.amaranto.data.documents.UserTemplates
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.IOException
@@ -105,6 +106,7 @@ enum class LoadState { LOADING, READY, MISSING, UNREADABLE }
 
 @HiltViewModel
 class EditorViewModel @Inject constructor(
+    private val userTemplates: UserTemplates,
     savedState: SavedStateHandle,
     @ApplicationContext private val context: Context,
     private val documents: DocumentRepository,
@@ -318,6 +320,23 @@ class EditorViewModel @Inject constructor(
 
     fun onExportNoticeShown() {
         exportNotice = null
+    }
+
+    /** Guarda una copia como plantilla propia, con el nombre del documento. */
+    fun saveAsTemplate() {
+        if (loadState != LoadState.READY) return
+        val content = session.state.document
+        saveScope.launch {
+            exportNotice = try {
+                val name = documents.documents.first().firstOrNull { it.id == documentId }?.title.orEmpty()
+                val media = documents.media(documentId)
+                val saved = withContext(Dispatchers.IO) { userTemplates.save(name, content, media) }
+                "Plantilla «${saved.name}» guardada. Está en Plantillas."
+            } catch (error: IOException) {
+                AppLog.e("Editor", "No se pudo guardar la plantilla", error)
+                "No se pudo guardar la plantilla"
+            }
+        }
     }
 
     /** Escribe el documento, tal como se ve ahora, en el archivo [uri]. */

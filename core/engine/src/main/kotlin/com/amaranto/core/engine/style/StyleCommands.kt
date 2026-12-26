@@ -13,6 +13,7 @@ import com.amaranto.core.model.edit.updateSpans
 import com.amaranto.core.model.style.CharFormat
 import com.amaranto.core.model.style.StyleCatalog
 import com.amaranto.core.model.style.StyleNames
+import com.amaranto.core.model.style.StyleSheet
 import com.amaranto.core.model.style.ParagraphProperties
 import com.amaranto.core.model.style.Style
 import com.amaranto.core.model.style.StyleType
@@ -112,6 +113,37 @@ private fun save(state: EditorState, style: Style): CommandResult {
     return CommandResult(state.copy(document = state.document.copy(styles = styles.put(style))))
 }
 
+/** Solo se borran los estilos propios: los integrados y los del catálogo se quedan. */
+fun canDeleteStyle(id: String): Boolean = StyleSheet.builtIn()[id] == null && StyleCatalog.find(id) == null
+
+/** Borra un estilo propio. Lo que lo usaba pasa a su estilo base. */
+private fun delete(state: EditorState, args: CommandArgs): CommandResult? {
+    val id = args.expect<CommandArgs.Text>().value
+    val style = state.document.styles[id] ?: return null
+    if (!canDeleteStyle(id)) return null
+    val isParagraph = style.type == StyleType.PARAGRAPH
+    val heir = style.basedOn?.takeIf { it != id && state.document.styles[it] != null }
+    val fallback = heir ?: StyleSheet.NORMAL
+    val document = state.document.mapAllParagraphs { paragraph ->
+        val base = if (isParagraph && paragraph.styleId == id) paragraph.copy(styleId = fallback) else paragraph
+        if (isParagraph || base.runs.none { it.styleId == id }) {
+            base
+        } else {
+            base.copy(runs = base.runs.map { if (it.styleId == id) it.copy(styleId = heir) else it })
+        }
+    }
+    val styles = (document.styles.styles - id).mapValues { (_, other) ->
+        other.copy(
+            basedOn = if (other.basedOn == id) heir else other.basedOn,
+            nextStyleId = if (other.nextStyleId == id) fallback else other.nextStyleId,
+        )
+    }
+    val typing = state.typingFormat?.takeUnless { it.styleId == id }
+    return CommandResult(
+        state.copy(document = document.copy(styles = document.styles.copy(styles = styles)), typingFormat = typing),
+    )
+}
+
 internal fun styleCommands(): List<Command> = listOf(
     command(
         "estilo.aplicar",
@@ -131,6 +163,7 @@ internal fun styleCommands(): List<Command> = listOf(
     command("estilo.crearDeCaracter", "Crear estilo de carácter desde la selección", execute = ::createCharacterStyle),
     command("estilo.crearDeParrafo", "Crear estilo de párrafo desde este párrafo", execute = ::createParagraphStyle),
     command("estilo.redefinir", "Actualizar el estilo con el formato actual", execute = ::redefine),
+    command("estilo.eliminar", "Eliminar estilo", execute = ::delete),
     command("estilo.crear", "Crear estilo") { state, args ->
         val style = args.expect<CommandArgs.StyleDefinition>().style
         if (state.document.styles[style.id] != null) null else save(state, style)

@@ -23,6 +23,7 @@ fun EditorSheets(
     onSaveAsHtml: () -> Unit,
     onSaveAsRtf: () -> Unit,
     onSaveAsOdt: () -> Unit,
+    onSaveAsTemplate: () -> Unit,
     onSavePageImage: () -> Unit,
     onSaveAllImages: () -> Unit,
     onSharePdf: () -> Unit,
@@ -30,7 +31,7 @@ fun EditorSheets(
     onSaveNow: () -> Unit,
     onPrint: () -> Unit,
 ) {
-    OptionsSheet(host, onSaveAsWord, onSaveAsPdf, onSaveAsText, onSaveAsMarkdown, onSaveAsHtml, onSaveAsRtf, onSaveAsOdt, onSavePageImage, onSaveAllImages, onSharePdf, manualSave, onSaveNow, onPrint)
+    OptionsSheet(host, onSaveAsWord, onSaveAsPdf, onSaveAsText, onSaveAsMarkdown, onSaveAsHtml, onSaveAsRtf, onSaveAsOdt, onSaveAsTemplate, onSavePageImage, onSaveAllImages, onSharePdf, manualSave, onSaveNow, onPrint)
     RenameSheet(host.ui, title, onRename)
     HeaderFooterSheet(host)
     WatermarkSheet(host)
@@ -73,6 +74,7 @@ private fun OptionsSheet(
     onSaveAsHtml: () -> Unit,
     onSaveAsRtf: () -> Unit,
     onSaveAsOdt: () -> Unit,
+    onSaveAsTemplate: () -> Unit,
     onSavePageImage: () -> Unit,
     onSaveAllImages: () -> Unit,
     onSharePdf: () -> Unit,
@@ -102,6 +104,7 @@ private fun OptionsSheet(
         SheetAction(AmarantoIcons.Save, "Guardar como página web (.html)", closing(onSaveAsHtml))
         SheetAction(AmarantoIcons.Save, "Guardar como texto enriquecido (.rtf)", closing(onSaveAsRtf))
         SheetAction(AmarantoIcons.Save, "Guardar como OpenDocument (.odt)", closing(onSaveAsOdt))
+        SheetAction(AmarantoIcons.Copy, "Guardar como plantilla", closing(onSaveAsTemplate))
         SheetAction(AmarantoIcons.Save, "Guardar esta página como imagen (.png)", closing(onSavePageImage))
         SheetAction(AmarantoIcons.Save, "Guardar todas las páginas como imágenes (.zip)", closing(onSaveAllImages))
         SheetAction(AmarantoIcons.Share, "Compartir como PDF", closing(onSharePdf))
@@ -118,6 +121,7 @@ private fun OptionsSheet(
             },
         )
         SheetAction(AmarantoIcons.Paste, "Pegar", closing { session.paste(host.clipboard) })
+        SheetAction(AmarantoIcons.Paste, "Pegar solo texto", closing { session.pastePlain(host.clipboard) })
         SheetAction(AmarantoIcons.Logs, "Panel de navegación", { ui.dialog = EditorDialog.OUTLINE })
         SheetAction(AmarantoIcons.Document, "Modo lectura", { ui.dialog = null; host.enter(ViewMode.READING) })
         SheetAction(AmarantoIcons.FitContent, "Modo enfoque", { ui.dialog = null; host.enter(ViewMode.FOCUS) })

@@ -11,6 +11,7 @@ import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.style.AbsoluteSizeSpan
 import android.text.style.BackgroundColorSpan
+import android.text.style.CharacterStyle
 import android.text.style.ForegroundColorSpan
 import android.text.style.LeadingMarginSpan
 import android.text.style.LineHeightSpan
@@ -246,6 +247,7 @@ class AndroidParagraphMeasurer(
         }
         if (style.letterSpacing != 0f) add(LetterSpacingSpan(style.letterSpacing / style.size))
         if (style.underline) add(UnderlineSpan())
+        if (style.doubleUnderline) add(DoubleUnderlineSpan())
         if (style.strikethrough) add(StrikethroughSpan())
         style.color?.let { add(ForegroundColorSpan(it)) }
         style.highlight?.let { add(BackgroundColorSpan(it)) }
@@ -375,6 +377,11 @@ private class TabSpan(private val width: Int, private val leader: TabLeader) : R
         const val LineThickness = 18f
         const val LineDrop = 0.08f
     }
+}
+
+/** Marca el texto con subrayado doble; no cambia cómo se mide. */
+private class DoubleUnderlineSpan : CharacterStyle() {
+    override fun updateDrawState(paint: TextPaint) = Unit
 }
 
 private class FontSpan(private val typeface: Typeface) : MetricAffectingSpan() {
@@ -534,6 +541,7 @@ class AndroidMeasuredParagraph(
         val layout = detail().layout
         if (first == 0 && last == layout.lineCount - 1) {
             layout.draw(canvas)
+            drawSecondUnderlines(canvas, layout, first, last)
             drawDropCap(canvas, layout)
             return
         }
@@ -546,8 +554,31 @@ class AndroidMeasuredParagraph(
             layout.getLineBottom(last).toFloat(),
         )
         layout.draw(canvas)
+        drawSecondUnderlines(canvas, layout, first, last)
         if (first == 0) drawDropCap(canvas, layout)
         canvas.restore()
+    }
+
+    /** Android solo subraya con una línea: la segunda del subrayado doble se dibuja aparte. */
+    private fun drawSecondUnderlines(canvas: Canvas, layout: StaticLayout, first: Int, last: Int) {
+        val text = layout.text as? Spanned ?: return
+        for (span in text.getSpans(0, text.length, DoubleUnderlineSpan::class.java)) {
+            val from = text.getSpanStart(span)
+            val to = text.getSpanEnd(span)
+            val size = text.getSpans(from, to, AbsoluteSizeSpan::class.java).firstOrNull()?.size?.toFloat()
+                ?: layout.paint.textSize
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+            paint.color = text.getSpans(from, to, ForegroundColorSpan::class.java).firstOrNull()?.foregroundColor
+                ?: layout.paint.color
+            paint.strokeWidth = size / 18f
+            for (line in maxOf(first, layout.getLineForOffset(from))..minOf(last, layout.getLineForOffset(to))) {
+                val start = maxOf(from, layout.getLineStart(line))
+                val end = minOf(to, visibleEnd(layout.getLineStart(line), layout.getLineEnd(line)))
+                if (start >= end) continue
+                val y = layout.getLineBaseline(line) + size * 0.22f
+                canvas.drawLine(horizontal(layout, line, start), y, horizontal(layout, line, end), y, paint)
+            }
+        }
     }
 
     /** La letra capital apoyada en la línea base de la última línea que ocupa. */

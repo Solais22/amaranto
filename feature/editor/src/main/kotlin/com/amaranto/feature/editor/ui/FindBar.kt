@@ -34,11 +34,11 @@ import com.amaranto.core.model.search.TextSearch
 import com.amaranto.feature.editor.ui.ribbon.RibbonPill
 
 /** Selecciona la siguiente coincidencia y dice cuál es de cuántas. */
-private fun findNext(session: EditorSession, query: String): String? {
-    val pattern = TextSearch.compile(query, SearchOptions()) ?: return null
+private fun findNext(session: EditorSession, query: String, options: SearchOptions): String? {
+    val pattern = TextSearch.compile(query, options) ?: return null
     val matches = TextSearch.find(session.state.document, pattern)
     if (matches.isEmpty()) return "Sin resultados"
-    session.execute("edicion.buscarSiguiente", CommandArgs.Find(query))
+    session.execute("edicion.buscarSiguiente", CommandArgs.Find(query, options = options))
     val selected = session.state.selection.range
     val number = matches.indexOfFirst { it.range == selected } + 1
     return "$number de ${matches.size}"
@@ -48,11 +48,17 @@ private fun findNext(session: EditorSession, query: String): String? {
  * Reemplaza la coincidencia seleccionada y pasa a la siguiente (si no hay ninguna
  * seleccionada, la busca). Con [all] las reemplaza todas.
  */
-private fun replace(session: EditorSession, query: String, replacement: String, all: Boolean): String? {
-    val pattern = TextSearch.compile(query, SearchOptions()) ?: return null
+private fun replace(
+    session: EditorSession,
+    query: String,
+    replacement: String,
+    all: Boolean,
+    options: SearchOptions,
+): String? {
+    val pattern = TextSearch.compile(query, options) ?: return null
     val matches = TextSearch.find(session.state.document, pattern)
     if (matches.isEmpty()) return "Sin resultados"
-    val args = CommandArgs.Find(query, replacement)
+    val args = CommandArgs.Find(query, replacement, options)
     if (all) {
         session.execute("edicion.reemplazarTodo", args)
         return if (matches.size == 1) "1 cambiado" else "${matches.size} cambiados"
@@ -71,9 +77,11 @@ fun FindBar(state: EditorUiState, session: EditorSession, onClose: () -> Unit) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(state.findRequest) { focus.requestFocus() }
 
+    val options = { SearchOptions(ignoreCase = !state.findMatchCase, wholeWord = state.findWholeWord) }
+
     val search = {
         val query = state.findField.text.toString()
-        state.findResult = findNext(session, query)?.let { FindResult(query, it) }
+        state.findResult = findNext(session, query, options())?.let { FindResult(query, it) }
     }
     // El resultado solo vale mientras no cambie lo escrito.
     val status = state.findResult?.takeIf { it.query == state.findField.text.toString() }?.message
@@ -94,7 +102,7 @@ fun FindBar(state: EditorUiState, session: EditorSession, onClose: () -> Unit) {
     val swap = { all: Boolean ->
         val query = state.findField.text.toString()
         val replacement = state.replaceField.text.toString()
-        state.findResult = replace(session, query, replacement, all)?.let { FindResult(query, it) }
+        state.findResult = replace(session, query, replacement, all, options())?.let { FindResult(query, it) }
     }
 
     Column(
@@ -138,6 +146,26 @@ fun FindBar(state: EditorUiState, session: EditorSession, onClose: () -> Unit) {
                 "Cerrar búsqueda",
                 onClick = onClose,
                 size = GlassTokens.Size.RoundButtonSmall,
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(GlassTokens.Space.Xs)) {
+            // Cambiar una opción deja sin valor la cuenta que se estaba enseñando.
+            RibbonPill(
+                "Mayúsculas",
+                onClick = {
+                    state.findMatchCase = !state.findMatchCase
+                    state.findResult = null
+                },
+                selected = state.findMatchCase,
+                description = "Distinguir mayúsculas y minúsculas",
+            )
+            RibbonPill(
+                "Palabra completa",
+                onClick = {
+                    state.findWholeWord = !state.findWholeWord
+                    state.findResult = null
+                },
+                selected = state.findWholeWord,
             )
         }
         if (state.replaceVisible) {

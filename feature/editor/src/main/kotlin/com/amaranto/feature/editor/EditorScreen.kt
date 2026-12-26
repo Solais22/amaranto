@@ -693,6 +693,7 @@ fun EditorScreen(
                         ui.notify("Este teléfono no tiene un selector de archivos")
                     }
                 },
+                onSaveAsTemplate = viewModel::saveAsTemplate,
                 onSavePageImage = {
                     imagePage = viewport.currentPage()
                     try {

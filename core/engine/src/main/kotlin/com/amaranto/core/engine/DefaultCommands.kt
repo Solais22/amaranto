@@ -16,12 +16,13 @@ import com.amaranto.core.engine.search.searchCommands
 import com.amaranto.core.engine.selection.selectionCommands
 import com.amaranto.core.engine.style.styleCommands
 import com.amaranto.core.engine.table.tableCommands
+import com.amaranto.core.engine.text.structureCommands
 import com.amaranto.core.engine.text.textCommands
 
 /** Comandos incluidos. Deshacer y rehacer los añade [Editor]. */
 object DefaultCommands {
     fun all(): List<Command> =
-        selectionCommands() + textCommands() + clipboardCommands() + searchCommands() +
+        selectionCommands() + textCommands() + structureCommands() + clipboardCommands() + searchCommands() +
             formatCommands() + paragraphCommands() + listCommands() + styleCommands() +
             tableCommands() + imageCommands() + layoutCommands() + designCommands() + reviewCommands() +
             referenceCommands() + linkCommands() + mergeCommands()

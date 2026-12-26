@@ -64,6 +64,7 @@ internal object RequestBuilder {
             bold = resolved.bold == true,
             italic = resolved.italic == true,
             underline = resolved.underline == true,
+            doubleUnderline = resolved.underline == true && resolved.doubleUnderline == true,
             strikethrough = resolved.strikethrough == true,
             verticalPosition = resolved.verticalPosition ?: VerticalPosition.BASELINE,
             color = resolved.color,

@@ -73,6 +73,7 @@ fun DrawScope.drawDocument(context: CanvasContext, layout: DocumentLayout, accen
             for (rect in selected) {
                 drawRect(accent.copy(alpha = GlassTokens.Editor.SelectionAlpha), rect.topLeft, rect.size)
             }
+            if (context.ui.marks) drawMarks(layout.pages[index], accent)
             if (context.ui.grid) drawSheetGrid(layout.pages[index], scale, context.ui.gridStep)
             if (context.ui.ruler) drawSheetRuler(layout.pages[index], scale)
             drawGrammarWaves(context, layout, index, scale)
@@ -469,6 +470,44 @@ private fun DrawScope.drawWatermark(text: String, width: Float, height: Float) {
         // La línea base baja un tercio de la letra para que el texto quede centrado en vertical.
         native.drawText(text, width / 2f, height / 2f + paint.textSize / 3f, paint)
         native.restore()
+    }
+}
+
+/** Las marcas de formato: · espacio, ° espacio de no separación, → tabulador, ↵ salto de línea y ¶ párrafo. */
+private fun DrawScope.drawMarks(page: PageLayout, accent: Color) {
+    drawIntoCanvas { canvas ->
+        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            color = accent.toArgb()
+            textAlign = android.graphics.Paint.Align.CENTER
+        }
+        for (fragment in page.fragments) {
+            if (fragment !is TextFragment) continue
+            val points = fragment.text.codePoints().toArray()
+            for (line in fragment.firstLine..fragment.lastLine) {
+                val metrics = fragment.measured.lines[line]
+                val baseline = fragment.paragraphTop + metrics.baseline
+                paint.textSize = (metrics.bottom - metrics.top) * 0.6f
+                for (offset in metrics.start until minOf(metrics.end, points.size)) {
+                    val mark = when (points[offset]) {
+                        ' '.code -> "·"
+                        0x00A0 -> "°"
+                        '\t'.code -> "→"
+                        '\n'.code -> "↵"
+                        else -> continue
+                    }
+                    var x = fragment.x + fragment.measured.caretX(line, offset)
+                    // Los huecos anchos llevan la marca en el centro; si la línea se parte ahí, al final.
+                    if (offset + 1 < metrics.end && points[offset] != '\n'.code) {
+                        x = (x + fragment.x + fragment.measured.caretX(line, offset + 1)) / 2f
+                    }
+                    canvas.nativeCanvas.drawText(mark, x, baseline, paint)
+                }
+                if (line == fragment.measured.lines.lastIndex) {
+                    val end = fragment.x + fragment.measured.caretX(line, points.size)
+                    canvas.nativeCanvas.drawText("¶", end + paint.textSize * 0.35f, baseline, paint)
+                }
+            }
+        }
     }
 }
 

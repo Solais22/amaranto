@@ -167,6 +167,7 @@ private fun sectionIcon(title: String): ImageVector = when (title) {
     // Inicio
     "Copiar y pegar formato" -> AmarantoIcons.FormatCopy
     "Buscar y reemplazar" -> AmarantoIcons.Search
+    "Subrayado doble y orden" -> AmarantoIcons.Underline
     "Saltos de página" -> AmarantoIcons.PageBreak
     "Letra capital" -> AmarantoIcons.Capitalize
     "Marco y fondo del párrafo" -> AmarantoIcons.BorderPreset

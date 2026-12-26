@@ -22,6 +22,8 @@ data class CharFormat(
     val smallCaps: Boolean? = null,
     /** Espacio extra entre letras en veinteavos de punto (negativo las junta); null es el normal. */
     val letterSpacing: Int? = null,
+    /** El subrayado se dibuja con dos líneas; solo cuenta si además [underline] está puesto. */
+    val doubleUnderline: Boolean? = null,
 ) {
     /** Combina dos formatos: los valores de este tienen prioridad sobre los de [base]. */
     fun over(base: CharFormat): CharFormat = CharFormat(
@@ -37,6 +39,7 @@ data class CharFormat(
         allCaps = allCaps ?: base.allCaps,
         smallCaps = smallCaps ?: base.smallCaps,
         letterSpacing = letterSpacing ?: base.letterSpacing,
+        doubleUnderline = doubleUnderline ?: base.doubleUnderline,
     )
 
     companion object {

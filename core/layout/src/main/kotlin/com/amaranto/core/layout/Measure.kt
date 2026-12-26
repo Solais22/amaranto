@@ -12,6 +12,7 @@ data class TextStyle(
     val bold: Boolean = false,
     val italic: Boolean = false,
     val underline: Boolean = false,
+    val doubleUnderline: Boolean = false,
     val strikethrough: Boolean = false,
     val verticalPosition: VerticalPosition = VerticalPosition.BASELINE,
     /** ARGB; null es el color automático del documento. */

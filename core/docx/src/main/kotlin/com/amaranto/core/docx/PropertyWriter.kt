@@ -45,7 +45,10 @@ internal fun XmlWriter.charElements(format: CharFormat, characterStyle: String? 
     val named = if (highlight == null || inStyle) null
     else Ooxml.Highlights.entries.firstOrNull { it.value == Ooxml.opaque(highlight) }?.key
     if (named != null) element("w:highlight", "w:val" to named)
-    format.underline?.let { element("w:u", "w:val" to if (it) "single" else "none") }
+    format.underline?.let {
+                val kind = if (format.doubleUnderline == true) "double" else "single"
+                element("w:u", "w:val" to if (it) kind else "none")
+            }
     if (highlight != null && named == null) shading(highlight)
     format.verticalPosition?.let {
         val word = when (it) {

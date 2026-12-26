@@ -122,7 +122,7 @@ object Rtf {
             val f = run.format
             if (f.bold == true && heading < 0) out.append("\\b")
             if (f.italic == true) out.append("\\i")
-            if (f.underline == true) out.append("\\ul")
+            if (f.underline == true) out.append(if (f.doubleUnderline == true) "\\uldb" else "\\ul")
             if (f.strikethrough == true) out.append("\\strike")
             if (f.allCaps == true) out.append("\\caps")
             when (f.verticalPosition) {
@@ -509,8 +509,9 @@ object Rtf {
                 "pard" -> paragraph = Pending(inTable = paragraph.inTable && false)
                 "b" -> state.format = f.copy(bold = flag(number))
                 "i" -> state.format = f.copy(italic = flag(number))
-                "ul", "uld", "uldb", "ulw" -> state.format = f.copy(underline = flag(number))
-                "ulnone" -> state.format = f.copy(underline = null)
+                "ul", "uld", "ulw" -> state.format = f.copy(underline = flag(number), doubleUnderline = null)
+                "uldb" -> state.format = f.copy(underline = flag(number), doubleUnderline = flag(number).takeIf { it == true })
+                "ulnone" -> state.format = f.copy(underline = null, doubleUnderline = null)
                 "strike", "striked" -> state.format = f.copy(strikethrough = flag(number))
                 "caps" -> state.format = f.copy(allCaps = flag(number))
                 "super" -> state.format = f.copy(verticalPosition = VerticalPosition.SUPERSCRIPT)

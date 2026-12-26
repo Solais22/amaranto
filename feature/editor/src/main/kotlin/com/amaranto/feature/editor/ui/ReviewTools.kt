@@ -167,6 +167,7 @@ private val Features: List<Feature> = listOf(
     Feature("Comentario siguiente", AmarantoIcons.Comment) { jumpTo(ReviewStop.COMMENT, true) },
     Feature("Mostrar u ocultar la regla en centímetros", AmarantoIcons.Ruler) { context.ui.ruler = !context.ui.ruler },
     Feature("Imprimir la cuadrícula en el papel", AmarantoIcons.Grid) { context.ui.printGrid = !context.ui.printGrid },
+    Feature("Mostrar u ocultar las marcas de formato", AmarantoIcons.Text) { context.ui.marks = !context.ui.marks },
     Feature("Mostrar u ocultar la cuadrícula", AmarantoIcons.Grid) { context.ui.grid = !context.ui.grid },
 )
 

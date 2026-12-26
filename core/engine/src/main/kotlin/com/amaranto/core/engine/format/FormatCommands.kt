@@ -162,7 +162,12 @@ private fun caseCommand(id: String, title: String, mode: LetterCase): Command =
 internal fun formatCommands(): List<Command> = listOf(
     toggle("formato.negrita", "Negrita", "Ctrl+B", { it.bold == true }) { copy(bold = it) },
     toggle("formato.cursiva", "Cursiva", "Ctrl+I", { it.italic == true }) { copy(italic = it) },
-    toggle("formato.subrayado", "Subrayado", "Ctrl+U", { it.underline == true }) { copy(underline = it) },
+    toggle("formato.subrayado", "Subrayado", "Ctrl+U", { it.underline == true }) {
+        copy(underline = it, doubleUnderline = if (it) doubleUnderline else null)
+    },
+    toggle("formato.subrayadoDoble", "Subrayado doble", null, { it.underline == true && it.doubleUnderline == true }) {
+        copy(underline = it, doubleUnderline = it)
+    },
     toggle("formato.tachado", "Tachado", "Ctrl+Shift+X", { it.strikethrough == true }) {
         copy(strikethrough = it)
     },

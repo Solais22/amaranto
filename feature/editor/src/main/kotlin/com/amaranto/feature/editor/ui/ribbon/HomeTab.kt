@@ -89,6 +89,12 @@ internal fun HomeTab(host: EditorHost) {
             ActionPill(host, "formato.pegarFormato", "Pegar formato", AmarantoIcons.FormatPaste)
         }
     }
+    RibbonSection("Subrayado doble y orden") {
+        RibbonList {
+            ActionPill(host, "formato.subrayadoDoble", "Subrayado doble", AmarantoIcons.Underline)
+            ActionPill(host, "parrafo.ordenar", "Ordenar párrafos (A-Z / Z-A)", AmarantoIcons.NumberedList)
+        }
+    }
     RibbonSection("Buscar y reemplazar") {
         RibbonList {
             RibbonPill(

@@ -35,6 +35,7 @@ internal class PropertyReader(private val theme: ThemeFonts, private val losses:
             bold = Ooxml.toggle(properties.child("w:b")),
             italic = Ooxml.toggle(properties.child("w:i")),
             underline = properties.value("w:u")?.let { it != "none" },
+            doubleUnderline = (properties.value("w:u") == "double").takeIf { it },
             strikethrough = if (strike == true || doubleStrike == true) true else strike ?: doubleStrike,
             verticalPosition = when (properties.value("w:vertAlign")) {
                 "superscript" -> VerticalPosition.SUPERSCRIPT

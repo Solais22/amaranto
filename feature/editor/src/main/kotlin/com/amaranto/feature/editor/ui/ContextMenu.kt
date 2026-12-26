@@ -187,10 +187,12 @@ private fun MenuRow(
             MenuItem("Cortar", close { session.cut(clipboard) })
             MenuItem("Copiar", close { session.copy(clipboard) })
             MenuItem("Pegar", close { session.paste(clipboard) })
+            MenuItem("Solo texto", close { session.pastePlain(clipboard) }, description = "Pegar solo el texto, sin formato")
             MenuItem("Formato…", onFormat)
             MenuItem("Todo", keep("seleccion.todo"), description = "Seleccionar todo")
         } else {
             MenuItem("Pegar", close { session.paste(clipboard) })
+            MenuItem("Solo texto", close { session.pastePlain(clipboard) }, description = "Pegar solo el texto, sin formato")
             MenuItem("Seleccionar", keep("seleccion.palabra"), description = "Seleccionar palabra")
             MenuItem("Todo", keep("seleccion.todo"), description = "Seleccionar todo")
         }
