@@ -180,7 +180,7 @@ private fun sectionIcon(title: String): ImageVector = when (title) {
     "Estilos de carácter" -> AmarantoIcons.TextColor
     // Insertar
     "Tabla" -> AmarantoIcons.Table
-    "Texto a tabla · selecciona párrafos" -> AmarantoIcons.TableLook
+    "Texto a tabla · selecciona párrafos" -> AmarantoIcons.Table
     "Imagen" -> AmarantoIcons.Image
     "Enlace" -> AmarantoIcons.Link
     "Referencias" -> AmarantoIcons.Toc
@@ -188,7 +188,7 @@ private fun sectionIcon(title: String): ImageVector = when (title) {
     "Páginas" -> AmarantoIcons.BlankPage
     "Encabezado y pie" -> AmarantoIcons.Header
     "Texto" -> AmarantoIcons.Symbol
-    "Formas", "Formato de la forma" -> AmarantoIcons.ShapeRectangle
+    "Formas", "Formato de la forma" -> AmarantoIcons.Shapes
     "Formato del cuadro de texto" -> AmarantoIcons.BoxFrame
     "Filas y columnas" -> AmarantoIcons.TableRowBelow
     "Tamaño · arrastra los puntos de la tabla" -> AmarantoIcons.FitContent
@@ -210,8 +210,43 @@ private fun sectionIcon(title: String): ImageVector = when (title) {
     "Tamaño" -> AmarantoIcons.PageSize
     "Sangría izquierda y derecha" -> AmarantoIcons.IndentIncrease
     "Marca y borde" -> AmarantoIcons.BoxFrame
-    "Columnas" -> AmarantoIcons.TableColumnRight
-    else -> AmarantoIcons.Document
+    "Columnas" -> AmarantoIcons.TextColumns
+    "Ecuación" -> AmarantoIcons.Equation
+    "Dibujar" -> AmarantoIcons.Pen
+    "Tema de color" -> AmarantoIcons.ColorTheme
+    "Márgenes simétricos" -> AmarantoIcons.MarginsMirror
+    "Insertar nueva hoja" -> AmarantoIcons.SheetAdd
+    "Reorganizar hojas" -> AmarantoIcons.SheetReorder
+    "En la selección" -> AmarantoIcons.SelectionCount
+    "En el documento" -> AmarantoIcons.DocumentCount
+    "Leer en voz alta" -> AmarantoIcons.ReadAloud
+    "Ir a un cambio o comentario" -> AmarantoIcons.ChangeNav
+    "Mostrar para revisión" -> AmarantoIcons.MarkupView
+    "Control de cambios" -> AmarantoIcons.TrackChanges
+    "Comentarios" -> AmarantoIcons.Comments
+    "Ortografía" -> AmarantoIcons.Spelling
+    "Gramática" -> AmarantoIcons.GrammarCheck
+    "Comparar documentos" -> AmarantoIcons.Compare
+    "Restringir edición" -> AmarantoIcons.Lock
+    "Accesibilidad" -> AmarantoIcons.Accessibility2
+    "Forma" -> AmarantoIcons.ShapeForm
+    "Giro" -> AmarantoIcons.Rotation
+    "Orden" -> AmarantoIcons.LayerOrder
+    "Márgenes internos" -> AmarantoIcons.CellPadding
+    "Esquinas" -> AmarantoIcons.RoundCorner
+    "Fórmula · resultado en la celda" -> AmarantoIcons.Formula
+    "Tabla a texto" -> AmarantoIcons.TableToText
+    "Color · elige qué pintar" -> AmarantoIcons.PaintBucket
+    "Estilo de la tabla" -> AmarantoIcons.TableLook
+    "Cuadrícula" -> AmarantoIcons.Grid
+    "Modos" -> AmarantoIcons.ViewModes
+    "Navegación" -> AmarantoIcons.NavPane
+    "Zoom" -> AmarantoIcons.Zoom
+    else -> when {
+        title.startsWith("Cambios (") -> AmarantoIcons.ChangeList
+        title.startsWith("Configurar hoja") -> AmarantoIcons.SheetSetup
+        else -> AmarantoIcons.Document
+    }
 }
 
 /** Fila del primer nivel del menú: icono, nombre de la sección y una flecha hacia su contenido. */
@@ -474,5 +509,25 @@ internal fun Swatch(
                 )
             }
         }
+    }
+}
+
+/** Difumina el borde de abajo mientras queden opciones por ver. */
+internal fun Modifier.fadeBottom(scroll: ScrollState): Modifier = drawWithContent {
+    val fade = GlassTokens.Size.Touch.toPx().coerceAtMost(size.height / 2f)
+    drawIntoCanvas { canvas ->
+        canvas.saveLayer(Rect(0f, 0f, size.width, size.height), Paint())
+        drawContent()
+        if (scroll.canScrollForward) {
+            drawRect(
+                brush = Brush.verticalGradient(
+                    listOf(Color.Black, Color.Transparent), startY = size.height - fade, endY = size.height,
+                ),
+                topLeft = Offset(0f, size.height - fade),
+                size = Size(size.width, fade),
+                blendMode = BlendMode.DstIn,
+            )
+        }
+        canvas.restore()
     }
 }

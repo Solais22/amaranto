@@ -1,5 +1,7 @@
 package com.amaranto.feature.editor.ui.ribbon
 
+import kotlin.math.roundToInt
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.expandVertically
@@ -12,11 +14,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.foundation.verticalScroll
@@ -88,6 +88,7 @@ fun Ribbon(
     // Y la pestaña «Tabla», mientras el cursor está dentro de una tabla.
     val inTable = host.state("tabla.eliminar").enabled
     val tabScroll = rememberScrollState()
+    var tabRowCenter by remember { mutableFloatStateOf(Float.NaN) }
     // Las pestañas contextuales van primero y, al aparecer, la fila vuelve al principio.
     LaunchedEffect(figure, inTable) {
         if (figure || inTable) tabScroll.animateScrollTo(0)
@@ -166,6 +167,7 @@ fun Ribbon(
                     .weight(1f)
                     // Deslizar las pestañas desde la orilla no debe disparar el gesto Atrás.
                     .systemGestureExclusion()
+                    .onGloballyPositioned { tabRowCenter = it.boundsInWindow().center.x }
                     .fadeSides(tabScroll)
                     .horizontalScroll(tabScroll)
                     // El margen va dentro: al deslizar, las pestañas llegan a la orilla.
@@ -175,14 +177,16 @@ fun Ribbon(
                 (listOf(RibbonTab.TABLE, RibbonTab.FIGURE) + RibbonTab.entries.filter { it != RibbonTab.TABLE && it != RibbonTab.FIGURE })
                     .filter { (it != RibbonTab.FIGURE || figure) && (it != RibbonTab.TABLE || inTable) }
                     .forEach { tab ->
-                    val inView = remember { BringIntoViewRequester() }
                     val chosen = tab == ribbon.tab && ribbon.expanded
-                    // La pestaña abierta se trae entera a la vista.
+                    // La pestaña abierta se centra, lejos de los bordes difuminados.
                     LaunchedEffect(chosen) {
                         if (chosen) {
                             // Un cuadro de espera: al abrirse aparece la flecha y cambia el ancho.
                             withFrameNanos { }
-                            inView.bringIntoView()
+                            val center = tabCenters[tab]
+                            if (center != null && !tabRowCenter.isNaN()) {
+                                tabScroll.animateScrollTo((tabScroll.value + center - tabRowCenter).roundToInt())
+                            }
                         }
                     }
                     GlassChip(
@@ -190,7 +194,6 @@ fun Ribbon(
                         selected = chosen,
                         onClick = { ribbon.select(tab) },
                         modifier = Modifier
-                            .bringIntoViewRequester(inView)
                             .onGloballyPositioned { tabCenters[tab] = it.boundsInWindow().center.x },
                     )
                 }
@@ -229,9 +232,9 @@ fun Ribbon(
                         end = GlassTokens.Space.S,
                         bottom = GlassTokens.Space.S,
                     )
-                    // Alto fijo: el panel mide lo mismo con dos opciones que con veinte, y no
-                    // brinca al cambiar de pestaña o de apartado.
-                    .height(maxHeight + GlassTokens.Size.Touch),
+                    // El panel mide lo que sus opciones, hasta un tope; el cambio de alto se anima.
+                    .animateContentSize(settings.motionSpring(visibilityThreshold = IntSize.VisibilityThreshold))
+                    .heightIn(max = maxHeight + GlassTokens.Size.Touch),
             ) {
                 val page = ribbon.page
                 // El menú de la pestaña empieza en su primer nivel cada vez que se cambia de pestaña.
@@ -243,12 +246,14 @@ fun Ribbon(
                 if (pinned) HomePinned(host)
                 // Cada pestaña y cada subpágina empiezan arriba.
                 key(ribbon.tab, page, menu.openId) {
+                    val content = rememberScrollState()
                     Column(
                         modifier = Modifier
                             // Se queda con lo que dejen la cabecera o las filas fijas.
-                            .weight(1f)
+                            .weight(1f, fill = false)
                             .fillMaxWidth()
-                            .verticalScroll(rememberScrollState()),
+                            .fadeBottom(content)
+                            .verticalScroll(content),
                         verticalArrangement = Arrangement.spacedBy(GlassTokens.Space.S),
                     ) {
                         if (page != null) {

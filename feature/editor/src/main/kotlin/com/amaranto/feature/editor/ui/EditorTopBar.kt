@@ -96,7 +96,6 @@ fun EditorTopBar(
         }
         if (onNavigation != null) BarButton(AmarantoIcons.Toc, "Navegación", onClick = onNavigation)
         BarButton(AmarantoIcons.Search, "Buscar", onClick = { host.ui.openFind() })
-        BarButton(AmarantoIcons.Info, "¿Qué quieres hacer?", onClick = { host.ui.dialog = EditorDialog.FEATURES })
         BarButton(AmarantoIcons.FitWidth, "Ajustar al ancho", onClick = host.context.viewport::fitWidth)
         CommandButton(
             host.session, host.revision, "edicion.deshacer", AmarantoIcons.Undo, "Deshacer", toggles = false,

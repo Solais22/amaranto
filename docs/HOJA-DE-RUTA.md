@@ -268,3 +268,9 @@ Orden propuesto, de mayor a menor importancia para quien escribe en el teléfono
 - [x] Letra y grosor de las formas importadas como en Word (1.0.14)
 - [x] El texto flotante vuelve igual tras guardar en .docx (1.0.14)
 - [ ] Cuadro de texto flotante editable
+
+## Iconos y detalles visuales (1.0.15)
+- [x] Iconos propios para apartados y opciones repetidas (1.0.15)
+- [x] Menú con alto según su contenido y borde difuminado (1.0.15)
+- [x] Pestaña abierta centrada (1.0.15)
+- [x] Número de página discreto, abajo a la derecha (1.0.15)

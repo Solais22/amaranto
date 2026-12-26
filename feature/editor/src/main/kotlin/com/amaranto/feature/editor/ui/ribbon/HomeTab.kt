@@ -199,7 +199,7 @@ private fun LetterCaseSection(host: EditorHost) {
     val revision = host.revision
     RibbonSection("Cambiar mayúsculas") {
         RibbonRow {
-            CommandButton(session, revision, "formato.todoMayusculas", AmarantoIcons.Uppercase, "Todo en mayúsculas sin cambiar las letras escritas")
+            CommandButton(session, revision, "formato.todoMayusculas", AmarantoIcons.AllCaps, "Todo en mayúsculas sin cambiar las letras escritas")
             CommandButton(
                 session, revision, "formato.mayusculas", AmarantoIcons.Uppercase, "Cambiar a mayúsculas",
                 toggles = false,
@@ -225,7 +225,7 @@ private fun LetterSpacingSection(host: EditorHost) {
     RibbonSection("Versalitas y espaciado") {
         RibbonRow {
             CommandButton(
-                session, revision, "formato.versalitas", AmarantoIcons.Uppercase,
+                session, revision, "formato.versalitas", AmarantoIcons.SmallCaps,
                 "Versalitas: las minúsculas se ven como mayúsculas pequeñas",
             )
         }
@@ -349,9 +349,9 @@ private fun ParagraphRow(host: EditorHost) {
         CommandButton(session, revision, "parrafo.vinetas", AmarantoIcons.BulletList, "Viñetas")
         CommandButton(session, revision, "parrafo.numeracion", AmarantoIcons.NumberedList, "Numeración")
         CommandButton(session, revision, "parrafo.letras", AmarantoIcons.LetterList, "Lista con letras")
-        CommandButton(session, revision, "parrafo.listaMultinivel", AmarantoIcons.Logs, "Lista de esquema (1., 1.1., 1.1.1.)")
+        CommandButton(session, revision, "parrafo.listaMultinivel", AmarantoIcons.Multilevel, "Lista de esquema (1., 1.1., 1.1.1.)")
         BarButton(
-            icon = AmarantoIcons.LetterList,
+            icon = AmarantoIcons.ListFormat,
             description = "Formato de la lista",
             onClick = { host.ui.dialog = EditorDialog.LIST_FORMAT },
             enabled = host.state("parrafo.formatoLista").enabled,

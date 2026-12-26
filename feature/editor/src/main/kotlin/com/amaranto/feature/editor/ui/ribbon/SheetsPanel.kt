@@ -142,7 +142,7 @@ private fun ActiveSheetSection(host: EditorHost) {
             RibbonPill(
                 "Todo el documento",
                 onClick = { allSheets = true },
-                icon = AmarantoIcons.Copy,
+                icon = AmarantoIcons.AllPages,
                 selected = allSheets,
                 enabled = sheetCount > 1,
                 description = "Pone estos márgenes, papel y orientación en todas las hojas",

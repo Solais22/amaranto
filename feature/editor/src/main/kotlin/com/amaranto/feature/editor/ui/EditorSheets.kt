@@ -107,6 +107,7 @@ private fun OptionsSheet(
         SheetAction(AmarantoIcons.Share, "Compartir como PDF", closing(onSharePdf))
         SheetAction(AmarantoIcons.Print, "Imprimir", closing(onPrint))
         SheetAction(AmarantoIcons.Mail, "Combinar correspondencia", { ui.dialog = EditorDialog.MERGE })
+        SheetAction(AmarantoIcons.Info, "¿Qué quieres hacer?", { ui.dialog = EditorDialog.FEATURES })
         SheetAction(AmarantoIcons.Search, "Buscar y reemplazar", closing { ui.openFind(replace = true) })
         SheetAction(
             AmarantoIcons.SelectAll,

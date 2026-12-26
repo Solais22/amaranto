@@ -94,7 +94,7 @@ internal fun ViewTab(
             RibbonPill(
                 "Modo enfoque",
                 onClick = { host.enter(ViewMode.FOCUS) },
-                icon = AmarantoIcons.FitContent,
+                icon = AmarantoIcons.Focus,
                 description = "Escribe sin distracciones: solo destaca el párrafo donde estás",
             )
         }

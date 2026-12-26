@@ -65,7 +65,7 @@ internal fun InsertTab(host: EditorHost) {
             RibbonPill(
                 "Escanear documento",
                 onClick = host.ui.scanDocument,
-                icon = AmarantoIcons.Document,
+                icon = AmarantoIcons.Scan,
                 description = "Tomar una foto de una hoja e insertarla en blanco y negro",
             )
             RibbonPill(
@@ -81,7 +81,7 @@ internal fun InsertTab(host: EditorHost) {
             RibbonPill(
                 "Insertar ecuación",
                 onClick = { host.ui.dialog = EditorDialog.EQUATION },
-                icon = AmarantoIcons.Superscript,
+                icon = AmarantoIcons.Equation,
                 description = "Escribir potencias, raíces, letras griegas y signos matemáticos",
             )
         }
@@ -162,7 +162,7 @@ internal fun InsertTab(host: EditorHost) {
             val subject = host.state("referencias.insertarIndiceAnalitico")
             RibbonPill(
                 "Índice analítico",
-                icon = AmarantoIcons.IndexMark,
+                icon = AmarantoIcons.SubjectIndex,
                 onClick = { host.run("referencias.insertarIndiceAnalitico", CommandArgs.PageList(host.context.subjectPages())) },
                 enabled = subject.enabled,
                 description = "Listar en orden alfabético los términos marcados con sus páginas, o regenerar la lista",
@@ -247,7 +247,7 @@ internal fun InsertTab(host: EditorHost) {
             RibbonPill(
                 "Salto de sección",
                 onClick = { host.run("pagina.saltoSeccion") },
-                icon = AmarantoIcons.PageBreak,
+                icon = AmarantoIcons.SectionBreak,
                 enabled = section.enabled,
                 description = "Empieza una sección en página nueva, con su propia orientación y márgenes",
             )
@@ -256,7 +256,7 @@ internal fun InsertTab(host: EditorHost) {
                 "Quitar salto de sección",
                 onClick = { host.run("pagina.quitarSaltoSeccion") },
                 enabled = remove.enabled,
-                icon = AmarantoIcons.Reject,
+                icon = AmarantoIcons.SectionRemove,
             )
         }
     }
@@ -277,14 +277,14 @@ internal fun InsertTab(host: EditorHost) {
             RibbonPill(
                 "Página X de Y",
                 onClick = { host.run("pagina.paginaDeTotal") },
-                icon = AmarantoIcons.PageNumber,
+                icon = AmarantoIcons.PageOfTotal,
                 selected = host.state("pagina.paginaDeTotal").toggle == ToggleState.ON,
                 description = "Pone «Página 3 de 12» en el pie y lo mantiene al día",
             )
             RibbonPill(
                 "Fecha de hoy",
                 onClick = { host.run("pagina.fechaEnPie") },
-                icon = AmarantoIcons.Header,
+                icon = AmarantoIcons.Calendar,
                 selected = host.state("pagina.fechaEnPie").toggle == ToggleState.ON,
                 description = "Pone la fecha de hoy en el pie; se actualiza sola cada día",
             )
@@ -947,7 +947,7 @@ private fun ShapesSection(host: EditorHost) {
         RibbonList {
             RibbonPill(
                 "Galería de formas",
-                icon = AmarantoIcons.ShapeStar,
+                icon = AmarantoIcons.Shapes,
                 onClick = { host.ui.openShapeGallery() },
                 enabled = enabled,
                 description = "Elegir entre más de cien formas: líneas, flechas, diagramas de flujo, estrellas y llamadas",
@@ -994,7 +994,7 @@ private fun ShapesSection(host: EditorHost) {
             )
             RibbonPill(
                 "Degradado y texto",
-                icon = AmarantoIcons.Swatch,
+                icon = AmarantoIcons.Gradient,
                 onClick = { host.ui.dialog = com.amaranto.feature.editor.ui.EditorDialog.SHAPE_STYLE },
                 description = "Degradados, contorno con guiones o puntos, sombra y texto dentro de la forma",
             )

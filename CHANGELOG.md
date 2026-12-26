@@ -3,6 +3,16 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 1.0.15 · Iconos propios y un menú más limpio
+
+- **Iconos propios** para apartados y botones que repetían icono o mostraban el genérico.
+- **Menú a la medida**: el panel ocupa lo que miden sus opciones, hasta un tope, y el cambio de alto se anima.
+- **Borde difuminado** abajo cuando quedan opciones por ver.
+- **Pestaña abierta centrada** en la fila de pestañas.
+- **Número de página** abajo a la derecha; aparece al desplazarte y luego se oculta.
+- **«¿Qué quieres hacer?»** pasa de la barra superior al menú de opciones.
+- **Diseño de página**: el panel de hojas queda después de Orientación.
+
 ## 1.0.14 · Los nombres se leen y los contornos tienen el grosor de Word
 
 - **Letra de las formas al tamaño del documento**: en la 1.0.13 salía a la mitad.

@@ -48,7 +48,6 @@ private fun CurrentValue(text: String) {
 
 @Composable
 internal fun LayoutTab(host: EditorHost) {
-    SheetsPanel(host)
     MarginsSection(host)
     RibbonSection("Orientación") {
         RibbonList {
@@ -66,6 +65,7 @@ internal fun LayoutTab(host: EditorHost) {
             )
         }
     }
+    SheetsPanel(host)
     RibbonSection("Márgenes simétricos") {
         RibbonList {
             RibbonPill(

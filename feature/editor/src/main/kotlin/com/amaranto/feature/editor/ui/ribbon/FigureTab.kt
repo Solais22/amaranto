@@ -44,13 +44,13 @@ private fun ShapeFormatSection(host: EditorHost, spec: ShapeSpec) {
         RibbonList {
             RibbonPill(
                 "Cambiar de forma",
-                icon = AmarantoIcons.ShapeStar,
+                icon = AmarantoIcons.Shapes,
                 onClick = { host.ui.openShapeChange() },
                 description = "Cambiar a otra forma de la galería sin perder el tamaño ni el color",
             )
             RibbonPill(
                 "Degradado y texto",
-                icon = AmarantoIcons.Swatch,
+                icon = AmarantoIcons.Gradient,
                 onClick = { host.ui.dialog = com.amaranto.feature.editor.ui.EditorDialog.SHAPE_STYLE },
                 description = "Degradados, contorno con guiones o puntos, sombra y texto dentro de la forma",
             )

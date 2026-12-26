@@ -194,7 +194,7 @@ fun DocumentSheet(
             if (zoomIndicator) ZoomIndicator(context.viewport)
             Notice(ui.notice)
         }
-        PageIndicator(context, Modifier.align(Alignment.BottomCenter))
+        PageIndicator(context, Modifier.align(Alignment.BottomEnd))
     }
 }
 
@@ -304,15 +304,32 @@ private fun PageIndicator(context: CanvasContext, modifier: Modifier = Modifier)
         }
     }
     val text = label ?: return
-    Text(
-        text = text,
-        style = MaterialTheme.typography.labelLarge,
-        color = palette.onAccent,
-        modifier = modifier
-            .padding(bottom = GlassTokens.Space.S)
-            .glass(CircleShape, GlassElevation.Card, tint = palette.accent)
-            .padding(horizontal = GlassTokens.Space.M, vertical = GlassTokens.Space.Xs),
-    )
+    val settings = LocalGlassSettings.current
+    var shown by remember { mutableStateOf(true) }
+    // Aparece al desplazarse y se retira poco después, para no tapar el texto.
+    LaunchedEffect(context) {
+        snapshotFlow { context.viewport.offsetY }.collectLatest {
+            shown = true
+            delay(MotionTokens.ZoomIndicatorMillis.toLong())
+            shown = false
+        }
+    }
+    AnimatedVisibility(
+        visible = shown,
+        modifier = modifier,
+        enter = fadeIn(settings.fadeSpec()),
+        exit = fadeOut(settings.fadeSpec()),
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelLarge,
+            color = palette.onAccent,
+            modifier = Modifier
+                .padding(end = GlassTokens.Space.M, bottom = GlassTokens.Space.S)
+                .glass(CircleShape, GlassElevation.Card, tint = palette.accent)
+                .padding(horizontal = GlassTokens.Space.M, vertical = GlassTokens.Space.Xs),
+        )
+    }
 }
 
 /**
