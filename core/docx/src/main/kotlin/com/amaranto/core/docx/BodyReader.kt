@@ -52,6 +52,9 @@ internal class ReadContext(
 ) {
     /** Comentarios que de verdad aparecen en el texto. */
     val usedComments = LinkedHashSet<Int>()
+
+    /** Dibujos cuya posición horizontal venía medida desde la hoja. */
+    val fromSheetLeft: MutableSet<Image> = java.util.Collections.newSetFromMap(java.util.IdentityHashMap())
 }
 
 /** Dónde está el contenido: cada sitio admite cosas distintas. */
@@ -103,7 +106,7 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
     private inner class Pieces(
         val place: Place,
         val styleId: String,
-        val properties: ParagraphProperties,
+        var properties: ParagraphProperties,
         val markFormat: CharFormat,
     ) {
         val blocks = ArrayList<Block>()
@@ -117,7 +120,9 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
         var hasGroup = false
 
         fun add(block: Block) {
-            if (runs.isNotEmpty()) flush(null, null)
+            // Los espacios entre dibujos sueltos no parten el párrafo: seguirían en la misma línea.
+            val spacing = block is Image && block.wrap.isFree() && runs.all { it.text.isBlank() && it.field == null }
+            if (runs.isNotEmpty() && !spacing) flush(null, null)
             blocks.add(block)
         }
 
@@ -267,6 +272,8 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
                 "w:br" -> if (child["w:type"] == "page") {
                     flush()
                     if (pieces.place == Place.BODY && !hidden()) pieces.add(PageBreak)
+                } else if (child["w:type"] == "column" && pieces.place == Place.BODY && text.isEmpty() && pieces.runs.isEmpty()) {
+                    pieces.properties = pieces.properties.copy(columnBreakBefore = true)
                 } else {
                     text.append('\n')
                 }
@@ -489,6 +496,14 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
         drawing(node, pieces)
         if (pieces.place != Place.BODY) return
         val frame = node.child("wp:inline") ?: node.child("wp:anchor") ?: return
+        markReserve(frame, pieces, before)
+        // Lo medido desde la hoja hay que recordarlo: en una sección con columnas cambia su origen.
+        if (frame.child("wp:positionH")?.get("relativeFrom") == "page") {
+            for (index in before until pieces.blocks.size) (pieces.blocks[index] as? Image)?.let(context.fromSheetLeft::add)
+        }
+    }
+
+    private fun markReserve(frame: XmlNode, pieces: Pieces, before: Int) {
         val reserve = reserveOf(frame)
         if (reserve == TextReserve.NONE) return
         for (index in before until pieces.blocks.size) {
@@ -565,7 +580,7 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
                         mediaId = ShapeOutline.MediaId,
                         width = twips(text.box.width).coerceIn(1, MaxImageTwips),
                         height = twips(text.box.height).coerceIn(1, MaxImageTwips),
-                        shape = ShapeSpec(ShapeOutline.Kind, Ooxml.opaque(0), null, 0, label = text.text, labelColor = text.color, outline = outline),
+                        shape = ShapeSpec(ShapeOutline.Kind, Ooxml.opaque(0), null, 0, label = text.text, labelColor = text.color, outline = outline, labelSize = text.size, lineSizes = text.lineSizes, labelStart = text.start),
                     )
                     pieces.add(placed(text.box, image, true, groupOf(frame.child("wp:docPr")?.get("name")), 0, 0, TextWrap.IN_FRONT))
                     pieces.hasGroup = true
@@ -772,7 +787,7 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
                 mediaId = ShapeOutline.MediaId,
                 width = twips(text.box.width).coerceIn(1, MaxImageTwips),
                 height = twips(text.box.height).coerceIn(1, MaxImageTwips),
-                shape = ShapeSpec(ShapeOutline.Kind, Ooxml.opaque(0), null, 0, label = text.text, labelColor = text.color, outline = rect),
+                shape = ShapeSpec(ShapeOutline.Kind, Ooxml.opaque(0), null, 0, label = text.text, labelColor = text.color, outline = rect, labelSize = text.size, lineSizes = text.lineSizes, labelStart = text.start),
             )
             val (box, degrees) = GroupTurn.apply(text.box, 0, text.turns)
             pieces.add(placed(box, image, fromPage, groupId, index, degrees, TextWrap.IN_FRONT))
@@ -781,18 +796,24 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
     }
 
     /** El texto de un cuadro de texto de un grupo, con la caja que ocupa en la hoja. */
-    private class GroupText(val box: Box, val text: String, val color: Int?, val turns: List<GroupTurn>) {
+    private class GroupText(val box: Box, val text: String, val color: Int?, val turns: List<GroupTurn>, val size: Int?, val lineSizes: List<Int>, val start: Boolean) {
         var used = false
     }
 
     private fun groupText(shape: XmlNode, x: Axis, y: Axis, turns: List<GroupTurn>, width: Double? = null, height: Double? = null): GroupText? {
         val content = shape.child("wps:txbx")?.child("w:txbxContent") ?: return null
         val paragraphs = content.all("w:p").map { p -> p.all("w:r").joinToString("") { r -> r.all("w:t").joinToString("") { it.text.orEmpty() } } }
-        val text = paragraphs.filter { it.isNotBlank() }.joinToString(" ").trim().take(ShapeSpec.MaxLabel)
+        val text = paragraphs.filter { it.isNotBlank() }.joinToString("\n") { it.trim() }.take(ShapeSpec.MaxLabel)
         if (text.isEmpty()) return null
         val color = content.find("w:color")?.get("w:val")?.let { Ooxml.color(it) }
         val box = Box.of(shape.child("wps:spPr")?.child("a:xfrm"), x, y, width, height) ?: return null
-        return GroupText(box, text, color, turns)
+        val size = content.find("w:sz")?.get("w:val")?.toIntOrNull()?.coerceIn(2, 400)
+        val written = content.all("w:p")
+        val sizes = written.filter { paragraph -> paragraph.find("w:t") != null }
+            .map { it.find("w:r")?.find("w:sz")?.get("w:val")?.toIntOrNull()?.coerceIn(2, 400) ?: size ?: 22 }
+        val lineSizes = if (sizes.size == text.count { it == '\n' } + 1 && sizes.distinct().size > 1) sizes else emptyList()
+        val start = written.firstOrNull { it.find("w:t") != null }?.child("w:pPr")?.child("w:jc")?.get("w:val") in listOf("left", "start")
+        return GroupText(box, text, color, turns, size, lineSizes, start)
     }
 
     private fun twips(emus: Double): Int = (emus / Ooxml.EmuPerTwip).roundToInt()
@@ -868,6 +889,9 @@ internal class BodyReader(private val context: ReadContext, relationships: List<
             kind = kind,
             label = owned?.text.orEmpty(),
             labelColor = owned?.color,
+            labelSize = owned?.size,
+            lineSizes = owned?.lineSizes.orEmpty(),
+            labelStart = owned?.start == true,
             stroke = stroke ?: fill ?: Ooxml.opaque(0),
             fill = fill,
             strokeWidth = if (stroke == null) 0 else ShapeSpec.DefaultStroke,

@@ -11,6 +11,7 @@ import com.amaranto.core.model.page.Margins
 import com.amaranto.core.model.page.Orientation
 import com.amaranto.core.model.block.Border
 import com.amaranto.core.model.block.BorderStyle
+import com.amaranto.core.model.page.PageColumn
 import com.amaranto.core.model.page.PageSetup
 import com.amaranto.core.model.page.PageSize
 import com.amaranto.core.model.page.PaperStyle
@@ -106,18 +107,42 @@ object DocxReader {
             return if (!text && shapes.isEmpty()) null else HeaderFooter(if (text) paragraphs else emptyList(), shapes)
         }
 
+        /** Lo anclado a la hoja se guarda medido desde su columna: se resta dónde empieza esta. */
+        fun inColumns(blocks: List<Block>, setup: PageSetup): List<Block> {
+            if (setup.columns == 1) return blocks
+            var column = 0
+            var broken = -1
+            return blocks.mapIndexed { index, block ->
+                var holder = index
+                while (blocks.getOrNull(holder) is Image) holder++
+                val paragraph = blocks.getOrNull(holder) as? Paragraph
+                if (paragraph?.properties?.columnBreakBefore == true && broken != holder) {
+                    broken = holder
+                    column = (column + 1) % setup.columns
+                }
+                if (column > 0 && block is Image && block in context.fromSheetLeft) {
+                    block.copy(offsetX = (block.offsetX - setup.startOfColumn(column)).coerceIn(-20000, 20000))
+                } else {
+                    block
+                }
+            }
+        }
+
         fun close(settings: XmlNode?, blocks: List<Block>) {
             val columns = settings?.child("w:cols")?.get("w:num")?.toIntOrNull() ?: 1
             // Las columnas se importan; solo se avisa de las que Amaranto no puede reproducir.
             val unequal = settings?.child("w:cols")?.get("w:equalWidth") in listOf("0", "false", "off")
-            if (columns > PageSetup.MaxColumns || (columns > 1 && unequal)) losses.add(Loss.COLUMNS)
+            if (columns > PageSetup.MaxColumns || (columns > 1 && unequal && unevenColumns(settings?.child("w:cols"), columns).isEmpty())) {
+                losses.add(Loss.COLUMNS)
+            }
             header = side(settings, "w:headerReference", header)
             footer = side(settings, "w:footerReference", footer)
             val titlePage = Ooxml.toggle(settings?.child("w:titlePg")) == true
+            val setup = pageSetup(settings, pageColor, hyphenation, watermark).copy(mirrorMargins = mirror)
             sections.add(
                 Section(
-                    blocks = blocks.ifEmpty { listOf(Paragraph()) },
-                    pageSetup = pageSetup(settings, pageColor, hyphenation, watermark).copy(mirrorMargins = mirror),
+                    blocks = inColumns(blocks, setup).ifEmpty { listOf(Paragraph()) },
+                    pageSetup = setup,
                     header = header,
                     footer = footer,
                     differentFirstPage = titlePage,
@@ -158,8 +183,11 @@ object DocxReader {
                 return
             }
             val ending = if (node.name == "w:p") node.child("w:pPr")?.child("w:sectPr") else null
-            val onlyCarrier = ending != null && Nodes.isSectionCarrier(node) &&
-                blocks.isNotEmpty() && blocks.last() !is Paragraph
+            // En un salto continuo, Word no da altura al párrafo vacío que solo lleva la sección.
+            val collapses = ending != null && ending.child("w:type")?.get("w:val") == "continuous" &&
+                node.children.all { it.name == "w:pPr" } && node.child("w:pPr")?.child("w:numPr") == null
+            val onlyCarrier = ending != null && blocks.isNotEmpty() &&
+                (collapses && blocks.last() is Paragraph || Nodes.isSectionCarrier(node) && blocks.last() !is Paragraph)
             if (!onlyCarrier) {
                 // Solo hace falta saber cómo se llaman los vecinos, no leerlos.
                 val around = ArrayList<XmlNode>(3)
@@ -231,6 +259,16 @@ object DocxReader {
         return value.split(',').map { name -> PaperStyle.entries.firstOrNull { it.name == name } ?: PaperStyle.PLAIN }
     }
 
+    /** Los anchos propios de `w:cols`; vacío si son iguales o no cuadran con el número de columnas. */
+    private fun unevenColumns(cols: XmlNode?, count: Int): List<PageColumn> {
+        if (cols?.get("w:equalWidth") !in listOf("0", "false", "off")) return emptyList()
+        val columns = cols?.all("w:col").orEmpty().mapNotNull { column ->
+            val width = Ooxml.twips(column["w:w"])?.coerceIn(1, MaxPage) ?: return@mapNotNull null
+            PageColumn(width, (Ooxml.twips(column["w:space"]) ?: 0).coerceIn(0, MaxPage))
+        }
+        return if (count > 1 && columns.size == count) columns else emptyList()
+    }
+
     private fun pageSetup(settings: XmlNode?, color: Int?, hyphenation: Boolean = false, watermark: String? = null): PageSetup {
         val page = settings?.child("w:pgSz")
         val width = (Ooxml.twips(page?.get("w:w")) ?: PageSize.LETTER.width).coerceIn(MinPage, MaxPage)
@@ -259,12 +297,14 @@ object DocxReader {
         val gap = (Ooxml.twips(cols?.get("w:space")) ?: PageSetup.DefaultColumnGap).coerceAtLeast(0)
             .coerceAtMost((contentWidth - PageSetup.MinColumnWidth * count) / maxOf(1, count - 1))
             .coerceAtLeast(0)
+        val uneven = unevenColumns(cols, count)
         return PageSetup(
             size = if (landscape) PageSize(height, width) else PageSize(width, height),
             orientation = if (landscape) Orientation.LANDSCAPE else Orientation.PORTRAIT,
             margins = Margins(top, bottom, start, end),
             color = color,
-            columns = if (count > 1 && contentWidth - gap * (count - 1) >= PageSetup.MinColumnWidth * count) count else 1,
+            columns = if (count > 1 && (uneven.isNotEmpty() || contentWidth - gap * (count - 1) >= PageSetup.MinColumnWidth * count)) count else 1,
+            unevenColumns = uneven,
             columnGap = gap,
             lineNumbers = settings?.child("w:lnNumType") != null,
             hyphenation = hyphenation,

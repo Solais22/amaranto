@@ -64,7 +64,7 @@ class SectionBreakTest {
         assertEquals(1, editor.state.pageSetup.columns)
         editor.select(2, 0)
         assertEquals(2, editor.state.pageSetup.columns)
-        assertFalse(editor.run("pagina.columnas", 4))
+        assertFalse(editor.run("pagina.columnas", 9))
         assertEquals(2, editor.state.pageSetup.columns)
     }
 }

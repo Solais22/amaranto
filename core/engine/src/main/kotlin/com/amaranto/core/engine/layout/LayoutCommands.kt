@@ -425,7 +425,7 @@ internal fun layoutCommands(): List<Command> = sheetCommands() + decorationComma
         val count = args.expect<CommandArgs.Number>().value
         val setup = state.pageSetup
         if (count !in 1..PageSetup.MaxColumns) return@command null
-        runCatching { setup.copy(columns = count) }.getOrNull()
+        runCatching { setup.copy(columns = count, unevenColumns = emptyList()) }.getOrNull()
             ?.let { state.updateSection { section -> section.copy(pageSetup = it) } }
     },
     command("pagina.colorPagina", "Color de página") { state, args ->

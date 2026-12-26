@@ -68,4 +68,21 @@ class ReservedObjectsTest {
         val text = result.pages[0].fragments.filterIsInstance<TextFragment>().last()
         assertEquals(image.bounds.bottom, text.bounds.top, 0.5f)
     }
+
+    @Test
+    fun `un texto a media hoja no empuja la banda mas abajo de donde acaba`() {
+        val result = layout(paragraph(), paragraph(), paragraph(), paragraph("texto"), pill(0), paragraph())
+        val text = result.pages[0].fragments.filterIsInstance<TextFragment>().first { it.text == "texto" }
+        val band = result.pages[0].fragments.filterIsInstance<ImageFragment>().single()
+        // Solo media el espacio tras el párrafo (160 twips), no otra vez lo que ya había bajado.
+        assertEquals(text.bounds.bottom + LayoutUnits.fromTwips(160), band.bounds.top, 0.5f)
+    }
+
+    @Test
+    fun `los renglones que caben encima del dibujo se quedan encima`() {
+        val result = layout(pill(1500), paragraph("cabe"), paragraph("fin"))
+        val image = result.pages[0].fragments.filterIsInstance<ImageFragment>().single()
+        val text = result.pages[0].fragments.filterIsInstance<TextFragment>().first()
+        assertTrue(text.bounds.bottom <= image.bounds.top + 0.01f, "${text.bounds} debajo de ${image.bounds}")
+    }
 }

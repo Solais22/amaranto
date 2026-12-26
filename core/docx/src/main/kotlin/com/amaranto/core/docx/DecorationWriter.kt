@@ -96,13 +96,19 @@ internal object DecorationWriter {
                                         if (spec.label.isNotBlank()) {
                                             element("wps:txbx") {
                                                 element("w:txbxContent") {
-                                                    element("w:p") {
-                                                        element("w:pPr") { element("w:jc", "w:val" to "center") }
-                                                        element("w:r") {
-                                                            spec.labelColor?.let { color ->
-                                                                element("w:rPr") { element("w:color", "w:val" to Ooxml.hex(color)) }
+                                                    for ((number, line) in spec.label.split('\n').withIndex()) {
+                                                        val size = spec.lineSizes.getOrNull(number) ?: spec.labelSize
+                                                        element("w:p") {
+                                                            element("w:pPr") { element("w:jc", "w:val" to if (spec.labelStart) "left" else "center") }
+                                                            element("w:r") {
+                                                                if (spec.labelColor != null || size != null) {
+                                                                    element("w:rPr") {
+                                                                        spec.labelColor?.let { element("w:color", "w:val" to Ooxml.hex(it)) }
+                                                                        size?.let { element("w:sz", "w:val" to it) }
+                                                                    }
+                                                                }
+                                                                element("w:t", "xml:space" to "preserve") { text(line) }
                                                             }
-                                                            element("w:t", "xml:space" to "preserve") { text(spec.label) }
                                                         }
                                                     }
                                                 }

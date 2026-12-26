@@ -110,6 +110,8 @@ data class ParagraphProperties(
     val contextualSpacing: Boolean? = null,
     /** Altura fija de cada línea, en twips (interlineado «exacto» de Word); manda sobre [lineSpacing]. */
     val lineExact: Int? = null,
+    /** El párrafo empieza en la columna siguiente (salto de columna de Word). */
+    val columnBreakBefore: Boolean? = null,
 ) {
     fun over(base: ParagraphProperties): ParagraphProperties = ParagraphProperties(
         alignment = alignment ?: base.alignment,
@@ -132,6 +134,7 @@ data class ParagraphProperties(
         rightToLeft = rightToLeft ?: base.rightToLeft,
         contextualSpacing = contextualSpacing ?: base.contextualSpacing,
         lineExact = lineExact ?: base.lineExact,
+        columnBreakBefore = columnBreakBefore ?: base.columnBreakBefore,
     )
 }
 

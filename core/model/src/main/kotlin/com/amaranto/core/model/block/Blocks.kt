@@ -64,6 +64,12 @@ data class ShapeSpec(
      * y la forma se dibuja con estos trazos, a lo ancho y alto que tenga.
      */
     val outline: String? = null,
+    /** Tamaño fijo de la letra del texto, en medios puntos (el de Word); null usa la mayor que quepa. */
+    val labelSize: Int? = null,
+    /** Tamaño de cada renglón, en medios puntos; vacío si todos miden [labelSize]. */
+    val lineSizes: List<Int> = emptyList(),
+    /** El texto se alinea al principio del recuadro en vez de centrarse. */
+    val labelStart: Boolean = false,
 ) {
     init {
         require(outline == null || outline.length <= ShapeOutline.MaxLength) { "La silueta de la forma es demasiado larga" }

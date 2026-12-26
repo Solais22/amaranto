@@ -31,6 +31,9 @@ data class Margins(val top: Int = 1440, val bottom: Int = 1440, val start: Int =
 /** Cómo se ve el papel de una hoja, aparte de su color. */
 enum class PaperStyle { PLAIN, RULED, GRID, DOTS, MILLIMETER }
 
+/** Una columna de ancho propio: lo que mide y el hueco que la separa de la siguiente, en twips. */
+data class PageColumn(val width: Int, val space: Int)
+
 data class PageSetup(
     val size: PageSize = PageSize.LETTER,
     val orientation: Orientation = Orientation.PORTRAIT,
@@ -55,24 +58,35 @@ data class PageSetup(
     val mirrorMargins: Boolean = false,
     /** Dibujo del papel detrás del contenido: liso, rayado, cuadriculado, de puntos o milimétrico. */
     val paperStyle: PaperStyle = PaperStyle.PLAIN,
+    /** Anchos propios de las columnas (como en Word); solo valen si hay tantos como [columns]. */
+    val unevenColumns: List<PageColumn> = emptyList(),
 ) {
     val width: Int get() = if (orientation == Orientation.PORTRAIT) size.width else size.height
     val height: Int get() = if (orientation == Orientation.PORTRAIT) size.height else size.width
     val contentWidth: Int get() = width - margins.start - margins.end
     val contentHeight: Int get() = height - margins.top - margins.bottom
 
-    /** Ancho de cada columna, en twips. */
+    /** Ancho de cada columna cuando son iguales, en twips. */
     val columnWidth: Int get() = (contentWidth - columnGap * (columns - 1)) / columns
+
+    private val ownWidths: Boolean get() = columns > 1 && unevenColumns.size == columns
+
+    /** Ancho de la columna [index], en twips. */
+    fun widthOfColumn(index: Int): Int = if (ownWidths) unevenColumns[index].width.coerceAtLeast(1) else columnWidth
+
+    /** Dónde empieza la columna [index], en twips desde el margen izquierdo. */
+    fun startOfColumn(index: Int): Int =
+        if (ownWidths) unevenColumns.take(index).sumOf { it.width + it.space } else index * (columnWidth + columnGap)
 
     init {
         require(contentWidth > 0 && contentHeight > 0) { "Los márgenes no dejan espacio para el contenido" }
         require(columns in 1..MaxColumns) { "Las columnas van de 1 a $MaxColumns" }
         require(watermark == null || watermark.length <= MaxWatermark) { "La marca de agua es demasiado larga" }
-        require(columnGap >= 0 && (columns == 1 || columnWidth >= MinColumnWidth)) { "Las columnas no caben en la hoja" }
+        require(columnGap >= 0 && (columns == 1 || ownWidths || columnWidth >= MinColumnWidth)) { "Las columnas no caben en la hoja" }
     }
 
     companion object {
-        const val MaxColumns = 3
+        const val MaxColumns = 8
         const val DefaultColumnGap = 720
         const val MinColumnWidth = 720
 

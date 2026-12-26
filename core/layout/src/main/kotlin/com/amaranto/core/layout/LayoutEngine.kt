@@ -17,6 +17,7 @@ import com.amaranto.core.model.block.VerticalAlign
 import com.amaranto.core.model.block.VerticalMerge
 import com.amaranto.core.model.list.ListLabels
 import com.amaranto.core.model.page.HeaderFooter
+import com.amaranto.core.model.page.PageSetup
 import com.amaranto.core.model.page.Section
 import com.amaranto.core.model.style.Alignment
 import com.amaranto.core.model.style.CharFormat
@@ -189,10 +190,21 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
                     // Se reanuda en mitad de una sección: la página donde empieza ya existía.
                     addPage(pages, PageBuilder(sectionIndex, section, even = false))
                 }
+                var broken = -1
                 for (offset in from until count) {
                     val block = section.blocks[offset]
                     val blockIndex = start + offset
                     val position = DocPosition(blockIndex, 0)
+                    // Los dibujos van antes que su párrafo: el salto de columna de este los lleva consigo.
+                    if (block is Paragraph || block is Image) {
+                        var holder = offset
+                        while (section.blocks.getOrNull(holder) is Image) holder++
+                        val paragraph = section.blocks.getOrNull(holder) as? Paragraph
+                        if (paragraph?.properties?.columnBreakBefore == true && broken != holder) {
+                            broken = holder
+                            if (pages.last().hasContent) newPage(pages)
+                        }
+                    }
                     when (block) {
                         is Paragraph -> placeParagraph(pages, document, block, position, labels[position])
                         is PageBreak -> placeBreak(pages, position)
@@ -204,6 +216,7 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
                         }
                         is Table -> {
                             clearSide(pages.last())
+                            pages.last().closeBands()
                             placeTable(pages, document, block, blockIndex, labels, labelled)
                             pages.last().let { it.inkBottom = it.y }
                         }
@@ -493,14 +506,38 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
         /** Hasta dónde llega lo que se ve en la columna (texto, tablas y bandas), sin contar renglones vacíos. */
         var inkBottom = contentTop
 
+        /** La disposición en columnas del tramo de hoja que se escribe; cambia en los saltos continuos. */
+        private var flow = setup
+
+        /** Dónde empieza ese tramo y hasta dónde han llegado sus columnas. */
+        private var regionTop = contentTop
+        private var regionBottom = contentTop
+        private var regionInk = contentTop
+
         /** Columna en la que se escribe y cuántas hay. */
         var column = 0
-        val columns = setup.columns
+        val columns: Int get() = flow.columns
 
         /** Borde izquierdo y ancho de la columna actual. */
         val contentLeft: Float
-            get() = pageLeft + column * LayoutUnits.fromTwips(setup.columnWidth + setup.columnGap)
-        val contentWidth = LayoutUnits.fromTwips(setup.columnWidth)
+            get() = pageLeft + LayoutUnits.fromTwips(flow.startOfColumn(column))
+        val contentWidth: Float get() = LayoutUnits.fromTwips(flow.widthOfColumn(column))
+
+        /** Empieza un tramo con otras columnas debajo de todo lo escrito. */
+        fun changeFlow(next: PageSetup) {
+            closeBands()
+            if (columns > 1) {
+                y = maxOf(y, regionBottom)
+                inkBottom = maxOf(inkBottom, regionInk)
+            }
+            side?.let { y = maxOf(y, it.bottom) }
+            side = null
+            flow = next
+            column = 0
+            regionTop = y
+            regionBottom = y
+            regionInk = inkBottom
+        }
 
         /** Si la columna actual ya tiene algo; [pageHasContent] mira toda la página. */
         var hasContent = false
@@ -514,6 +551,22 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
         /** Imagen con el texto alrededor que aún ocupa un lado de la página. */
         var side: SideZone? = null
 
+        /** Franjas apartadas que quedan por debajo de la línea de escritura: (arriba, abajo). */
+        val bands = ArrayList<Pair<Float, Float>>()
+
+        /** Lo que mida [height] baja de cada franja con la que se cruzaría; si cabe encima, se queda. */
+        fun skipBands(height: Float) {
+            while (bands.isNotEmpty() && y + height > bands.first().first + Tolerance) {
+                y = maxOf(y, bands.removeAt(0).second)
+            }
+        }
+
+        /** Todo lo que venga va debajo de las franjas pendientes. */
+        fun closeBands() {
+            for (band in bands) y = maxOf(y, band.second)
+            bands.clear()
+        }
+
         /** Imágenes delante del texto: se añaden al final para dibujarse encima. */
         val front = ArrayList<ImageFragment>()
 
@@ -524,9 +577,12 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
         /** Pasa a la columna siguiente. Devuelve false si esta era la última de la página. */
         fun nextColumn(): Boolean {
             if (column >= columns - 1) return false
+            closeBands()
+            regionBottom = maxOf(regionBottom, y)
+            regionInk = maxOf(regionInk, inkBottom)
             column++
-            y = contentTop
-            inkBottom = contentTop
+            y = regionTop
+            inkBottom = regionTop
             hasContent = false
             side = null
             return true
@@ -556,6 +612,7 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
         // Un salto continuo sigue en la hoja donde está el texto, sin abrir otra.
         if (section.continuous && current != null && current.pageHasContent && current.accepts(section)) {
             current.continued = index to section
+            current.changeFlow(section.pageSetup)
             return
         }
         // La segunda hoja, la cuarta… son las pares; una página en blanco que se adopta conserva su lugar.
@@ -626,8 +683,9 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
         // Con espaciado contextual no se deja espacio entre dos párrafos del mismo estilo.
         val spaceBefore = if (plan.contextual && sameStyle(document, position.blockIndex - 1, paragraph)) 0f else plan.spaceBefore
         val spaceAfter = if (plan.contextual && sameStyle(document, position.blockIndex + 1, paragraph)) 0f else plan.spaceAfter
-        if (page.hasContent) page.y += spaceBefore
+        if (page.hasContent || paragraph.properties.columnBreakBefore == true) page.y += spaceBefore
         val result = measureBesideImage(page, plan)
+        page.skipBands(result.height)
         val lines = result.lines
         // Notas al pie: cada marca va a la línea que la contiene y su nota a esa misma página.
         val marks = noteMarks(paragraph)
@@ -717,7 +775,7 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
                     border = plan.border,
                 ),
             )
-            if (paragraph.text.isNotBlank() || plan.label != null) page.inkBottom = maxOf(page.inkBottom, page.y + bottom - top)
+            if (paragraph.text.isNotBlank() || plan.label != null) page.inkBottom = maxOf(page.inkBottom, bottom)
             page.hasContent = true
             page.y = bottom
             first = last + 1
@@ -858,7 +916,13 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
         } else {
             0f
         }
-        page.y = maxOf(page.y, bottom - shared)
+        // Con hueco encima (el dibujo va más abajo que su párrafo), los renglones que caben se quedan ahí.
+        if (shared == 0f && top > page.y + Tolerance) {
+            page.bands.add(top to bottom)
+            page.bands.sortBy { it.first }
+        } else {
+            page.y = maxOf(page.y, bottom - shared)
+        }
     }
 
     private fun placeImage(pages: MutableList<PageBuilder>, image: Image, position: DocPosition) {
@@ -866,6 +930,7 @@ class LayoutEngine(private val measurer: ParagraphMeasurer) {
         val free = image.wrap == TextWrap.BEHIND || image.wrap == TextWrap.IN_FRONT
         // Una imagen suelta no ocupa sitio: puede llegar a los márgenes y nunca abre otra página.
         var size = if (free) fit(image, page.sheetWidth, page.sheetHeight) else fit(image, page.contentWidth, page.contentHeight)
+        if (!free) page.skipBands(size.second)
         if (!free && page.y + size.second > page.limit + Tolerance && page.hasContent) {
             page = newPage(pages)
             size = fit(image, page.contentWidth, page.contentHeight)

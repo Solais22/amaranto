@@ -3,6 +3,16 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 1.0.13 · Columnas por sección y el árbol genealógico en las mismas hojas que Word
+
+- **Columnas por sección en la misma hoja**: cada tramo usa sus propias columnas, de hasta 8 y de anchos distintos, como en Word.
+- **Saltos de columna**: se importan, se muestran y se guardan.
+- **Sin hojas casi vacías**: corregido el error de la 1.0.12 que empujaba las bandas mucho más abajo.
+- **Renglones encima de un dibujo**: el texto que cabe sobre una banda se queda ahí.
+- **Saltos de sección**: su párrafo vacío ya no ocupa altura, y las filas quedan alineadas.
+- **Nombres en la misma línea**: los espacios entre dibujos sueltos ya no los bajan en escalera.
+- **Texto de los recuadros**: conserva párrafos, tamaño de letra de cada renglón y alineación a la izquierda.
+
 ## 1.0.12 · Las formas apartan el texto y llegan los conectores con flecha
 
 - **Banda «arriba y abajo»**: los grupos de formas que en Word apartan el texto ahora reservan su altura, para que las filas de un árbol genealógico no se encimen.

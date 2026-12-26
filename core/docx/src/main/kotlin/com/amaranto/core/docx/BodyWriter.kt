@@ -143,6 +143,9 @@ internal class BodyWriter(
                 sectionEnd?.invoke(this)
             }
             anchors.forEach { anchored(this, it) }
+            if (paragraph.properties.columnBreakBefore == true) {
+                element("w:r") { element("w:br", "w:type" to "column") }
+            }
             runs(this, paragraph.runs)
         }
     }

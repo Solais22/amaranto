@@ -33,6 +33,7 @@ import com.amaranto.core.model.list.NumberingInstance
 import com.amaranto.core.model.page.HeaderFooter
 import com.amaranto.core.model.page.Margins
 import com.amaranto.core.model.page.Orientation
+import com.amaranto.core.model.page.PageColumn
 import com.amaranto.core.model.page.PageSetup
 import com.amaranto.core.model.page.PaperStyle
 import com.amaranto.core.model.page.PageSize
@@ -77,7 +78,7 @@ object DocumentCodec {
 
     /** "AMRD". */
     private const val Magic = 0x414D5244
-    private const val Version = 38
+    private const val Version = 39
 
     /** Desde esta versión el contenido va comprimido: un documento enorme ocupaba cientos de MB. */
     private const val FirstCompressed = 14
@@ -291,6 +292,7 @@ object DocumentCodec {
         writeBoolean(value.hyphenation)
         writeBoolean(value.mirrorMargins)
         enum(value.paperStyle)
+        list(value.unevenColumns) { writeInt(it.width); writeInt(it.space) }
     }
 
     private fun DataInputStream.pageSetup(): PageSetup = PageSetup(
@@ -311,6 +313,8 @@ object DocumentCodec {
         hyphenation = reading.get() >= 20 && readBoolean(),
         mirrorMargins = reading.get() >= 26 && readBoolean(),
         paperStyle = if (reading.get() >= 27) enum<PaperStyle>() else PaperStyle.PLAIN,
+        // Desde la versión 39: columnas de ancho propio.
+        unevenColumns = if (reading.get() >= 39) list { PageColumn(readInt(), readInt()) } else emptyList(),
     )
 
     // --- Bloques ---
@@ -496,6 +500,9 @@ object DocumentCodec {
             writeBoolean(spec.radial)
             optional(spec.adjust) { writeFloat(it) }
             textOrNull(spec.outline)
+            int(spec.labelSize)
+            list(spec.lineSizes) { writeInt(it) }
+            flag(spec.labelStart)
         }
         writeInt(value.brightness)
         writeInt(value.contrast)
@@ -528,6 +535,10 @@ object DocumentCodec {
         val adjust = if (newer) optional { readFloat() } else null
         // Desde la versión 31: silueta libre de las formas importadas.
         val outline = if (reading.get() >= 31) textOrNull() else null
+        // Desde la versión 39: tamaño de letra del texto de la forma.
+        val labelSize = if (reading.get() >= 39) intOrNull() else null
+        val lineSizes = if (reading.get() >= 39) list { readInt() } else emptyList()
+        val labelStart = reading.get() >= 39 && flagOrNull() == true
         return ShapeSpec(
             kind, stroke, fill, width,
             fillEnd = fillEnd,
@@ -540,6 +551,9 @@ object DocumentCodec {
             radial = radial,
             adjust = adjust,
             outline = outline,
+            labelSize = labelSize,
+            lineSizes = lineSizes,
+            labelStart = labelStart,
         )
     }
 
@@ -631,6 +645,7 @@ object DocumentCodec {
         flag(value.rightToLeft)
         flag(value.contextualSpacing)
         int(value.lineExact)
+        flag(value.columnBreakBefore)
     }
 
     private fun DataInputStream.paragraphProperties(): ParagraphProperties = ParagraphProperties(
@@ -665,6 +680,7 @@ object DocumentCodec {
         rightToLeft = if (reading.get() >= 26) flagOrNull() else null,
         contextualSpacing = if (reading.get() >= 35) flagOrNull() else null,
         lineExact = if (reading.get() >= 37) intOrNull() else null,
+        columnBreakBefore = if (reading.get() >= 39) flagOrNull() else null,
     )
 
     private fun DataOutputStream.styleSheet(value: StyleSheet) {

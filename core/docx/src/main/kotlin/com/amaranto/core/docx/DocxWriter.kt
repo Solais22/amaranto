@@ -321,15 +321,19 @@ object DocxWriter {
                         val last = index == document.sections.lastIndex
                         val properties: XmlWriter.() -> Unit = { sectionProperties(this, section, references[index]) }
                         val blocks = section.blocks
+                        // Un párrafo vacío al final de una sección continua no puede llevar el salto:
+                        // se leería como el simple portador de la sección y se perdería.
+                        val apart = blocks.last() !is Paragraph || section.continuous && blocks.size > 1 &&
+                            (blocks.last() as Paragraph).runs.isEmpty() && blocks[blocks.lastIndex - 1] is Paragraph
                         blocks.forEachIndexed { position, block ->
-                            val closes = !last && position == blocks.lastIndex
+                            val closes = !last && !apart && position == blocks.lastIndex
                             body.block(this, block, properties.takeIf { closes && block is Paragraph })
                             // Word exige un párrafo entre dos tablas y detrás de la última.
                             val next = blocks.getOrNull(position + 1)
                             if (block is Table && (next is Table || next == null && last)) element("w:p")
                         }
                         body.flushAnchors(this)
-                        if (!last && blocks.last() !is Paragraph) {
+                        if (!last && apart) {
                             element("w:p") { element("w:pPr") { properties() } }
                         }
                         if (last) properties()
@@ -380,7 +384,13 @@ object DocxWriter {
                 }
                 if (setup.lineNumbers) element("w:lnNumType", "w:countBy" to 1, "w:restart" to "newPage")
                 if (setup.columns > 1) {
-                    element("w:cols", "w:num" to setup.columns, "w:space" to setup.columnGap)
+                    if (setup.unevenColumns.size == setup.columns) {
+                        element("w:cols", "w:num" to setup.columns, "w:space" to setup.columnGap, "w:equalWidth" to 0) {
+                            for (column in setup.unevenColumns) element("w:col", "w:w" to column.width, "w:space" to column.space)
+                        }
+                    } else {
+                        element("w:cols", "w:num" to setup.columns, "w:space" to setup.columnGap)
+                    }
                 }
                 when (setup.verticalAlign) {
                     com.amaranto.core.model.block.VerticalAlign.TOP -> Unit

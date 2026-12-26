@@ -260,5 +260,9 @@ Orden propuesto, de mayor a menor importancia para quien escribe en el teléfono
 - [x] Más formas de la lista de Word al importar (1.0.12)
 - [x] Botón «Apartar texto» en objetos sueltos (1.0.12)
 - [x] La banda se guarda en .docx y vuelve igual (1.0.12)
-- [ ] Columnas distintas por sección dentro de una hoja
+- [x] Columnas distintas por sección dentro de una hoja (1.0.13)
+- [x] Saltos de columna (1.0.13)
+- [x] El texto que cabe encima de una banda se queda encima (1.0.13)
+- [x] El párrafo del salto continuo no ocupa altura (1.0.13)
+- [x] Texto de los recuadros con párrafos, tamaño y alineación (1.0.13)
 - [ ] Cuadro de texto flotante editable
