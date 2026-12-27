@@ -3,6 +3,13 @@
 Generado desde [docs/versiones](docs/versiones) con `python3 tools/generar_changelog.py`.
 Cada versión está en [Releases](../../releases) con su APK firmado.
 
+## 1.0.17 · Mover, limpiar y ordenar
+
+- **Mover y niveles** (Inicio): subir, bajar y duplicar párrafos, y subir o bajar el nivel de título.
+- **Limpiar texto** (Inicio): quitar espacios dobles y líneas en blanco, y restablecer el párrafo.
+- **Seleccionar texto** (Inicio): la oración o el párrafo.
+- **Comentarios** (Revisar): eliminar los resueltos o todos.
+
 ## 1.0.16 · Lo de todos los días
 
 - **Marcas de formato** (Vista): se ven espacios, tabuladores, saltos de línea y fines de párrafo. No se imprimen.

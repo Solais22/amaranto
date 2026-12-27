@@ -1,5 +1,7 @@
 package com.amaranto.core.engine
 
+import com.amaranto.core.engine.daily.dailyCommands
+import com.amaranto.core.engine.daily.editingExtraCommands
 import com.amaranto.core.engine.clipboard.clipboardCommands
 import com.amaranto.core.engine.command.Command
 import com.amaranto.core.engine.design.designCommands
@@ -22,7 +24,8 @@ import com.amaranto.core.engine.text.textCommands
 /** Comandos incluidos. Deshacer y rehacer los añade [Editor]. */
 object DefaultCommands {
     fun all(): List<Command> =
-        selectionCommands() + textCommands() + structureCommands() + clipboardCommands() + searchCommands() +
+        selectionCommands() + textCommands() + structureCommands() + clipboardCommands() + dailyCommands() +
+            editingExtraCommands() + searchCommands() +
             formatCommands() + paragraphCommands() + listCommands() + styleCommands() +
             tableCommands() + imageCommands() + layoutCommands() + designCommands() + reviewCommands() +
             referenceCommands() + linkCommands() + mergeCommands()

@@ -285,3 +285,9 @@ Orden propuesto, de mayor a menor importancia para quien escribe en el teléfono
 - [x] Eliminar estilos propios (1.0.16)
 - [x] Subrayado doble (1.0.16)
 - [x] Guardar como plantilla (1.0.16)
+
+## Edición diaria (1.0.17)
+- [x] Mover, duplicar y cambiar de nivel de título (1.0.17)
+- [x] Limpiar texto y seleccionar oración o párrafo (1.0.17)
+- [x] Eliminar comentarios en bloque (1.0.17)
+- [ ] Salto de línea dentro de un párrafo (retirado en 1.0.17)

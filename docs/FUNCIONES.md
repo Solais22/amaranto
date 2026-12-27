@@ -1,6 +1,6 @@
 # Qué hace Amaranto y qué falta
 
-Última revisión: versión 0.86.0 (solo se tocaron las filas de reglas; el resto sale de la 0.57). Este cuadro sale de la [hoja de ruta](HOJA-DE-RUTA.md); si algo no
+Última revisión: versión 1.0.17 (se añadieron las funciones de 1.0.16 y 1.0.17 y se corrigió la fila de formas; el resto viene de revisiones anteriores). Este cuadro sale de la [hoja de ruta](HOJA-DE-RUTA.md); si algo no
 coincide, manda la hoja de ruta.
 
 ✅ funciona · 🟡 funciona con límites · 🔲 todavía no
@@ -10,7 +10,11 @@ coincide, manda la hoja de ruta.
 | | Función |
 |:---:|---|
 | ✅ | Escribir en hojas reales, selección con asas, portapapeles, deshacer y rehacer |
-| ✅ | Buscar y reemplazar; conteo de palabras, caracteres, párrafos y páginas |
+| ✅ | Buscar y reemplazar, con mayúsculas y palabra completa; conteo de palabras, caracteres, párrafos y páginas |
+| ✅ | Pegar solo texto; espacio y guion de no separación |
+| ✅ | Ordenar, subir, bajar y duplicar párrafos; subir y bajar nivel de título |
+| ✅ | Quitar espacios dobles y líneas en blanco; restablecer el párrafo; seleccionar oración o párrafo |
+| ✅ | Subrayado doble, marcas de formato y eliminar estilos propios |
 | ✅ | Letra: fuente, tamaño, color, resaltado, tachado, sub y superíndice, mayúsculas, copiar formato |
 | ✅ | Párrafo: alineación, sangrías, interlineado, espaciado, tabuladores con relleno, viudas y huérfanas |
 | ✅ | Bordes y sombreado de párrafo, letra capital y guiones |
@@ -58,6 +62,7 @@ coincide, manda la hoja de ruta.
 | | Función |
 |:---:|---|
 | ✅ | Tamaño, orientación, márgenes, columnas, saltos de página y de sección |
+| ✅ | Portada |
 | ✅ | Color de página, marca de agua, bordes de página |
 | ✅ | Encabezado y pie, primera página distinta, pares e impares, número de página y total |
 | ✅ | Números de línea y alineación vertical |
@@ -82,7 +87,7 @@ coincide, manda la hoja de ruta.
 | | Función |
 |:---:|---|
 | ✅ | Ortografía y gramática en español (reglas propias), con subrayado mientras escribes |
-| ✅ | Comentarios con respuestas y control de cambios |
+| ✅ | Comentarios con respuestas y control de cambios; eliminar los resueltos o todos |
 | ✅ | Comparar con otro archivo |
 | ✅ | Comprobador de accesibilidad |
 | ✅ | Restringir la edición con contraseña |
@@ -97,7 +102,8 @@ coincide, manda la hoja de ruta.
 | ✅ | Exportar las páginas como imagen |
 | ✅ | Documentos muy grandes: lectura por partes y tablas enormes que se maquetan solo en lo visible |
 | 🟡 | Word conserva el texto y gran parte del formato; la app avisa de lo que no conserva |
-| 🔲 | Formas, tablas anidadas y ecuaciones de Word al abrir |
+| 🟡 | Formas y cuadros de texto de Word al abrir |
+| 🔲 | Tablas anidadas y ecuaciones de Word al abrir |
 | ✅ | Marca de agua, guiones y letra capital al abrir y guardar en Word |
 | 🟡 | Leer `.doc` antiguo (texto, formato, tablas, secciones y enlaces; sin imágenes, listas, encabezados ni pies) |
 | 🔲 | PDF a Word y reconocimiento de texto (OCR) |
@@ -110,7 +116,7 @@ coincide, manda la hoja de ruta.
 | ✅ | Icono de la app según el color de acento y el modo claro u oscuro |
 | ✅ | Icono con tema de Android 13 (silueta propia) |
 | ✅ | Logo de la app en «Acerca de», del color del acento |
-| ✅ | Biblioteca con favoritos y papelera, plantillas, guardado automático |
+| ✅ | Biblioteca con favoritos y papelera, plantillas (también propias), guardado automático |
 | ✅ | Modo lectura, modo enfoque y panel de títulos; diseño para tableta |
 | ✅ | Actualizaciones desde GitHub, registro de actividad y copia de seguridad |
 | 🔲 | Más idiomas de interfaz (hoy solo español) |
@@ -120,7 +126,7 @@ coincide, manda la hoja de ruta.
 
 ## Qué está comprobado
 
-- La lógica del documento (`core/`) tiene más de 650 pruebas automáticas que corren en cada compilación.
+- La lógica del documento (`core/`) tiene más de 900 pruebas automáticas que corren en cada compilación.
 - La app se recorre en un emulador en GitHub Actions, y de ahí salen las [capturas](GALERIA.md).
 - Falta probarla de forma sistemática en teléfonos reales y abrir los `.docx` guardados con Microsoft Word.
 

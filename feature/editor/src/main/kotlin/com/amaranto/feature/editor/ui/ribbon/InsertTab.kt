@@ -314,17 +314,16 @@ internal fun InsertTab(host: EditorHost) {
                 onClick = { host.ui.ribbon.show(RibbonPage.DATE) },
                 icon = AmarantoIcons.Calendar,
             )
-            ActionPill(host, "edicion.saltoLinea", "Salto de línea", AmarantoIcons.Text)
             RibbonPill(
                 "Espacio de no separación",
                 onClick = { host.run("edicion.escribirTexto", CommandArgs.Text("\u00A0")) },
-                icon = AmarantoIcons.Symbol,
+                icon = AmarantoIcons.Dash,
                 description = "Un espacio que no deja partir la línea entre dos palabras",
             )
             RibbonPill(
                 "Guion de no separación",
                 onClick = { host.run("edicion.escribirTexto", CommandArgs.Text("\u2011")) },
-                icon = AmarantoIcons.Symbol,
+                icon = AmarantoIcons.Hyphen,
                 description = "Un guion que no deja partir la línea",
             )
         }

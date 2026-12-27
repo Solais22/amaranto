@@ -83,6 +83,9 @@ internal fun HomeTab(host: EditorHost) {
     SpacingSection(host)
     SpecialIndentSection(host)
     TabsSection(host)
+    ArrangeSection(host)
+    CleanupSection(host)
+    SelectTextSection(host)
     RibbonSection("Copiar y pegar formato") {
         RibbonList {
             ActionPill(host, "formato.copiarFormato", "Copiar formato", AmarantoIcons.FormatCopy)
@@ -456,6 +459,40 @@ private fun TabsSection(host: EditorHost) {
                 description = "Elige dónde se detienen los tabuladores del párrafo",
                 icon = AmarantoIcons.TabStops,
             )
+        }
+    }
+}
+
+@Composable
+private fun ArrangeSection(host: EditorHost) {
+    RibbonSection("Mover y niveles") {
+        RibbonList {
+            RibbonPill("Subir párrafo", onClick = { host.run("parrafo.subir") }, icon = AmarantoIcons.MoveUp, enabled = host.state("parrafo.subir").enabled)
+            RibbonPill("Bajar párrafo", onClick = { host.run("parrafo.bajar") }, icon = AmarantoIcons.MoveDown, enabled = host.state("parrafo.bajar").enabled)
+            RibbonPill("Duplicar párrafo", onClick = { host.run("parrafo.duplicar") }, icon = AmarantoIcons.Copy, enabled = host.state("parrafo.duplicar").enabled)
+            RibbonPill("Subir nivel de título", onClick = { host.run("parrafo.promover") }, icon = AmarantoIcons.MoveUp, enabled = host.state("parrafo.promover").enabled)
+            RibbonPill("Bajar nivel de título", onClick = { host.run("parrafo.degradar") }, icon = AmarantoIcons.MoveDown, enabled = host.state("parrafo.degradar").enabled)
+        }
+    }
+}
+
+@Composable
+private fun CleanupSection(host: EditorHost) {
+    RibbonSection("Limpiar texto") {
+        RibbonList {
+            RibbonPill("Quitar espacios dobles", onClick = { host.run("edicion.quitarEspaciosDobles") }, icon = AmarantoIcons.Eraser, enabled = host.state("edicion.quitarEspaciosDobles").enabled)
+            RibbonPill("Quitar líneas en blanco", onClick = { host.run("parrafo.quitarVacios") }, icon = AmarantoIcons.Trash, enabled = host.state("parrafo.quitarVacios").enabled)
+            RibbonPill("Restablecer párrafo", onClick = { host.run("parrafo.restablecer") }, icon = AmarantoIcons.Reopen, enabled = host.state("parrafo.restablecer").enabled)
+        }
+    }
+}
+
+@Composable
+private fun SelectTextSection(host: EditorHost) {
+    RibbonSection("Seleccionar texto") {
+        RibbonList {
+            RibbonPill("Oración", onClick = { host.run("seleccion.frase") }, icon = AmarantoIcons.TextBox, enabled = host.state("seleccion.frase").enabled)
+            RibbonPill("Párrafo", onClick = { host.run("seleccion.parrafo") }, icon = AmarantoIcons.Document, enabled = host.state("seleccion.parrafo").enabled)
         }
     }
 }

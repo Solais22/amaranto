@@ -37,7 +37,7 @@ interface LineNavigator {
 fun EditorSession.press(stroke: KeyStroke, clipboard: PlainClipboard, lines: LineNavigator? = null): KeyOutcome {
     if (stroke.ctrl) return pressWithControl(stroke, clipboard)
     when (stroke.key) {
-        EditorKey.ENTER -> execute(if (stroke.shift) "edicion.saltoLinea" else "edicion.nuevoParrafo")
+        EditorKey.ENTER -> execute("edicion.nuevoParrafo")
         EditorKey.TAB -> tab(backwards = stroke.shift)
         EditorKey.BACKSPACE -> execute("edicion.borrarAtras")
         EditorKey.DELETE -> execute("edicion.borrarAdelante")

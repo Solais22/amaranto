@@ -10,26 +10,12 @@ import com.amaranto.core.model.block.Block
 import com.amaranto.core.model.block.PageBreak
 import com.amaranto.core.model.block.Paragraph
 import com.amaranto.core.model.block.Run
-import com.amaranto.core.model.edit.EditResult
-import com.amaranto.core.model.edit.replaceParagraph
 import com.amaranto.core.model.position.DocPosition
 import com.amaranto.core.model.position.Selection
 import com.amaranto.core.model.style.Alignment
 import com.amaranto.core.model.style.ParagraphProperties
 import java.text.Collator
 import java.util.Locale
-
-/** Baja de línea sin empezar párrafo nuevo (`w:br` en Word). */
-private fun lineBreak(state: EditorState): CommandResult? {
-    val format = state.caretFormat()
-    val base = state.deleteSelection()
-    val cursor = base.selection.start
-    val paragraph = base.document.paragraphAt(cursor) ?: return null
-    val updated = paragraph.insertText(cursor.offset, "\n", format?.format ?: paragraph.markFormat, format?.styleId)
-    val after = cursor.copy(offset = cursor.offset + updated.length - paragraph.length)
-    val next = base.after(EditResult(base.document.replaceParagraph(cursor, updated), after))
-    return CommandResult(next.copy(typingFormat = base.typingFormat))
-}
 
 /** Índices de los párrafos que se pueden ordenar: dos o más seguidos, sin tablas ni saltos en medio. */
 private fun sortRange(state: EditorState): IntRange? {
@@ -48,6 +34,7 @@ private fun sortRange(state: EditorState): IntRange? {
 
 /** Ordena los párrafos seleccionados de la A a la Z; si ya lo están, de la Z a la A. */
 private fun sortParagraphs(state: EditorState): CommandResult? {
+    if (state.trackChanges) return null
     val indexes = sortRange(state) ?: return null
     val origin = state.selection.range.start
     val current = indexes.map { state.document.containerBlock(origin, it) as Paragraph }
@@ -85,7 +72,8 @@ private fun compareNatural(collator: Collator, a: String, b: String): Int {
 }
 
 /** Pone una portada delante de todo; el título queda seleccionado para escribir encima. */
-private fun coverPage(state: EditorState, args: CommandArgs): CommandResult {
+private fun coverPage(state: EditorState, args: CommandArgs): CommandResult? {
+    if (state.trackChanges) return null
     val date = args.expect<CommandArgs.Text>().value
     val centered = ParagraphProperties(alignment = Alignment.CENTER)
     val title = "Título del documento"
@@ -102,7 +90,6 @@ private fun coverPage(state: EditorState, args: CommandArgs): CommandResult {
 }
 
 internal fun structureCommands(): List<Command> = listOf(
-    command("edicion.saltoLinea", "Salto de línea", "Shift+Enter") { state, _ -> lineBreak(state) },
     command("parrafo.ordenar", "Ordenar párrafos", enabled = { sortRange(it) != null }) { state, _ ->
         sortParagraphs(state)
     },

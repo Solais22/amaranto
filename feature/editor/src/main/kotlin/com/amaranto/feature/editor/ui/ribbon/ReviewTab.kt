@@ -184,6 +184,12 @@ private fun CommentsSection(host: EditorHost, document: com.amaranto.core.model.
                 icon = AmarantoIcons.Comment,
             )
         }
+        if (document.comments.isNotEmpty()) {
+            RibbonList {
+                RibbonPill("Eliminar resueltos", onClick = { host.run("revision.borrarResueltos") }, icon = AmarantoIcons.Trash, enabled = host.state("revision.borrarResueltos").enabled)
+                RibbonPill("Eliminar todos", onClick = { host.run("revision.borrarTodosComentarios") }, icon = AmarantoIcons.Trash, enabled = host.state("revision.borrarTodosComentarios").enabled)
+            }
+        }
         document.comments.values.sortedBy { it.id }.forEach { comment ->
             val state = if (comment.resolved) " (resuelto)" else ""
             NoteLine("${comment.author.ifBlank { "Alguien" }}$state: ${comment.text.preview(80)}")

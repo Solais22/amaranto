@@ -17,15 +17,6 @@ class StructureCommandsTest {
     private fun Editor.texts() = paragraphs().map { it.text }
 
     @Test
-    fun `el salto de linea no parte el parrafo`() {
-        val editor = editor("unodos")
-        editor.select(0, 3)
-        assertTrue(editor.execute("edicion.saltoLinea"))
-        assertEquals(listOf("uno\ndos"), editor.texts())
-        assertEquals(at(0, 4), editor.state.selection.start)
-    }
-
-    @Test
     fun `ordena los parrafos seleccionados con los numeros por su valor`() {
         val editor = editor("10 peras", "9 manzanas", "árbol", "zapato", "fuera")
         editor.select(at(0, 0), at(3, 6))

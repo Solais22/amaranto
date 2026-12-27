@@ -173,6 +173,9 @@ private fun sectionIcon(title: String): ImageVector = when (title) {
     "Marco y fondo del párrafo" -> AmarantoIcons.BorderPreset
     "Cambiar mayúsculas" -> AmarantoIcons.Uppercase
     "Versalitas y espaciado" -> AmarantoIcons.Text
+    "Limpiar texto" -> AmarantoIcons.Eraser
+    "Seleccionar texto" -> AmarantoIcons.SelectionCount
+    "Mover y niveles" -> AmarantoIcons.MoveUp
     "Interlineado" -> AmarantoIcons.LineSpacing
     "Espacio antes y después del párrafo" -> AmarantoIcons.ParagraphSpacing
     "Sangría especial" -> AmarantoIcons.IndentSpecial
